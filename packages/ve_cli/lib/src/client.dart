@@ -112,5 +112,33 @@ class AgentClient {
     return trailing..remove('id');
   }
 
+  /// Streams [input] into the vault via `WRITE_FILE` `raw: true`, returning the final JSON reply
+  /// (or an immediate error/skip reply if uploading was declined).
+  Future<Map<String, Object?>> writeFileRaw(
+    Map<String, Object?> args,
+    Stream<List<int>> input,
+  ) async {
+    final id = _nextId++;
+    _channel.send({'id': id, 'command': Commands.writeFile, 'args': {...args, 'raw': true}});
+    final header = await _channel.next();
+    if (header == null) throw ApiError(ResultCode.error, 'The agent went away');
+    if (header['raw_upload'] != true) return header..remove('id');
+    await for (final chunk in input) {
+      var offset = 0;
+      while (offset < chunk.length) {
+        final end = offset + maxReadLength < chunk.length ? offset + maxReadLength : chunk.length;
+        final slice = chunk is Uint8List
+            ? Uint8List.sublistView(chunk, offset, end)
+            : Uint8List.fromList(chunk.sublist(offset, end));
+        await _channel.sendRawChunk(slice);
+        offset = end;
+      }
+    }
+    await _channel.sendRawEnd();
+    final trailing = await _channel.next();
+    if (trailing == null) throw ApiError(ResultCode.error, 'The agent went away');
+    return trailing..remove('id');
+  }
+
   Future<void> close() => _channel.close();
 }

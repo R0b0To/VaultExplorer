@@ -24,15 +24,29 @@ abstract final class Commands {
   static const unlock = 'UNLOCK_VAULT';
   static const lock = 'LOCK_VAULT';
   static const emergencyLock = 'EMERGENCY_LOCK';
+  static const vaultInfo = 'VAULT_INFO';
+  static const mount = 'MOUNT';
+  static const unmount = 'UNMOUNT';
+  static const listMounts = 'LIST_MOUNTS';
   static const listDir = 'LIST_DIR';
+  static const stat = 'STAT';
   static const makeDir = 'MAKE_DIR';
   static const delete = 'DELETE';
   static const rename = 'RENAME';
+  static const copy = 'COPY';
+  static const createSymlink = 'CREATE_SYMLINK';
+  static const readSymlink = 'READ_SYMLINK';
+  static const setMtime = 'SET_MTIME';
   static const importFile = 'IMPORT_FILE';
   static const importFolder = 'IMPORT_FOLDER'; // same operation as IMPORT_FILE
   static const exportFile = 'EXPORT_FILE';
   static const exportFolder = 'EXPORT_FOLDER'; // same operation as EXPORT_FILE
   static const readFile = 'READ_FILE';
+  static const writeFile = 'WRITE_FILE';
+  static const checkMounted = 'CHECK_MOUNTED';
+  static const archiveScan = 'ARCHIVE_SCAN';
+  static const archiveExtract = 'ARCHIVE_EXTRACT';
+  static const archiveCreate = 'ARCHIVE_CREATE';
   static const shutdown = 'SHUTDOWN';
 }
 
@@ -112,6 +126,13 @@ class MessageChannel {
   /// following its newline belong to a length-prefixed binary stream until a zero-length marker.
   void expectRawAfterNextLine() {
     _expectRawHeader = true;
+  }
+
+  /// Switches the reader directly into length-prefixed raw binary mode (used by the agent before
+  /// sending a `raw_upload: true` acknowledgement to a client).
+  void enterRawMode() {
+    _expectRawHeader = false;
+    _inRawMode = true;
   }
 
   void _onData(Uint8List chunk) {

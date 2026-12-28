@@ -59,21 +59,70 @@ name, unless `--name` says otherwise) or by the path it was unlocked from. Paths
 ### Commands
 
 ```
-unlock <container|folder>   --name NAME  --read-only  --pim N  --keyfile FILE  --auto-lock TIME
-                            --password-stdin | --password-env NAME | --password-file FILE | --no-password
-lock <vault> | --all        --force cancels running operations instead of waiting for them
-status                      List unlocked vaults
-ls <vault> [path] [-R]
-import <vault> <file or folder>... <vault destination>
-                            --pattern GLOB  --exclude GLOB  --no-recursive  --skip-existing  --delete-source
-export <vault> <vault path> <destination>
-                            --pattern GLOB  --exclude GLOB  --no-recursive  --skip-existing
-cat <vault> <path>
-mkdir <vault> <path> [-p]
-rm <vault> <path> [-r]
-mv <vault> <from> <to>
-agent status | stop | run
+Vaults
+  unlock <container|folder|device>
+                              --name NAME  --read-only (-r)  --device  --partition-offset N
+                              --pim N  --cipher NAME  --hash NAME  --keyfile FILE
+                              --protect-hidden  --hidden-pim N  --hidden-cipher NAME  --hidden-hash NAME
+                              --hidden-keyfile FILE  --hidden-password-{stdin,env,file}
+                              --auto-lock TIME  --password-{stdin,env,file} | --no-password
+  lock <vault> | --all        --force cancels running ops and force-unmounts OS mounts
+  status                      List unlocked vaults and active OS mounts
+  info <vault>                Format, cipher/hash, filesystem, and space info
+
+OS mounts (Linux: FUSE 3, Windows: WinFsp)
+  mount <vault> [mountpoint|X:]  --subpath PATH  --read-only (-r)  --label NAME
+  unmount <mountpoint|vault> | --all [--force]
+  mounts                      List active OS mounts
+
+Files
+  ls <vault> [path] [-R]      Lists files, folders, and symlinks (with targets)
+  stat <vault> <path>         Metadata for one entry
+  cat <vault> <path>          Stream a vault file to stdout (raw binary framing)
+  put <vault> <path>          Stream stdin into a vault file (--skip-existing)
+  cp <vault> <from> <to>      Copy inside a vault (--force, --skip-existing)
+  mkdir <vault> <path> [-p]
+  rm <vault> <path> [-r]
+  mv <vault> <from> <to>
+  ln <vault> <target> <link>  Create a symbolic link inside a vault
+  readlink <vault> <path>     Read a symbolic link's target
+  touch <vault> <path>        Set mtime (--time EPOCH|ISO8601)
+  import <vault> <file or folder>... <vault destination>
+                              --pattern GLOB  --exclude GLOB  --no-recursive  --skip-existing
+                              --verify  --dry-run  --delete-source
+  export <vault> <vault path> <destination>
+                              --pattern GLOB  --exclude GLOB  --no-recursive  --skip-existing
+                              --verify  --dry-run
+
+Aliases & devices
+  alias [<name> <path> | --remove <name>]
+  devices                     List raw block devices and partitions
+
+Creation & maintenance
+  create <path> --format veracrypt|luks1|luks2|gocryptfs|cryptomator|cryfs [--size SIZE] [--fs FS] ...
+  passwd <path>               Change password, PIM, or keyfiles
+  check <path|vault> [--mounted]
+  repair <path|vault> [--mounted]
+  header backup <container> <output> | restore <container> <backup>
+  expand <container> --size SIZE [--init-free-space] [--no-grow-fs]
+  grow-fs <container>
+  hidden analyze <container> | add <container> --size SIZE [--fs fat|exfat|ntfs]
+  migrate-cryptomator <folder>
+
+Tools, agent & shell
+  crypt encrypt|decrypt <src> <dest> [--cipher NAME] [--keyfile FILE]
+  archive list|extract|create ... [--vault V] [--to-vault]
+  split <file> <dest-dir> --chunk-size SIZE
+  join <first-part> <output>
+  composite profile|create|unlock <carrier>...
+  wipe <file>...
+  agent status | stop | run
+  completions bash | zsh | fish | powershell
 ```
+
+Active OS mounts pin their vault against idle auto-lock; `lock` refuses with `BUSY` while files are
+open unless `--force` is passed. On Windows, mounting uses WinFsp (defaulting to a free drive letter
+from `Z:` downward); on Linux, it uses FUSE 3 (defaulting to `$XDG_DATA_HOME/VaultExplorer/mnt`).
 
 `--json` prints the reply as one JSON object (with `cat`, only errors are JSON). Glob patterns are those of the
 [automation guide](vaultexplorer-automation-setup.md#glob-pattern-syntax-reference).
@@ -234,16 +283,30 @@ JSON line.
 | Command | `args` (`?` = optional) | Reply adds |
 | :--- | :--- | :--- |
 | `STATUS` | | `vaults`, `agent_pid`, `version` |
-| `UNLOCK_VAULT` | `path` (absolute), `password` (base64), `name?`, `read_only?`, `pim?`, `keyfiles?`, `auto_lock?` (seconds, 0 = never) | `name`, `format`, `read_only` |
+| `UNLOCK_VAULT` | `path` (absolute) or `composite_carriers`, `password` (base64), `name?`, `read_only?`, `device?`, `partition_offset_hint?`, `pim?`, `cipher_id?`, `hash_id?`, `keyfiles?`, `hidden_password?`, `hidden_pim?`, `hidden_cipher_id?`, `hidden_hash_id?`, `hidden_keyfiles?`, `auto_lock?` (seconds, 0 = never) | `name`, `format`, `read_only` |
 | `LOCK_VAULT` | `vault` or `all`, `force?` | |
 | `EMERGENCY_LOCK` | | |
-| `LIST_DIR` | `vault`, `path`, `recursive?` | `entries` (`name`, `type`, `size`, `modified`), `truncated` |
+| `VAULT_INFO` | `vault` | `format`, `info`, `total_bytes?`, `free_bytes?`, `used_bytes?` |
+| `MOUNT` | `vault`, `mount_point?`, `subpath?`, `label?`, `read_only?` | `mount_id`, `mount_point`, `subpath`, `read_only` |
+| `UNMOUNT` | `target` or `all`, `force?` | `succeeded_count`, `failed_count` |
+| `LIST_MOUNTS` | | `mounts` |
+| `LIST_DIR` | `vault`, `path`, `recursive?` | `entries` (`name`, `type`, `size`, `modified`, `target?`), `truncated` |
+| `STAT` | `vault`, `path` | `name`, `type`, `size`, `modified`, `target?`, `hidden_entries?` |
 | `READ_FILE` | `vault`, `path`, `offset?`, `length?` (at most 1 MiB in JSON mode; to EOF by default when `raw` is true), `raw?` | `data` (base64), `eof` (or `raw: true`, `size`, binary stream, then `bytes`) |
+| `WRITE_FILE` | `vault`, `path`, `skip_existing?`, `raw: true` | `raw_upload: true`, accepts binary frames `[uint32be len][bytes]` + zero marker, then `bytes` |
+| `COPY` | `vault`, `from`, `to`, `overwrite?`, `skip_existing?` | |
+| `CREATE_SYMLINK` | `vault`, `path`, `target` | |
+| `READ_SYMLINK` | `vault`, `path` | `target` |
+| `SET_MTIME` | `vault`, `path`, `time?` | `modified` |
 | `MAKE_DIR` | `vault`, `path`, `parents?` | |
 | `DELETE` | `vault`, `path`, `recursive?` | |
 | `RENAME` | `vault`, `from`, `to` | |
-| `IMPORT_FILE`, `IMPORT_FOLDER` | `vault`, `sources` (absolute), `dest`, `pattern?`, `exclude?`, `recursive?`, `skip_existing?`, `delete_source?` | counts, `failures?`, `notes?` |
-| `EXPORT_FILE`, `EXPORT_FOLDER` | `vault`, `source`, `dest` (absolute), `dest_is_dir?`, `pattern?`, `exclude?`, `recursive?`, `skip_existing?` | counts, `failures?`, `notes?` |
+| `CHECK_MOUNTED` | `vault`, `repair?` | `diagnosis_code?`, `healthy?`, `report?` |
+| `ARCHIVE_SCAN` | `vault`, `path`, `passphrase?` | `entries`, `count`, `status` |
+| `ARCHIVE_EXTRACT` | `vault`, `path`, `dest`, `dest_is_host?`, `sub_path?`, `passphrase?` | `count`, `status` |
+| `ARCHIVE_CREATE` | `vault`, `sources`, `dest`, `dest_is_host?`, `format?`, `passphrase?`, `encrypt_filenames?`, `compression_level?`, `split_size?` | `count`, `status` |
+| `IMPORT_FILE`, `IMPORT_FOLDER` | `vault`, `sources` (absolute), `dest`, `pattern?`, `exclude?`, `recursive?`, `skip_existing?`, `verify?`, `dry_run?`, `delete_source?` | counts, `failures?`, `notes?`, `plan?` |
+| `EXPORT_FILE`, `EXPORT_FOLDER` | `vault`, `source`, `dest` (absolute), `dest_is_dir?`, `pattern?`, `exclude?`, `recursive?`, `skip_existing?`, `verify?`, `dry_run?` | counts, `failures?`, `notes?`, `plan?` |
 | `SHUTDOWN` | | |
 
 `vault` is a name. A client may add `container_path`, the absolute path of the container or folder,

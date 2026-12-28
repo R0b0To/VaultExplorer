@@ -53,6 +53,28 @@ String appSupportDir() {
 
 String folderVaultStateDir() => p.join(appSupportDir(), 'cryfs-state');
 
+/// Where desktop CLI aliases live (`aliases.tsv`). Overridable with `VE_CLI_CONFIG_DIR`.
+String cliConfigDir() {
+  final override = _env('VE_CLI_CONFIG_DIR');
+  if (override.isNotEmpty) return p.absolute(override);
+  if (Platform.isWindows) {
+    final roaming = _env('APPDATA');
+    return p.join(roaming.isEmpty ? p.join(_home(), 'AppData', 'Roaming') : roaming, 'VaultExplorer', 'cli');
+  }
+  final config = _env('XDG_CONFIG_HOME');
+  return p.join(config.isEmpty ? p.join(_home(), '.config') : config, 'vaultexplorer');
+}
+
+/// Default parent folder for OS mounts when no mount point is specified (same location as the desktop app).
+String defaultMountsRoot() {
+  if (Platform.isWindows) {
+    final local = _env('LOCALAPPDATA');
+    return p.join(local.isEmpty ? p.join(_home(), 'AppData', 'Local') : local, 'VaultExplorer', 'mnt');
+  }
+  final data = _env('XDG_DATA_HOME');
+  return p.join(data.isEmpty ? p.join(_home(), '.local', 'share') : data, 'VaultExplorer', 'mnt');
+}
+
 /// [path] made absolute with symbolic links resolved, so one vault has one spelling. Falls back to the
 /// absolute form when it cannot be resolved.
 String canonicalPath(String path) {

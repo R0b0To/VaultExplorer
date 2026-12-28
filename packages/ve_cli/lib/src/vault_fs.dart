@@ -6,24 +6,38 @@ import 'package:ve_engine/ve_native.dart';
 import 'protocol.dart';
 
 class VaultEntry {
-  const VaultEntry(this.name, {required this.isDir, this.size = 0, this.modified = 0});
+  const VaultEntry(
+    this.name, {
+    required this.isDir,
+    this.isSymlink = false,
+    this.size = 0,
+    this.modified = 0,
+    this.target,
+  });
 
   final String name;
   final bool isDir;
+  final bool isSymlink;
   final int size;
 
   /// Seconds since the Unix epoch; 0 when the filesystem has none.
   final int modified;
 
-  /// Parses the engine's `<F|D>|<size>|<mtime>|<name>`; the name is everything after the third bar.
+  /// Link target for symlinks when known.
+  final String? target;
+
+  /// Parses the engine's `<F|D|L|LD>|<size>|<mtime>|<name>`; the name is everything after the third bar.
   static VaultEntry? parse(String wire) {
     final first = wire.indexOf('|');
     final second = first < 0 ? -1 : wire.indexOf('|', first + 1);
     final third = second < 0 ? -1 : wire.indexOf('|', second + 1);
     if (third < 0) return null;
+    final kind = wire.substring(0, first);
+    final isLink = kind == 'L' || kind == 'LD';
     return VaultEntry(
       wire.substring(third + 1),
-      isDir: wire.substring(0, first).endsWith('D'),
+      isDir: !isLink && kind.endsWith('D'),
+      isSymlink: isLink,
       size: int.tryParse(wire.substring(first + 1, second)) ?? 0,
       modified: int.tryParse(wire.substring(second + 1, third)) ?? 0,
     );
@@ -103,11 +117,60 @@ class VaultFs {
     return (entries: entries, truncated: truncated);
   }
 
+  /// Entries of folder [dir] including symbolic links (with resolved targets).
+  ({List<VaultEntry> entries, bool truncated}) listWithLinks(String dir) {
+    final base = list(dir);
+    final (rc, rawLinks) = ve.listSymlinks(volume, dir);
+    if (rc != veOk || rawLinks.isEmpty) return base;
+    final combined = [...base.entries];
+    for (final line in rawLinks) {
+      final entry = VaultEntry.parse(line);
+      if (entry == null) continue;
+      final (_, target) = ve.readSymlink(volume, joinVault(dir, entry.name));
+      combined.add(VaultEntry(
+        entry.name,
+        isDir: false,
+        isSymlink: true,
+        size: entry.size,
+        modified: entry.modified,
+        target: target,
+      ));
+    }
+    combined.sort((a, b) => a.name.compareTo(b.name));
+    return (entries: combined, truncated: base.truncated);
+  }
+
   /// Symbolic links in [dir]; [list] leaves them out.
   List<String> links(String dir) {
     final (rc, raw) = ve.listSymlinks(volume, dir);
     if (rc != veOk) return const [];
     return [for (final line in raw) ?VaultEntry.parse(line)?.name];
+  }
+
+  /// What is at [path] (including symbolic links), or null.
+  VaultEntry? statIncludingLinks(String path) {
+    final found = stat(path);
+    if (found != null) return found;
+    if (path.isEmpty) return null;
+    final (rc, rawLinks) = ve.listSymlinks(volume, parentOfVault(path));
+    if (rc != veOk) return null;
+    final name = nameOfVault(path);
+    for (final line in rawLinks) {
+      final entry = VaultEntry.parse(line);
+      if (entry == null) continue;
+      if (entry.name == name || (caseInsensitive && key(entry.name) == key(name))) {
+        final (_, target) = ve.readSymlink(volume, joinVault(parentOfVault(path), entry.name));
+        return VaultEntry(
+          entry.name,
+          isDir: false,
+          isSymlink: true,
+          size: entry.size,
+          modified: entry.modified,
+          target: target,
+        );
+      }
+    }
+    return null;
   }
 
   /// What is at [path], or null.

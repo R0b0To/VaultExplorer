@@ -12,8 +12,11 @@ import 'dart:typed_data';
 import 'package:path/path.dart' as p;
 import 'package:ve_engine/ve_native.dart';
 
+import 'algorithms.dart';
 import 'glob.dart';
+import 'paths.dart';
 import 'protocol.dart';
+import 'records.dart';
 import 'vault_fs.dart';
 
 const _maxDepth = 256;
@@ -32,24 +35,52 @@ class UnlockJob {
     required this.keyfiles,
     required this.readOnly,
     required this.stateDir,
+    this.isDevice = false,
+    this.partitionOffsetHint = -1,
+    this.cipherId = 255,
+    this.hashId = 255,
+    this.hiddenPassword,
+    this.hiddenPim = 0,
+    this.hiddenCipherId = 255,
+    this.hiddenHashId = 255,
+    this.hiddenKeyfiles = const [],
+    this.compositeCarriers = const [],
   });
 
   final String enginePath;
   final String path;
   final bool isFolder;
+  final bool isDevice;
+  final int partitionOffsetHint;
   final int volume;
   final Uint8List password;
   final int pim;
+  final int cipherId;
+  final int hashId;
   final List<String> keyfiles;
   final bool readOnly;
   final String stateDir;
+  final Uint8List? hiddenPassword;
+  final int hiddenPim;
+  final int hiddenCipherId;
+  final int hiddenHashId;
+  final List<String> hiddenKeyfiles;
+  final List<String> compositeCarriers;
 }
 
 /// The reply: `format` and `case_insensitive` on success.
 Map<String, Object?> runUnlock(UnlockJob job) {
   try {
     final ve = VeNative.open(job.enginePath);
-    job.isFolder ? _unlockFolder(ve, job) : _unlockContainer(ve, job);
+    if (job.compositeCarriers.isNotEmpty) {
+      _unlockComposite(ve, job);
+    } else if (job.isDevice) {
+      _unlockDevice(ve, job);
+    } else if (job.isFolder) {
+      _unlockFolder(ve, job);
+    } else {
+      _unlockContainer(ve, job);
+    }
     final info = ve.vaultInfo(job.volume).$2;
     final fileSystem = (info?['fileSystem'] as String?)?.toLowerCase() ?? '';
     return {
@@ -63,23 +94,107 @@ Map<String, Object?> runUnlock(UnlockJob job) {
     return error.toMap();
   } finally {
     job.password.fillRange(0, job.password.length, 0);
+    job.hiddenPassword?.fillRange(0, job.hiddenPassword!.length, 0);
   }
 }
 
-void _unlockContainer(VeNative ve, UnlockJob job) {
-  for (final keyfile in job.keyfiles) {
+void _checkKeyfiles(List<String> keyfiles) {
+  for (final keyfile in keyfiles) {
     if (FileSystemEntity.typeSync(keyfile) != FileSystemEntityType.file) {
       throw ApiError(ResultCode.invalidArgs, 'Keyfile not found: $keyfile');
     }
   }
+}
+
+void _unlockContainer(VeNative ve, UnlockJob job) {
+  _checkKeyfiles(job.keyfiles);
+  _checkKeyfiles(job.hiddenKeyfiles);
   final rc = ve.unlock(
     containerPath: job.path,
     password: job.password,
     pim: job.pim,
     volId: job.volume,
+    cipherId: job.cipherId,
+    hashId: job.hashId,
     keyfilePaths: job.keyfiles,
     readOnly: job.readOnly,
+    hiddenPassword: job.hiddenPassword,
+    hiddenPim: job.hiddenPim,
+    hiddenCipherId: job.hiddenCipherId,
+    hiddenHashId: job.hiddenHashId,
+    hiddenKeyfilePaths: job.hiddenKeyfiles,
   );
+  _throwForUnlockRc(rc, readOnly: job.readOnly);
+}
+
+void _unlockDevice(VeNative ve, UnlockJob job) {
+  _checkKeyfiles(job.keyfiles);
+  _checkKeyfiles(job.hiddenKeyfiles);
+  final (rc, osError) = ve.unlockDevice(
+    devicePath: job.path,
+    password: job.password,
+    pim: job.pim,
+    volId: job.volume,
+    cipherId: job.cipherId,
+    hashId: job.hashId,
+    keyfilePaths: job.keyfiles,
+    readOnly: job.readOnly,
+    partitionOffsetHint: job.partitionOffsetHint,
+    hiddenPassword: job.hiddenPassword,
+    hiddenPim: job.hiddenPim,
+    hiddenCipherId: job.hiddenCipherId,
+    hiddenHashId: job.hiddenHashId,
+    hiddenKeyfilePaths: job.hiddenKeyfiles,
+  );
+  switch (rc) {
+    case veOk:
+      return;
+    case veErrDeviceNotFound:
+      throw ApiError(ResultCode.invalidArgs, 'Device not found: ${job.path}');
+    case veErrDevicePermission:
+      throw ApiError(ResultCode.forbidden,
+          'Permission denied opening ${job.path} (run elevated / as administrator, or check disk group)');
+    case veErrDeviceBusy:
+      throw ApiError(ResultCode.busy, 'Device is busy or in use: ${job.path}');
+    case veErrDeviceOpen:
+      throw ApiError(ResultCode.error, 'Cannot open device ${job.path} (OS error $osError)');
+    default:
+      _throwForUnlockRc(rc, readOnly: job.readOnly);
+  }
+}
+
+void _unlockComposite(VeNative ve, UnlockJob job) {
+  _checkKeyfiles(job.keyfiles);
+  final kfFds = <int>[];
+  for (final path in job.keyfiles) {
+    final fd = ve.openFile(path);
+    if (fd < 0) {
+      for (final opened in kfFds) {
+        ve.closeFd(opened);
+      }
+      throw ApiError(ResultCode.error, 'Cannot open keyfile: $path');
+    }
+    kfFds.add(fd);
+  }
+  final (rc, err) = ve.compositeUnlock(
+    carrierPaths: job.compositeCarriers,
+    volId: job.volume,
+    password: job.password,
+    pim: job.pim,
+    cipherId: job.cipherId,
+    hashId: job.hashId,
+    keyfileFds: kfFds,
+    readOnly: job.readOnly,
+  );
+  if (rc == veOk) return;
+  if (rc == veErrCancelled) throw ApiError(ResultCode.error, 'Unlock cancelled');
+  if (err == 'INCORRECT_PASSWORD_OR_INVALID_CONTAINER') {
+    throw ApiError(ResultCode.authFail, 'Wrong password, PIM or keyfiles, or not a composite container');
+  }
+  throw ApiError(ResultCode.error, err ?? 'Composite unlock failed (engine code $rc)');
+}
+
+void _throwForUnlockRc(int rc, {required bool readOnly}) {
   switch (rc) {
     case veOk:
       return;
@@ -91,7 +206,7 @@ void _unlockContainer(VeNative ve, UnlockJob job) {
       throw ApiError(ResultCode.error, 'The container was decrypted but its filesystem could not be mounted');
     case -1:
       throw ApiError(ResultCode.error,
-          'Cannot open the container or a keyfile (permissions?${job.readOnly ? '' : ' Try --read-only.'})');
+          'Cannot open the container or a keyfile (permissions?${readOnly ? '' : ' Try --read-only.'})');
     default:
       throw ApiError(ResultCode.error, 'Unlock failed (engine code $rc)');
   }
@@ -254,12 +369,22 @@ class _Run {
 
   Future<Map<String, Object?>> dispatch() async => switch (job.command) {
         Commands.listDir => _listDir(),
+        Commands.stat => _stat(),
+        Commands.vaultInfo => _vaultInfo(),
         Commands.readFile => args['raw'] == true ? await _readFileRaw() : _readFile(),
         Commands.makeDir => _makeDir(),
         Commands.delete => _delete(),
         Commands.rename => _rename(),
+        Commands.copy => _copy(),
+        Commands.createSymlink => _createSymlink(),
+        Commands.readSymlink => _readSymlink(),
+        Commands.setMtime => _setMtime(),
         Commands.importFile => await _import(),
         Commands.exportFile => await _export(),
+        Commands.checkMounted => _checkMounted(),
+        Commands.archiveScan => _archiveScan(),
+        Commands.archiveExtract => _archiveExtract(),
+        Commands.archiveCreate => _archiveCreate(),
         _ => throw ApiError(ResultCode.invalidArgs, 'Unknown command: ${job.command}'),
       };
 
@@ -279,32 +404,65 @@ class _Run {
 
   // ── browsing ──
 
+  Map<String, Object?> _describeEntry(VaultEntry e, String shown) => {
+        'name': shown,
+        'type': e.isSymlink ? 'symlink' : (e.isDir ? 'dir' : 'file'),
+        'size': e.isDir ? 0 : e.size,
+        'modified': e.modified,
+        if (e.target != null) 'target': e.target,
+      };
+
   Map<String, Object?> _listDir() {
     final path = vaultPath(args['path']);
-    final entry = _existing(path);
+    final entry = fs.statIncludingLinks(path) ??
+        (throw ApiError(ResultCode.error, 'No such file or folder in the vault: "/$path"'));
     final deep = args['recursive'] == true;
     final entries = <Map<String, Object?>>[];
     var truncated = false;
 
-    Map<String, Object?> describe(VaultEntry e, String shown) => {
-          'name': shown,
-          'type': e.isDir ? 'dir' : 'file',
-          'size': e.isDir ? 0 : e.size,
-          'modified': e.modified,
-        };
-
     void walk(String dir, String prefix, int depth) {
-      final listing = fs.list(dir);
+      final listing = fs.listWithLinks(dir);
       truncated |= listing.truncated;
       for (final child in listing.entries) {
         final shown = joinVault(prefix, child.name);
-        entries.add(describe(child, shown));
+        entries.add(_describeEntry(child, shown));
         if (deep && child.isDir && depth < _maxDepth) walk(joinVault(dir, child.name), shown, depth + 1);
       }
     }
 
-    entry.isDir ? walk(path, '', 0) : entries.add(describe(entry, entry.name));
+    entry.isDir ? walk(path, '', 0) : entries.add(_describeEntry(entry, entry.name));
     return {..._done('${entries.length} entries'), 'entries': entries, 'truncated': truncated};
+  }
+
+  Map<String, Object?> _stat() {
+    final path = vaultPath(args['path']);
+    final entry = fs.statIncludingLinks(path) ??
+        (throw ApiError(ResultCode.error, 'No such file or folder in the vault: "/$path"'));
+    final hidden = entry.isDir && ve.containerFormat(job.volume) >= 10 ? ve.fvHiddenEntryCount(job.volume, path) : -1;
+    return {
+      ..._done(entry.name.isEmpty ? '/' : entry.name),
+      ..._describeEntry(entry, path.isEmpty ? '/' : path),
+      if (hidden >= 0) 'hidden_entries': hidden,
+    };
+  }
+
+  Map<String, Object?> _vaultInfo() {
+    final format = veFormatWireName(ve.containerFormat(job.volume));
+    final (infoRc, rawInfo) = ve.vaultInfo(job.volume);
+    final info = <String, Object?>{...?rawInfo};
+    if (info['cipherId'] case final int cid) info['cipher'] = cipherName(cid);
+    if (info['hashId'] case final int hid) info['hash'] = hashName(hid);
+    final (spaceRc, space) = ve.spaceInfo(job.volume);
+    final total = spaceRc == veOk && space.length >= 2 ? space[0] : null;
+    final free = spaceRc == veOk && space.length >= 2 ? space[1] : null;
+    return {
+      ..._done('$format${info['fileSystem'] != null ? ' (${info['fileSystem']})' : ''}'),
+      'format': format,
+      'info': infoRc == veOk ? info : const <String, Object?>{},
+      if (total != null) 'total_bytes': total,
+      if (free != null) 'free_bytes': free,
+      if (total != null && free != null) 'used_bytes': total - free,
+    };
   }
 
   Map<String, Object?> _readFile() {
@@ -377,7 +535,8 @@ class _Run {
   Map<String, Object?> _delete() {
     final path = vaultPath(args['path']);
     if (path.isEmpty) throw ApiError(ResultCode.invalidArgs, 'Refusing to delete the whole vault');
-    final entry = _existing(path);
+    final entry = fs.statIncludingLinks(path) ??
+        (throw ApiError(ResultCode.error, 'No such file or folder in the vault: "/$path"'));
     final recurse = args['recursive'] == true;
 
     void remove(String target, bool isDir, int depth) {
@@ -433,6 +592,258 @@ class _Run {
     return _done('Moved "/$from" to "/$to"');
   }
 
+  Map<String, Object?> _copy() {
+    final from = vaultPath(args['from']);
+    var to = vaultPath(args['to']);
+    if (from.isEmpty) throw ApiError(ResultCode.invalidArgs, 'Cannot copy the vault root');
+    final source = _existing(from);
+    if (source.isDir) throw ApiError(ResultCode.invalidArgs, '"/$from" is a folder (copy works on files)');
+    final asFolder = (args['to'] as String).endsWith('/');
+    var target = fs.stat(to);
+    if (target != null && target.isDir) {
+      to = joinVault(to, source.name);
+      target = fs.stat(to);
+    } else if (asFolder) {
+      throw ApiError(ResultCode.error, 'No such folder: "/$to"');
+    }
+    if (fs.key(to) == fs.key(from)) return _done('Nothing to do');
+    if (target != null) {
+      if (args['skip_existing'] == true) return _done('Skipped "/$to" (already exists)');
+      if (args['overwrite'] != true) throw ApiError(ResultCode.error, '"/$to" already exists (use --force to replace)');
+      if (target.isDir) throw ApiError(ResultCode.error, '"/$to" is a folder');
+    }
+    if (fs.stat(parentOfVault(to))?.isDir != true) {
+      throw ApiError(ResultCode.error, 'No such folder: "/${parentOfVault(to)}"');
+    }
+    final writeTo = target == null ? to : joinVault(parentOfVault(to), _tempName());
+    ve.opRegister(job.opId, veOpCopy);
+    try {
+      if (ve.copyFile(job.volume, from, job.volume, writeTo, job.opId) != veOk) {
+        if (writeTo != to && fs.stat(writeTo)?.isDir == false) ve.deleteFile(job.volume, writeTo);
+        throw ApiError(ResultCode.error, 'Cannot copy "/$from" to "/$to"');
+      }
+      if (writeTo != to) {
+        final old = joinVault(parentOfVault(to), target!.name);
+        if (ve.deleteFile(job.volume, old) != veOk || ve.renameFile(job.volume, writeTo, to) != veOk) {
+          throw ApiError(ResultCode.error, 'Copied as "${nameOfVault(writeTo)}" but could not replace "/$to"');
+        }
+      }
+    } finally {
+      ve.opUnregister(job.opId);
+    }
+    return _done('Copied "/$from" to "/$to"');
+  }
+
+  Map<String, Object?> _createSymlink() {
+    final target = args['target'];
+    if (target is! String || target.isEmpty || target.contains('\x00')) {
+      throw ApiError(ResultCode.invalidArgs, 'Invalid symlink target');
+    }
+    final path = vaultPath(args['path']);
+    if (path.isEmpty) throw ApiError(ResultCode.invalidArgs, 'Cannot replace the vault root with a symlink');
+    if (fs.statIncludingLinks(path) != null) throw ApiError(ResultCode.error, '"/$path" already exists');
+    if (fs.stat(parentOfVault(path))?.isDir != true) {
+      throw ApiError(ResultCode.error, 'No such folder: "/${parentOfVault(path)}"');
+    }
+    final rc = ve.createSymlink(job.volume, path, target);
+    if (rc == veErrUnsupported) {
+      throw ApiError(ResultCode.forbidden, 'This vault format does not support symbolic links');
+    }
+    if (rc != veOk) throw ApiError(ResultCode.error, 'Cannot create symlink "/$path" (code $rc)');
+    return _done('Linked "/$path" -> "$target"');
+  }
+
+  Map<String, Object?> _readSymlink() {
+    final path = vaultPath(args['path']);
+    final (rc, target) = ve.readSymlink(job.volume, path);
+    if (rc != veOk || target == null) {
+      throw ApiError(ResultCode.error, 'Not a readable symlink: "/$path"');
+    }
+    return {..._done(target), 'target': target};
+  }
+
+  Map<String, Object?> _setMtime() {
+    final path = vaultPath(args['path']);
+    final seconds = args['time'] as int? ?? (DateTime.now().millisecondsSinceEpoch ~/ 1000);
+    if (seconds < 0) throw ApiError(ResultCode.invalidArgs, 'Timestamp must be >= 0');
+    _existing(path);
+    final rc = ve.setLastModified(job.volume, path, seconds);
+    if (rc == veErrUnsupported) {
+      throw ApiError(ResultCode.forbidden, 'This vault format does not support setting modification times');
+    }
+    if (rc != veOk) throw ApiError(ResultCode.error, 'Cannot set modification time on "/$path" (code $rc)');
+    return {..._done('Updated modification time of "/$path"'), 'modified': seconds};
+  }
+
+  Map<String, Object?> _checkMounted() {
+    final format = ve.containerFormat(job.volume);
+    if (format >= 10) {
+      final fvFormat = format == 10 ? veFvGocryptfs : (format == 11 ? veFvCryptomator : veFvCryfs);
+      final repair = args['repair'] == true;
+      final (rc, raw) = ve.fvCheckOrRepair(
+        repair: repair,
+        format: fvFormat,
+        root: args['container_path'] as String? ?? '',
+        sessionVol: job.volume,
+        localStateDir: folderVaultStateDir(),
+        tempDir: Directory.systemTemp.path,
+        opId: job.opId,
+      );
+      if (rc != veOk || raw == null) {
+        throw ApiError(ResultCode.error, 'Folder vault check failed (code $rc)');
+      }
+      final report = parseFolderVaultReport(raw, repair: repair) ??
+          (throw ApiError(ResultCode.error, 'Malformed folder vault check report'));
+      return {
+        ..._done(report['message'] as String? ?? 'Done'),
+        'report': report,
+      };
+    }
+    final repair = args['repair'] == true;
+    if (repair) {
+      final (rc, ok) = ve.repairCheckMounted(job.volume, job.opId);
+      if (rc != veOk) throw ApiError(ResultCode.error, 'Filesystem check/repair failed (code $rc)');
+      return {
+        'result_code': (ok ? ResultCode.ok : ResultCode.error).wire,
+        'result_message': ok ? 'Filesystem is clean or repaired' : 'Filesystem has unfixed errors',
+        'healthy': ok,
+      };
+    }
+    final (rc, code) = ve.repairDiagnoseMounted(job.volume, job.opId);
+    if (rc != veOk) throw ApiError(ResultCode.error, 'Filesystem diagnosis failed (code $rc)');
+    final healthy = code == 0;
+    return {
+      'result_code': (healthy ? ResultCode.ok : ResultCode.error).wire,
+      'result_message': switch (code) {
+        0 => 'Filesystem is healthy',
+        2 => 'Filesystem is dirty (run check --repair)',
+        _ => 'Diagnosis code $code',
+      },
+      'diagnosis_code': code,
+      'healthy': healthy,
+    };
+  }
+
+  Map<String, Object?> _archiveScan() {
+    final path = vaultPath(args['path']);
+    _existing(path);
+    final passphrase = args['passphrase'] as String?;
+    final (rc, raw) = ve.archiveScan(job.volume, path, passphrase);
+    if (rc != veOk || raw == null) throw ApiError(ResultCode.error, 'Archive scan failed (code $rc)');
+    final record = parseArchiveRecord(raw, withEntries: true) ??
+        (throw ApiError(ResultCode.error, 'Malformed archive record'));
+    if (record['status'] != 0) {
+      throw ApiError(
+        record['status'] == 2 || record['status'] == 3 ? ResultCode.authFail : ResultCode.error,
+        (record['message'] as String).isNotEmpty ? record['message'] as String : 'Archive error (status ${record['status']})',
+      );
+    }
+    return {..._done('${record['count']} entries'), ...record};
+  }
+
+  Map<String, Object?> _archiveExtract() {
+    final path = vaultPath(args['path']);
+    _existing(path);
+    final dest = args['dest'] as String? ?? '';
+    final toHost = args['dest_is_host'] == true;
+    final subPath = args['sub_path'] as String?;
+    final passphrase = args['passphrase'] as String?;
+    final destVol = toHost ? -1 : job.volume;
+    final destPath = toHost ? dest : vaultPath(dest);
+    if (toHost && !p.isAbsolute(destPath)) {
+      throw ApiError(ResultCode.invalidArgs, 'Host destination must be absolute');
+    }
+    ve.opRegister(job.opId, veOpExport);
+    try {
+      final (rc, raw) = ve.archiveExtractAll(
+        srcVol: job.volume,
+        srcPath: path,
+        passphrase: passphrase,
+        subPath: subPath,
+        destVol: destVol,
+        destDir: destPath,
+        opId: job.opId,
+      );
+      if (rc != veOk || raw == null) throw ApiError(ResultCode.error, 'Archive extract failed (code $rc)');
+      final record = parseArchiveRecord(raw) ??
+          (throw ApiError(ResultCode.error, 'Malformed archive record'));
+      if (record['status'] != 0) {
+        throw ApiError(
+          record['status'] == 2 || record['status'] == 3 ? ResultCode.authFail : ResultCode.error,
+          (record['message'] as String).isNotEmpty ? record['message'] as String : 'Extract error (status ${record['status']})',
+        );
+      }
+      return {..._done('Extracted ${record['count']} files'), ...record};
+    } finally {
+      ve.opUnregister(job.opId);
+    }
+  }
+
+  Map<String, Object?> _archiveCreate() {
+    final rawSources = (args['sources'] as List<Object?>? ?? const []).cast<String>();
+    if (rawSources.isEmpty) throw ApiError(ResultCode.invalidArgs, 'Give at least one vault source');
+    final dest = args['dest'] as String? ?? '';
+    final toHost = args['dest_is_host'] == true;
+    final format = args['format'] as int? ?? inferArchiveFormatFromPath(dest) ?? 0;
+    final passphrase = args['passphrase'] as String?;
+    final encryptNames = args['encrypt_filenames'] == true;
+    final level = args['compression_level'] as int? ?? -1;
+    final splitSize = args['split_size'] as int? ?? 0;
+
+    final srcPaths = <String>[];
+    final entryNames = <String>[];
+    final mtimes = <int>[];
+    void addVaultEntry(String vpath, String relName, int depth) {
+      final e = _existing(vpath);
+      if (e.isDir) {
+        if (depth > _maxDepth) return;
+        for (final child in fs.list(vpath).entries) {
+          addVaultEntry(joinVault(vpath, child.name), joinVault(relName, child.name), depth + 1);
+        }
+      } else {
+        srcPaths.add(vpath);
+        entryNames.add(relName);
+        mtimes.add(e.modified);
+      }
+    }
+
+    for (final s in rawSources) {
+      final vp = vaultPath(s);
+      addVaultEntry(vp, nameOfVault(vp), 0);
+    }
+    if (srcPaths.isEmpty) throw ApiError(ResultCode.invalidArgs, 'No files matched in the given vault paths');
+    ve.opRegister(job.opId, veOpImport);
+    try {
+      final (rc, raw) = ve.archiveCreate(
+        srcVol: job.volume,
+        srcPaths: srcPaths,
+        entryNames: entryNames,
+        modifiedSecs: mtimes,
+        destVol: toHost ? -1 : job.volume,
+        destPath: toHost ? dest : vaultPath(dest),
+        format: format,
+        passphrase: passphrase,
+        encryptFilenames: encryptNames,
+        compressionLevel: level,
+        splitSize: splitSize,
+        tempDir: Directory.systemTemp.path,
+        opId: job.opId,
+      );
+      if (rc != veOk || raw == null) throw ApiError(ResultCode.error, 'Archive create failed (code $rc)');
+      final record = parseArchiveRecord(raw) ??
+          (throw ApiError(ResultCode.error, 'Malformed archive record'));
+      if (record['status'] != 0) {
+        throw ApiError(
+          ResultCode.error,
+          (record['message'] as String).isNotEmpty ? record['message'] as String : 'Create error (status ${record['status']})',
+        );
+      }
+      return {..._done('Created archive (${record['count']} file(s))'), ...record};
+    } finally {
+      ve.opUnregister(job.opId);
+    }
+  }
+
   // ── import ──
 
   Future<Map<String, Object?>> _import() async {
@@ -443,6 +854,8 @@ class _Run {
     final asFolder = dest.isEmpty || (rawDest as String).endsWith('/');
     final deleteSource = args['delete_source'] == true;
     final skipExisting = args['skip_existing'] == true;
+    final dryRun = args['dry_run'] == true;
+    final verify = args['verify'] == true;
     final single = sources.length == 1;
     final tally = _Tally();
     final files = <_Transfer>[];
@@ -512,6 +925,7 @@ class _Run {
     // Two host names can be one name on FAT.
     final claimed = <String>{};
     final wiped = <String>[];
+    final planned = <Map<String, String>>[];
     ve.opRegister(job.opId, veOpImport);
     try {
       var done = 0;
@@ -525,9 +939,35 @@ class _Run {
           tally.notes.add('${file.relative} was renamed to ${nameOfVault(target)} (same name but for letter case)');
         }
         claimed.add(fs.key(target));
+        if (dryRun) {
+          final existing = fs.lookup(target);
+          if (existing != null && existing.isDir) {
+            tally.fail(file.relative, 'A folder is in the way');
+          } else if (existing != null && skipExisting) {
+            tally.skipped++;
+            planned.add({'action': 'skip', 'source': file.relative, 'dest': '/$target'});
+          } else {
+            tally.succeeded++;
+            planned.add({
+              'action': existing == null ? 'import' : 'replace',
+              'source': file.relative,
+              'dest': '/$target',
+              if (deleteSource) 'delete_source': 'true',
+            });
+          }
+          continue;
+        }
         _progress(done++, files.length, file.relative);
         try {
-          _importOne(file, target, deleteSource: deleteSource, skipExisting: skipExisting, tally: tally, wiped: wiped);
+          _importOne(
+            file,
+            target,
+            deleteSource: deleteSource,
+            skipExisting: skipExisting,
+            verify: verify,
+            tally: tally,
+            wiped: wiped,
+          );
         } on ApiError catch (error) {
           if (error.code == ResultCode.notMounted) rethrow;
           tally.fail(file.relative, error.message);
@@ -535,17 +975,23 @@ class _Run {
           tally.fail(file.relative, error.osError?.message ?? error.message);
         }
       }
-      for (final dir in emptyDirs) {
-        try {
-          fs.makeDirs(dir);
-        } on ApiError catch (error) {
-          tally.fail(dir, error.message);
+      if (!dryRun) {
+        for (final dir in emptyDirs) {
+          try {
+            fs.makeDirs(dir);
+          } on ApiError catch (error) {
+            tally.fail(dir, error.message);
+          }
         }
       }
     } finally {
       ve.opUnregister(job.opId);
     }
-    return tally.reply('imported');
+    return {
+      ...tally.reply(dryRun ? 'would be imported' : 'imported'),
+      if (dryRun) 'dry_run': true,
+      if (dryRun) 'plan': planned,
+    };
   }
 
   void _importOne(
@@ -553,6 +999,7 @@ class _Run {
     String target, {
     required bool deleteSource,
     required bool skipExisting,
+    required bool verify,
     required _Tally tally,
     required List<String> wiped,
   }) {
@@ -566,7 +1013,7 @@ class _Run {
     fs.makeDirs(parentOfVault(target));
 
     final before = FileStat.statSync(file.host);
-    final expected = deleteSource ? _digestHost(file.host) : null;
+    final expected = (deleteSource || verify) ? _digestHost(file.host) : null;
 
     // Over an existing file, write next to it first: a failed import must not destroy the old version.
     final writeTo = existing == null ? target : joinVault(parentOfVault(target), _tempName());
@@ -583,13 +1030,18 @@ class _Run {
       }
     }
     fs.remember(target, VaultEntry(nameOfVault(target), isDir: false, size: before.size));
+    final matches = (deleteSource || verify) ? _sameBytes(expected, _digestVault(target)) : true;
+    if (verify && !matches) {
+      tally.fail(file.relative, 'Verification failed: the copy in the vault does not match the source');
+      return;
+    }
     tally.succeeded++;
 
     if (!deleteSource) return;
     final reason = _whyKeep(file.host);
     if (reason != null) {
       tally.notes.add('${file.relative} was not deleted: $reason');
-    } else if (!_sameBytes(expected, _digestVault(target))) {
+    } else if (!matches) {
       tally.notes.add('${file.relative} was not deleted: the copy in the vault does not match it');
     } else {
       final after = FileStat.statSync(file.host);
@@ -707,6 +1159,8 @@ class _Run {
     if (!p.isAbsolute(dest)) throw ApiError(ResultCode.invalidArgs, 'The destination must be an absolute path');
     final asFolder = args['dest_is_dir'] == true;
     final skipExisting = args['skip_existing'] == true;
+    final dryRun = args['dry_run'] == true;
+    final verify = args['verify'] == true;
     final entry = _existing(source);
     final tally = _Tally();
     final files = <({String host, String vault, String relative, int modified})>[];
@@ -769,11 +1223,30 @@ class _Run {
 
     tally.matched = files.length;
     if (truncated) tally.notes.add('A folder holds more entries than the engine lists; some were not exported');
+    final planned = <Map<String, String>>[];
     ve.opRegister(job.opId, veOpExport);
     try {
       var done = 0;
       for (final file in files) {
         await _checkpoint();
+        if (dryRun) {
+          if (_openVaultHolding(file.host) != null) {
+            tally.fail(file.relative, 'Refusing to write into an open vault');
+          } else if (FileSystemEntity.typeSync(file.host) == FileSystemEntityType.directory) {
+            tally.fail(file.relative, 'A folder is in the way');
+          } else if (skipExisting && FileSystemEntity.typeSync(file.host) != FileSystemEntityType.notFound) {
+            tally.skipped++;
+            planned.add({'action': 'skip', 'source': '/${file.vault}', 'dest': file.host});
+          } else {
+            tally.succeeded++;
+            planned.add({
+              'action': FileSystemEntity.typeSync(file.host) == FileSystemEntityType.notFound ? 'export' : 'replace',
+              'source': '/${file.vault}',
+              'dest': file.host,
+            });
+          }
+          continue;
+        }
         _progress(done++, files.length, file.relative);
         try {
           if (_openVaultHolding(file.host) != null) {
@@ -783,8 +1256,13 @@ class _Run {
           } else if (skipExisting && FileSystemEntity.typeSync(file.host) != FileSystemEntityType.notFound) {
             tally.skipped++;
           } else {
+            final expected = verify ? _digestVault(file.vault) : null;
             _exportOne(file.vault, file.host, file.modified);
-            tally.succeeded++;
+            if (verify && !_sameBytes(expected, _digestHost(file.host))) {
+              tally.fail(file.relative, 'Verification failed: exported file does not match the vault copy');
+            } else {
+              tally.succeeded++;
+            }
           }
         } on ApiError catch (error) {
           tally.fail(file.relative, error.message);
@@ -792,16 +1270,22 @@ class _Run {
           tally.fail(file.relative, error.osError?.message ?? error.message);
         }
       }
-      for (final dir in emptyDirs) {
-        if (_openVaultHolding(dir) == null) Directory(dir).createSync(recursive: true);
-      }
-      if (entry.isDir && files.isEmpty && pattern == null && _openVaultHolding(dest) == null) {
-        Directory(dest).createSync(recursive: true);
+      if (!dryRun) {
+        for (final dir in emptyDirs) {
+          if (_openVaultHolding(dir) == null) Directory(dir).createSync(recursive: true);
+        }
+        if (entry.isDir && files.isEmpty && pattern == null && _openVaultHolding(dest) == null) {
+          Directory(dest).createSync(recursive: true);
+        }
       }
     } finally {
       ve.opUnregister(job.opId);
     }
-    return tally.reply('exported');
+    return {
+      ...tally.reply(dryRun ? 'would be exported' : 'exported'),
+      if (dryRun) 'dry_run': true,
+      if (dryRun) 'plan': planned,
+    };
   }
 
   void _exportOne(String vaultFile, String host, int modified) {

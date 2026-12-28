@@ -61,6 +61,7 @@ class CliTest(unittest.TestCase):
             USERPROFILE=str(self.root / "home"),
             APPDATA=str(self.root / "home" / "appdata"),
             XDG_DATA_HOME=str(self.root / "home" / "data"),
+            VE_CLI_CONFIG_DIR=str(self.root / "home" / "config"),
         )
         env.update(extra)
         return env
@@ -545,6 +546,207 @@ class CliTest(unittest.TestCase):
         self.cli("unlock", vault, "--pim", "1", "--password-file", self.root / "pw")
         self.cli("lock", "v")
         self.cli("unlock", vault, "--pim", "1", expect=INVALID)  # no terminal to prompt on
+
+    # -- new features -------------------------------------------------------
+
+    def test_put_stat_info_cp_touch_verify_dry_run(self):
+        vault = self.vault("ext4")
+        self.unlock(vault, "--cipher", "aes", "--hash", "sha512")
+
+        # info
+        info = self.reply("info", "v")
+        self.assertEqual(info["format"], "veracrypt")
+        self.assertIn("total_bytes", info)
+        self.assertGreater(info["free_bytes"], 0)
+
+        # put (multi-MiB + empty + skip-existing + overwrite)
+        payload = os.urandom((2 << 20) + 777)
+        self.cli("put", "v", "stream/data.bin", stdin=payload)
+        self.assertEqual(self.cli("cat", "v", "stream/data.bin").stdout, payload)
+        self.cli("put", "v", "stream/empty.bin", stdin=b"")
+        self.assertEqual(self.cli("cat", "v", "stream/empty.bin").stdout, b"")
+        skipped = self.reply("put", "v", "stream/data.bin", "--skip-existing", stdin=b"ignored")
+        self.assertTrue(skipped.get("skipped"))
+        self.assertEqual(self.cli("cat", "v", "stream/data.bin").stdout, payload)
+        self.cli("put", "v", "stream/data.bin", stdin=b"replaced")
+        self.assertEqual(self.cli("cat", "v", "stream/data.bin").stdout, b"replaced")
+
+        # stat, cp, touch
+        st = self.reply("stat", "v", "stream/data.bin")
+        self.assertEqual((st["type"], st["size"]), ("file", 8))
+        self.cli("cp", "v", "stream/data.bin", "stream/copy.bin")
+        self.cli("cp", "v", "stream/data.bin", "stream/copy.bin", expect=ERROR)
+        self.cli("cp", "v", "stream/data.bin", "stream/copy.bin", "--skip-existing")
+        self.cli("cp", "v", "stream/data.bin", "stream/copy.bin", "--force")
+        self.assertEqual(self.cli("cat", "v", "stream/copy.bin").stdout, b"replaced")
+        self.cli("touch", "v", "stream/copy.bin", "--time", "2025-01-02T03:04:05Z")
+        self.assertEqual(self.reply("stat", "v", "stream/copy.bin")["modified"], 1735787045)
+
+        # import/export --dry-run and --verify
+        src = self.root / "local.txt"
+        src.write_bytes(b"verify-me")
+        plan = self.reply("import", "v", src, "verified.txt", "--dry-run")
+        self.assertTrue(plan["dry_run"])
+        self.cli("stat", "v", "verified.txt", expect=ERROR)
+        done = self.reply("import", "v", src, "verified.txt", "--verify")
+        self.assertEqual(done["succeeded_count"], 1)
+        out = self.root / "exported.txt"
+        plan_exp = self.reply("export", "v", "verified.txt", out, "--dry-run")
+        self.assertTrue(plan_exp["dry_run"])
+        self.assertFalse(out.exists())
+        self.reply("export", "v", "verified.txt", out, "--verify")
+        self.assertEqual(out.read_bytes(), b"verify-me")
+
+    def test_symlinks_in_ext4(self):
+        vault = self.vault("ext4")
+        self.unlock(vault)
+        self.cli("put", "v", "target.txt", stdin=b"linked-content")
+        self.cli("ln", "v", "target.txt", "link.txt")
+        self.assertEqual(self.cli("readlink", "v", "link.txt").stdout.strip(), b"target.txt")
+        listing = self.reply("ls", "v")
+        links = [e for e in listing["entries"] if e["name"] == "link.txt"]
+        self.assertEqual(len(links), 1)
+        self.assertEqual((links[0]["type"], links[0]["target"]), ("symlink", "target.txt"))
+        self.assertEqual(self.reply("stat", "v", "link.txt")["target"], "target.txt")
+        self.cli("rm", "v", "link.txt")
+        self.cli("readlink", "v", "link.txt", expect=ERROR)
+
+    def test_put_on_folder_vault(self):
+        vault = self.vault("gocryptfs")
+        self.unlock(vault)
+        payload = os.urandom(300_000)
+        self.cli("put", "v", "dir/blob.bin", stdin=payload)
+        self.assertEqual(self.cli("cat", "v", "dir/blob.bin").stdout, payload)
+        self.cli("put", "v", "dir/zero.bin", stdin=b"")
+        self.assertEqual(self.cli("cat", "v", "dir/zero.bin").stdout, b"")
+        # Mounted folder-vault check uses session.path even when addressed by short name.
+        self.assertIn("report", self.reply("check", "v", "--mounted"))
+        self.cli("lock", "v")
+
+        cm = self.vault("cryptomator", "cm")
+        self.unlock(cm)
+        self.cli("put", "cm", "dir/a.txt", stdin=b"hi")
+        self.assertEqual(self.reply("ls", "cm", "dir")["entries"][0]["name"], "a.txt")
+        self.assertIn("hidden_entries", self.reply("stat", "cm", "dir"))
+
+    def test_aliases_completions_and_devices(self):
+        vault = self.vault("fat")
+        self.cli("alias", "work", vault)
+        aliases = self.reply("alias")["aliases"]
+        self.assertIn("work", aliases)
+        self.unlock("work")
+        self.assertEqual(self.reply("status")["vaults"][0]["path"].lower(), str(vault.resolve()).lower())
+        self.cli("lock", "work")
+        self.cli("alias", "--remove", "work")
+        self.assertEqual(self.reply("alias")["aliases"], {})
+        for shell in ("bash", "zsh", "fish", "powershell"):
+            self.assertGreater(len(self.cli("completions", shell).stdout), 50)
+        self.assertIn("devices", self.reply("devices"))
+
+    def test_create_passwd_check_header_and_hidden(self):
+        vc = self.root / "created.hc"
+        self.cli("create", vc, "--format", "veracrypt", "--size", "24M", "--fs", "fat",
+                 "--pim", "1", "--quick", "--password-env", "VE_PW")
+        self.assertEqual(self.reply("check", vc)["healthy"], True)
+
+        # header backup
+        bak = self.root / "hdr.bak"
+        res = self.reply("header", "backup", vc, bak)
+        self.assertGreater(res["bytes"], 0)
+        self.assertTrue(bak.exists())
+
+        # hidden analyze
+        ha = self.reply("hidden", "analyze", vc, "--pim", "1", "--password-env", "VE_PW")
+        self.assertGreaterEqual(ha["max_hidden_bytes"], 0)
+
+        # passwd on gocryptfs (fast)
+        fv = self.root / "fv_pw"
+        self.cli("create", fv, "--format", "gocryptfs", "--password-env", "VE_PW")
+        env2 = self.environment("run", VE_PW2="new secret 42!")
+        self.cli("passwd", fv, "--old-password-env", "VE_PW", "--new-password-env", "VE_PW2", env=env2)
+        self.cli("unlock", fv, "--password-env", "VE_PW", env=env2, expect=AUTH)
+        self.cli("unlock", fv, "--password-env", "VE_PW2", env=env2)
+        self.cli("lock", "--all")
+
+        # mounted check
+        self.unlock(vc)
+        self.assertEqual(self.reply("check", "created", "--mounted")["healthy"], True)
+
+    def test_crypt_archive_split_join_and_wipe(self):
+        plain = self.root / "secret.txt"
+        plain.write_bytes(b"top secret payload " * 200)
+        enc = self.root / "secret.txt.vxenc"
+        dec = self.root / "secret.dec"
+        self.cli("crypt", "encrypt", plain, enc, "--cipher", "xchacha20-poly1305", "--password-env", "VE_PW")
+        wrong = self.environment("run", VE_PW="wrong")
+        self.cli("crypt", "decrypt", enc, dec, "--password-env", "VE_PW", env=wrong, expect=AUTH)
+        self.cli("crypt", "decrypt", enc, dec, "--password-env", "VE_PW")
+        self.assertEqual(dec.read_bytes(), plain.read_bytes())
+
+        # split & join
+        parts = self.root / "parts"
+        self.cli("split", plain, parts, "--chunk-size", "1K")
+        joined = self.root / "joined.txt"
+        self.cli("join", parts / "secret.txt.001", joined)
+        self.assertEqual(joined.read_bytes(), plain.read_bytes())
+
+        # host archive create / list / extract
+        zip_path = self.root / "bundle.zip"
+        self.cli("archive", "create", zip_path, plain, "--format", "zip")
+        entries = self.reply("archive", "list", zip_path)["entries"]
+        self.assertEqual([e["path"] for e in entries], ["secret.txt"])
+        extracted = self.root / "extracted"
+        self.cli("archive", "extract", zip_path, extracted)
+        self.assertEqual((extracted / "secret.txt").read_bytes(), plain.read_bytes())
+
+        # in-vault archive create / list / extract
+        vault = self.vault("ext4")
+        self.unlock(vault)
+        self.cli("put", "v", "docs/note.txt", stdin=b"in-vault-note")
+        self.cli("archive", "create", "docs.zip", "docs/note.txt", "--vault", "v", "--to-vault")
+        v_entries = self.reply("archive", "list", "docs.zip", "--vault", "v")["entries"]
+        self.assertEqual(len(v_entries), 1)
+        self.cli("archive", "extract", "docs.zip", "out", "--vault", "v", "--to-vault")
+        self.assertEqual(self.cli("cat", "v", "out/note.txt").stdout, b"in-vault-note")
+
+        # wipe
+        self.cli("wipe", plain)
+        self.assertFalse(plain.exists())
+
+    def test_composite_profile(self):
+        c1 = self.root / "c1.bin"
+        c2 = self.root / "c2.bin"
+        c1.write_bytes(os.urandom(2 << 20))
+        c2.write_bytes(os.urandom(2 << 20))
+        prof = self.reply("composite", "profile", c1, c2)
+        self.assertGreater(prof["total_allocatable_bytes"], 0)
+        self.assertEqual(len(prof["carriers"]), 2)
+
+    def test_os_mount_round_trip(self):
+        vault = self.vault("ext4")
+        self.unlock(vault, "--auto-lock", "2s")
+        self.cli("put", "v", "hello.txt", stdin=b"mounted-hello")
+        if WINDOWS:
+            done = self.cli("--json", "mount", "v", expect=None)
+        else:
+            mp = self.root / "mnt"
+            done = self.cli("--json", "mount", "v", mp, expect=None)
+        reply = json.loads(done.stdout)
+        if done.returncode != OK:
+            self.skipTest(f"OS mounts unavailable here: {reply.get('result_message')}")
+        mount_point = reply["mount_point"]
+        try:
+            self.assertEqual(len(self.reply("mounts")["mounts"]), 1)
+            # Idle auto-lock must be pinned while mounted.
+            time.sleep(3.0)
+            self.assertEqual(len(self.reply("status")["vaults"]), 1)
+            root_path = Path(f"{mount_point}\\") if WINDOWS else Path(mount_point)
+            self.assertEqual((root_path / "hello.txt").read_bytes(), b"mounted-hello")
+            (root_path / "from-os.txt").write_bytes(b"written-via-mount")
+            self.assertEqual(self.cli("cat", "v", "from-os.txt").stdout, b"written-via-mount")
+        finally:
+            self.cli("unmount", mount_point, "--force", expect=None)
+        self.assertEqual(self.reply("mounts")["mounts"], [])
 
 
 def _case(method, kind):

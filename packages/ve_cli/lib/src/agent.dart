@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
@@ -15,6 +16,7 @@ import 'operations.dart';
 import 'paths.dart';
 import 'protocol.dart';
 import 'transport.dart';
+import 'vault_fs.dart';
 
 const defaultAutoLock = Duration(minutes: 15);
 
@@ -57,6 +59,34 @@ void _reserveStandardDescriptors(VeNative ve) {
 Future<Map<String, Object?>> _unlockInWorker(UnlockJob job) => Isolate.run(() => runUnlock(job));
 Future<Map<String, Object?>> _runInWorker(Job job, SendPort events) => Isolate.run(() => runJob(job, events));
 Future<void> _lockInWorker(String enginePath, int volume) => Isolate.run(() => VeNative.open(enginePath).lock(volume));
+Future<(int, int, String)> _mountInWorker(
+  String enginePath,
+  int volume,
+  String mountPoint,
+  bool readOnly,
+  String label,
+  String? subPath,
+) =>
+    Isolate.run(() {
+      final ve = VeNative.open(enginePath);
+      final (rc, id) = ve.mount(volume, mountPoint, readOnly: readOnly, volumeName: label, subPath: subPath);
+      return (rc, id, rc == veOk ? '' : ve.mountLastError());
+    });
+Future<(int, String)> _unmountInWorker(String enginePath, int mountId, bool force) => Isolate.run(() {
+      final ve = VeNative.open(enginePath);
+      final rc = ve.unmount(mountId, force: force);
+      return (rc, rc == veOk ? '' : ve.mountLastError());
+    });
+Future<int> _writeChunkInWorker(String enginePath, int volume, String path, int offset, Uint8List data) =>
+    Isolate.run(() => VeNative.open(enginePath).writeFileChunk(volume, path, offset, data));
+Future<int> _finishWriteInWorker(String enginePath, int volume, String path, bool isFolder) => Isolate.run(() {
+      final ve = VeNative.open(enginePath);
+      return isFolder ? ve.fvFinishWrite(volume, path) : veOk;
+    });
+Future<void> _deleteTempInWorker(String enginePath, int volume, String path) => Isolate.run(() {
+      final ve = VeNative.open(enginePath);
+      if (ve.fileSize(volume, path) >= 0) ve.deleteFile(volume, path);
+    });
 
 class _RunningJob {
   _RunningJob(this.opId);
@@ -102,6 +132,9 @@ class _Session {
   /// Set once locking starts; completes when the vault is locked.
   Completer<void>? locking;
   Completer<void>? _idle;
+
+  /// Active OS mounts backed by this session: mountId -> metadata.
+  final mounts = <int, ({String subPath, String mountPoint, bool readOnly})>{};
 
   Future<void> get idle => jobs.isEmpty ? Future.value() : (_idle ??= Completer<void>()).future;
 
@@ -153,15 +186,36 @@ class _Agent {
   }
 
   void _tick() {
+    _reapEndedMounts();
     final now = DateTime.now();
     for (final session in sessions.values.toList()) {
       final limit = session.autoLock;
-      if (limit != null && session.jobs.isEmpty && now.difference(session.lastUsed) >= limit) {
+      // Never auto-lock out from under a live OS mount.
+      if (limit != null &&
+          session.jobs.isEmpty &&
+          session.mounts.isEmpty &&
+          now.difference(session.lastUsed) >= limit) {
         unawaited(_lock(session, force: false));
       }
     }
     if (sessions.isEmpty && pending.isEmpty && connections == 0 && now.difference(lastActivity) >= _idleExit) {
       unawaited(stop());
+    }
+  }
+
+  void _reapEndedMounts() {
+    if (sessions.values.every((s) => s.mounts.isEmpty)) return;
+    final live = <int, bool>{for (final m in ve.listMounts()) m.id: m.ended};
+    for (final session in sessions.values) {
+      for (final entry in session.mounts.entries.toList()) {
+        final ended = live[entry.key];
+        if (ended == null || ended) {
+          if (ended == true) unawaited(_unmountInWorker(ve.libraryPath, entry.key, true));
+          session.mounts.remove(entry.key);
+          session.lastUsed = DateTime.now();
+          _removeEmptyMountDir(entry.value.mountPoint);
+        }
+      }
     }
   }
 
@@ -228,7 +282,21 @@ class _Agent {
               : await _lockOne(args);
         case Commands.emergencyLock || Commands.shutdown:
           return await _lockAll(force: true);
-        case Commands.listDir || Commands.readFile || Commands.exportFile:
+        case Commands.mount:
+          return await _mount(args);
+        case Commands.unmount:
+          return await _unmount(args);
+        case Commands.listMounts:
+          return _listMounts();
+        case Commands.writeFile:
+          return await _writeFileRaw(_find(args), {...args, '_request_id': request['id']}, channel);
+        case Commands.listDir ||
+            Commands.stat ||
+            Commands.vaultInfo ||
+            Commands.readFile ||
+            Commands.exportFile ||
+            Commands.readSymlink ||
+            Commands.archiveScan:
           return await _operate(
             _find(args),
             command as String,
@@ -241,8 +309,24 @@ class _Agent {
           return await _operate(_find(args), Commands.exportFile, args, channel, writes: false);
         case Commands.importFile || Commands.importFolder:
           return await _operate(_find(args), Commands.importFile, args, channel, writes: true);
-        case Commands.makeDir || Commands.delete || Commands.rename:
-          return await _operate(_find(args), command as String, args, channel, writes: true);
+        case Commands.makeDir ||
+            Commands.delete ||
+            Commands.rename ||
+            Commands.copy ||
+            Commands.createSymlink ||
+            Commands.setMtime ||
+            Commands.checkMounted ||
+            Commands.archiveExtract ||
+            Commands.archiveCreate:
+          return await _operate(
+            _find(args),
+            command as String,
+            args,
+            channel,
+            writes: command != Commands.checkMounted &&
+                !(command == Commands.archiveExtract && args['dest_is_host'] == true) &&
+                !(command == Commands.archiveCreate && args['dest_is_host'] == true),
+          );
         default:
           throw ApiError(ResultCode.invalidArgs, 'Unknown command: $command');
       }
@@ -256,6 +340,7 @@ class _Agent {
   }
 
   Map<String, Object?> _status() {
+    _reapEndedMounts();
     final now = DateTime.now();
     final list = sessions.values.toList()..sort((a, b) => a.name.compareTo(b.name));
     return {
@@ -273,6 +358,10 @@ class _Agent {
             'auto_lock_seconds': s.autoLock?.inSeconds ?? 0,
             'idle_seconds': s.jobs.isEmpty ? now.difference(s.lastUsed).inSeconds : 0,
             'busy': s.jobs.isNotEmpty,
+            'mounts': [
+              for (final m in s.mounts.entries)
+                {'id': m.key, 'subpath': m.value.subPath, 'mount_point': m.value.mountPoint, 'read_only': m.value.readOnly},
+            ],
           },
       ],
     };
@@ -297,25 +386,39 @@ class _Agent {
   }
 
   Future<Map<String, Object?>> _unlock(Map<String, Object?> args, MessageChannel channel) async {
-    final requested = args['path'];
-    if (requested is! String || !p.isAbsolute(requested)) {
+    final isDevice = args['device'] == true;
+    final compositeCarriers = (args['composite_carriers'] as List<Object?>? ?? const []).cast<String>();
+    final isComposite = compositeCarriers.isNotEmpty;
+    final requested = isComposite ? compositeCarriers.first : args['path'];
+    if (requested is! String || requested.isEmpty) {
+      throw ApiError(ResultCode.invalidArgs, 'A vault path or device is required');
+    }
+    if (!isDevice && !p.isAbsolute(requested)) {
       throw ApiError(ResultCode.invalidArgs, 'The vault path must be absolute');
     }
-    final path = canonicalPath(requested);
-    final type = FileSystemEntity.typeSync(path);
-    if (type == FileSystemEntityType.notFound) throw ApiError(ResultCode.invalidArgs, 'No such file: $path');
-    if (type != FileSystemEntityType.file && type != FileSystemEntityType.directory) {
-      throw ApiError(ResultCode.invalidArgs, 'Only container files and vault folders can be unlocked here');
+    final path = isDevice ? requested : canonicalPath(requested);
+    var isFolder = false;
+    if (!isDevice && !isComposite) {
+      final type = FileSystemEntity.typeSync(path);
+      if (type == FileSystemEntityType.notFound) throw ApiError(ResultCode.invalidArgs, 'No such file: $path');
+      if (type != FileSystemEntityType.file && type != FileSystemEntityType.directory) {
+        throw ApiError(ResultCode.invalidArgs, 'Only container files and vault folders can be unlocked here');
+      }
+      isFolder = type == FileSystemEntityType.directory;
     }
     final readOnly = args['read_only'] == true;
     final password = base64Decode(args['password'] as String? ?? '');
     final keyfiles = (args['keyfiles'] as List<Object?>? ?? const []).cast<String>();
+    final hiddenPwRaw = args['hidden_password'] as String?;
+    final hiddenPassword = hiddenPwRaw != null ? base64Decode(hiddenPwRaw) : null;
+    final hiddenKeyfiles = (args['hidden_keyfiles'] as List<Object?>? ?? const []).cast<String>();
     final seconds = args['auto_lock'] as int? ?? defaultAutoLock.inSeconds;
     if (seconds < 0) throw ApiError(ResultCode.invalidArgs, 'auto_lock must be 0 (never) or positive');
 
     for (final session in sessions.values) {
       if (!p.equals(session.path, path)) continue;
       password.fillRange(0, password.length, 0);
+      hiddenPassword?.fillRange(0, hiddenPassword.length, 0);
       if (session.locking != null) throw ApiError(ResultCode.busy, 'That vault is being locked; try again');
       if (session.readOnly && !readOnly) {
         throw ApiError(ResultCode.error, 'Already unlocked read-only as "${session.name}"; lock it first');
@@ -333,7 +436,7 @@ class _Agent {
       throw ApiError(ResultCode.busy, 'That vault is being unlocked already');
     }
 
-    final name = _chooseName(args['name'] as String?, path, type == FileSystemEntityType.directory);
+    final name = _chooseName(args['name'] as String?, path, isFolder);
     var slot = 0;
     while (sessions.containsKey(slot) || pending.containsKey(slot)) {
       slot++;
@@ -343,17 +446,27 @@ class _Agent {
     }
 
     final stateDir = folderVaultStateDir();
-    if (type == FileSystemEntityType.directory) Directory(stateDir).createSync(recursive: true);
+    if (isFolder) Directory(stateDir).createSync(recursive: true);
     final job = UnlockJob(
       enginePath: ve.libraryPath,
       path: path,
-      isFolder: type == FileSystemEntityType.directory,
+      isFolder: isFolder,
+      isDevice: isDevice,
+      partitionOffsetHint: args['partition_offset_hint'] as int? ?? -1,
       volume: slot,
       password: password,
       pim: args['pim'] as int? ?? 0,
+      cipherId: args['cipher_id'] as int? ?? 255,
+      hashId: args['hash_id'] as int? ?? 255,
       keyfiles: keyfiles,
       readOnly: readOnly,
       stateDir: stateDir,
+      hiddenPassword: hiddenPassword,
+      hiddenPim: args['hidden_pim'] as int? ?? 0,
+      hiddenCipherId: args['hidden_cipher_id'] as int? ?? 255,
+      hiddenHashId: args['hidden_hash_id'] as int? ?? 255,
+      hiddenKeyfiles: hiddenKeyfiles,
+      compositeCarriers: isComposite ? [for (final c in compositeCarriers) canonicalPath(c)] : const [],
     );
     pending[slot] = (path: path, name: name);
     var waiting = true;
@@ -392,6 +505,7 @@ class _Agent {
     } finally {
       waiting = false;
       password.fillRange(0, password.length, 0);
+      hiddenPassword?.fillRange(0, hiddenPassword.length, 0);
       pending.remove(slot);
     }
   }
@@ -414,15 +528,31 @@ class _Agent {
     return name;
   }
 
-  /// [force] cancels what is running; otherwise it is allowed to finish.
+  /// [force] cancels what is running and force-unmounts OS mounts; otherwise open mounts/jobs refuse or wait.
   Future<void> _lock(_Session session, {required bool force}) async {
     final running = session.locking;
+    if (running != null) return running.future;
+    _reapEndedMounts();
+    if (session.mounts.isNotEmpty) {
+      for (final entry in session.mounts.entries.toList()) {
+        final (rc, msg) = await _unmountInWorker(ve.libraryPath, entry.key, force);
+        if (rc != veOk && !force) {
+          throw ApiError(
+            rc == veErrBusy ? ResultCode.busy : ResultCode.error,
+            rc == veErrBusy
+                ? 'Files are open at ${entry.value.mountPoint} (use --force)'
+                : (msg.isNotEmpty ? msg : 'Could not unmount ${entry.value.mountPoint}'),
+          );
+        }
+        session.mounts.remove(entry.key);
+        _removeEmptyMountDir(entry.value.mountPoint);
+      }
+    }
     if (force) {
       for (final job in session.jobs) {
         job.cancel(ve);
       }
     }
-    if (running != null) return running.future;
     final done = session.locking = Completer<void>();
     try {
       await session.idle;
@@ -431,6 +561,255 @@ class _Agent {
       sessions.remove(session.volume);
       lastActivity = DateTime.now();
       done.complete();
+    }
+  }
+
+  // ── OS mounts ───────────────────────────────────────────────────────────────
+
+  Future<Map<String, Object?>> _mount(Map<String, Object?> args) async {
+    _reapEndedMounts();
+    final session = _find(args);
+    final (supported, reason) = ve.mountSupported();
+    if (!supported) {
+      throw ApiError(ResultCode.error, reason.isNotEmpty ? reason : 'OS mounts are not supported in this build');
+    }
+    final subPath = vaultPath(args['subpath'] as String? ?? '');
+    final readOnly = session.readOnly || args['read_only'] == true;
+    final label = _safeMountLabel(args['label'] as String? ?? (subPath.isNotEmpty ? nameOfVault(subPath) : session.name));
+    final requested = args['mount_point'] as String?;
+    final mountPoint = requested != null && requested.isNotEmpty
+        ? _normalizeMountPoint(requested)
+        : _pickMountPoint(label);
+    final (rc, mountId, err) = await _mountInWorker(
+      ve.libraryPath,
+      session.volume,
+      mountPoint,
+      readOnly,
+      label,
+      subPath.isEmpty ? null : '/$subPath',
+    );
+    if (rc != veOk) {
+      _removeEmptyMountDir(mountPoint);
+      throw ApiError(
+        rc == veErrBusy ? ResultCode.busy : ResultCode.error,
+        err.isNotEmpty ? err : 'Mount failed (engine code $rc)',
+      );
+    }
+    session.mounts[mountId] = (subPath: subPath, mountPoint: mountPoint, readOnly: readOnly);
+    session.lastUsed = DateTime.now();
+    return {
+      'result_code': ResultCode.ok.wire,
+      'result_message': 'Mounted "${session.name}" at $mountPoint',
+      'vault': session.name,
+      'mount_id': mountId,
+      'mount_point': mountPoint,
+      'subpath': subPath,
+      'read_only': readOnly,
+    };
+  }
+
+  Future<Map<String, Object?>> _unmount(Map<String, Object?> args) async {
+    _reapEndedMounts();
+    final target = args['target'] as String? ?? '';
+    final force = args['force'] == true;
+    final all = args['all'] == true;
+    final matches = <({_Session session, int id, String mountPoint})>[];
+    if (all) {
+      for (final s in sessions.values) {
+        for (final m in s.mounts.entries) {
+          matches.add((session: s, id: m.key, mountPoint: m.value.mountPoint));
+        }
+      }
+    } else {
+      final normTarget = _normalizeMountPoint(target);
+      for (final s in sessions.values) {
+        for (final m in s.mounts.entries) {
+          if (p.equals(m.value.mountPoint, normTarget) ||
+              m.value.mountPoint.toLowerCase() == normTarget.toLowerCase() ||
+              s.name == target ||
+              (p.isAbsolute(target) && p.equals(s.path, canonicalPath(target)))) {
+            matches.add((session: s, id: m.key, mountPoint: m.value.mountPoint));
+          }
+        }
+      }
+    }
+    if (matches.isEmpty) {
+      if (all) return {'result_code': ResultCode.ok.wire, 'result_message': 'No active mounts'};
+      throw ApiError(ResultCode.notMounted, 'No active mount matches: $target');
+    }
+    var unmounted = 0;
+    final errors = <String>[];
+    for (final m in matches) {
+      final (rc, err) = await _unmountInWorker(ve.libraryPath, m.id, force);
+      if (rc == veOk) {
+        m.session.mounts.remove(m.id);
+        m.session.lastUsed = DateTime.now();
+        _removeEmptyMountDir(m.mountPoint);
+        unmounted++;
+      } else {
+        errors.add(rc == veErrBusy
+            ? 'Files are open at ${m.mountPoint} (use --force)'
+            : (err.isNotEmpty ? err : 'Unmount failed at ${m.mountPoint}'));
+      }
+    }
+    if (errors.isNotEmpty && unmounted == 0) {
+      throw ApiError(errors.first.contains('open') ? ResultCode.busy : ResultCode.error, errors.join('; '));
+    }
+    return {
+      'result_code': (errors.isEmpty ? ResultCode.ok : ResultCode.partial).wire,
+      'result_message': errors.isEmpty ? 'Unmounted $unmounted mount(s)' : errors.join('; '),
+      'succeeded_count': unmounted,
+      'failed_count': errors.length,
+    };
+  }
+
+  Map<String, Object?> _listMounts() {
+    _reapEndedMounts();
+    final list = <Map<String, Object?>>[];
+    for (final s in sessions.values) {
+      for (final m in s.mounts.entries) {
+        list.add({
+          'id': m.key,
+          'vault': s.name,
+          'path': s.path,
+          'subpath': m.value.subPath,
+          'mount_point': m.value.mountPoint,
+          'read_only': m.value.readOnly,
+        });
+      }
+    }
+    list.sort((a, b) => (a['mount_point'] as String).compareTo(b['mount_point'] as String));
+    return {
+      'result_code': ResultCode.ok.wire,
+      'result_message': '${list.length} active mount(s)',
+      'mounts': list,
+    };
+  }
+
+  String _pickMountPoint(String label) {
+    final taken = {for (final s in sessions.values) for (final m in s.mounts.values) m.mountPoint.toLowerCase()};
+    if (Platform.isWindows) {
+      for (var code = 'Z'.codeUnitAt(0); code >= 'D'.codeUnitAt(0); code--) {
+        final mp = '${String.fromCharCode(code)}:';
+        if (taken.contains(mp.toLowerCase())) continue;
+        if (!Directory('$mp\\').existsSync()) return mp;
+      }
+      throw ApiError(ResultCode.error, 'No free drive letter (Z: to D: are all in use)');
+    }
+    final root = defaultMountsRoot();
+    Directory(root).createSync(recursive: true);
+    for (var i = 1; i < 100; i++) {
+      final candidate = p.join(root, i == 1 ? label : '$label ($i)');
+      if (taken.contains(candidate.toLowerCase())) continue;
+      final dir = Directory(candidate);
+      if (!dir.existsSync() || dir.listSync().isEmpty) return candidate;
+    }
+    throw ApiError(ResultCode.error, 'Could not pick a free mount point under $root');
+  }
+
+  static String _normalizeMountPoint(String raw) {
+    final trimmed = raw.trim();
+    if (Platform.isWindows && RegExp(r'^[A-Za-z]:\\?$').hasMatch(trimmed)) {
+      return '${trimmed[0].toUpperCase()}:';
+    }
+    return p.normalize(p.absolute(trimmed));
+  }
+
+  static String _safeMountLabel(String raw) {
+    var s = raw.trim().replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1f]'), '_').replaceAll(RegExp(r'^\.+'), '_');
+    if (s.isEmpty) s = 'Vault';
+    return s.length > 64 ? s.substring(0, 64) : s;
+  }
+
+  static void _removeEmptyMountDir(String mountPoint) {
+    if (Platform.isWindows && mountPoint.length == 2 && mountPoint[1] == ':') return;
+    try {
+      final dir = Directory(mountPoint);
+      if (dir.existsSync() && dir.listSync().isEmpty) dir.deleteSync();
+    } on FileSystemException {
+      // Still mounted or owned elsewhere.
+    }
+  }
+
+  // ── raw client->agent streaming write (`put`) ───────────────────────────────
+
+  Future<Map<String, Object?>> _writeFileRaw(
+    _Session session,
+    Map<String, Object?> args,
+    MessageChannel channel,
+  ) async {
+    if (session.readOnly) {
+      throw ApiError(ResultCode.forbidden, '"${session.name}" was unlocked read-only');
+    }
+    final target = vaultPath(args['path']);
+    if (target.isEmpty) throw ApiError(ResultCode.invalidArgs, 'Missing file path inside the vault');
+    final skipExisting = args['skip_existing'] == true;
+
+    final previous = session.writeQueue;
+    final turn = Completer<void>();
+    session.writeQueue = turn.future;
+    await previous;
+    try {
+      if (channel.isClosed) throw ApiError(ResultCode.error, 'Cancelled');
+      if (session.locking != null) throw ApiError(ResultCode.notMounted, '"${session.name}" was locked');
+
+      final fs = VaultFs(ve, session.volume, caseInsensitive: session.caseInsensitive);
+      final existing = fs.stat(target);
+      if (existing != null && existing.isDir) throw ApiError(ResultCode.invalidArgs, '"/$target" is a folder');
+      if (existing != null && skipExisting) {
+        return {'result_code': ResultCode.ok.wire, 'result_message': 'Skipped "/$target" (already exists)', 'skipped': true};
+      }
+      fs.makeDirs(parentOfVault(target));
+
+      final rand = Random.secure();
+      final tempName = '.ve-part-${List.generate(8, (_) => rand.nextInt(16).toRadixString(16)).join()}';
+      final writeTo = existing == null ? target : joinVault(parentOfVault(target), tempName);
+
+      final running = _RunningJob(nextOpId++);
+      session.jobs.add(running);
+      var written = 0;
+      var createdAny = false;
+      try {
+        channel.enterRawMode();
+        await channel.sendAndFlush({
+          'id': args['_request_id'],
+          'result_code': ResultCode.ok.wire,
+          'result_message': 'OK',
+          'raw_upload': true,
+        });
+        await channel.readRawStream((chunk) async {
+          final copy = Uint8List.fromList(chunk);
+          final rc = await _writeChunkInWorker(ve.libraryPath, session.volume, writeTo, written, copy);
+          if (rc != veOk) {
+            throw ApiError(ResultCode.error, 'Write failed on "/$target" (code $rc)');
+          }
+          createdAny = true;
+          written += copy.length;
+        });
+        if (!createdAny) {
+          final rc = await _writeChunkInWorker(ve.libraryPath, session.volume, writeTo, 0, Uint8List(0));
+          if (rc != veOk) throw ApiError(ResultCode.error, 'Cannot create "/$target" (code $rc)');
+          createdAny = true;
+        }
+        final finRc = await _finishWriteInWorker(ve.libraryPath, session.volume, writeTo, session.isFolder);
+        if (finRc != veOk) throw ApiError(ResultCode.error, 'Could not finalize "/$target" (code $finRc)');
+        if (writeTo != target) {
+          final old = joinVault(parentOfVault(target), existing!.name);
+          if (ve.deleteFile(session.volume, old) != veOk || ve.renameFile(session.volume, writeTo, target) != veOk) {
+            throw ApiError(ResultCode.error, 'Wrote as "${nameOfVault(writeTo)}" but could not replace "/$target"');
+          }
+        }
+        return {'result_code': ResultCode.ok.wire, 'result_message': 'Wrote $written bytes to "/$target"', 'bytes': written};
+      } catch (_) {
+        if (createdAny || writeTo != target) {
+          await _deleteTempInWorker(ve.libraryPath, session.volume, writeTo);
+        }
+        rethrow;
+      } finally {
+        session.finished(running);
+      }
+    } finally {
+      turn.complete();
     }
   }
 
@@ -446,14 +825,23 @@ class _Agent {
       ve.requestCancelUnlock(slot);
     }
     var locked = 0;
+    final errors = <String>[];
     await Future.wait([
       for (final session in all)
-        _lock(session, force: force).then((_) => locked++, onError: (_) => 0),
+        _lock(session, force: force).then(
+          (_) => locked++,
+          onError: (Object error) {
+            errors.add('${session.name}: $error');
+            return 0;
+          },
+        ),
     ]);
     final failed = all.length - locked;
     return {
-      'result_code': (failed == 0 ? ResultCode.ok : ResultCode.partial).wire,
-      'result_message': all.isEmpty ? 'No vaults were unlocked' : 'Locked $locked of ${all.length}',
+      'result_code': (failed == 0 ? ResultCode.ok : (locked == 0 ? ResultCode.error : ResultCode.partial)).wire,
+      'result_message': all.isEmpty
+          ? 'No vaults were unlocked'
+          : (errors.isEmpty ? 'Locked $locked of ${all.length}' : 'Locked $locked of ${all.length}: ${errors.join('; ')}'),
       'matched_count': all.length,
       'succeeded_count': locked,
       'failed_count': failed,
@@ -525,7 +913,7 @@ class _Agent {
         final job = Job(
           enginePath: ve.libraryPath,
           command: command,
-          args: args,
+          args: command == Commands.checkMounted ? {...args, 'container_path': session.path} : args,
           volume: session.volume,
           caseInsensitive: session.caseInsensitive,
           opId: running.opId,

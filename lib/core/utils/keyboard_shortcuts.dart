@@ -2,8 +2,24 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/widgets.dart' show BuildContext;
+import 'package:vaultexplorer/core/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
-import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
+
+/// Registered by `main()` so `core/` and other features can open the keyboard
+/// shortcut map without importing `features/settings/keyboard_shortcuts_screen.dart`.
+Future<void> Function(BuildContext context, {ShortcutGroup? initialGroup})?
+    keyboardShortcutsModalLauncher;
+
+/// Opens the keyboard shortcut map through [keyboardShortcutsModalLauncher].
+Future<void> openKeyboardShortcutsModal(
+  BuildContext context, {
+  ShortcutGroup? initialGroup,
+}) async {
+  final launcher = keyboardShortcutsModalLauncher;
+  if (launcher == null) return;
+  await launcher(context, initialGroup: initialGroup);
+}
 
 /// [keys] as the platform writes them. They are given with Ctrl for the
 /// primary modifier; on macOS that reads as the Command key, as the key

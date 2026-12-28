@@ -46,7 +46,7 @@ import 'package:vaultexplorer/core/theme/skin/file_manager_skin.dart';
 import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/features/browser/widgets/breadcrumb_bar.dart';
 import 'package:vaultexplorer/features/browser/widgets/fast_scrollbar.dart';
-import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
+import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 
 part 'text_editor_screen_editing.dart';
 part 'text_editor_screen_files.dart';

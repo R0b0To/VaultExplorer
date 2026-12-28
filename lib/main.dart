@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vaultexplorer/app/app_provider_overrides.dart';
+import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 import 'package:vaultexplorer/core/utils/last_pointer.dart';
 import 'package:vaultexplorer/app/app_bootstrap.dart';
 import 'package:vaultexplorer/app/desktop_app_host.dart';
@@ -17,6 +18,7 @@ import 'package:vaultexplorer/core/windowing/desktop_windowing.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/authenticator/authenticator_screen.dart';
 import 'package:vaultexplorer/features/authenticator/widgets/item_totp_card.dart';
+import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_detail_screen.dart';
 import 'package:vaultexplorer/features/sync/services/scheduled_sync_background.dart';
 import 'package:vaultexplorer/features/tools/widgets/tool_view_builder.dart';
@@ -84,6 +86,7 @@ void main() async {
 
   configurePlatformIntegrations(appContainer);
   authenticatorToolViewBuilder = (_) => const AuthenticatorScreen();
+  keyboardShortcutsModalLauncher = showKeyboardShortcutsModal;
   itemTotpCardBuilder = ({
     required container,
     required filePath,

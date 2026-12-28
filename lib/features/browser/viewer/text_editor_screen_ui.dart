@@ -99,7 +99,7 @@ extension _TextEditorUi on _TextEditorScreenState {
               bind(
                 ShortcutAction.appShowShortcuts,
                 () => unawaited(
-                  showKeyboardShortcutsModal(
+                  openKeyboardShortcutsModal(
                     context,
                     initialGroup: ShortcutGroup.textEditor,
                   ),

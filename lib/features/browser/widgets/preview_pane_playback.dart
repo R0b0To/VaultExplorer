@@ -126,6 +126,7 @@ mixin PreviewPanePlayback<W extends StatefulWidget> on State<W> {
       ).read(appSettingsServiceProvider).loadSettings();
       return settings.videoMuted;
     } catch (_) {
+      // Keep the current mute state if the saved preference cannot be read.
       return _muted;
     }
   }

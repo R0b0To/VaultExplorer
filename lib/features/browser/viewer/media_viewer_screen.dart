@@ -43,8 +43,8 @@ import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/data/services/media_aspect_ratio_cache.dart';
 import 'package:vaultexplorer/data/services/video_thumbnail_fetcher.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
-import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
 import 'package:vaultexplorer/features/browser/browser_dialogs.dart';
 import 'package:vaultexplorer/core/utils/sort_mixin.dart';
 import 'package:vaultexplorer/features/browser/viewer/carousel_geometry.dart';
@@ -1909,7 +1909,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
     )) {
       if (isRepeat) return markHandled();
       unawaited(
-        showKeyboardShortcutsModal(
+        openKeyboardShortcutsModal(
           context,
           initialGroup: ShortcutGroup.mediaViewer,
         ),

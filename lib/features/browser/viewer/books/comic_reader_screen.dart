@@ -23,8 +23,8 @@ import 'package:vaultexplorer/features/browser/viewer/widgets/image_page_item.da
 import 'package:vaultexplorer/features/browser/viewer/widgets/playlist_carousel_overlay.dart';
 import 'package:vaultexplorer/core/widgets/zoom_scroll_handoff.dart';
 import 'package:vaultexplorer/core/widgets/zoom_snap_back.dart';
+import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
-import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
 
 /// Full-screen comic (.cbz) reader.
 ///
@@ -330,7 +330,7 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
       shortcuts,
       ShortcutAction.appShowShortcuts,
       () => unawaited(
-        showKeyboardShortcutsModal(
+        openKeyboardShortcutsModal(
           context,
           initialGroup: ShortcutGroup.comicReader,
         ),

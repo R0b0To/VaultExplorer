@@ -31,7 +31,6 @@ import 'package:vaultexplorer/features/browser/models/browser_tab_origin.dart';
 import 'package:vaultexplorer/core/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/models/file_category_presentation.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
-import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
 import 'package:vaultexplorer/features/settings/widgets/desktop_settings_modal.dart';
 import 'package:vaultexplorer/features/tabs/widgets/workspace_tool_opener_scope.dart';
 import 'package:vaultexplorer/data/models/new_tab_behavior.dart';
@@ -290,7 +289,7 @@ class _FileManagerWindowState extends ConsumerState<FileManagerWindow> {
       keyboard,
       isMac: useMeta,
     )) {
-      unawaited(showKeyboardShortcutsModal(context));
+      unawaited(openKeyboardShortcutsModal(context));
       return true;
     }
     if (bindings.matches(

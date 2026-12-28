@@ -22,8 +22,8 @@ import 'package:vaultexplorer/core/widgets/pdf_page_text.dart';
 import 'package:vaultexplorer/core/widgets/pdf_render_scale.dart';
 import 'package:vaultexplorer/core/widgets/pdf_viewer_base.dart';
 import 'package:vaultexplorer/core/widgets/pdf_viewer_load_controller.dart';
-import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
-import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
+import 'package:vaultexplorer/core/models/keyboard_shortcut_bindings.dart';
+import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 
 /// The PDF viewer on Linux and Windows.
 ///
@@ -824,7 +824,7 @@ class _PdfDesktopViewerState extends ConsumerState<PdfDesktopViewer> {
       shortcuts,
       ShortcutAction.appShowShortcuts,
       () => unawaited(
-        showKeyboardShortcutsModal(
+        openKeyboardShortcutsModal(
           context,
           initialGroup: ShortcutGroup.pdfViewer,
         ),

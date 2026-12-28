@@ -75,8 +75,8 @@ android {
     }
 
     androidResources {
-        // Keep only the 12 locales supported by VaultExplorer (strips ~74 unused AndroidX/Material locales from resources.arsc).
-        localeFilters += listOf("en", "ar", "de", "es", "fr", "it", "ja", "ko", "pt", "tr", "uk", "zh")
+        // Keep only the 13 locales supported by VaultExplorer (strips ~74 unused AndroidX/Material locales from resources.arsc).
+        localeFilters += listOf("en", "ar", "de", "es", "fr", "it", "ja", "ko", "pt", "ru", "tr", "uk", "zh")
     }
 
     defaultConfig {

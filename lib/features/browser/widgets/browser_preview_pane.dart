@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
@@ -8,6 +10,7 @@ import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/features/browser/widgets/cover_thumbnail_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_item_actions_sheet.dart'
     show FileThumbnailLeading;
 import 'package:vaultexplorer/features/browser/widgets/folder_thumbnail_preview.dart';
@@ -18,6 +21,9 @@ import 'package:vaultexplorer/features/browser/widgets/preview_pane_media.dart';
 /// selection. It sits beside a single pane and below the focused pane in
 /// split desktop mode.
 class BrowserPreviewPane extends StatelessWidget {
+  /// Height left under a full-size preview for the name and the details.
+  static const double _detailsExtent = 150;
+
   final MountedContainer container;
   final Set<RawEntry> selectedItems;
   final List<RawEntry> currentItems;
@@ -76,22 +82,28 @@ class BrowserPreviewPane extends StatelessWidget {
     // audio, the start of a text file, a font specimen) gets a larger area than
     // the generic thumbnail. Archives cannot be read through the container
     // path, so they keep the thumbnail only.
-    final previewKind =
+    final namedKind =
         entry != null &&
             !entry.isDir &&
             !entry.isPlaceholder &&
             archiveContext == null
         ? previewPaneKindFor(entry.name)
         : PreviewPaneKind.none;
+    // Documents and books with a first page or cover to show.
+    final hasCoverPreview =
+        entry != null &&
+        !entry.isDir &&
+        !entry.isPlaceholder &&
+        archiveContext == null &&
+        (namedKind == PreviewPaneKind.none ||
+            namedKind == PreviewPaneKind.unknownText) &&
+        hasCoverThumbnail(entry.name);
+    final previewKind = hasCoverPreview ? PreviewPaneKind.none : namedKind;
     final isRichPreview =
-        previewKind != PreviewPaneKind.none &&
-        previewKind != PreviewPaneKind.unknownText;
-    final richExtent = previewKind == PreviewPaneKind.audio ? 300.0 : 420.0;
-    final imageExtent = isBottom
-        ? 132.0
-        : isRichPreview
-        ? richExtent
-        : 240.0;
+        hasCoverPreview ||
+        (previewKind != PreviewPaneKind.none &&
+            previewKind != PreviewPaneKind.unknownText);
+    final imageExtent = isBottom ? 132.0 : 240.0;
 
     return Material(
       color: cs.surfaceContainerLow,
@@ -114,13 +126,27 @@ class BrowserPreviewPane extends StatelessWidget {
               ? _EmptyPreview()
               : LayoutBuilder(
                   builder: (context, constraints) {
-                    final previewHeight = !constraints.maxHeight.isFinite
-                        ? imageExtent
-                        : isBottom
-                        ? constraints.maxHeight
-                        : (constraints.maxHeight * (isRichPreview ? 0.6 : 0.45))
-                              .clamp(96.0, imageExtent)
-                              .toDouble();
+                    // Real content fills the pane and grows with it: text
+                    // takes the height, pictures and players a square as wide
+                    // as the pane. A plain icon or thumbnail stays compact.
+                    final double previewHeight;
+                    if (!constraints.maxHeight.isFinite) {
+                      previewHeight = imageExtent;
+                    } else if (isBottom) {
+                      previewHeight = constraints.maxHeight;
+                    } else if (isRichPreview) {
+                      final room = constraints.maxHeight - _detailsExtent;
+                      previewHeight = math.max(
+                        96.0,
+                        previewKind == PreviewPaneKind.text
+                            ? room
+                            : math.min(room, constraints.maxWidth),
+                      );
+                    } else {
+                      previewHeight = (constraints.maxHeight * 0.45)
+                          .clamp(96.0, imageExtent)
+                          .toDouble();
+                    }
                     final fallbackColor = entry.isDir
                         ? cs.secondary
                         : colorForFile(entry.name);
@@ -176,14 +202,31 @@ class BrowserPreviewPane extends StatelessWidget {
                     final contentKey =
                         '${container.volId}:$entryPath:${entry.sizeBytes}:${entry.modifiedSecs}';
                     final Widget previewContent = switch (previewKind) {
-                      PreviewPaneKind.none => thumbnailContent,
+                      PreviewPaneKind.none =>
+                        hasCoverPreview
+                            ? PreviewPanePoster(
+                                key: ValueKey<String>(
+                                  'desktop_preview_cover:$contentKey',
+                                ),
+                                container: container,
+                                filePath: entryPath,
+                                placeholder: thumbnailContent,
+                              )
+                            : thumbnailContent,
                       PreviewPaneKind.video => PreviewPaneVideo(
                         key: ValueKey<String>(
                           'desktop_preview_video:${container.volId}:$entryPath',
                         ),
                         container: container,
                         filePath: entryPath,
-                        poster: thumbnailContent,
+                        poster: PreviewPanePoster(
+                          key: ValueKey<String>(
+                            'desktop_preview_poster:$contentKey',
+                          ),
+                          container: container,
+                          filePath: entryPath,
+                          placeholder: thumbnailContent,
+                        ),
                         startingFolder: currentDirPath.isEmpty
                             ? null
                             : currentDirPath,
@@ -292,12 +335,20 @@ class BrowserPreviewPane extends StatelessWidget {
                     if (isBottom) {
                       // A thumbnail sized to the panel's height rather than to
                       // its width, so a wide panel does not stretch it.
-                      final maxThumbnailWidth = (constraints.maxWidth * 0.45)
-                          .clamp(96.0, 260.0)
-                          .toDouble();
-                      final thumbnailWidth = (previewHeight * 1.25)
-                          .clamp(96.0, maxThumbnailWidth)
-                          .toDouble();
+                      // Real content may widen with a taller panel.
+                      final maxThumbnailWidth =
+                          (constraints.maxWidth * (isRichPreview ? 0.6 : 0.45))
+                              .clamp(
+                                96.0,
+                                isRichPreview
+                                    ? math.max(260.0, previewHeight * 16 / 9)
+                                    : 260.0,
+                              )
+                              .toDouble();
+                      final thumbnailWidth =
+                          (previewHeight * (isRichPreview ? 16 / 9 : 1.25))
+                              .clamp(96.0, maxThumbnailWidth)
+                              .toDouble();
                       // Wide enough for the details to sit beside the name.
                       final showDetails =
                           constraints.maxWidth - thumbnailWidth - 32 >= 420;

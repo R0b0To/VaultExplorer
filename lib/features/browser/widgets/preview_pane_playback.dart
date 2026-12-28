@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/preview_playback_registry.dart';
@@ -41,6 +44,13 @@ mixin PreviewPanePlayback<W extends StatefulWidget> on State<W> {
   bool get popsOutFloating;
 
   Future<void> togglePlay(NativeVideoController controller);
+
+  /// Whether the transport has a mute button (video only).
+  bool get canMute => false;
+
+  /// The pane's mute choice. It is the viewer's own `videoMuted` setting, so
+  /// muting in either place holds in both.
+  bool _muted = false;
 
   VideoPlaybackManager? _manager;
   NativeVideoController? _controller;
@@ -97,6 +107,7 @@ mixin PreviewPanePlayback<W extends StatefulWidget> on State<W> {
           !_handedOff &&
           controller != null &&
           !controller.isDisposed &&
+          !_muted &&
           controller.value.isPlaying,
     );
   }
@@ -107,12 +118,46 @@ mixin PreviewPanePlayback<W extends StatefulWidget> on State<W> {
     audible: false,
   );
 
+  Future<bool> _loadMuted() async {
+    try {
+      final settings = await ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(appSettingsServiceProvider).loadSettings();
+      return settings.videoMuted;
+    } catch (_) {
+      return _muted;
+    }
+  }
+
+  Future<void> _saveMuted(bool muted) async {
+    try {
+      await ProviderScope.containerOf(context, listen: false)
+          .read(appSettingsServiceProvider)
+          .updateSettings((s) => s.copyWith(videoMuted: muted));
+    } catch (_) {
+      // The player is muted all the same; only the preference was not kept.
+    }
+  }
+
+  void _toggleMute(NativeVideoController controller) {
+    final muted = !_muted;
+    setState(() => _muted = muted);
+    unawaited(controller.setVolume(muted ? 0 : 100));
+    _reportAudible();
+    unawaited(_saveMuted(muted));
+  }
+
   Future<void> _start() async {
     if (_starting || _manager != null) return;
     setState(() => _starting = true);
     // The app has a single native player; background playback lets go of it first.
     if (BackgroundPlaybackHost.instance.needsRelease) {
       await BackgroundPlaybackHost.instance.closeAndWait();
+      if (!mounted) return;
+    }
+    if (canMute) {
+      _muted = await _loadMuted();
       if (!mounted) return;
     }
     // Played through a manager, like the viewer does, so the running player can be
@@ -128,7 +173,8 @@ mixin PreviewPanePlayback<W extends StatefulWidget> on State<W> {
       volId: target.container.volId,
       filePath: nativePlaybackPathFor(target.container, target.filePath),
       isLocalStorage: target.container.isLocalStorage,
-      autoPlay: true,
+      // A muted player is started below, once it has been silenced.
+      autoPlay: !_muted,
       playbackSpeed: 1,
     );
     _activation = activation;
@@ -160,6 +206,11 @@ mixin PreviewPanePlayback<W extends StatefulWidget> on State<W> {
       _controller = controller;
       _starting = false;
     });
+    if (_muted) {
+      // Silenced first, then started, so that not even a blip is heard.
+      unawaited(controller.setVolume(0));
+      unawaited(controller.playWhenReady());
+    }
     _reportAudible();
   }
 
@@ -180,6 +231,7 @@ mixin PreviewPanePlayback<W extends StatefulWidget> on State<W> {
       startingFolder: target.startingFolder,
       originTabId: target.tabId,
       floating: popsOutFloating,
+      muted: _muted,
     );
     if (!handedOff) return;
     // The player belongs to the background host now, which steers it, and the
@@ -261,53 +313,84 @@ mixin PreviewPanePlayback<W extends StatefulWidget> on State<W> {
     ),
   );
 
-  /// Play/pause, seek bar and (with [showTime]) the clock.
+  /// Play/pause, mute (with [canMute]), seek bar and (with [showTime]) the
+  /// clock. The clock, then the seek bar, give way in a narrow pane.
   Widget buildTransport(NativeVideoController controller, {bool showTime = true}) {
     final value = controller.value;
     final durationMs = value.duration.inMilliseconds.toDouble();
     final positionMs = (_dragMs ?? value.position.inMilliseconds.toDouble())
         .clamp(0.0, durationMs > 0 ? durationMs : 1.0);
-    return Row(
-      children: [
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          color: Colors.white,
-          iconSize: 22,
-          icon: Icon(
-            value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-          ),
-          onPressed: value.isInitialized ? () => togglePlay(controller) : null,
-        ),
-        Expanded(
-          child: SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 3,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-              overlayShape: SliderComponentShape.noOverlay,
-            ),
-            child: Slider(
-              min: 0,
-              max: durationMs > 0 ? durationMs : 1.0,
-              value: positionMs,
-              onChanged: durationMs > 0
-                  ? (v) => setState(() => _dragMs = v)
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final showClock = showTime && width >= (canMute ? 250 : 210);
+        final showSeekBar = width >= (canMute ? 130 : 90);
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              color: Colors.white,
+              iconSize: 22,
+              icon: Icon(
+                value.isPlaying
+                    ? Icons.pause_rounded
+                    : Icons.play_arrow_rounded,
+              ),
+              onPressed: value.isInitialized
+                  ? () => togglePlay(controller)
                   : null,
-              onChangeEnd: (v) async {
-                setState(() => _dragMs = null);
-                await controller.seekTo(Duration(milliseconds: v.round()));
-              },
             ),
-          ),
-        ),
-        if (showTime)
-          Padding(
-            padding: const EdgeInsets.only(right: 10, left: 4),
-            child: Text(
-              '${formatClockDuration(Duration(milliseconds: positionMs.round()))} / ${formatClockDuration(value.duration)}',
-              style: const TextStyle(color: Colors.white, fontSize: 11),
-            ),
-          ),
-      ],
+            if (canMute)
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                color: Colors.white,
+                iconSize: 20,
+                tooltip: _muted
+                    ? context.l10n.unmuteTooltip
+                    : context.l10n.muteTooltip,
+                icon: Icon(
+                  _muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                ),
+                onPressed: () => _toggleMute(controller),
+              ),
+            if (showSeekBar)
+              Expanded(
+                child: SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 3,
+                    thumbShape: const RoundSliderThumbShape(
+                      enabledThumbRadius: 6,
+                    ),
+                    overlayShape: SliderComponentShape.noOverlay,
+                  ),
+                  child: Slider(
+                    min: 0,
+                    max: durationMs > 0 ? durationMs : 1.0,
+                    value: positionMs,
+                    onChanged: durationMs > 0
+                        ? (v) => setState(() => _dragMs = v)
+                        : null,
+                    onChangeEnd: (v) async {
+                      setState(() => _dragMs = null);
+                      await controller.seekTo(
+                        Duration(milliseconds: v.round()),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            if (showClock)
+              Padding(
+                padding: const EdgeInsets.only(right: 10, left: 4),
+                child: Text(
+                  '${formatClockDuration(Duration(milliseconds: positionMs.round()))} / ${formatClockDuration(value.duration)}',
+                  style: const TextStyle(color: Colors.white, fontSize: 11),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

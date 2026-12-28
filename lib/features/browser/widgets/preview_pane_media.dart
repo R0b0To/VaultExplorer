@@ -1,14 +1,21 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
+import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/widgets/thumbnail/thumbnail_concurrency.dart';
+import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/encrypted_image_widget.dart';
+import 'package:vaultexplorer/features/browser/widgets/cover_thumbnail_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/preview_pane_playback.dart';
 
 /// Full-resolution image for the desktop preview pane.
@@ -38,6 +45,125 @@ class PreviewPaneImage extends StatelessWidget {
     thumbnailQuality: quality,
     thumbnailCacheMode: cacheMode,
   );
+}
+
+/// Longest edge of the picture the pane renders for a video, and for a
+/// document or book cover.
+const int _videoPosterEdge = 1600;
+const ThumbnailQuality _coverPosterQuality = ThumbnailQuality(
+  quality: 92,
+  size: ThumbnailQuality.maxManualSize,
+);
+
+/// A sharp, uncropped picture of a video or of a document / book cover.
+///
+/// The grid thumbnail is small and cropped to fill its tile, so it is only the
+/// [placeholder] here: shown until the pane-sized picture arrives, and kept when
+/// there is none. That picture stays in memory only, never in the thumbnail
+/// cache on disk.
+class PreviewPanePoster extends ConsumerStatefulWidget {
+  final MountedContainer container;
+  final String filePath;
+  final Widget placeholder;
+
+  const PreviewPanePoster({
+    super.key,
+    required this.container,
+    required this.filePath,
+    required this.placeholder,
+  });
+
+  @override
+  ConsumerState<PreviewPanePoster> createState() => _PreviewPanePosterState();
+}
+
+class _PreviewPanePosterState extends ConsumerState<PreviewPanePoster> {
+  final Completer<void> _ticket = Completer<void>();
+  Timer? _debounce;
+  Uint8List? _bytes;
+
+  bool get _isVideo => MediaViewerConstants.isVideo(widget.filePath);
+
+  PriorityTaskQueue get _limiter => _isVideo
+      ? ThumbnailConcurrency.videoLimiter
+      : coverLimiter(widget.filePath);
+
+  @override
+  void initState() {
+    super.initState();
+    // Arrowing quickly through a folder must not render every file passed over.
+    _debounce = Timer(
+      const Duration(milliseconds: 150),
+      () => unawaited(_load()),
+    );
+  }
+
+  Future<void> _load() async {
+    final limiter = _limiter;
+    try {
+      await limiter.acquire(_ticket);
+    } catch (_) {
+      return; // Still queued when the selection moved on.
+    }
+    try {
+      if (!mounted) return;
+      final Uint8List? bytes;
+      if (_isVideo) {
+        bytes = await ref
+            .read(vaultFileIoApiProvider)
+            .getVideoThumbnail(
+              widget.container,
+              widget.filePath,
+              targetSize: _videoPosterEdge,
+              quality: _coverPosterQuality.jpegQuality,
+            );
+      } else {
+        final cover = await loadCoverThumbnail(
+          thumbnailCache: ref.read(thumbnailCacheServiceProvider),
+          apis: readCoverApis(ref),
+          container: widget.container,
+          path: widget.filePath,
+          mode: ThumbnailCacheMode.disabled,
+          quality: _coverPosterQuality,
+        );
+        bytes = cover.bytes;
+      }
+      if (mounted && bytes != null && bytes.isNotEmpty) {
+        setState(() => _bytes = bytes);
+      }
+    } catch (_) {
+      // The placeholder stays.
+    } finally {
+      limiter.release(_ticket);
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _limiter.cancel(_ticket);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = _bytes;
+    if (bytes == null) return widget.placeholder;
+    return ColoredBox(
+      color: _isVideo
+          ? Colors.black
+          : Theme.of(context).colorScheme.surfaceContainerHigh,
+      child: Image.memory(
+        bytes,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => widget.placeholder,
+      ),
+    );
+  }
 }
 
 /// Inline video player for the desktop preview pane.
@@ -94,6 +220,8 @@ class _PreviewPaneVideoState extends State<PreviewPaneVideo>
   @override
   bool get popsOutFloating => true;
 
+  @override
+  bool get canMute => true;
 
   @override
   Future<void> togglePlay(NativeVideoController controller) async {

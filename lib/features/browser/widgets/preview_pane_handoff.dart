@@ -34,6 +34,7 @@ bool handOffPreviewPlayback({
   required ThumbnailQuality quality,
   required ThumbnailCacheMode cacheMode,
   required bool floating,
+  bool muted = false,
   String? startingFolder,
   TabId? originTabId,
 }) {
@@ -73,7 +74,7 @@ bool handOffPreviewPlayback({
     playbackManager: manager,
     playbackMode: VideoPlaybackMode.playOnce,
     playbackSpeed: 1,
-    isMuted: false,
+    isMuted: muted,
     thumbnailQuality: quality,
     thumbnailCacheMode: cacheMode,
     startingFolder: startingFolder,

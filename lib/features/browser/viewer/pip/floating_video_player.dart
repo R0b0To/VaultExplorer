@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
 import 'package:vaultexplorer/features/browser/viewer/pip/picture_in_picture_bridge.dart';
@@ -115,6 +116,9 @@ class FloatingVideoPlayer extends StatefulWidget {
 class _FloatingVideoPlayerState extends State<FloatingVideoPlayer> {
   static const double _margin = 12;
   static const double _cornerRadius = 14;
+
+  /// The level an unmute goes back to.
+  int _beforeMute = 100;
 
   /// The bottom corners rest this far above the bottom edge, clear of the
   /// floating action buttons and bars the screens underneath usually have.
@@ -775,6 +779,33 @@ class _FloatingVideoPlayerState extends State<FloatingVideoPlayer> {
             onPressed: () => host.setAudioOnly(true),
           ),
         ),
+
+        // Desktop has no volume keys of its own for the app.
+        if (PlatformFeatures.isDesktop && host.session != null)
+          Positioned(
+            top: 8,
+            left: 46,
+            child: ValueListenableBuilder<int?>(
+              valueListenable: host.barVolume,
+              builder: (context, _, _) {
+                final session = host.session;
+                if (session == null) return const SizedBox.shrink();
+                final volume = host.volumeFor(session);
+                return _RoundButton(
+                  icon: volume == 0
+                      ? Icons.volume_off_rounded
+                      : Icons.volume_up_rounded,
+                  label: volume == 0 ? l10n.unmuteTooltip : l10n.muteTooltip,
+                  size: 18,
+                  box: 32,
+                  onPressed: () {
+                    if (volume > 0) _beforeMute = volume;
+                    host.setBarVolume(volume > 0 ? 0 : _beforeMute);
+                  },
+                );
+              },
+            ),
+          ),
 
         // Top-right: Close window
         Positioned(

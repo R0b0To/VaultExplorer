@@ -8,6 +8,7 @@ import 'package:vaultexplorer/core/utils/byte_budget_cache.dart';
 import 'package:vaultexplorer/core/utils/image_dimensions.dart';
 import 'package:vaultexplorer/core/utils/image_preview_exception.dart';
 import 'package:vaultexplorer/core/utils/lru_cache.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/retry.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/priority_task_queue.dart';
 
@@ -61,7 +62,9 @@ class FullResImageCache {
   // 50 MB channel message (and one larger than the native 64 MB single-read
   // cap would not be refused outright).
   static const int _animatedReadChunkBytes = 8 * 1024 * 1024;
-  static const int _largeImagePreviewSize = 2048;
+  // The desktop has the memory, and the screens, for a sharper stand-in.
+  static int get _largeImagePreviewSize =>
+      PlatformFeatures.isDesktop ? 4096 : 2048;
   static const int _largeImagePreviewQuality = 95;
   static const int _largeImagePreviewBudget = 24 * 1024 * 1024;
 

@@ -526,7 +526,7 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio>
               if (cover != null)
                 Image.memory(
                   cover,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                   gaplessPlayback: true,
                   errorBuilder: (context, error, stackTrace) => widget.poster,
                 )

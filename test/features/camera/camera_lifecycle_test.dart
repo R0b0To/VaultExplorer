@@ -33,6 +33,9 @@ class _FakeFileIoApi implements VaultFileIoApi {
 
 class _FakeLifecycleApi implements VaultLifecycleApi {
   @override
+  Future<bool> hasAllFilesAccess() async => true;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 

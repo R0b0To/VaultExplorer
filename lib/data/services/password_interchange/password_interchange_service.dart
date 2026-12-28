@@ -99,27 +99,32 @@ class PasswordInterchangeService {
     final existingNamesByDir = <String, Set<String>>{};
     final createdDirs = <String>{};
 
+    // Keyed without case: on FAT, exFAT and NTFS "Work" and "work" are one
+    // folder, so they have to share the names already taken.
+    final listedDirs = <String>{};
     Future<Set<String>> existingNamesFor(String dirPath) async {
-      final cached = existingNamesByDir[dirPath];
-      if (cached != null) return cached;
-      final raw = await _fileIoApi.listDirectory(container, dirPath) ?? const [];
-      final names = RawEntry.parseAll(raw).map((e) => e.name.toLowerCase()).toSet();
-      existingNamesByDir[dirPath] = names;
+      final names = existingNamesByDir.putIfAbsent(dirPath.toLowerCase(), () => <String>{});
+      if (listedDirs.add(dirPath)) {
+        final raw = await _fileIoApi.listDirectory(container, dirPath) ?? const [];
+        names.addAll(RawEntry.parseAll(raw).map((e) => e.name.toLowerCase()));
+      }
       return names;
     }
 
     for (final record in records) {
       try {
-        final segments = mirrorFolders ? record.folderPath : const <String>[];
-        final dirPath = [
-          if (destFolderPath.isNotEmpty) destFolderPath,
-          ...segments,
-        ].join('/');
-
-        if (segments.isNotEmpty && createdDirs.add(dirPath)) {
-          // Best-effort: if the folder already exists this is a harmless
-          // no-op on every backend VaultFileIoApi wraps (SAF, local, native).
-          await _fileIoApi.createDirectory(container, dirPath);
+        // A folder name is free text too: "a/b" or ".." must stay one folder.
+        final segments = mirrorFolders
+            ? record.folderPath.where((s) => s.isNotEmpty).map(vaultItemFileStem).toList()
+            : const <String>[];
+        var dirPath = destFolderPath;
+        for (final segment in segments) {
+          dirPath = dirPath.isEmpty ? segment : '$dirPath/$segment';
+          if (createdDirs.add(dirPath)) {
+            // One level at a time, as not every backend creates parents. If
+            // the folder already exists this is a harmless no-op.
+            await _fileIoApi.createDirectory(container, dirPath);
+          }
         }
 
         final names = await existingNamesFor(dirPath);

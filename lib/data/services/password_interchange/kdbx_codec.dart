@@ -26,13 +26,12 @@
 //     That's the de-facto standard KeePassXC/Strongbox/KeeWeb also read for
 //     showing a live TOTP code, so this isn't just a private convention.
 //
-// A .kdbx produced by a *real* KeePass (not this app) won't have any of the
-// above group names, so import falls back to a simple heuristic: an entry
-// with a non-empty Password or UserName becomes a `password` item, anything
-// else becomes a `secureNote` with the body in `content` -- see
-// [_inferForeignType]. Nothing is dropped either way: every custom field
-// that isn't one of VaultExplorer's own known keys for the inferred type is
-// still carried into [ExchangeRecord.fields] under its original name.
+// Group names only decide item types in a file this app exported (see
+// [_isOwnExport]). In anyone else's database "Cards" or "2FA" is just a
+// folder: each entry's type comes from what it holds (see
+// [_inferForeignType]) and every group is kept as a folder. Nothing is
+// dropped either way: a value its item type has no field for, and every
+// other custom field, is carried into [ExchangeRecord.fields].
 library;
 
 import 'dart:typed_data';
@@ -58,30 +57,17 @@ const Map<VaultItemType, String> _groupNameForType = {
   VaultItemType.authenticator: 'Authenticators',
 };
 
-/// Accepted spellings for each group name when *reading* a file -- a bit
-/// more forgiving than the exact strings this codec writes, so a group the
-/// person renamed slightly (or created by hand in real KeePass, e.g.
-/// "Passwords" instead of "Logins") is still recognized.
 final Map<String, VaultItemType> _typeForGroupName = {
   for (final entry in _groupNameForType.entries) entry.value.toLowerCase(): entry.key,
-  'passwords': VaultItemType.password,
-  'login': VaultItemType.password,
-  'logins': VaultItemType.password,
-  'cards': VaultItemType.paymentCard,
-  'payment card': VaultItemType.paymentCard,
-  'identity': VaultItemType.identity,
-  'secure note': VaultItemType.secureNote,
-  'notes': VaultItemType.secureNote,
-  'bank account': VaultItemType.bankAccount,
-  'bank accounts': VaultItemType.bankAccount,
-  'software license': VaultItemType.softwareLicense,
-  'licenses': VaultItemType.softwareLicense,
-  'licences': VaultItemType.softwareLicense,
-  'authenticator': VaultItemType.authenticator,
-  '2fa': VaultItemType.authenticator,
-  'totp': VaultItemType.authenticator,
-  'otp': VaultItemType.authenticator,
 };
+
+/// How an export of ours is told apart from another app's database. The
+/// custom data key survives a rename; the name covers older exports.
+const String _exportDatabaseName = 'VaultExplorer export';
+const String _exportMarkerKey = 'VaultExplorer.Export';
+
+bool _isOwnExport(KdbxDatabase db) =>
+    db.meta.customData.map.containsKey(_exportMarkerKey) || db.meta.name == _exportDatabaseName;
 
 const String _fieldTitle = 'Title';
 const String _fieldUserName = 'UserName';
@@ -188,10 +174,8 @@ class KdbxCodec implements PasswordFormatCodec, CarriesAttachments {
     final warnings = <String>[];
     final recycleBin = db.recycleBin;
 
-    void walk(KdbxGroup group, List<String> path, VaultItemType? inheritedType) {
+    void walk(KdbxGroup group, List<String> path, VaultItemType? groupType) {
       if (recycleBin != null && group == recycleBin) return; // never resurrect deleted items
-
-      final groupType = _typeForGroupName[group.name.trim().toLowerCase()] ?? inheritedType;
 
       for (final entry in group.entries) {
         try {
@@ -202,17 +186,15 @@ class KdbxCodec implements PasswordFormatCodec, CarriesAttachments {
         }
       }
       for (final child in group.groups) {
-        // Only the six type groups this codec writes carry a folder path of
-        // their own beneath them; anything deeper (or under a foreign
-        // group) is still walked so nothing is missed, just without adding
-        // more path segments than the group hierarchy actually has.
-        final nextPath = groupType != null ? [...path, child.name] : path;
-        walk(child, nextPath, groupType);
+        walk(child, [...path, child.name], groupType);
       }
     }
 
+    final ownExport = _isOwnExport(db);
     for (final topGroup in db.root.groups) {
-      walk(topGroup, const [], null);
+      // Our own type groups stand for the item type, not for a folder.
+      final type = ownExport ? _typeForGroupName[topGroup.name.trim().toLowerCase()] : null;
+      walk(topGroup, type == null ? [topGroup.name] : const [], type);
     }
     for (final entry in db.root.entries) {
       try {
@@ -248,7 +230,7 @@ class KdbxCodec implements PasswordFormatCodec, CarriesAttachments {
     final type = groupType ??
         (passkeysOf(raw).isNotEmpty
             ? VaultItemType.password
-            : _inferForeignType(username: username, password: password, otp: otp));
+            : _inferForeignType(username: username, password: password, url: url, otp: otp));
     final fields = <String, String>{};
     final template = _standardFieldMap[type] ?? const {};
     // Reverse of _standardFieldMap: which VaultExplorer key(s) pull from
@@ -283,21 +265,28 @@ class KdbxCodec implements PasswordFormatCodec, CarriesAttachments {
     if (type == VaultItemType.authenticator && otp.isNotEmpty) {
       fields['totp_secret'] = otp;
     }
-    // A foreign entry outside any recognized group still carries its
-    // UserName/URL/Notes even when inferred as a secureNote, so nothing
-    // typed into those standard fields is silently dropped.
-    if (type == VaultItemType.secureNote) {
-      final parts = <String>[];
-      if (notes.isNotEmpty) parts.add(notes);
-      if (username.isNotEmpty) parts.add('Username: $username');
-      if (url.isNotEmpty) parts.add('URL: $url');
-      if (password.isNotEmpty) parts.add('Password: $password');
-      fields['content'] = parts.join('\n');
+    // A standard value this type has no field for becomes a custom field of
+    // its own, so it is never lost, and a secret never lands in plain text.
+    final hidden = <String>{};
+    void keep(String name, String value, String standardName, {bool secret = false}) {
+      final key = addImportedField(fields, name, value);
+      if (key != null && (secret || entry.fields[standardName] is ProtectedTextField)) {
+        hidden.add(key);
+      }
+    }
+
+    if (type != VaultItemType.password) {
+      final mapped = template.values.toSet();
+      if (!mapped.contains(_fieldUserName)) keep('username', username, _fieldUserName);
+      keep('password', password, _fieldPassword, secret: true);
+      if (!mapped.contains(_fieldUrl)) keep('url', url, _fieldUrl);
+      if (type != VaultItemType.authenticator) {
+        keep('totp_secret', otp, _fieldOtp, secret: true);
+      }
     }
     // Anything left in `raw` is a custom field this codec didn't already
     // consume above -- carry it through under its own name, keeping KeePass's
     // protected flag as "hidden".
-    final hidden = <String>{};
     for (final e in raw.entries) {
       final key = addImportedField(fields, e.key, e.value);
       if (key != null && entry.fields[e.key] is ProtectedTextField) hidden.add(key);
@@ -336,19 +325,17 @@ class KdbxCodec implements PasswordFormatCodec, CarriesAttachments {
     return out;
   }
 
-  /// A .kdbx made by a real KeePass client won't have this codec's own
-  /// group names -- entries outside any recognized group fall back to this
-  /// heuristic. An otherwise-empty entry with just an `otp` field (the
-  /// pattern a standalone TOTP entry created by hand in KeePassXC/Strongbox
-  /// would have) becomes an [VaultItemType.authenticator] rather than a
-  /// blank-looking [VaultItemType.secureNote].
+  /// The type of an entry from another app's database. A code with nothing
+  /// to sign in to (no password, no website) is an authenticator entry; its
+  /// UserName becomes the account.
   VaultItemType _inferForeignType({
     required String username,
     required String password,
+    required String url,
     required String otp,
   }) {
+    if (password.isEmpty && url.isEmpty && otp.isNotEmpty) return VaultItemType.authenticator;
     if (username.isNotEmpty || password.isNotEmpty) return VaultItemType.password;
-    if (otp.isNotEmpty) return VaultItemType.authenticator;
     return VaultItemType.secureNote;
   }
 
@@ -360,8 +347,9 @@ class KdbxCodec implements PasswordFormatCodec, CarriesAttachments {
 
     final db = KdbxDatabase.create(
       credentials: KdbxCredentials(password: ProtectedData.fromString(password)),
-      name: 'VaultExplorer export',
+      name: _exportDatabaseName,
     );
+    db.meta.customData.map[_exportMarkerKey] = KdbxCustomItem(value: '1');
 
     final typeGroups = <VaultItemType, KdbxGroup>{};
     final folderGroups = <String, KdbxGroup>{}; // "type|a/b" -> group

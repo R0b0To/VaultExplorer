@@ -174,12 +174,19 @@ Within an entry:
   `Password`, `URL`, `Notes`, `otp`) is written as e.g. `Title (2)`, and a
   hidden one is written protected.
 
-Importing a `.kdbx` file *not* created by VaultExplorer (no groups matching
-the names above) falls back to a simple rule: an entry with a non-empty
-password or username becomes a `password` item; an otherwise-empty entry
-with just an `otp` field becomes a standalone `authenticator` item;
-everything else becomes a `secureNote`, with its standard fields folded
-into the note body so nothing is dropped.
+The type groups decide item types only in a file VaultExplorer exported,
+recognized by a marker in the database (or, for older exports, its name,
+`VaultExplorer export`). In any other database a group called `Notes`,
+`Cards` or `2FA` is an ordinary folder:
+
+- The whole group tree becomes vault subfolders. Characters a file name
+  can't hold are replaced with `_`.
+- An entry with a one-time code but no password or URL becomes an
+  `authenticator` item; otherwise one with a password or username (or a
+  passkey) becomes a `password` item, and anything else a `secureNote`.
+
+In either kind of file, a value the item's type has no field for is kept as
+a custom field, and passwords and code secrets stay hidden.
 
 ---
 

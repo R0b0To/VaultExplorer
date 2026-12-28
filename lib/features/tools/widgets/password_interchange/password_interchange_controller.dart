@@ -154,7 +154,14 @@ class PasswordInterchange extends Notifier<PasswordInterchangeState> {
     );
   }
 
-  void setExportRecursive(bool value) => state = state.copyWith(exportRecursive: value);
+  void setExportRecursive(bool value) {
+    if (value == state.exportRecursive) return;
+    state = state.copyWith(
+      exportRecursive: value,
+      clearExportedBytes: true,
+      exportSaved: false,
+    );
+  }
 
   /// Drops a prepared file, so that one sealed with an earlier password (or
   /// none) can't be saved after the fields have changed.

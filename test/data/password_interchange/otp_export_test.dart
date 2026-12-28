@@ -11,7 +11,10 @@ import 'package:vaultexplorer/data/services/password_interchange/aegis_json_code
 import 'package:vaultexplorer/data/services/password_interchange/andotp_json_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/google_auth_migration_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/lastpass_authenticator_json_codec.dart';
+import 'package:vaultexplorer/data/services/password_interchange/otp_export.dart';
+import 'package:vaultexplorer/data/services/password_interchange/otpauth_uri_list_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
+import 'package:vaultexplorer/data/services/password_interchange/password_format_registry.dart';
 import 'package:vaultexplorer/data/services/password_interchange/twofas_json_codec.dart';
 
 import '../../helpers/reference_hmac_crypto.dart';
@@ -154,5 +157,21 @@ void main() {
     final back = await codec.decode(text);
     expect(back.warnings, isEmpty);
     expect(back.records.map(_shape).toList(), many.map(_shape).toList());
+  });
+
+  test('empty account falls back to username on OTP export', () async {
+    final record = ExchangeRecord(
+      type: VaultItemType.password,
+      title: 'Site',
+      fields: {'account': '', 'username': 'alice@example.com', 'totp_secret': _secret},
+    );
+    expect(otpEntryOf(record)?.account, 'alice@example.com');
+    final uri = utf8.decode(await const OtpAuthUriListCodec().encode([record]));
+    expect(uri, contains('alice%40example.com'));
+  });
+
+  test('Raivo .zip filename is guessed as Raivo so the unzip hint shows', () {
+    final zip = Uint8List.fromList([0x50, 0x4b, 0x03, 0x04, 0, 0, 0, 0]);
+    expect(guessPasswordFormat(fileName: 'raivo-otp-export.zip', bytes: zip).id, 'raivo');
   });
 }

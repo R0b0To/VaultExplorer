@@ -18,6 +18,7 @@ import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_registry.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_interchange_service.dart';
+import 'package:vaultexplorer/data/services/vault_item_file_name.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/qr_scan/widgets/qr_code_source.dart';
 import 'package:vaultexplorer/core/models/tool_models.dart';
@@ -244,7 +245,7 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
     );
     if (folder == null || !mounted) return;
     final state = ref.read(passwordInterchangeProvider);
-    final containerName = state.exportContainer?.displayName ?? 'vault';
+    final containerName = vaultItemFileStem(state.exportContainer?.displayName ?? 'vault');
     final kind = format is ExportsCodes ? 'codes' : 'passwords';
     final extension = switch (format) {
       final NamesItsFile named => named.fileExtension(encrypted: state.exportEncrypted),

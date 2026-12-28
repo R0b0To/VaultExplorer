@@ -45,9 +45,10 @@ OtpEntry? otpEntryOf(ExchangeRecord record) {
   }
   if (key.isEmpty) return null;
   final issuer = (fields['issuer'] ?? '').trim();
+  final rawAccount = (fields['account'] ?? '').trim();
   return OtpEntry(
     issuer: issuer.isNotEmpty ? issuer : record.title,
-    account: (fields['account'] ?? fields['username'] ?? '').trim(),
+    account: rawAccount.isNotEmpty ? rawAccount : (fields['username'] ?? '').trim(),
     // A login's notes are about the login, not the code: they stay here.
     notes: record.type == VaultItemType.authenticator ? (fields['notes'] ?? '').trim() : '',
     key: key,

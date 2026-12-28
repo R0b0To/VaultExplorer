@@ -9,6 +9,7 @@ import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/otp_export.dart';
 import 'package:vaultexplorer/data/services/password_interchange/passkey_import.dart';
+import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/proton_passkey.dart';
 import 'package:vaultexplorer/data/services/password_interchange/zip_archive.dart';
 
@@ -67,7 +68,15 @@ Uint8List protonPassArchive(List<ExchangeRecord> records) {
       for (var n = 2; files.containsKey(protonPassFile(name)); n++) {
         name = '$n-$base';
       }
-      files[protonPassFile(name)] = attachment.bytes;
+      final Uint8List data;
+      try {
+        data = attachment.bytes;
+      } on FormatException {
+        throw PasswordFileFormatException(
+          'The file "${attachment.name}" on "${record.title}" is damaged and can\'t be exported.',
+        );
+      }
+      files[protonPassFile(name)] = data;
       attached.add(name);
     }
 

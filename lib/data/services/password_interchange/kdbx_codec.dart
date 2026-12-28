@@ -425,10 +425,7 @@ class KdbxCodec implements PasswordFormatCodec, CarriesAttachments {
         out[standardName] = e.value;
         continue;
       }
-      if (record.type == VaultItemType.password || record.type == VaultItemType.authenticator) {
-        // Authenticator records never populate 'username'/'password'/'url'
-        // (see VaultItemTemplate.fieldsFor) -- those cases below are
-        // unreachable for them; only 'totp_secret' applies.
+      if (record.type == VaultItemType.password) {
         switch (key) {
           case 'username':
             out[_fieldUserName] = e.value;
@@ -445,6 +442,10 @@ class KdbxCodec implements PasswordFormatCodec, CarriesAttachments {
             protectedKeys.add(_fieldOtp);
             continue;
         }
+      } else if (record.type == VaultItemType.authenticator && key == 'totp_secret') {
+        out[_fieldOtp] = e.value;
+        protectedKeys.add(_fieldOtp);
+        continue;
       }
       // A custom field called e.g. "Title" or "URL" must not overwrite the
       // entry's own.

@@ -3,7 +3,7 @@
 library;
 
 import 'dart:convert';
-import 'dart:io' show ZLibDecoder;
+import 'dart:io' show RawZLibFilter;
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -42,17 +42,49 @@ Uint8List? readZipEntry(Uint8List zip, String name) {
       final method = u16(at + 10);
       final stored = u32(at + 20);
       final local = u32(at + 42);
-      if (encrypted || u32(at + 24) > _maxEntryBytes || local + 30 > zip.length) return null;
+      if (encrypted ||
+          u32(at + 24) > _maxEntryBytes ||
+          local + 30 > zip.length ||
+          u32(local) != 0x04034b50) {
+        return null;
+      }
       final start = local + 30 + u16(local + 26) + u16(local + 28);
       if (start + stored > zip.length) return null;
       final body = Uint8List.sublistView(zip, start, start + stored);
       if (method == 0) return body;
-      if (method == 8) return Uint8List.fromList(ZLibDecoder(raw: true).convert(body));
+      if (method == 8) return _inflateBounded(body, _maxEntryBytes);
       return null;
     }
     at = next;
   }
   return null;
+}
+
+/// Inflates raw DEFLATE bytes, stopping as soon as output exceeds [maxBytes]
+/// so a zip bomb with a forged declared size can't exhaust memory.
+Uint8List? _inflateBounded(Uint8List body, int maxBytes) {
+  const chunkSize = 16 * 1024;
+  final filter = RawZLibFilter.inflateFilter(raw: true);
+  final out = BytesBuilder(copy: false);
+  var offset = 0;
+  var total = 0;
+  while (true) {
+    if (offset < body.length) {
+      final end = min(offset + chunkSize, body.length);
+      filter.process(body, offset, end);
+      offset = end;
+    }
+    final flush = offset >= body.length;
+    List<int>? chunk;
+    var drained = false;
+    while ((chunk = filter.processed(flush: flush)) != null) {
+      total += chunk!.length;
+      if (total > maxBytes) return null;
+      out.add(chunk);
+      drained = true;
+    }
+    if (flush && !drained) return out.takeBytes();
+  }
 }
 
 /// A ZIP of [entries], stored. With [password] each is encrypted with the

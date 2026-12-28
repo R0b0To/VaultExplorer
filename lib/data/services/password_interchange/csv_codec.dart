@@ -91,7 +91,8 @@ class CsvCodec implements PasswordFormatCodec {
   Future<DecodedExchange> decode(Uint8List bytes, {String? password}) async {
     final String text;
     try {
-      text = utf8.decode(bytes, allowMalformed: true);
+      final decoded = utf8.decode(bytes, allowMalformed: true);
+      text = decoded.startsWith('\uFEFF') ? decoded.substring(1) : decoded;
     } catch (e) {
       throw PasswordFileFormatException('Could not read this file as text: $e');
     }
@@ -235,6 +236,7 @@ class CsvCodec implements PasswordFormatCodec {
       case VaultItemType.softwareLicense:
         fields.putIfAbsent('product', () => title);
         fields.putIfAbsent('license_key', () => password.isNotEmpty ? password : cell(row, _Canon.cardNumber));
+        if (url.isNotEmpty) fields.putIfAbsent('download_url', () => url);
         fields.putIfAbsent('notes', () => notes);
         break;
       case VaultItemType.secureNote:

@@ -74,8 +74,8 @@ PasswordFormatCodec guessPasswordFormat({required String fileName, Uint8List? by
       if (sample.contains('"encrypted"') || sample.contains('"passwordProtected"')) {
         return kPasswordFormatCodecs.firstWhere((c) => c.id == 'bitwarden_json');
       }
-       if (sample.contains('"entries"') || sample.contains('"vaults"') ||
-          (sample.contains('"salt"') && sample.contains('"content"'))) {
+      if (RegExp(r'"(?:entries|vaults)"\s*:').hasMatch(sample) ||
+          (RegExp(r'"salt"\s*:').hasMatch(sample) && RegExp(r'"content"\s*:').hasMatch(sample))) {
         return kPasswordFormatCodecs.firstWhere((c) => c.id == 'proton_json');
       }
       if (sample.contains('"accounts"')) {

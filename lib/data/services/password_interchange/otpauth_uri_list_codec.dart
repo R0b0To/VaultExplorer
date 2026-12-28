@@ -128,7 +128,8 @@ class OtpAuthUriListCodec implements PasswordFormatCodec, ExportsCodes {
 
     final config = TotpConfig.fromFields(f);
     final issuer = (f['issuer'] ?? '').trim().isNotEmpty ? f['issuer']!.trim() : record.title;
-    final account = (f['account'] ?? f['username'] ?? '').trim();
+    final rawAccount = (f['account'] ?? '').trim();
+    final account = rawAccount.isNotEmpty ? rawAccount : (f['username'] ?? '').trim();
     String enc(String v) => Uri.encodeComponent(v);
 
     final label = account.isEmpty ? enc(issuer) : '${enc(issuer)}:${enc(account)}';

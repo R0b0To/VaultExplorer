@@ -8,6 +8,7 @@ import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_backup_crypto.dart';
+import 'package:vaultexplorer/data/services/password_interchange/authenticator_import_shared.dart';
 import 'package:vaultexplorer/data/services/password_interchange/passkey_import.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/proton_pass_export.dart';
@@ -45,6 +46,10 @@ class ProtonJsonCodec
   @override
   bool get isOptionallyEncrypted => true;
 
+  static final _protonJsonKey = RegExp(r'"(?:entries|vaults)"\s*:');
+  static final _saltKey = RegExp(r'"salt"\s*:');
+  static final _contentKey = RegExp(r'"content"\s*:');
+
   @override
   bool looksLikeThisFormat({required String fileName, Uint8List? bytes}) {
     final lower = fileName.toLowerCase();
@@ -57,9 +62,9 @@ class ProtonJsonCodec
     if (!lower.endsWith('.json')) return false;
     if (bytes == null) return true;
     try {
-      final text = utf8.decode(bytes.take(2048).toList(), allowMalformed: true);
-      return text.contains('"entries"') || text.contains('"vaults"') ||
-          (text.contains('"salt"') && text.contains('"content"'));
+      final text = utf8.decode(bytes.take(4096).toList(), allowMalformed: true);
+      return _protonJsonKey.hasMatch(text) ||
+          (_saltKey.hasMatch(text) && _contentKey.hasMatch(text));
     } catch (_) {
       return false;
     }
@@ -100,11 +105,15 @@ class ProtonJsonCodec
         throw const PasswordFileIncorrectPasswordException();
       }
       final decryptedJsonStr = await _decryptPasswordProtected(root, password);
-      final decodedContent = jsonDecode(decryptedJsonStr);
-      if (decodedContent is! Map<String, dynamic>) {
-        throw const PasswordFileFormatException('Decrypted Proton data is not a JSON object.');
+      try {
+        final decodedContent = jsonDecode(decryptedJsonStr);
+        if (decodedContent is! Map<String, dynamic>) {
+          throw const PasswordFileFormatException('Decrypted Proton data is not a JSON object.');
+        }
+        targetRoot = decodedContent;
+      } on FormatException {
+        throw const PasswordFileFormatException('Decrypted Proton data is not valid JSON.');
       }
-      targetRoot = decodedContent;
     }
 
     final records = <ExchangeRecord>[];
@@ -116,7 +125,7 @@ class ProtonJsonCodec
       for (final raw in entries) {
         if (raw is! Map) continue;
         try {
-          final record = _authenticatorEntryToRecord(Map<String, dynamic>.from(raw));
+          final record = _authenticatorEntryToRecord(Map<String, dynamic>.from(raw), warnings);
           if (record != null) records.add(record);
         } catch (e) {
           warnings.add('Skipped entry: $e');
@@ -153,12 +162,17 @@ class ProtonJsonCodec
       throw const PasswordFileFormatException('Invalid Proton export data');
     }
 
-    final salt = base64Decode(saltBase64);
+    final Uint8List salt;
+    final Uint8List encryptedBytes;
+    try {
+      salt = base64Decode(saltBase64.trim());
+      encryptedBytes = base64Decode(contentBase64.trim());
+    } on FormatException {
+      throw const PasswordFileFormatException('Invalid Proton export data');
+    }
     if (salt.length != 16) {
       throw const PasswordFileFormatException('Invalid Proton export salt');
     }
-
-    final encryptedBytes = base64Decode(contentBase64);
     if (encryptedBytes.length <= 12) {
       throw const PasswordFileFormatException('Invalid Proton export content');
     }
@@ -166,7 +180,7 @@ class ProtonJsonCodec
     final key = await deriveArgon2id(
       _crypto,
       password: password,
-      salt: Uint8List.fromList(salt),
+      salt: salt,
       memoryKiB: 19 * 1024,
       iterations: 2,
       parallelism: 1,
@@ -186,60 +200,78 @@ class ProtonJsonCodec
         aad: aad,
       );
 
-      return utf8.decode(plain);
+      try {
+        return utf8.decode(plain);
+      } on FormatException {
+        throw const PasswordFileFormatException('Decrypted Proton data is not valid text.');
+      }
     } finally {
       zeroizeBytes(key);
     }
   }
 
-  ExchangeRecord? _authenticatorEntryToRecord(Map<String, dynamic> raw) {
-    final content = raw['content'] as Map<String, dynamic>? ?? {};
+  ExchangeRecord? _authenticatorEntryToRecord(
+    Map<String, dynamic> raw,
+    List<String> warnings,
+  ) {
+    final content = raw['content'] is Map
+        ? Map<String, dynamic>.from(raw['content'] as Map)
+        : const <String, dynamic>{};
     final uriStr = (content['uri'] as String? ?? '').trim();
+    final entryType = (content['entry_type'] as String? ?? '').trim().toLowerCase();
     final name = (content['name'] as String? ?? '').trim();
     final note = (raw['note'] as String? ?? '').trim();
 
-    final fields = <String, String>{};
+    Map<String, String> fields = <String, String>{};
     String title = name;
 
     if (uriStr.isNotEmpty) {
-      try {
-        final uri = Uri.parse(uriStr);
-        final qp = uri.queryParameters;
-
-        if (qp.containsKey('secret')) {
-          fields['totp_secret'] = qp['secret']!;
-        } else {
-          fields['totp_secret'] = uriStr;
+      final parsed = _parseOtpUri(uriStr, entryType: entryType);
+      if (parsed == null) {
+        if (uriStr.toLowerCase().startsWith('steam://') ||
+            uriStr.toLowerCase().startsWith('otpauth://')) {
+          warnings.add(
+            skippedEntryWarning(
+              title.isNotEmpty ? title : 'Authenticator',
+              'its code URI couldn\'t be read',
+            ),
+          );
+          return null;
         }
-
-        String issuer = qp['issuer'] ?? '';
-        final pathLabel = Uri.decodeComponent(uri.path.replaceFirst(RegExp(r'^/'), ''));
-        String account = name;
-
-        if (pathLabel.contains(':')) {
-          final parts = pathLabel.split(':');
-          if (issuer.isEmpty) issuer = parts.first.trim();
-          if (account.isEmpty) account = parts.sublist(1).join(':').trim();
-        } else if (account.isEmpty) {
-          account = pathLabel.trim();
-        }
-
-        if (issuer.isNotEmpty) fields['issuer'] = issuer;
-        if (account.isNotEmpty) fields['account'] = account;
-
-        if (qp.containsKey('algorithm')) fields['totp_algorithm'] = qp['algorithm']!;
-        if (qp.containsKey('digits')) fields['totp_digits'] = qp['digits']!;
-        if (qp.containsKey('period')) fields['totp_period'] = qp['period']!;
-
-        if (title.isEmpty) {
-          title = issuer.isNotEmpty ? issuer : account;
-        }
-      } catch (_) {
         fields['totp_secret'] = uriStr;
+        if (entryType == 'steam') fields['totp_type'] = OtpKind.steam.wireName;
+        if (note.isNotEmpty) fields['notes'] = note;
+      } else {
+        final issuer = parsed.issuer;
+        final account = name.isNotEmpty ? name : parsed.pathAccount;
+        final label = title.isNotEmpty
+            ? title
+            : (issuer.isNotEmpty ? issuer : account);
+        if (parsed.kind != OtpKind.steam && normalizeOtpAlgorithm(parsed.algorithm) == null) {
+          warnings.add(
+            skippedEntryWarning(
+              label.isNotEmpty ? label : 'Authenticator',
+              unsupportedAlgorithmReason((parsed.algorithm ?? '').toUpperCase()),
+            ),
+          );
+          return null;
+        }
+        title = label;
+        fields = authenticatorFields(
+          issuer: issuer,
+          account: account,
+          secret: parsed.secret,
+          kind: parsed.kind,
+          algorithm: parsed.algorithm,
+          digits: parsed.digits,
+          period: parsed.period,
+          counter: parsed.counter,
+          notes: note,
+        );
       }
+    } else if (note.isNotEmpty) {
+      fields['notes'] = note;
     }
-
-    if (note.isNotEmpty) fields['notes'] = note;
 
     return ExchangeRecord(
       type: VaultItemType.authenticator,
@@ -313,7 +345,15 @@ class ProtonJsonCodec
         warnings.add('The file "$name" on "${record.title}" was not imported.');
         continue;
       }
-      record.attachments.add(ItemAttachment.fromBytes(name, bytes));
+      record.attachments.add(
+        ItemAttachment.fromBytes(
+          uniqueAttachmentName(
+            record.attachments.map((a) => a.name),
+            safeFileName(name),
+          ),
+          bytes,
+        ),
+      );
     }
   }
 
@@ -366,8 +406,10 @@ class ProtonJsonCodec
 
         final totpUri = read('totpUri');
         if (totpUri.isNotEmpty) {
-          _parseAndApplyTotpUri(totpUri, fields); // for the issuer
-          kTotpSettingKeys.forEach(fields.remove);
+          final parsed = _parseOtpUri(totpUri);
+          if (parsed != null && parsed.issuer.isNotEmpty && !fields.containsKey('issuer')) {
+            fields['issuer'] = parsed.issuer;
+          }
           fields['totp_secret'] = loginTotpValue(totpUri);
         }
 
@@ -413,7 +455,33 @@ class ProtonJsonCodec
           type = VaultItemType.authenticator;
           fallbackTitle = 'Authenticator';
           put('notes', note);
-          _parseAndApplyTotpUri(totpUri, fields);
+          final parsed = _parseOtpUri(totpUri);
+          if (parsed == null) {
+            fields['totp_secret'] = totpUri;
+          } else if (parsed.kind != OtpKind.steam &&
+              normalizeOtpAlgorithm(parsed.algorithm) == null) {
+            warnings.add(
+              skippedEntryWarning(
+                title.isNotEmpty ? title : fallbackTitle,
+                unsupportedAlgorithmReason((parsed.algorithm ?? '').toUpperCase()),
+              ),
+            );
+            return null;
+          } else {
+            fields.addAll(
+              authenticatorFields(
+                issuer: parsed.issuer,
+                account: parsed.pathAccount,
+                secret: parsed.secret,
+                kind: parsed.kind,
+                algorithm: parsed.algorithm,
+                digits: parsed.digits,
+                period: parsed.period,
+                counter: parsed.counter,
+                notes: note,
+              ),
+            );
+          }
           break;
         }
         // SSH keys, Wi-Fi networks, custom items and whatever comes next.
@@ -604,23 +672,74 @@ class ProtonJsonCodec
     'password': 'Password',
   };
 
-  void _parseAndApplyTotpUri(String totpUri, Map<String, String> fields) {
+  /// Parses `steam://...` or `otpauth://...` URIs (including escaping literal
+  /// `#` characters so query parameters aren't truncated). Returns null if the
+  /// input isn't a valid URI with a non-empty secret.
+  ({
+    String secret,
+    OtpKind kind,
+    String issuer,
+    String pathAccount,
+    String? algorithm,
+    int? digits,
+    int? period,
+    int? counter,
+  })? _parseOtpUri(String rawUri, {String entryType = ''}) {
+    final trimmed = rawUri.trim();
+    if (trimmed.isEmpty) return null;
+    if (trimmed.toLowerCase().startsWith('steam://')) {
+      var body = trimmed.substring('steam://'.length);
+      final q = body.indexOf('?');
+      if (q >= 0) body = body.substring(0, q);
+      body = body.replaceAll(RegExp(r'/+$'), '');
+      try {
+        body = Uri.decodeComponent(body);
+      } catch (_) {}
+      final secret = body.trim();
+      if (secret.isEmpty) return null;
+      return (
+        secret: secret,
+        kind: OtpKind.steam,
+        issuer: '',
+        pathAccount: '',
+        algorithm: 'SHA1',
+        digits: kSteamCodeLength,
+        period: 30,
+        counter: null,
+      );
+    }
     try {
-      final uri = Uri.parse(totpUri);
+      final uri = Uri.parse(trimmed.replaceAll('#', '%23'));
+      if (uri.scheme.toLowerCase() != 'otpauth') return null;
       final qp = uri.queryParameters;
-      if (qp.containsKey('secret')) {
-        fields['totp_secret'] = qp['secret']!;
-      } else {
-        fields['totp_secret'] = totpUri;
+      final secret = (qp['secret'] ?? '').trim();
+      if (secret.isEmpty) return null;
+      final host = uri.host.toLowerCase();
+      final kind = entryType == 'steam' || host == 'steam'
+          ? OtpKind.steam
+          : host == 'hotp'
+              ? OtpKind.hotp
+              : OtpKind.totp;
+      final pathLabel = Uri.decodeComponent(uri.path.replaceFirst(RegExp(r'^/'), ''));
+      var issuer = (qp['issuer'] ?? '').trim();
+      var pathAccount = pathLabel.trim();
+      final colon = pathLabel.indexOf(':');
+      if (colon >= 0) {
+        if (issuer.isEmpty) issuer = pathLabel.substring(0, colon).trim();
+        pathAccount = pathLabel.substring(colon + 1).trim();
       }
-      if (qp.containsKey('issuer') && !fields.containsKey('issuer')) {
-        fields['issuer'] = qp['issuer']!;
-      }
-      if (qp.containsKey('algorithm')) fields['totp_algorithm'] = qp['algorithm']!;
-      if (qp.containsKey('digits')) fields['totp_digits'] = qp['digits']!;
-      if (qp.containsKey('period')) fields['totp_period'] = qp['period']!;
+      return (
+        secret: secret,
+        kind: kind,
+        issuer: issuer,
+        pathAccount: pathAccount,
+        algorithm: qp['algorithm'],
+        digits: int.tryParse(qp['digits'] ?? ''),
+        period: int.tryParse(qp['period'] ?? ''),
+        counter: int.tryParse(qp['counter'] ?? ''),
+      );
     } catch (_) {
-      fields['totp_secret'] = totpUri;
+      return null;
     }
   }
 

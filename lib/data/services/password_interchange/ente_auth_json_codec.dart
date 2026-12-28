@@ -5,7 +5,6 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart';
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_backup_crypto.dart';
@@ -77,20 +76,28 @@ class EnteAuthJsonCodec implements PasswordFormatCodec {
     final rawMemLimit = kdfParams['memLimit'];
     final rawOpsLimit = kdfParams['opsLimit'];
 
-    if (rawSalt is! String || rawMemLimit == null || rawOpsLimit == null) {
+    if (rawSalt is! String || rawMemLimit is! num || rawOpsLimit is! num ||
+        !rawMemLimit.isFinite || !rawOpsLimit.isFinite) {
       throw const PasswordFileFormatException('This Ente export is missing KDF parameters.');
     }
 
-    final salt = _decodeBase64(rawSalt);
-    final memLimit = (rawMemLimit as num).toInt();
-    final opsLimit = (rawOpsLimit as num).toInt();
+    final Uint8List salt;
+    final Uint8List ciphertextWithMac;
+    final Uint8List nonceHeader;
+    try {
+      salt = _decodeBase64(rawSalt);
+      ciphertextWithMac = _decodeBase64(jsonStr(root['encryptedData']));
+      nonceHeader = _decodeBase64(jsonStr(root['encryptionNonce']));
+    } on FormatException {
+      throw const PasswordFileFormatException('This Ente export is malformed.');
+    }
+    final memLimit = rawMemLimit.toInt();
+    final opsLimit = rawOpsLimit.toInt();
 
     // libsodium crypto_pwhash: memLimit is in bytes. Argon2id C engine expects KiB.
     int memoryKiB = (memLimit / 1024).round();
     if (memoryKiB < 8) memoryKiB = 8;
     final iterations = opsLimit < 1 ? 1 : opsLimit;
-
-    debugPrint('EnteAuthJsonCodec: Deriving Argon2id key (memoryKiB: $memoryKiB, iterations: $iterations)');
 
     final key = await deriveArgon2id(
       _crypto,
@@ -104,25 +111,26 @@ class EnteAuthJsonCodec implements PasswordFormatCodec {
 
     Uint8List? plain;
     try {
-      final ciphertextWithMac = _decodeBase64(jsonStr(root['encryptedData']));
-      final nonceHeader = _decodeBase64(jsonStr(root['encryptionNonce']));
-
       plain = _openSecretstreamXChaCha20Poly1305(
         key: key,
         header: nonceHeader,
         ciphertext: ciphertextWithMac,
       );
-      
       if (plain == null) {
-        debugPrint('EnteAuthJsonCodec: Secretstream MAC verification failed. Incorrect password.');
         throw const PasswordFileIncorrectPasswordException();
       }
-      debugPrint('EnteAuthJsonCodec: Successfully decrypted using Secretstream XChaCha20-Poly1305');
+    } on ArgumentError {
+      throw const PasswordFileFormatException('This Ente export is malformed.');
     } finally {
       zeroizeBytes(key);
     }
 
-    final plainText = utf8.decode(plain);
+    final String plainText;
+    try {
+      plainText = utf8.decode(plain);
+    } on FormatException {
+      throw const PasswordFileFormatException('Decrypted Ente export is not valid text.');
+    }
     final lines = plainText.split(RegExp(r'[\r\n]+'));
 
     final records = <ExchangeRecord>[];

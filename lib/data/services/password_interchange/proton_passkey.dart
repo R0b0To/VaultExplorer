@@ -233,6 +233,10 @@ Map<String, Object?>? protonPasskey(
     return null;
   }
   if (key == null || rpId.isEmpty || credentialId.isEmpty) return null;
+  final point = key.x != null && key.y != null
+      ? (x: key.x!, y: key.y!)
+      : _p256PublicPoint(key.d);
+  if (point == null) return null;
   final username = value(kPasskeyUsernameKey);
 
   // Proton's ProtonPassKey, a COSE key with named fields, inside its versioned
@@ -260,8 +264,8 @@ Map<String, Object?>? protonPasskey(
       'biv': const <int>[],
       'par': [
         number(-1, 1), // curve: P-256
-        if (key.x != null) bytes(-2, key.x!),
-        if (key.y != null) bytes(-3, key.y!),
+        bytes(-2, point.x),
+        bytes(-3, point.y),
         bytes(-4, key.d),
       ],
     },
@@ -296,6 +300,76 @@ Map<String, Object?>? protonPasskey(
 }
 
 final _pemArmor = RegExp(r'-----[A-Z ]+-----|\s');
+
+// NIST P-256 (secp256r1 / prime256v1) domain parameters (FIPS 186-4).
+final _p256P = BigInt.parse(
+  'ffffffff00000001000000000000000000000000ffffffffffffffffffffffff',
+  radix: 16,
+);
+final _p256N = BigInt.parse(
+  'ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551',
+  radix: 16,
+);
+final _p256Gx = BigInt.parse(
+  '6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296',
+  radix: 16,
+);
+final _p256Gy = BigInt.parse(
+  '4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5',
+  radix: 16,
+);
+
+/// Derives the affine public point Q = d * G for a P-256 private scalar [dBytes],
+/// or null if the scalar is outside [1, n - 1]. Used when PKCS#8 omits the
+/// optional publicKey field so exported Proton COSE keys still carry x and y.
+({Uint8List x, Uint8List y})? _p256PublicPoint(Uint8List dBytes) {
+  final d = dBytes.fold(BigInt.zero, (acc, b) => (acc << 8) | BigInt.from(b));
+  if (d <= BigInt.zero || d >= _p256N) return null;
+
+  BigInt mod(BigInt v) {
+    final r = v % _p256P;
+    return r.isNegative ? r + _p256P : r;
+  }
+
+  (BigInt, BigInt)? add((BigInt, BigInt)? p, (BigInt, BigInt)? q) {
+    if (p == null) return q;
+    if (q == null) return p;
+    final (x1, y1) = p;
+    final (x2, y2) = q;
+    if (x1 == x2 && y1 != y2) return null;
+    final num = x1 == x2
+        ? mod(BigInt.from(3) * x1 * x1 - BigInt.from(3))
+        : mod(y2 - y1);
+    final den = x1 == x2 ? mod(BigInt.two * y1) : mod(x2 - x1);
+    if (den == BigInt.zero) return null;
+    final slope = mod(num * den.modInverse(_p256P));
+    final x3 = mod(slope * slope - x1 - x2);
+    final y3 = mod(slope * (x1 - x3) - y1);
+    return (x3, y3);
+  }
+
+  (BigInt, BigInt)? result;
+  (BigInt, BigInt)? addend = (_p256Gx, _p256Gy);
+  var k = d;
+  while (k > BigInt.zero) {
+    if (k.isOdd) result = add(result, addend);
+    addend = add(addend, addend);
+    k >>= 1;
+  }
+  if (result == null) return null;
+
+  Uint8List to32(BigInt value) {
+    final out = Uint8List(32);
+    var v = value;
+    for (var i = 31; i >= 0; i--) {
+      out[i] = (v & BigInt.from(0xff)).toInt();
+      v >>= 8;
+    }
+    return out;
+  }
+
+  return (x: to32(result.$1), y: to32(result.$2));
+}
 
 /// MessagePack for the maps, lists, strings and unsigned numbers above.
 Uint8List _msgpack(Object? value) {

@@ -44,6 +44,8 @@ class RaivoJsonCodec
 
   @override
   bool looksLikeThisFormat({required String fileName, Uint8List? bytes}) {
+    final lower = fileName.toLowerCase();
+    if (lower.contains('raivo') && lower.endsWith('.zip')) return true;
     final text = tryDecodeUtf8(bytes)?.trimLeft();
     if (text == null || !text.startsWith('[')) return false;
     return text.contains('"kind"') && text.contains('"timer"') && text.contains('"secret"');

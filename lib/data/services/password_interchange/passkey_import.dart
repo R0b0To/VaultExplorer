@@ -44,7 +44,7 @@ void importPasskeys(
   // custom fields too. Those are already in [fields].
   final present = {
     for (final p in passkeysOf(fields))
-      _identity(
+      passkeyIdentity(
         p.relyingParty,
         fields[passkeyFieldKey(kPasskeyCredentialIdKey, p.slot)],
       ),
@@ -53,7 +53,7 @@ void importPasskeys(
     try {
       if (passkey is! Map) throw PasskeyImportException.damaged;
       final converted = convert(Map<String, dynamic>.from(passkey));
-      final identity = _identity(
+      final identity = passkeyIdentity(
         converted[kPasskeyRelyingPartyKey],
         converted[kPasskeyCredentialIdKey],
       );
@@ -72,7 +72,7 @@ void importPasskeys(
 }
 
 /// A credential id can be spelled with or without padding, in either alphabet.
-(String, String) _identity(String? relyingParty, String? credentialId) => (
+(String, String) passkeyIdentity(String? relyingParty, String? credentialId) => (
   relyingParty ?? '',
   (credentialId ?? '')
       .replaceAll('+', '-')
@@ -150,7 +150,9 @@ String privateKeyPem(Uint8List der) {
   final tagged = element(rest, 0xa1);
   final bits = tagged == null ? null : element(tagged.$1, 0x03)?.$1;
   // Unused bits (0), then the uncompressed point: 04, x, y.
-  if (bits == null || bits.length != 66 || bits[1] != 4) return (d: d, x: null, y: null);
+  if (bits == null || bits.length != 66 || bits[0] != 0 || bits[1] != 4) {
+    return (d: d, x: null, y: null);
+  }
   return (d: d, x: bits.sublist(2, 34), y: bits.sublist(34, 66));
 }
 

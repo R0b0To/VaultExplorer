@@ -197,11 +197,17 @@ class BitwardenJsonCodec
       if (parts.length < 2) {
         throw const PasswordFileFormatException('Invalid cipher format in Bitwarden export.');
       }
-      return (
-        iv: Uint8List.fromList(base64.decode(base64.normalize(parts[0].trim()))),
-        ct: Uint8List.fromList(base64.decode(base64.normalize(parts[1].trim()))),
-        mac: parts.length >= 3 ? Uint8List.fromList(base64.decode(base64.normalize(parts[2].trim()))) : null,
-      );
+      try {
+        return (
+          iv: Uint8List.fromList(base64.decode(base64.normalize(parts[0].trim()))),
+          ct: Uint8List.fromList(base64.decode(base64.normalize(parts[1].trim()))),
+          mac: parts.length >= 3
+              ? Uint8List.fromList(base64.decode(base64.normalize(parts[2].trim())))
+              : null,
+        );
+      } on FormatException {
+        throw const PasswordFileFormatException('Invalid cipher format in Bitwarden export.');
+      }
     }
 
     // HKDF-Expand with SHA-256 for subkey stretching (info = "enc" or "mac").
@@ -271,6 +277,12 @@ class BitwardenJsonCodec
 
       bool foundValidKey = false;
       for (final saltBytes in candidateSalts) {
+        zeroizeBytes(masterKey);
+        zeroizeBytes(stretchedEncKey);
+        zeroizeBytes(stretchedMacKey);
+        masterKey = null;
+        stretchedEncKey = null;
+        stretchedMacKey = null;
         try {
           masterKey = await deriveKey(saltBytes);
         } on PasswordFileFormatException {
@@ -301,7 +313,10 @@ class BitwardenJsonCodec
         throw const PasswordFileIncorrectPasswordException();
       }
 
-      // Step 2: Unwrap the 64-byte symmetric key from encKeyValidation_DO_NOT_EDIT
+      // Step 2: Check encKeyValidation_DO_NOT_EDIT. Bitwarden stores an
+      // encrypted UUID here (under 64 bytes), so real exports use the
+      // stretched master key directly for the payload; a 64+ byte payload is
+      // treated as a wrapped (enc, mac) symmetric key pair.
       if (validationParts != null) {
         final symKey = await openAesCbc(
           _crypto,
@@ -335,8 +350,13 @@ class BitwardenJsonCodec
         ciphertext: dataParts.ct,
       );
 
-      final jsonStr = utf8.decode(plain);
-      final decoded = jsonDecode(jsonStr);
+      final Object? decoded;
+      try {
+        final jsonStr = utf8.decode(plain);
+        decoded = jsonDecode(jsonStr);
+      } on FormatException {
+        throw const PasswordFileFormatException('Decrypted Bitwarden data is not valid JSON.');
+      }
       if (decoded is! Map) {
         throw const PasswordFileFormatException('Decrypted Bitwarden data is not valid JSON.');
       }
@@ -556,10 +576,22 @@ class BitwardenJsonCodec
     bool hasPassword(ExchangeRecord r) => (r.fields['password'] ?? '').isNotEmpty;
     for (final group in groups.values) {
       final owner = group.firstWhere(hasPassword, orElse: () => group.first);
+      final present = {
+        for (final p in passkeysOf(owner.fields))
+          passkeyIdentity(
+            p.relyingParty,
+            owner.fields[passkeyFieldKey(kPasskeyCredentialIdKey, p.slot)],
+          ),
+      };
       for (final extra in group) {
         // One that has since been given a password is an item in its own right.
         if (identical(extra, owner) || hasPassword(extra)) continue;
         for (final passkey in passkeysOf(extra.fields)) {
+          final identity = passkeyIdentity(
+            passkey.relyingParty,
+            extra.fields[passkeyFieldKey(kPasskeyCredentialIdKey, passkey.slot)],
+          );
+          if (!present.add(identity)) continue;
           addPasskey(owner.fields, {
             for (final entry in extra.fields.entries)
               if (passkeyFieldKey(passkeyBaseKey(entry.key), passkey.slot) == entry.key &&

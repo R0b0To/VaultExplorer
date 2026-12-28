@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/bitwarden_json_codec.dart';
+import 'package:vaultexplorer/data/services/password_interchange/password_format_registry.dart';
 
 /// PKCS#8 framing of a P-256 key around a throwaway scalar (not a usable key
 /// for any site).
@@ -225,5 +226,28 @@ void main() {
     final item = items(await codec.encode([other])).single;
     expect(item['login'], isNot(contains('fido2Credentials')));
     expect(item['fields'], isNotEmpty);
+  });
+
+  test('a split passkey with PRF is not duplicated when rejoined on decode', () async {
+    final record = await login(['one.example', 'two.example']);
+    record.fields['${kPasskeyPrfKey}_2'] = 'c2VjcmV0';
+    final out = await codec.encode([record]);
+    expect(items(out), hasLength(2));
+
+    final again = await codec.decode(out);
+    final passkeys = passkeysOf(again.records.single.fields);
+    expect(passkeys.map((p) => p.relyingParty).toList(), ['one.example', 'two.example']);
+    expect(again.records.single.fields['${kPasskeyPrfKey}_2'], 'c2VjcmV0');
+  });
+
+  test('registry does not mistake a Bitwarden JSON mentioning "entries" or "vaults" for Proton', () {
+    final bw = Uint8List.fromList(utf8.encode(jsonEncode({
+      'encrypted': false,
+      'folders': <Object>[],
+      'items': [
+        {'type': 1, 'name': 'entries', 'notes': 'vaults'},
+      ],
+    })));
+    expect(guessPasswordFormat(fileName: 'export.json', bytes: bw).id, 'bitwarden_json');
   });
 }

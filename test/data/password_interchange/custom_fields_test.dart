@@ -283,5 +283,42 @@ void main() {
       expect(record.fields['Recovery code'], 'abc');
       expect(record.hiddenFields, {'Recovery code'});
     });
+
+    test('KDBX keeps an authenticator account when a custom field is named username', () async {
+      const codec = KdbxCodec();
+      final file = await codec.encode([
+        ExchangeRecord(
+          type: VaultItemType.authenticator,
+          title: 'Code',
+          fields: {
+            'account': 'real-account',
+            'totp_secret': 'JBSWY3DPEHPK3PXP',
+            'username': 'custom-user',
+          },
+        ),
+      ], password: 'test');
+      final record = (await codec.decode(file, password: 'test')).records.single;
+      expect(record.fields['account'], 'real-account');
+      expect(record.fields['username'], 'custom-user');
+    });
+
+    test('CSV keeps softwareLicense download_url and strips a leading UTF-8 BOM', () async {
+      const codec = CsvCodec();
+      final file = await codec.encode([
+        ExchangeRecord(
+          type: VaultItemType.softwareLicense,
+          title: 'Tool',
+          fields: {
+            'product': 'Tool',
+            'license_key': 'KEY-123',
+            'download_url': 'https://example.com/download',
+          },
+        ),
+      ]);
+      final withBom = Uint8List.fromList([0xEF, 0xBB, 0xBF, ...file]);
+      final record = (await codec.decode(withBom)).records.single;
+      expect(record.title, 'Tool');
+      expect(record.fields['download_url'], 'https://example.com/download');
+    });
   });
 }

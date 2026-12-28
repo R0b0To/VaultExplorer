@@ -10,12 +10,21 @@ add_library(${PLUGIN_NAME} SHARED
   "ve_dnd_linux.cc"
   "ve_clipboard_linux.cc"
   "ve_print_job_linux.cc"
+  "ve_share_linux.cc"
 )
+
+find_package(PkgConfig QUIET)
+if(PkgConfig_FOUND)
+  pkg_check_modules(GIO_UNIX QUIET IMPORTED_TARGET gio-unix-2.0)
+endif()
 
 apply_standard_settings(${PLUGIN_NAME})
 set_target_properties(${PLUGIN_NAME} PROPERTIES
   CXX_VISIBILITY_PRESET hidden)
 target_compile_definitions(${PLUGIN_NAME} PRIVATE FLUTTER_PLUGIN_IMPL)
+if(GIO_UNIX_FOUND)
+  target_compile_definitions(${PLUGIN_NAME} PRIVATE VE_HAVE_GIO_UNIX=1)
+endif()
 target_include_directories(${PLUGIN_NAME} INTERFACE
   "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_link_libraries(${PLUGIN_NAME} PRIVATE
@@ -23,6 +32,9 @@ target_link_libraries(${PLUGIN_NAME} PRIVATE
   PkgConfig::GTK
   ${CMAKE_DL_LIBS}
   pthread)
+if(GIO_UNIX_FOUND)
+  target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::GIO_UNIX)
+endif()
 
 set(ve_desktop_transfer_bundled_libraries
   ""

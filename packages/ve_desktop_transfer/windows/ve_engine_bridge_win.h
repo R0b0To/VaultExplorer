@@ -40,6 +40,7 @@ struct TransferBatch {
   bool prefer_virtual_stream = false;
   bool is_sensitive = true;
   bool is_clipboard = false;
+  std::vector<std::string> skip_extensions;
   std::vector<TransferItemSpec> items;
 
   std::mutex mu;

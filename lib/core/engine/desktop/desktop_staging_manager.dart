@@ -27,6 +27,7 @@ class StagingBatch {
     required this.volId,
     required this.directory,
     required this.isClipboard,
+    this.isShare = false,
     this.autoClearTimeout,
     this._lockFile,
   });
@@ -35,6 +36,7 @@ class StagingBatch {
   final int? volId;
   final Directory directory;
   final bool isClipboard;
+  final bool isShare;
   final Duration? autoClearTimeout;
 
   RandomAccessFile? _lockFile;
@@ -83,6 +85,7 @@ class DesktopStagingManager {
     this._cancelNativeBatch,
     this._releaseClipboardBatch,
     this.defaultGracePeriod = const Duration(seconds: 20),
+    this.defaultShareGracePeriod = const Duration(minutes: 2),
     this.drainPollInterval = const Duration(seconds: 3),
     this.defaultClipboardTimeout = const Duration(minutes: 10),
     int? pidOverride,
@@ -99,6 +102,7 @@ class DesktopStagingManager {
   StagingClipboardReleaser? _releaseClipboardBatch;
 
   final Duration defaultGracePeriod;
+  final Duration defaultShareGracePeriod;
   final Duration drainPollInterval;
   final Duration defaultClipboardTimeout;
   final int _pid;
@@ -223,6 +227,7 @@ class DesktopStagingManager {
   Future<StagingBatch> createBatch({
     required int? volId,
     required bool isClipboard,
+    bool isShare = false,
     Duration? clipboardTimeout,
   }) async {
     if (!_purgedStale) {
@@ -269,6 +274,7 @@ class DesktopStagingManager {
       volId: volId,
       directory: dir,
       isClipboard: isClipboard,
+      isShare: isShare,
       autoClearTimeout: timeout,
       lockFile: lockRaf,
     );
@@ -289,9 +295,13 @@ class DesktopStagingManager {
     batch.realized = true;
     batch.realizedAt = DateTime.now();
     // Clipboard batches wait until overwritten or timed out; drag batches wait
-    // until transfer completion (or fallback grace sweep).
+    // until transfer completion (or fallback grace sweep); share batches wait
+    // longer because the OS share sheet may stay open while the user chooses a
+    // target, and then poll until external handles drain.
     if (isDrag) {
       _scheduleDrainCheck(batch, delay: defaultGracePeriod);
+    } else if (batch.isShare) {
+      _scheduleDrainCheck(batch, delay: defaultShareGracePeriod);
     }
   }
 

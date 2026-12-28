@@ -207,6 +207,33 @@ class VeDesktopTransfer {
     }
   }
 
+  /// Opens the native desktop share UI for the files and folders described by
+  /// [manifest] (Windows `IDataTransferManagerInterop` share sheet; Linux
+  /// native GTK share chooser covering Email portal / `xdg-email`, Bluetooth,
+  /// KDE Connect, Send To, and App Chooser).
+  Future<bool> shareFiles({
+    required TransferManifest manifest,
+    String? title,
+    int? viewId,
+  }) async {
+    if (!isSupportedPlatform) return false;
+    await initialize();
+    if (!_supported) return false;
+    try {
+      return (await _channel.invokeMethod<bool>('shareFiles', {
+            'manifest': manifest.toMap(),
+            if (title != null && title.isNotEmpty) 'title': title,
+            if (viewId != null && viewId >= 0) 'viewId': viewId,
+          })) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } catch (e) {
+      debugPrint('[ve_desktop_transfer] shareFiles failed: $e');
+      return false;
+    }
+  }
+
   /// Populates the OS clipboard with lazy file references described by
   /// [manifest].
   Future<bool> setClipboardFiles({required TransferManifest manifest}) async {

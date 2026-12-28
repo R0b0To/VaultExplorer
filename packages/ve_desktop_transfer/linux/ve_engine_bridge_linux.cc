@@ -8,6 +8,8 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+#include <algorithm>
+#include <cctype>
 #include <cstdlib>
 #include <cstring>
 
@@ -50,6 +52,19 @@ std::string JoinPath(const std::string& parent, const std::string& child) {
   if (parent.empty()) return child;
   if (parent.back() == '/') return parent + child;
   return parent + "/" + child;
+}
+
+bool ShouldSkipExtension(const std::string& name,
+                         const std::vector<std::string>& skip_extensions) {
+  if (skip_extensions.empty()) return false;
+  const size_t dot = name.rfind('.');
+  if (dot == std::string::npos || dot + 1 >= name.size()) return false;
+  std::string ext = name.substr(dot + 1);
+  std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) {
+    return static_cast<char>(std::tolower(c));
+  });
+  return std::find(skip_extensions.begin(), skip_extensions.end(), ext) !=
+         skip_extensions.end();
 }
 
 bool PathExists(const std::string& path) {
@@ -275,6 +290,7 @@ bool EngineBridgeLinux::ExportTree(TransferBatch* batch,
     if (row.is_dir) {
       if (!ExportTree(batch, child_vault, child_dest, op_id, row.modified_secs)) return false;
     } else {
+      if (ShouldSkipExtension(row.name, batch->skip_extensions)) continue;
       if (!ExportSingle(batch, child_vault, child_dest, op_id)) return false;
       ApplyModifiedTime(child_dest, row.modified_secs);
     }

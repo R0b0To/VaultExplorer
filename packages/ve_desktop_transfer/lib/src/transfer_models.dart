@@ -47,6 +47,7 @@ class TransferManifest {
     required this.items,
     this.preferVirtualStream = false,
     this.isSensitive = true,
+    this.skipExtensions = const <String>[],
   });
 
   final String batchId;
@@ -68,12 +69,17 @@ class TransferManifest {
   /// Whether to attach Windows clipboard-history/cloud-sync exclusion formats.
   final bool isSensitive;
 
+  /// Lower-case extensions (no leading dot) skipped when staging vault folders
+  /// for outbound share so Item Vault pseudo-files never leave the vault.
+  final List<String> skipExtensions;
+
   Map<String, Object?> toMap() => <String, Object?>{
     'batchId': batchId,
     'volId': volId,
     'stagingDir': stagingDir,
     'preferVirtualStream': preferVirtualStream,
     'isSensitive': isSensitive,
+    if (skipExtensions.isNotEmpty) 'skipExtensions': skipExtensions,
     'items': [for (final item in items) item.toMap()],
   };
 }

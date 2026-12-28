@@ -209,4 +209,39 @@ void main() {
     await mgr.cleanupAll();
     expect(await Directory(b2.dirPath).exists(), isFalse);
   });
+
+  test('share batch waits for share grace period then wipes when unused', () async {
+    var inUse = true;
+    final mgr = DesktopStagingManager(
+      baseDirOverride: tempRoot,
+      isBatchInUse: (_) async => inUse,
+      defaultGracePeriod: const Duration(milliseconds: 20),
+      defaultShareGracePeriod: const Duration(milliseconds: 60),
+      drainPollInterval: const Duration(milliseconds: 20),
+      pidOverride: 4004,
+    );
+
+    final batch = await mgr.createBatch(
+      volId: 7,
+      isClipboard: false,
+      isShare: true,
+    );
+    expect(batch.isShare, isTrue);
+    final staged = File(p.join(batch.dirPath, 'shared.bin'));
+    await staged.writeAsBytes([1, 2, 3, 4]);
+
+    mgr.markRealized(batch.batchId);
+    await Future<void>.delayed(const Duration(milliseconds: 110));
+    expect(await Directory(batch.dirPath).exists(), isTrue);
+
+    inUse = false;
+    final sw = Stopwatch()..start();
+    while (await Directory(batch.dirPath).exists()) {
+      if (sw.elapsed >= const Duration(seconds: 2)) {
+        fail('Timed out waiting for idle share batch cleanup');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    await mgr.cleanupAll();
+  });
 }

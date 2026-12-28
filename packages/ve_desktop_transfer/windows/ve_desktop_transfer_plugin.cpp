@@ -23,6 +23,7 @@
 #include "ve_drop_target.h"
 #include "ve_engine_bridge_win.h"
 #include "ve_print_job_win.h"
+#include "ve_share_win.h"
 #include "ve_transfer_callbacks_win.h"
 
 namespace {
@@ -66,6 +67,17 @@ std::shared_ptr<ve_transfer::TransferBatch> ParseManifest(
   batch->staging_dir = MapGetString(m, "stagingDir");
   batch->prefer_virtual_stream = MapGetBool(m, "preferVirtualStream", false);
   batch->is_sensitive = MapGetBool(m, "isSensitive", true);
+
+  const auto* skip_val = MapLookup(m, "skipExtensions");
+  if (skip_val != nullptr) {
+    if (const auto* skip_list = std::get_if<flutter::EncodableList>(skip_val)) {
+      for (const auto& raw_ext : *skip_list) {
+        if (const auto* ext = std::get_if<std::string>(&raw_ext)) {
+          if (!ext->empty()) batch->skip_extensions.push_back(*ext);
+        }
+      }
+    }
+  }
 
   const auto* items_val = MapLookup(m, "items");
   if (items_val != nullptr) {
@@ -123,6 +135,7 @@ class VeDesktopTransferPlugin final : public flutter::Plugin,
       std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
 
   HWND ResolveViewHwnd(int64_t view_id) const;
+  HWND ResolveShareOwnerHwnd(int64_t view_id) const;
   bool RegisterView(int64_t view_id);
   void UnregisterView(int64_t view_id);
   std::string RunDrag(int64_t view_id, const std::shared_ptr<ve_transfer::TransferBatch>& batch);
@@ -138,6 +151,7 @@ class VeDesktopTransferPlugin final : public flutter::Plugin,
 
   ve_transfer::EngineBridgeWin engine_;
   std::unique_ptr<ve_transfer::ClipboardWin> clipboard_;
+  std::unique_ptr<ve_transfer::VeShareWin> share_;
 
   struct ViewEntry {
     HWND hwnd = nullptr;
@@ -166,6 +180,7 @@ VeDesktopTransferPlugin::VeDesktopTransferPlugin(
   ole_initialized_ = (hr == S_OK || hr == S_FALSE);
 
   clipboard_ = std::make_unique<ve_transfer::ClipboardWin>(&engine_, this, ui_thread_id_);
+  share_ = std::make_unique<ve_transfer::VeShareWin>();
   CreateMessageWindow();
 
   channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
@@ -204,6 +219,10 @@ VeDesktopTransferPlugin::~VeDesktopTransferPlugin() {
   }
   views_.clear();
 
+  if (share_) {
+    share_->Shutdown();
+    share_.reset();
+  }
   if (clipboard_) {
     clipboard_->ClearOwnedOnShutdown();
     clipboard_.reset();
@@ -417,6 +436,46 @@ HWND VeDesktopTransferPlugin::ResolveViewHwnd(int64_t view_id) const {
   return view->GetNativeWindow();
 }
 
+HWND VeDesktopTransferPlugin::ResolveShareOwnerHwnd(int64_t view_id) const {
+  auto to_root = [this](HWND hwnd) -> HWND {
+    if (!hwnd || !IsWindow(hwnd) || hwnd == msg_hwnd_) return nullptr;
+    HWND root = GetAncestor(hwnd, GA_ROOT);
+    if (!root || !IsWindow(root) || root == msg_hwnd_) root = hwnd;
+    return root;
+  };
+
+  if (view_id >= 0) {
+    if (HWND root = to_root(ResolveViewHwnd(view_id))) return root;
+  }
+  if (HWND root = to_root(GetActiveWindow())) return root;
+  if (HWND fg = GetForegroundWindow()) {
+    DWORD pid = 0;
+    GetWindowThreadProcessId(fg, &pid);
+    if (pid == GetCurrentProcessId()) {
+      if (HWND root = to_root(fg)) return root;
+    }
+  }
+  for (const auto& kv : views_) {
+    if (HWND root = to_root(kv.second.hwnd)) return root;
+  }
+  struct FindCtx {
+    HWND msg_hwnd = nullptr;
+    HWND found = nullptr;
+  } ctx{msg_hwnd_, nullptr};
+  EnumThreadWindows(
+      ui_thread_id_,
+      [](HWND hwnd, LPARAM lp) -> BOOL {
+        auto* c = reinterpret_cast<FindCtx*>(lp);
+        if (hwnd != c->msg_hwnd && IsWindowVisible(hwnd)) {
+          c->found = hwnd;
+          return FALSE;
+        }
+        return TRUE;
+      },
+      reinterpret_cast<LPARAM>(&ctx));
+  return ctx.found;
+}
+
 bool VeDesktopTransferPlugin::RegisterView(int64_t view_id) {
   if (views_.find(view_id) != views_.end()) return true;
   const HWND hwnd = ResolveViewHwnd(view_id);
@@ -556,6 +615,45 @@ void VeDesktopTransferPlugin::HandleMethodCall(
     engine_.Initialize(std::string());
     const auto batch = ParseManifest(*manifest_map);
     result->Success(flutter::EncodableValue(RunDrag(view_id, batch)));
+    return;
+  }
+
+  if (method == "shareFiles") {
+    const auto* manifest_val = args ? MapLookup(*args, "manifest") : nullptr;
+    const auto* manifest_map = manifest_val
+        ? std::get_if<flutter::EncodableMap>(manifest_val)
+        : nullptr;
+    if (!manifest_map || !share_) {
+      result->Success(flutter::EncodableValue(false));
+      return;
+    }
+    const int64_t view_id = MapGetInt64(*args, "viewId", -1);
+    const std::string title = MapGetString(*args, "title");
+    const HWND owner = ResolveShareOwnerHwnd(view_id);
+    if (!owner) {
+      result->Success(flutter::EncodableValue(false));
+      return;
+    }
+    engine_.Initialize(std::string());
+    const auto batch = ParseManifest(*manifest_map);
+    if (batch->items.empty()) {
+      result->Success(flutter::EncodableValue(false));
+      return;
+    }
+    {
+      std::lock_guard<std::mutex> lock(active_batches_mu_);
+      active_batches_[batch->batch_id] = batch;
+    }
+    const std::shared_ptr<flutter::MethodResult<flutter::EncodableValue>> pending =
+        std::move(result);
+    share_->StartShare(
+        owner,
+        batch,
+        title,
+        &engine_,
+        this,
+        [this](std::function<void()> task) { EnqueueUiTask(std::move(task)); },
+        [pending](bool ok) { pending->Success(flutter::EncodableValue(ok)); });
     return;
   }
 

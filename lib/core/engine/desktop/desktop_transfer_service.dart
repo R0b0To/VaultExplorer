@@ -88,7 +88,10 @@ class DesktopTransferService {
     _plugin.onBatchRealized = (batchId, _) {
       final batch = staging.batchOf(batchId);
       if (batch == null) return;
-      staging.markRealized(batchId, isDrag: !batch.isClipboard);
+      staging.markRealized(
+        batchId,
+        isDrag: !batch.isClipboard && !batch.isShare,
+      );
     };
 
     _plugin.onBatchTransferFinished = (batchId, _, immediateIfUnused) {
@@ -168,8 +171,10 @@ class DesktopTransferService {
   Future<({TransferManifest manifest, StagingBatch? batch})?> createManifest({
     required List<DesktopTransferEntry> items,
     required bool isClipboard,
+    bool isShare = false,
     bool preferVirtualStream = false,
     Duration? clipboardTimeout,
+    List<String> skipExtensions = const <String>[],
   }) async {
     if (items.isEmpty) return null;
 
@@ -190,12 +195,19 @@ class DesktopTransferService {
       batch = await staging.createBatch(
         volId: primary.volId,
         isClipboard: isClipboard,
+        isShare: isShare,
         clipboardTimeout: clipboardTimeout,
       );
     }
 
     final batchId = batch?.batchId ??
         'local_${DateTime.now().microsecondsSinceEpoch}';
+    final normalizedSkip = isLocal
+        ? const <String>[]
+        : [
+            for (final ext in skipExtensions)
+              if (ext.isNotEmpty) ext.toLowerCase(),
+          ];
     final manifestItems = <TransferManifestItem>[
       for (final item in scoped)
         TransferManifestItem(
@@ -216,8 +228,9 @@ class DesktopTransferService {
         volId: isLocal ? -1 : primary.volId,
         stagingDir: batch?.dirPath ?? '',
         items: manifestItems,
-        preferVirtualStream: !isLocal && preferVirtualStream,
+        preferVirtualStream: !isLocal && !isShare && preferVirtualStream,
         isSensitive: !isLocal,
+        skipExtensions: normalizedSkip,
       ),
       batch: batch,
     );
@@ -287,6 +300,108 @@ class DesktopTransferService {
       }
     }
     return result;
+  }
+
+  /// Opens the native desktop share UI for [items] (Windows Share Sheet via
+  /// `IDataTransferManagerInterop`; Linux native GTK share chooser). Vault
+  /// items are staged lazily into a hardened batch that is drained once idle
+  /// and wiped immediately on vault lock or shutdown.
+  Future<bool> shareFiles({
+    required List<DesktopTransferEntry> items,
+    List<String> skipExtensions = const <String>[],
+    String? title,
+    int? viewId,
+  }) async {
+    if (!isSupportedPlatform || items.isEmpty) return false;
+    if (!await ensureInitialized()) return false;
+
+    final built = await createManifest(
+      items: items,
+      isClipboard: false,
+      isShare: true,
+      skipExtensions: skipExtensions,
+    );
+    if (built == null) return false;
+    return sharePreparedBatch(
+      manifest: built.manifest,
+      batch: built.batch,
+      title: title ?? defaultShareTitle(built.manifest.items),
+      viewId: viewId,
+    );
+  }
+
+  /// Opens the native desktop share UI for plain on-disk [filePaths].
+  Future<bool> shareLocalFiles({
+    required List<String> filePaths,
+    Set<String> directoryPaths = const <String>{},
+    String? title,
+    int? viewId,
+  }) async {
+    if (!isSupportedPlatform || filePaths.isEmpty) return false;
+    if (!await ensureInitialized()) return false;
+
+    final items = <TransferManifestItem>[
+      for (final raw in filePaths)
+        if (raw.isNotEmpty)
+          TransferManifestItem(
+            vaultPath: '',
+            name: p.basename(raw),
+            isDir: directoryPaths.contains(raw),
+            sizeBytes: 0,
+            modifiedSecs: 0,
+            localPath: p.normalize(raw),
+          ),
+    ];
+    if (items.isEmpty) return false;
+
+    final manifest = TransferManifest(
+      batchId: 'local_share_${DateTime.now().microsecondsSinceEpoch}',
+      volId: -1,
+      stagingDir: '',
+      items: items,
+      preferVirtualStream: false,
+      isSensitive: false,
+    );
+    return sharePreparedBatch(
+      manifest: manifest,
+      title: title ?? defaultShareTitle(items),
+      viewId: viewId,
+    );
+  }
+
+  /// Opens the native desktop share UI for an already-constructed [manifest]
+  /// (and cleans up [batch] immediately if opening the UI fails).
+  Future<bool> sharePreparedBatch({
+    required TransferManifest manifest,
+    StagingBatch? batch,
+    String? title,
+    int? viewId,
+  }) async {
+    if (!isSupportedPlatform || manifest.items.isEmpty) {
+      if (batch != null) await staging.cleanupBatch(batch.batchId);
+      return false;
+    }
+    if (!await ensureInitialized()) {
+      if (batch != null) await staging.cleanupBatch(batch.batchId);
+      return false;
+    }
+    final ok = await _plugin.shareFiles(
+      manifest: manifest,
+      title: title ?? defaultShareTitle(manifest.items),
+      viewId: viewId,
+    );
+    if (!ok && batch != null && !batch.disposed) {
+      await staging.cleanupBatch(batch.batchId);
+    }
+    return ok;
+  }
+
+  /// Default share title when the caller does not provide one: the single
+  /// entry's name, or `"<count> items"` for multiple entries.
+  @visibleForTesting
+  static String defaultShareTitle(List<TransferManifestItem> items) {
+    if (items.length == 1) return items.first.name;
+    return '${items.length} items';
   }
 
   /// Returns `true` when [paths] came from an active/recent OS drag that

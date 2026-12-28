@@ -22,6 +22,7 @@
 #include "ve_dnd_linux.h"
 #include "ve_engine_bridge_linux.h"
 #include "ve_print_job_linux.h"
+#include "ve_share_linux.h"
 #include "ve_transfer_callbacks_linux.h"
 
 namespace {
@@ -56,6 +57,18 @@ std::shared_ptr<ve_transfer::TransferBatch> ParseManifest(FlValue* map) {
   batch->vol_id = static_cast<int32_t>(FlLookupInt(map, "volId", -1));
   batch->staging_dir = FlLookupString(map, "stagingDir");
   batch->is_sensitive = FlLookupBool(map, "isSensitive", true);
+
+  FlValue* skip_exts = fl_value_lookup_string(map, "skipExtensions");
+  if (skip_exts != nullptr && fl_value_get_type(skip_exts) == FL_VALUE_TYPE_LIST) {
+    const size_t n = fl_value_get_length(skip_exts);
+    for (size_t i = 0; i < n; ++i) {
+      FlValue* item = fl_value_get_list_value(skip_exts, i);
+      if (item != nullptr && fl_value_get_type(item) == FL_VALUE_TYPE_STRING) {
+        const char* ext = fl_value_get_string(item);
+        if (ext && ext[0] != '\0') batch->skip_extensions.emplace_back(ext);
+      }
+    }
+  }
 
   FlValue* items = fl_value_lookup_string(map, "items");
   if (items != nullptr && fl_value_get_type(items) == FL_VALUE_TYPE_LIST) {
@@ -164,6 +177,7 @@ struct _VeDesktopTransferPlugin {
   LinuxCallbacks* callbacks;
   ve_transfer::DndLinux* dnd;
   ve_transfer::ClipboardLinux* clipboard;
+  ve_transfer::VeShareLinux* share;
   std::map<int64_t, FlView*>* view_map;
   std::mutex* batches_mu;
   std::map<std::string, std::weak_ptr<ve_transfer::TransferBatch>>* active_batches;
@@ -240,6 +254,30 @@ static GtkWindow* FindToplevelForViewId(int64_t view_id) {
   }
   g_list_free(toplevels);
   return found;
+}
+
+static GtkWindow* FindShareOwnerWindow(int64_t view_id, FlView* initial_view) {
+  if (view_id >= 0) {
+    if (GtkWindow* by_id = FindToplevelForViewId(view_id)) return by_id;
+  }
+  GtkWindow* first_visible = nullptr;
+  GList* toplevels = gtk_window_list_toplevels();
+  for (GList* l = toplevels; l != nullptr; l = l->next) {
+    GtkWindow* win = GTK_WINDOW(l->data);
+    if (!GTK_IS_WINDOW(win) || !gtk_widget_get_visible(GTK_WIDGET(win))) continue;
+    if (gtk_window_is_active(win)) {
+      g_list_free(toplevels);
+      return win;
+    }
+    if (!first_visible) first_visible = win;
+  }
+  g_list_free(toplevels);
+  if (first_visible) return first_visible;
+  if (initial_view && GTK_IS_WIDGET(initial_view)) {
+    GtkWidget* top = gtk_widget_get_toplevel(GTK_WIDGET(initial_view));
+    if (top && GTK_IS_WINDOW(top)) return GTK_WINDOW(top);
+  }
+  return nullptr;
 }
 
 static void ve_desktop_transfer_plugin_handle_method_call(
@@ -336,6 +374,42 @@ static void ve_desktop_transfer_plugin_handle_method_call(
       fl_method_call_respond_success(method_call, reply, nullptr);
     }
     // Otherwise responded asynchronously inside drag-end.
+    return;
+  }
+
+  if (g_strcmp0(method, "shareFiles") == 0) {
+    FlValue* manifest = args_map ? fl_value_lookup_string(args_map, "manifest") : nullptr;
+    if (!manifest || fl_value_get_type(manifest) != FL_VALUE_TYPE_MAP || !self->share) {
+      g_autoptr(FlValue) reply = fl_value_new_bool(FALSE);
+      fl_method_call_respond_success(method_call, reply, nullptr);
+      return;
+    }
+    self->engine->Initialize(std::string());
+    const auto batch = ParseManifest(manifest);
+    if (batch->items.empty()) {
+      g_autoptr(FlValue) reply = fl_value_new_bool(FALSE);
+      fl_method_call_respond_success(method_call, reply, nullptr);
+      return;
+    }
+    {
+      std::lock_guard<std::mutex> lock(*self->batches_mu);
+      (*self->active_batches)[batch->batch_id] = batch;
+    }
+    const int64_t view_id = FlLookupInt(args_map, "viewId", -1);
+    const std::string title = FlLookupString(args_map, "title");
+    GtkWindow* parent = FindShareOwnerWindow(view_id, self->initial_view);
+    std::shared_ptr<FlMethodCall> call(FL_METHOD_CALL(g_object_ref(method_call)),
+                                       [](FlMethodCall* c) { g_object_unref(c); });
+    self->share->StartShare(
+        parent,
+        batch,
+        title,
+        self->engine,
+        self->callbacks,
+        [call](bool ok) {
+          g_autoptr(FlValue) reply = fl_value_new_bool(ok ? TRUE : FALSE);
+          fl_method_call_respond_success(call.get(), reply, nullptr);
+        });
     return;
   }
 
@@ -558,6 +632,11 @@ static void ve_desktop_transfer_plugin_dispose(GObject* object) {
     g_signal_handler_disconnect(self->initial_view, self->initial_view_destroy_sig);
     self->initial_view_destroy_sig = 0;
   }
+  if (self->share) {
+    self->share->Shutdown();
+    delete self->share;
+    self->share = nullptr;
+  }
   delete self->dnd;
   self->dnd = nullptr;
   delete self->clipboard;
@@ -610,6 +689,7 @@ void ve_desktop_transfer_plugin_register_with_registrar(FlPluginRegistrar* regis
   plugin->callbacks = new LinuxCallbacks(plugin->channel);
   plugin->dnd = new ve_transfer::DndLinux(plugin->engine, plugin->callbacks);
   plugin->clipboard = new ve_transfer::ClipboardLinux(plugin->engine, plugin->callbacks);
+  plugin->share = new ve_transfer::VeShareLinux();
 
   fl_method_channel_set_method_call_handler(
       plugin->channel, method_call_cb, g_object_ref(plugin), g_object_unref);

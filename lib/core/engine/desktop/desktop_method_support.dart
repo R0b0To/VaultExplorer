@@ -58,12 +58,12 @@ const Set<String> desktopAndroidOnlyMethods = {
   'startBackgroundRecording',
   'stopBackgroundRecording',
 
-  // Android share sheet integration.
+  // Android share sheet integration (incoming share target only; outgoing
+  // shareFile / shareLocalFile are handled natively on desktop via
+  // ve_desktop_transfer).
   'cancelPendingShareRequest',
   'prepareShareImport',
   'returnToSharingApp',
-  'shareFile',
-  'shareLocalFile',
 
   // USB OTG mass storage: formatting a drive into a container. (Mounting an existing encrypted drive is answered on
   // desktop through the raw-disk path: listUsbDevices / requestUsbPermission / unlockUsbContainer.)

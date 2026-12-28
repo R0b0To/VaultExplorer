@@ -291,4 +291,117 @@ void main() {
           .setMockMethodCallHandler(channel, null);
     }
   });
+
+  test('shareFiles sends share manifest with skipExtensions and cleans up on failure', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const channel = MethodChannel('vaultexplorer/desktop_transfer');
+    Map<Object?, Object?>? capturedArgs;
+    bool nextShareResult = true;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'initialize') {
+            return <Object?, Object?>{'supported': true, 'backend': 'test'};
+          }
+          if (call.method == 'shareFiles') {
+            capturedArgs = Map<Object?, Object?>.from(call.arguments as Map);
+            return nextShareResult;
+          }
+          return null;
+        });
+
+    try {
+      final vault = _vaultContainer(volId: 6);
+      final svc = DesktopTransferService.forTesting(staging: staging);
+      final ok = await svc.shareFiles(
+        items: [
+          DesktopTransferEntry(
+            container: vault,
+            vaultPath: 'Trips',
+            name: 'Trips',
+            isDir: true,
+            sizeBytes: 0,
+            modifiedSecs: 0,
+          ),
+        ],
+        skipExtensions: const ['password', 'securenote'],
+      );
+      expect(ok, isTrue);
+      expect(capturedArgs, isNotNull);
+      expect(capturedArgs!['title'], 'Trips');
+      final manifest = Map<Object?, Object?>.from(
+        capturedArgs!['manifest'] as Map,
+      );
+      expect(manifest['volId'], 6);
+      expect(manifest['preferVirtualStream'], isFalse);
+      expect(manifest['skipExtensions'], ['password', 'securenote']);
+      expect(staging.activeBatches.single.isShare, isTrue);
+
+      nextShareResult = false;
+      final failed = await svc.shareFiles(
+        items: [
+          DesktopTransferEntry(
+            container: vault,
+            vaultPath: 'photo.jpg',
+            name: 'photo.jpg',
+            isDir: false,
+            sizeBytes: 0,
+            modifiedSecs: 0,
+          ),
+        ],
+      );
+      expect(failed, isFalse);
+      expect(staging.activeBatches.length, 1);
+      await svc.dispose();
+    } finally {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    }
+  });
+
+  test('shareLocalFiles sends raw paths without staging', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const channel = MethodChannel('vaultexplorer/desktop_transfer');
+    Map<Object?, Object?>? capturedArgs;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'initialize') {
+            return <Object?, Object?>{'supported': true, 'backend': 'test'};
+          }
+          if (call.method == 'shareFiles') {
+            capturedArgs = Map<Object?, Object?>.from(call.arguments as Map);
+            return true;
+          }
+          return null;
+        });
+
+    try {
+      final svc = DesktopTransferService.forTesting(staging: staging);
+      final f1 = p.join(tempRoot.path, 'a.txt');
+      final d1 = p.join(tempRoot.path, 'folder');
+      final ok = await svc.shareLocalFiles(
+        filePaths: [f1, d1],
+        directoryPaths: {d1},
+      );
+      expect(ok, isTrue);
+      expect(staging.activeBatches, isEmpty);
+      expect(capturedArgs!['title'], '2 items');
+      final manifest = Map<Object?, Object?>.from(
+        capturedArgs!['manifest'] as Map,
+      );
+      expect(manifest['volId'], -1);
+      expect(manifest['isSensitive'], isFalse);
+      final items = (manifest['items'] as List)
+          .cast<Map>()
+          .map((e) => Map<Object?, Object?>.from(e))
+          .toList();
+      expect(items[0]['localPath'], p.normalize(f1));
+      expect(items[0]['isDir'], isFalse);
+      expect(items[1]['localPath'], p.normalize(d1));
+      expect(items[1]['isDir'], isTrue);
+      await svc.dispose();
+    } finally {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    }
+  });
 }

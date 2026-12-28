@@ -28,7 +28,9 @@ import 'package:vaultexplorer/core/utils/numbered_names.dart';
 import 'package:vaultexplorer/core/utils/secure_temp_file.dart';
 import 'package:vaultexplorer/core/windowing/window_caption.dart' show kWindowChannel;
 import 'package:vaultexplorer/core/api/channel_methods.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/models/thumbnail_generation_strategy.dart';
+import 'package:ve_desktop_transfer/ve_desktop_transfer.dart';
 
 import 'book_zip.dart';
 import 'desktop_archive.dart';
@@ -42,6 +44,7 @@ import 'desktop_hash.dart';
 import 'desktop_host_info.dart';
 import 'desktop_images.dart';
 import 'desktop_image_probe.dart';
+import 'desktop_import_policy.dart';
 import 'desktop_media_edit.dart';
 import 'desktop_media_server.dart';
 import 'desktop_method_support.dart';
@@ -646,6 +649,10 @@ class DesktopEngineHost {
         return args['filePath'] is String ? Uri.file(args['filePath'] as String).toString() : null;
       case ChannelMethods.openWithApp:
         return _openVaultFileWithApp(args);
+      case ChannelMethods.shareFile:
+        return _shareVaultFiles(args);
+      case ChannelMethods.shareLocalFile:
+        return _shareLocalFiles(args);
       case ChannelMethods.setSensitiveClipboardText:
         return DesktopTransferService.instance.setSensitiveClipboardText(
           (args['text'] as String?) ?? '',
@@ -1864,6 +1871,432 @@ class DesktopEngineHost {
     final opened = await _external.launch(dest);
     if (!opened) await _external.cleanupVolume(vol);
     return opened;
+  }
+
+  /// Shares vault files and/or folders via the native desktop share UI
+  /// (`ve_desktop_transfer`).
+  ///
+  /// Matches Android: whenever folders are included, they are zipped straight
+  /// from the vault (omitting [skipExtensions]) into a hardened share batch so
+  /// both Windows' Share Sheet and Linux share targets receive `<name>.zip`
+  /// files rather than raw directories.
+  Future<bool> _shareVaultFiles(Map<Object?, Object?> args) async {
+    final uri = args['filePath'] as String?;
+    final rawNames = args['fileNames'];
+    if (uri == null || uri.isEmpty || rawNames is! List) return false;
+    final fileNames = [
+      for (final item in rawNames)
+        if (item is String && item.isNotEmpty) item,
+    ];
+    if (fileNames.isEmpty) return false;
+    final directoryPaths = <String>{
+      for (final d in (args['directoryPaths'] as List<Object?>?) ?? const [])
+        if (d is String && d.isNotEmpty) d,
+    };
+    final skipExtensions = <String>[
+      for (final ext in (args['skipExtensions'] as List<Object?>?) ?? const [])
+        if (ext is String && ext.isNotEmpty) ext.toLowerCase(),
+    ];
+
+    final vol = _vol(uri);
+    final meta = _meta[vol];
+    final hasDirs = fileNames.any(directoryPaths.contains);
+
+    if (hasDirs) {
+      return _shareVaultItemsAsZips(
+        vol: vol,
+        fileNames: fileNames,
+        directoryPaths: directoryPaths,
+        skipExtensions: skipExtensions.toSet(),
+      );
+    }
+
+    final container = MountedContainer(
+      uri: uri,
+      displayName: meta?.displayName ?? p.basename(uri),
+      volId: vol,
+      rootFiles: const <String>[],
+      mountedAt: DateTime.fromMillisecondsSinceEpoch(0),
+      totalSpace: 0,
+      freeSpace: 0,
+    );
+    final entries = <DesktopTransferEntry>[
+      for (final rel in fileNames)
+        DesktopTransferEntry(
+          container: container,
+          vaultPath: rel,
+          name: p.posix.basename(rel),
+          isDir: directoryPaths.contains(rel),
+          sizeBytes: 0,
+          modifiedSecs: 0,
+        ),
+    ];
+    return DesktopTransferService.instance.shareFiles(
+      items: entries,
+      skipExtensions: skipExtensions,
+    );
+  }
+
+  /// Shares plain on-disk files and/or folders via the native desktop share UI.
+  /// Folders are zipped into a hardened share batch so both Windows' Share
+  /// Sheet and Linux share targets receive `<name>.zip` files.
+  Future<bool> _shareLocalFiles(Map<Object?, Object?> args) async {
+    final rawPaths = args['filePaths'];
+    if (rawPaths is! List) return false;
+    final filePaths = [
+      for (final item in rawPaths)
+        if (item is String && item.isNotEmpty) item,
+    ];
+    if (filePaths.isEmpty) return false;
+    final directoryPaths = <String>{
+      for (final d in (args['directoryPaths'] as List<Object?>?) ?? const [])
+        if (d is String && d.isNotEmpty) d,
+    };
+
+    final hasDirs = filePaths.any(directoryPaths.contains);
+    if (hasDirs) {
+      return _shareLocalItemsAsZips(
+        filePaths: filePaths,
+        directoryPaths: directoryPaths,
+      );
+    }
+
+    return DesktopTransferService.instance.shareLocalFiles(
+      filePaths: filePaths,
+      directoryPaths: directoryPaths,
+    );
+  }
+
+  Future<bool> _shareVaultItemsAsZips({
+    required int vol,
+    required List<String> fileNames,
+    required Set<String> directoryPaths,
+    required Set<String> skipExtensions,
+  }) async {
+    final staging = DesktopTransferService.instance.staging;
+    await DesktopTransferService.instance.ensureInitialized();
+    final batch = await staging.createBatch(
+      volId: vol,
+      isClipboard: false,
+      isShare: true,
+    );
+    final usedNames = <String>{};
+    final items = <TransferManifestItem>[];
+    try {
+      for (final rel in fileNames) {
+        final rawBase = p.posix.basename(rel);
+        final zipPrefix = _safePosixSegment(rawBase);
+        if (directoryPaths.contains(rel)) {
+          final srcPaths = <String>[];
+          final entryNames = <String>[];
+          final modifiedSecs = <int>[];
+          await _collectVaultZipEntries(
+            vol: vol,
+            vaultDir: rel,
+            zipPrefix: zipPrefix,
+            skipExtensions: skipExtensions,
+            srcPaths: srcPaths,
+            entryNames: entryNames,
+            modifiedSecs: modifiedSecs,
+          );
+          if (srcPaths.isEmpty) {
+            srcPaths.add(rel);
+            entryNames.add('$zipPrefix/');
+            modifiedSecs.add(0);
+          }
+          final zipName = uniqueNameAgainst(
+            usedNames,
+            _safeHostShareName('$zipPrefix.zip'),
+          );
+          usedNames.add(zipName.toLowerCase());
+          final zipPath = p.join(batch.dirPath, zipName);
+          final ok = await _createShareZip(
+            srcVol: vol,
+            srcPaths: srcPaths,
+            entryNames: entryNames,
+            modifiedSecs: modifiedSecs,
+            zipPath: zipPath,
+          );
+          if (!ok) {
+            await staging.cleanupBatch(batch.batchId);
+            return false;
+          }
+          items.add(TransferManifestItem(
+            vaultPath: '',
+            name: zipName,
+            isDir: false,
+            sizeBytes: 0,
+            modifiedSecs: 0,
+            localPath: zipPath,
+          ));
+        } else {
+          final outName = uniqueNameAgainst(
+            usedNames,
+            _safeHostShareName(rawBase),
+          );
+          usedNames.add(outName.toLowerCase());
+          final destPath = p.join(batch.dirPath, outName);
+          final rc = await _withActivity(
+            () => pool.call('export', [vol, rel, destPath, 0]),
+          ) as int;
+          if (rc != veOk) {
+            await staging.cleanupBatch(batch.batchId);
+            return false;
+          }
+          items.add(TransferManifestItem(
+            vaultPath: '',
+            name: outName,
+            isDir: false,
+            sizeBytes: 0,
+            modifiedSecs: 0,
+            localPath: destPath,
+          ));
+        }
+      }
+      staging.markRealized(batch.batchId, isDrag: false);
+      final manifest = TransferManifest(
+        batchId: batch.batchId,
+        volId: -1,
+        stagingDir: '',
+        items: items,
+        preferVirtualStream: false,
+        isSensitive: true,
+      );
+      return await DesktopTransferService.instance.sharePreparedBatch(
+        manifest: manifest,
+        batch: batch,
+      );
+    } catch (_) {
+      await staging.cleanupBatch(batch.batchId);
+      return false;
+    }
+  }
+
+  Future<bool> _shareLocalItemsAsZips({
+    required List<String> filePaths,
+    required Set<String> directoryPaths,
+  }) async {
+    final staging = DesktopTransferService.instance.staging;
+    await DesktopTransferService.instance.ensureInitialized();
+    final batch = await staging.createBatch(
+      volId: null,
+      isClipboard: false,
+      isShare: true,
+    );
+    final usedNames = <String>{};
+    final items = <TransferManifestItem>[];
+    try {
+      for (final raw in filePaths) {
+        final rawBase = p.basename(raw);
+        final zipPrefix = _safePosixSegment(rawBase);
+        if (directoryPaths.contains(raw)) {
+          final srcPaths = <String>[];
+          final entryNames = <String>[];
+          final modifiedSecs = <int>[];
+          await _collectLocalZipEntries(
+            dir: Directory(raw),
+            zipPrefix: zipPrefix,
+            srcPaths: srcPaths,
+            entryNames: entryNames,
+            modifiedSecs: modifiedSecs,
+          );
+          if (srcPaths.isEmpty) {
+            srcPaths.add(raw);
+            entryNames.add('$zipPrefix/');
+            modifiedSecs.add(0);
+          }
+          final zipName = uniqueNameAgainst(
+            usedNames,
+            _safeHostShareName('$zipPrefix.zip'),
+          );
+          usedNames.add(zipName.toLowerCase());
+          final zipPath = p.join(batch.dirPath, zipName);
+          final ok = await _createShareZip(
+            srcVol: -1,
+            srcPaths: srcPaths,
+            entryNames: entryNames,
+            modifiedSecs: modifiedSecs,
+            zipPath: zipPath,
+          );
+          if (!ok) {
+            await staging.cleanupBatch(batch.batchId);
+            return false;
+          }
+          items.add(TransferManifestItem(
+            vaultPath: '',
+            name: zipName,
+            isDir: false,
+            sizeBytes: 0,
+            modifiedSecs: 0,
+            localPath: zipPath,
+          ));
+        } else {
+          items.add(TransferManifestItem(
+            vaultPath: '',
+            name: p.basename(raw),
+            isDir: false,
+            sizeBytes: 0,
+            modifiedSecs: 0,
+            localPath: p.normalize(raw),
+          ));
+        }
+      }
+      staging.markRealized(batch.batchId, isDrag: false);
+      final manifest = TransferManifest(
+        batchId: batch.batchId,
+        volId: -1,
+        stagingDir: '',
+        items: items,
+        preferVirtualStream: false,
+        isSensitive: false,
+      );
+      return await DesktopTransferService.instance.sharePreparedBatch(
+        manifest: manifest,
+        batch: batch,
+      );
+    } catch (_) {
+      await staging.cleanupBatch(batch.batchId);
+      return false;
+    }
+  }
+
+  Future<bool> _createShareZip({
+    required int srcVol,
+    required List<String> srcPaths,
+    required List<String> entryNames,
+    required List<int> modifiedSecs,
+    required String zipPath,
+  }) async {
+    final raw = await _withActivity(
+      () => pool.call('archiveCreate', [
+        srcVol,
+        srcPaths,
+        entryNames,
+        modifiedSecs,
+        -1,
+        zipPath,
+        0, // ArchiveFormatType.zip.code
+        null,
+        false,
+        -1,
+        0,
+        0,
+        null,
+        0,
+      ]),
+    );
+    if (raw is! List || raw.length < 2 || raw[0] != veOk || raw[1] is! Uint8List) {
+      return false;
+    }
+    return ArchiveRecord.tryParse(raw[1] as Uint8List)?.status == 0;
+  }
+
+  Future<void> _collectVaultZipEntries({
+    required int vol,
+    required String vaultDir,
+    required String zipPrefix,
+    required Set<String> skipExtensions,
+    required List<String> srcPaths,
+    required List<String> entryNames,
+    required List<int> modifiedSecs,
+  }) async {
+    final raw = await pool.call('list', [vol, vaultDir]) as List<Object?>;
+    if (raw[0] != veOk) {
+      throw StateError('Could not list vault folder for sharing');
+    }
+    final rows = (raw[1] as List<Object?>).cast<String>();
+    var hasChild = false;
+    for (final wire in rows) {
+      if (wire.isEmpty || wire.startsWith('System:')) continue;
+      final a = wire.indexOf('|');
+      final b = a < 0 ? -1 : wire.indexOf('|', a + 1);
+      final c = b < 0 ? -1 : wire.indexOf('|', b + 1);
+      if (c < 0) continue;
+      final isDir = wire[0] == 'D';
+      final mtime = int.tryParse(wire.substring(b + 1, c)) ?? 0;
+      final name = wire.substring(c + 1);
+      if (name.isEmpty || name == '.' || name == '..' || name.contains('/')) {
+        continue;
+      }
+      final childVault = vaultDir.isEmpty ? name : '$vaultDir/$name';
+      final childEntry = '$zipPrefix/$name';
+      if (isDir) {
+        hasChild = true;
+        await _collectVaultZipEntries(
+          vol: vol,
+          vaultDir: childVault,
+          zipPrefix: childEntry,
+          skipExtensions: skipExtensions,
+          srcPaths: srcPaths,
+          entryNames: entryNames,
+          modifiedSecs: modifiedSecs,
+        );
+      } else {
+        if (skipExtensions.isNotEmpty) {
+          final dot = name.lastIndexOf('.');
+          if (dot >= 0 && dot + 1 < name.length) {
+            final ext = name.substring(dot + 1).toLowerCase();
+            if (skipExtensions.contains(ext)) continue;
+          }
+        }
+        hasChild = true;
+        srcPaths.add(childVault);
+        entryNames.add(childEntry);
+        modifiedSecs.add(mtime);
+      }
+    }
+    if (!hasChild) {
+      srcPaths.add(vaultDir);
+      entryNames.add('$zipPrefix/');
+      modifiedSecs.add(0);
+    }
+  }
+
+  Future<void> _collectLocalZipEntries({
+    required Directory dir,
+    required String zipPrefix,
+    required List<String> srcPaths,
+    required List<String> entryNames,
+    required List<int> modifiedSecs,
+  }) async {
+    var hasChild = false;
+    await for (final entity in dir.list(followLinks: false)) {
+      final name = p.basename(entity.path);
+      if (name.isEmpty || name == '.' || name == '..') continue;
+      final childEntry = '$zipPrefix/$name';
+      if (entity is Directory) {
+        hasChild = true;
+        await _collectLocalZipEntries(
+          dir: entity,
+          zipPrefix: childEntry,
+          srcPaths: srcPaths,
+          entryNames: entryNames,
+          modifiedSecs: modifiedSecs,
+        );
+      } else if (entity is File) {
+        hasChild = true;
+        final stat = await entity.stat();
+        srcPaths.add(entity.path);
+        entryNames.add(childEntry);
+        modifiedSecs.add(stat.modified.millisecondsSinceEpoch ~/ 1000);
+      }
+    }
+    if (!hasChild) {
+      srcPaths.add(dir.path);
+      entryNames.add('$zipPrefix/');
+      modifiedSecs.add(0);
+    }
+  }
+
+  static String _safePosixSegment(String name) {
+    final cleaned = name.replaceAll('/', '_').replaceAll('\u0000', '_');
+    if (cleaned.isEmpty || cleaned == '.' || cleaned == '..') return 'item';
+    return cleaned;
+  }
+
+  static String _safeHostShareName(String name) {
+    if (Platform.isWindows) return hostSafeExportName(name);
+    return _safePosixSegment(name);
   }
 
   // ── single-file encryption ─────────────────────────────────────────────

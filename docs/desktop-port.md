@@ -919,9 +919,9 @@ built into or shipped with the Android app.
 
 ## Not yet
 
-- Engine-channel coverage: `ChannelMethods` has 310 methods. The desktop host answers 185 of them (including the
-  crypto primitives), gives 40 more an Android-only default (`_androidOnlyDefaults`), lists 84 as Android-only
-  (`desktopAndroidOnlyMethods`: automation, panic, quick capture, share sheet, formatting a USB drive, SAF, APK install, Jetpack PDF, ...)
+- Engine-channel coverage: `ChannelMethods` has 310 methods. The desktop host answers 187 of them (including the
+  crypto primitives), gives 40 more an Android-only default (`_androidOnlyDefaults`), lists 82 as Android-only
+  (`desktopAndroidOnlyMethods`: automation, panic, quick capture, incoming share sheet, formatting a USB drive, SAF, APK install, Jetpack PDF, ...)
   and 1 as pending (`desktopPendingMethods`: split containers). The coverage test fails when a method is in none of these places or is in two of them, so the split above
   stays true; run it to see the current numbers. These counts cover the one engine channel only. Camera, Media3,
   picture-in-picture, brightness, panorama, disguise mode and the platform views use their own channels, which the
@@ -964,7 +964,7 @@ built into or shipped with the Android app.
   treated as case-insensitive (it can be a USB stick on Linux), so on Linux a case-only collision is renamed too.
   Names over the host limit are not shortened. The single-file "save as" export is unchanged (the dialog owns the name).
   The same repair is applied by the Windows shell code (drag-out, clipboard paste) through the C++ twin `packages/ve_desktop_transfer/windows/ve_host_safe_name.h`; both are checked against `test/fixtures/host_safe_name_golden.tsv` (Dart: `desktop_import_policy_test.dart`; C++: `windows/test/ve_host_safe_name_test.cpp`, buildable with plain `g++`, see its header). Before this the C++ code had its own, different copy (it stripped trailing dots instead of replacing them, answered `item` for an empty name, let DEL through and did not know `COM0` / `LPT0`), so a name could come out differently when dragged out than when exported.
-- Share sheet; JPEG/WebP encoding for the image editor (PNG only for now).
+- Incoming share sheet target (receiving files shared from other apps); JPEG/WebP encoding for the image editor (PNG only for now). Outgoing share (`shareFile` / `shareLocalFile`) is implemented natively via `ve_desktop_transfer` (Windows `IDataTransferManagerInterop` Share Sheet; Linux native GTK3 share chooser for Email portal / `xdg-email`, Bluetooth, KDE Connect, `nautilus-sendto`, and App Chooser). On both Windows and Linux, shared folders are zipped automatically as `<name>.zip` (matching Android, with `skipExtensions` omitted for vault folders).
 - Pre-flight free-space check on create (Android reports `INSUFFICIENT_SPACE`; desktop just fails).
 - Windows: the engine was validated under Wine on v1.39 (see "Windows" above; re-run it after the rebase); the
   Flutter app on Windows is untested.

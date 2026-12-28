@@ -12,10 +12,16 @@ add_library(${PLUGIN_NAME} SHARED
   "ve_drop_target.cpp"
   "ve_clipboard_win.cpp"
   "ve_print_job_win.cpp"
+  "ve_share_win.cpp"
   "ve_host_safe_name.h"
 )
 
 apply_standard_settings(${PLUGIN_NAME})
+# C++/WinRT headers (used only by ve_share_win.cpp) match the runner's
+# desktop_media_session.cpp settings so the rest of the plugin stays /W4 /WX.
+set_source_files_properties("ve_share_win.cpp" PROPERTIES
+  COMPILE_OPTIONS "/WX-"
+  COMPILE_DEFINITIONS "_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS")
 set_target_properties(${PLUGIN_NAME} PROPERTIES
   CXX_VISIBILITY_PRESET hidden)
 target_compile_definitions(${PLUGIN_NAME} PRIVATE
@@ -34,7 +40,8 @@ target_link_libraries(${PLUGIN_NAME} PRIVATE
   advapi32
   comdlg32
   gdi32
-  windowscodecs)
+  windowscodecs
+  windowsapp)
 
 set(ve_desktop_transfer_bundled_libraries
   ""

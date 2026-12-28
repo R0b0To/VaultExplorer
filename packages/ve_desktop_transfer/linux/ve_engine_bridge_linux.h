@@ -32,6 +32,7 @@ struct TransferBatch {
   std::string staging_dir;
   bool is_sensitive;
   bool is_clipboard;
+  std::vector<std::string> skip_extensions;
   std::vector<TransferItemSpec> items;
 
   std::mutex mu;

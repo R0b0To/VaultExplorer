@@ -23,9 +23,8 @@
 //
 //  * An already-*mounted* volume (VolumeState, identified by volId). Its
 //    header decrypted fine or it couldn't have been mounted, so the only
-//    thing worth diagnosing here is the inner filesystem's own "was this
-//    unmounted cleanly" signal (ext2's s_state, NTFS's $Volume dirty flag,
-//    FAT's clean-shutdown bit).
+//    thing worth diagnosing here is the inner filesystem: its "was this
+//    unmounted cleanly" signal and its internal consistency.
 
 // Mirrors Dart's RepairDiagnosis enum ordinal-for-ordinal
 // (lib/features/tools/models/tool_models.dart): healthy=0,
@@ -184,14 +183,15 @@ HeaderRestoreResult restoreContainerHeaderRegion(
 
 // ── Mounted-volume diagnosis & repair ───────────────────────────────────
 
-// Checks the already-mounted inner filesystem's own dirty/error signal.
-// Returns kFilesystemDirty or kHealthy; kHeaderCorrupted is never returned
-// here (a volume with a bad header couldn't have been mounted at all).
+// Read-only look at the mounted filesystem. Returns kFilesystemDirty (repair
+// can fix it, or it needs an external checker: the log says which) or kHealthy;
+// kHeaderCorrupted is never returned here (a volume with a bad header couldn't
+// have been mounted at all).
 RepairDiagnosisCode diagnoseMountedVolumeFilesystem(int volId, int logOpId = -1);
 
-// Clears the dirty/error signal checked by diagnoseMountedVolumeFilesystem.
-// This is a superblock/boot-sector-level repair (clearing the flag that
-// says "run a full check"), not a full fsck -- see the per-backend
-// implementations (ext_backend.cpp, ntfs_backend.cpp, and the FAT/exFAT
-// boot-sector logic in container_repair.cpp) for exactly what's checked.
+// Repairs what can be repaired without risk: lost files and folders are
+// reconnected (/lost+found, /FOUND.000), damaged bookkeeping is rebuilt and the
+// unclean-unmount flag cleared. Never removes a name (filesystems/fs_repair.h).
+// Returns true only if the filesystem is consistent afterwards; the log says
+// what is left for chkdsk / e2fsck.
 bool runMountedVolumeFilesystemCheck(int volId, int logOpId = -1);

@@ -603,7 +603,7 @@ class _ContainerRepairSheetState extends ConsumerState<ContainerRepairSheet> {
       );
     }
     final cs = context.colors;
-    return FilledButton(
+    final scanButton = FilledButton(
       onPressed: (state.diagnosing || state.actionRunning) ? null : _runDiagnosis,
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(48),
@@ -622,6 +622,29 @@ class _ContainerRepairSheetState extends ConsumerState<ContainerRepairSheet> {
               context.l10n.repairScanButton,
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
+    );
+    // A VeraCrypt header with a few bytes overwritten still looks random, so the scan cannot tell it is damaged.
+    // Restoring is safe to offer: it needs the password and does nothing if the header still opens.
+    if (target is! UnmountedFileTarget ||
+        state.diagnosis != RepairDiagnosis.healthy ||
+        state.actionSucceeded == true) {
+      return scanButton;
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OutlinedButton(
+          onPressed: state.actionRunning ? null : _restoreBackupHeader,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            shape: const StadiumBorder(),
+          ),
+          child: _actionButtonChild(context.l10n.repairRestoreBackupHeaderButton, state.actionRunning),
+        ),
+        const SizedBox(height: 8),
+        scanButton,
+      ],
     );
   }
 

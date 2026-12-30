@@ -38,6 +38,8 @@
 extern "C" {
 #include <ntfs-3g/device.h>
 #include <ntfs-3g/volume.h>
+#include <ntfs-3g/inode.h>
+#include <ntfs-3g/dir.h>
 }
 
 #include "bitlocker_backend.h"
@@ -270,6 +272,8 @@ static uint64_t freeBytes(int vol) {
 }
 
 // ---- Tests --------------------------------------------------------------------------
+static const FsRepairLog quietLog = [](const std::string&) {};
+
 static void test_product_mkntfs_can_run_repeatedly() {
     // The app formats every NTFS volume in-process, one call after another.
     // mkntfs keeps getopt() state and a freed allocation list in globals, so before
@@ -281,7 +285,7 @@ static void test_product_mkntfs_can_run_repeatedly() {
             CHECK(v.format(mib));
             CHECK(list(0, "").empty());   // a fresh volume has an empty root (system files are hidden)
             CHECK(!ntfsIsDirty(0));
-            CHECK(!ntfsHasCorruptDirectoryEntries(0));
+            CHECK(ntfsCheckVolume(0, quietLog) != FsHealth::kNeedsExternalTool);
             uint64_t total = 0, free = 0;
             ntfsGetSpaceInfo(0, total, free);
             CHECK(total > (mib - 1) * 1024 * 1024 / 2 && total <= mib * 1024 * 1024);
@@ -605,7 +609,7 @@ static void test_large_directory_grows() {
     for (int i = 0; i < kFiles; ++i) CHECK(putFile(0, "big/" + nameOf(i), Bytes(i % 7 + 1, static_cast<uint8_t>(i))));
     CHECK_EQ(list(0, "big").size(), static_cast<size_t>(kFiles));
     for (int i = 0; i < kFiles; i += 97) CHECK_EQ(ntfsGetFileSize(0, "big/" + nameOf(i)), static_cast<uint64_t>(i % 7 + 1));
-    CHECK(!ntfsHasCorruptDirectoryEntries(0));
+    CHECK(ntfsCheckVolume(0, quietLog) != FsHealth::kNeedsExternalTool);
     if (g_haveLs) CHECK_EQ(v.indepList("big").size(), static_cast<size_t>(kFiles));   // the index B-tree is readable by ntfs-3g's own tools
     v.fsckClean("directory growth");
     for (int i = 0; i < kFiles; i += 2) CHECK(ntfsDeleteFile(0, "big/" + nameOf(i)));
@@ -977,6 +981,61 @@ static void test_grow_refusals() {
     CHECK(resizeOracleOk(v, "refusals then grow"));
 }
 
+// ---- Check & Repair ----------------------------------------------------------------
+static bool markDirty(Vol&) {
+    VolumeState& v = volumes[0];
+    return ntfs_volume_write_flags(v.ntfsVol, static_cast<le16>(v.ntfsVol->flags | VOLUME_IS_DIRTY)) == 0;
+}
+
+// Regression: the old repair dropped the index entry of anything dated more than a year ahead.
+static void test_repair_keeps_every_name_and_clears_the_flag() {
+    Vol v;
+    CHECK(v.format(64));
+    CHECK(ntfsCreateDirectory(0, "camera"));
+    CHECK(putFile(0, "camera/shot.bin", pseudoRandom(90000, 21)));
+    CHECK(ntfsSetLastModifiedTime(0, "camera/shot.bin", 4102444800ull));  // year 2100
+    CHECK(ntfsSetLastModifiedTime(0, "camera", 4102444800ull));
+    CHECK(ntfsCheckVolume(0, quietLog) == FsHealth::kClean);
+    CHECK(markDirty(v));
+    CHECK(ntfsCheckVolume(0, quietLog) == FsHealth::kRepairable);
+    CHECK(ntfsRepairVolume(0, quietLog) == FsHealth::kClean);
+    CHECK(!ntfsIsDirty(0));
+    CHECK(getFile(0, "camera/shot.bin") == pseudoRandom(90000, 21));
+    v.fsckClean("repair with future dates");
+}
+
+static void test_repair_leaves_damage_for_chkdsk() {
+    Vol v;
+    CHECK(v.format(64));
+    CHECK(ntfsCreateDirectory(0, "d"));
+    CHECK(putFile(0, "d/victim.bin", pseudoRandom(5000, 22)));
+    CHECK(putFile(0, "d/other.bin", pseudoRandom(5000, 23)));
+    ntfs_inode* ni = ntfs_pathname_to_inode(volumes[0].ntfsVol, nullptr, "/d/victim.bin");
+    CHECK(ni != nullptr);
+    if (!ni) return;
+    const uint64_t record = static_cast<uint64_t>(volumes[0].ntfsVol->mft_lcn) * volumes[0].ntfsVol->cluster_size +
+                            static_cast<uint64_t>(ni->mft_no) * volumes[0].ntfsVol->mft_record_size;
+    ntfs_inode_close(ni);
+    CHECK(markDirty(v));
+    v.closeFs();
+    const Bytes noise = pseudoRandom(512, 24);
+    CHECK(pwrite(g_fd[0], noise.data(), noise.size(), static_cast<off_t>(record)) == 512);
+    CHECK(v.mount());
+
+    CHECK(ntfsCheckVolume(0, quietLog) == FsHealth::kNeedsExternalTool);
+    CHECK(ntfsRepairVolume(0, quietLog) == FsHealth::kNeedsExternalTool);
+    CHECK(ntfsIsDirty(0));  // still flagged, so chkdsk runs
+    CHECK(getFile(0, "d/other.bin") == pseudoRandom(5000, 23));
+    ntfs_inode* dir = ntfs_pathname_to_inode(volumes[0].ntfsVol, nullptr, "/d");
+    CHECK(dir != nullptr);
+    if (!dir) return;
+    ntfschar* name = nullptr;
+    const int length = ntfs_mbstoucs("victim.bin", &name);
+    CHECK(ntfs_inode_lookup_by_name(dir, name, length) != static_cast<u64>(-1));  // the name is still there
+    free(name);
+    ntfs_inode_close(dir);
+}
+
 // ---- Runner -------------------------------------------------------------------------
 static void closeAllVolumes() {
     for (int i = 0; i < FF_VOLUMES; ++i) {
@@ -1015,6 +1074,8 @@ int main() {
         T(test_fd_sync_reports_a_failed_writebehind_flush),
         T(test_grow_variants),
         T(test_grow_refusals),
+        T(test_repair_keeps_every_name_and_clears_the_flag),
+        T(test_repair_leaves_damage_for_chkdsk),
     };
     return runTests("ntfs_backend", tests, sizeof(tests) / sizeof(tests[0]), closeAllVolumes);
 }

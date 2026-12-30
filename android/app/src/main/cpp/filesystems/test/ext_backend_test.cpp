@@ -147,6 +147,7 @@ struct Vol {
             if (!clean) {
                 std::printf("    e2fsck found problems after '%s' (exit %d):\n", what, rc);
                 const std::string show = "grep -v '^e2fsck [0-9]\\|^Pass [0-9]' '" + log + "' | head -12 | sed 's/^/        /'";
+                std::fflush(stdout);
                 std::system(show.c_str());
             }
         } else {
@@ -1030,6 +1031,477 @@ static void test_grow_refusals() {
     CHECK(v.fsckClean("refusals then grow"));
 }
 
+// ---- Check & Repair ----------------------------------------------------------------
+static std::vector<std::string> g_repairLog;
+static FsRepairLog repairLog() {
+    g_repairLog.clear();
+    return [](const std::string& line) { g_repairLog.push_back(line); };
+}
+static void printRepairLog() {
+    for (const auto& line : g_repairLog) std::printf("      | %s\n", line.c_str());
+}
+#define CHECK_HEALTH(expr, expected)                 \
+    do {                                             \
+        const FsHealth health_ = (expr);             \
+        CHECK(health_ == (expected));                \
+        if (health_ != (expected)) printRepairLog(); \
+    } while (0)
+
+// Damages the image behind the backend's back, the way a crash or a bad sector would.
+static bool debugfs(Vol& v, const std::string& commands) {
+    v.closeFs();
+    fflush(g_images[v.id]);
+    const std::string script = g_tmp + "/debugfs.cmds";
+    const std::string text = commands + "\n";  // never empty
+    writeHostFile(script, Bytes(text.begin(), text.end()));
+    const std::string cmd = "debugfs -w -f '" + script + "' '" + v.path + "' >/dev/null 2>&1";
+    const bool ran = std::system(cmd.c_str()) == 0;
+    v.attach();
+    return v.mount() && ran;
+}
+static uint64_t imageHash(Vol& v) {
+    fflush(g_images[v.id]);
+    return hashHostFile(v.path);
+}
+static blk64_t blockOf(Vol& v, const std::string& path, blk64_t logical) {
+    const ext2_ino_t ino = inoOf(v.id, path);
+    blk64_t physical = 0;
+    if (!ino || ext2fs_bmap2(volumes[v.id].extFs, ino, nullptr, nullptr, 0, logical, nullptr, &physical) != 0) return 0;
+    return physical;
+}
+// Content of the recovered entry that was inode [ino].
+static std::string recovered(ext2_ino_t ino) { return "/lost+found/#" + std::to_string(ino); }
+
+static void test_repair_leaves_healthy_volumes_byte_identical() {
+    struct Case { const char* tool; const char* opts; uint64_t mib; bool appWrites; };
+    // bigalloc and quota images are filled by mke2fs -d: the app's own writes keep neither up to date.
+    const Case cases[] = {{"mkfs.ext2", "", 32, true},
+                          {"mkfs.ext3", "", 32, true},
+                          {"mkfs.ext4", "", 64, true},
+                          {"mkfs.ext4", "-b 1024", 64, true},
+                          {"mkfs.ext4", "-O ^metadata_csum,uninit_bg", 300, true},
+                          {"mkfs.ext4", "-O bigalloc -C 16384", 300, false},
+                          {"mkfs.ext4", "-O quota,project -I 256", 64, false},
+                          {"mkfs.ext4", "-O mmp", 64, false},
+                          {"mkfs.ext4", "-O meta_bg,^resize_inode", 300, true},
+                          {"mkfs.ext4", "-O orphan_file", 64, true},
+                          {"mkfs.ext4", "-O inline_data", 64, false},
+                          {"mkfs.ext4", "-O ea_inode", 64, true},
+                          {"mkfs.ext4", "", 600, true}};
+    const std::string tree = g_tmp + "/tree";
+    (void)!std::system(("mkdir -p '" + tree + "/docs/sub'; head -c 300000 /dev/urandom > '" + tree +
+                        "/docs/a.bin'; head -c 10 /dev/urandom > '" + tree + "/docs/sub/tiny'; ln -sf docs/a.bin '" +
+                        tree + "/link'; ln -f '" + tree + "/docs/a.bin' '" + tree + "/docs/sub/hard'").c_str());
+    for (const auto& c : cases) {
+        Vol v;
+        const std::string what = std::string(c.tool) + " " + c.opts;
+        const std::string opts = std::string(c.opts) + (c.appWrites ? "" : " -d '" + tree + "'");
+        if (!v.mkfs(c.tool, opts.c_str(), c.mib)) {
+            std::printf("    SKIP healthy case %s\n", what.c_str());
+            ++g_skips;
+            continue;
+        }
+        if (std::string(c.opts).find("quota") != std::string::npos) {  // mke2fs -d leaves the usage counts stale
+            v.closeFs();
+            fflush(g_images[0]);
+            (void)!std::system(("e2fsck -fy '" + v.path + "' >/dev/null 2>&1").c_str());
+            v.attach();
+            CHECK(v.mount());
+        }
+        if (c.appWrites) {
+            CHECK(extCreateDirectory(0, "/docs"));
+            CHECK(extCreateDirectory(0, "/docs/sub"));
+            CHECK(putFile(0, "/docs/a.bin", pseudoRandom(300000, 1)));
+            CHECK(putFile(0, "/docs/sub/b.bin", pseudoRandom(5000, 2)));
+            CHECK(putFile(0, "/docs/tiny", pseudoRandom(10, 3)));
+            CHECK(extCreateSymlink(0, "/short-link", "docs/a.bin"));
+            CHECK(extCreateSymlink(0, "/long-link", std::string(200, 'x')));
+            CHECK(extRenameFile(0, "/docs/tiny", "/tiny-moved"));
+            CHECK(extRenameFile(0, "/short-link", "/docs/sub/short-link"));
+            CHECK(extCreateDirectory(0, "/empty"));
+            CHECK(extRenameFile(0, "/empty", "/docs/sub/empty"));
+            CHECK(debugfs(v, "ea_set /docs/a.bin user.note " + std::string(600, 'n') + "\n"));
+        }
+        CHECK(v.fsckClean(what.c_str()));
+        const uint64_t before = imageHash(v);
+        const FsHealth checked = extCheckVolume(0, repairLog());
+        CHECK(checked == FsHealth::kClean);
+        if (checked != FsHealth::kClean) { std::printf("    case: %s\n", what.c_str()); printRepairLog(); }
+        CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kClean);
+        CHECK(imageHash(v) == before);
+    }
+}
+
+static void test_repair_reconnects_lost_files_and_folders() {
+    struct Case { const char* tool; const char* opts; };
+    const Case cases[] = {{"mkfs.ext2", ""}, {"mkfs.ext4", ""}, {"mkfs.ext4", "-b 1024"},
+                          {"mkfs.ext4", "-O ^metadata_csum,uninit_bg"}};
+    for (const auto& c : cases) {
+        Vol v;
+        CHECK(v.mkfs(c.tool, c.opts, 300));
+        CHECK(extCreateDirectory(0, "/docs"));
+        CHECK(extCreateDirectory(0, "/docs/sub"));
+        CHECK(extCreateDirectory(0, "/docs/sub/deeper"));
+        CHECK(putFile(0, "/docs/a.bin", pseudoRandom(300000, 11)));
+        CHECK(putFile(0, "/docs/sub/b.bin", pseudoRandom(5000, 12)));
+        CHECK(putFile(0, "/docs/sub/deeper/c.bin", pseudoRandom(70000, 13)));
+        CHECK(putFile(0, "/photo.bin", pseudoRandom(120000, 14)));
+        const ext2_ino_t docs = inoOf(0, "/docs"), sub = inoOf(0, "/docs/sub"), photo = inoOf(0, "/photo.bin");
+        // Remove names only: the inodes stay allocated, as after a lost directory block.
+        CHECK(debugfs(v, "unlink /docs/sub\nunlink /docs\nunlink /photo.bin\n"));
+        const uint64_t before = imageHash(v);
+        CHECK_HEALTH(extCheckVolume(0, repairLog()), FsHealth::kRepairable);
+        CHECK(imageHash(v) == before);  // checking never writes
+        CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kClean);
+        CHECK(getFile(0, recovered(docs) + "/a.bin") == pseudoRandom(300000, 11));
+        CHECK(getFile(0, recovered(sub) + "/b.bin") == pseudoRandom(5000, 12));
+        CHECK(getFile(0, recovered(sub) + "/deeper/c.bin") == pseudoRandom(70000, 13));
+        CHECK(getFile(0, recovered(photo)) == pseudoRandom(120000, 14));
+        CHECK_EQ(dotdotOf(0, recovered(docs)), inoOf(0, "/lost+found"));
+        const std::string what = std::string("reconnect ") + c.tool + " " + c.opts;
+        CHECK(v.fsckClean(what.c_str()));
+    }
+}
+
+static void test_repair_reconnects_more_files_than_lost_found_holds() {
+    for (const bool indexed : {false, true}) {
+        Vol v;
+        CHECK(v.mkfs("mkfs.ext4", "-b 1024", 64));
+        CHECK(extCreateDirectory(0, "/bulk"));
+        if (indexed) {
+            // e2fsck -D breaks mke2fs's preallocated lost+found, so index another folder and give it that name.
+            CHECK(extCreateDirectory(0, "/indexed"));
+            for (int i = 0; i < 120; ++i) CHECK(putFile(0, "/indexed/kept" + std::to_string(i), pseudoRandom(10, i)));
+            v.closeFs();
+            fflush(g_images[0]);
+            const std::string cmd = "e2fsck -fyD '" + v.path + "' >/dev/null 2>&1";
+            (void)!std::system(cmd.c_str());
+            v.attach();
+            CHECK(v.mount());
+            CHECK(debugfs(v, "rmdir lost+found\nln indexed lost+found\nunlink indexed\n"));
+            CHECK(v.fsckClean("indexed lost+found before repair"));
+            struct ext2_inode inode{};
+            CHECK(ext2fs_read_inode(volumes[0].extFs, inoOf(0, "/lost+found"), &inode) == 0);
+            CHECK((inode.i_flags & EXT2_INDEX_FL) != 0);
+        }
+        std::string commands;
+        std::vector<ext2_ino_t> inodes;
+        for (int i = 0; i < 300; ++i) {
+            const std::string path = "/bulk/file" + std::to_string(i);
+            CHECK(putFile(0, path, pseudoRandom(64 + i, 100 + i)));
+            inodes.push_back(inoOf(0, path));
+            commands += "unlink " + path + "\n";
+        }
+        CHECK(debugfs(v, commands));
+        CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kClean);
+        for (int i = 0; i < 300; ++i) CHECK(getFile(0, recovered(inodes[i])) == pseudoRandom(64 + i, 100 + i));
+        CHECK(v.fsckClean(indexed ? "reconnect into an indexed lost+found" : "reconnect 300 files"));
+    }
+}
+
+// Regression: the old repair deleted anything dated more than a year ahead (a whole tree for a folder) and any
+// file longer than the volume, then freed it.
+static void test_repair_keeps_files_with_unusual_metadata() {
+    Vol v;
+    CHECK(v.format("ext4", 64));
+    CHECK(extCreateDirectory(0, "/camera"));
+    CHECK(putFile(0, "/camera/shot.bin", pseudoRandom(90000, 21)));
+    CHECK(putFile(0, "/sparse.bin", pseudoRandom(100, 22)));
+    CHECK(extTruncateFile(0, "/sparse.bin", 1ull << 30));
+    const uint64_t farFuture = 4102444800ull;  // year 2100
+    CHECK(extSetLastModifiedTime(0, "/camera/shot.bin", farFuture));
+    CHECK(extSetLastModifiedTime(0, "/camera", farFuture));
+    v.fsckClean("unusual metadata");
+    const uint64_t before = imageHash(v);
+    CHECK_HEALTH(extCheckVolume(0, repairLog()), FsHealth::kClean);
+    CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kClean);
+    CHECK(imageHash(v) == before);
+    CHECK(getFile(0, "/camera/shot.bin") == pseudoRandom(90000, 21));
+    CHECK(has(0, "", "sparse.bin"));
+}
+
+static void test_repair_recovers_the_contents_of_a_damaged_folder() {
+    for (const char* opts : {"", "-O ^metadata_csum"}) {
+        Vol v;
+        CHECK(v.mkfs("mkfs.ext4", opts, 64));
+        CHECK(extCreateDirectory(0, "/keep"));
+        CHECK(extCreateDirectory(0, "/broken"));
+        CHECK(extCreateDirectory(0, "/broken/inner"));
+        CHECK(putFile(0, "/keep/k.bin", pseudoRandom(5000, 31)));
+        CHECK(putFile(0, "/broken/a.bin", pseudoRandom(80000, 32)));
+        CHECK(putFile(0, "/broken/inner/b.bin", pseudoRandom(9000, 33)));
+        const ext2_ino_t a = inoOf(0, "/broken/a.bin"), inner = inoOf(0, "/broken/inner");
+        const uint32_t blockSize = volumes[0].extFs->blocksize;
+        const blk64_t block = blockOf(v, "/broken", 0);
+        CHECK(block != 0);
+        v.closeFs();
+        const Bytes noise = pseudoRandom(blockSize, 34);
+        CHECK(disk_write(0, noise.data(), block * (blockSize / 512), blockSize / 512) == RES_OK);
+        v.attach();
+        CHECK(v.mount());
+
+        CHECK_HEALTH(extCheckVolume(0, repairLog()), FsHealth::kNeedsExternalTool);
+        CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kNeedsExternalTool);
+        CHECK(getFile(0, recovered(a)) == pseudoRandom(80000, 32));
+        CHECK(getFile(0, recovered(inner) + "/b.bin") == pseudoRandom(9000, 33));
+        CHECK(getFile(0, "/keep/k.bin") == pseudoRandom(5000, 31));
+        CHECK(has(0, "", "broken"));  // the damaged folder itself is left for e2fsck
+        // A full checker run afterwards keeps what was recovered.
+        v.closeFs();
+        fflush(g_images[0]);
+        const std::string cmd = "e2fsck -fy '" + v.path + "' >/dev/null 2>&1";
+        (void)!std::system(cmd.c_str());
+        v.attach();
+        CHECK(v.mount());
+        CHECK(getFile(0, recovered(a)) == pseudoRandom(80000, 32));
+        CHECK(getFile(0, recovered(inner) + "/b.bin") == pseudoRandom(9000, 33));
+    }
+}
+
+static void test_repair_protects_data_marked_as_free() {
+    Vol v;
+    CHECK(v.format("ext4", 64));
+    CHECK(putFile(0, "/a.bin", pseudoRandom(200000, 41)));
+    const blk64_t first = blockOf(v, "/a.bin", 0);
+    CHECK(first != 0);
+    CHECK(debugfs(v, "freeb " + std::to_string(first) + " 20\nfreei /a.bin\n"));
+    CHECK_HEALTH(extCheckVolume(0, repairLog()), FsHealth::kRepairable);
+    CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kClean);
+    CHECK(v.fsckClean("blocks and inode marked free"));
+    for (int i = 0; i < 20; ++i) CHECK(putFile(0, "/new" + std::to_string(i), pseudoRandom(100000, 50 + i)));
+    CHECK(getFile(0, "/a.bin") == pseudoRandom(200000, 41));
+}
+
+static void test_repair_returns_lost_free_space() {
+    Vol v;
+    CHECK(v.format("ext4", 64));
+    CHECK(putFile(0, "/a.bin", pseudoRandom(100000, 61)));
+    const uint64_t freeBefore = freeBytes(0);
+    CHECK(debugfs(v, "setb 9000 500\n"));
+    CHECK_HEALTH(extCheckVolume(0, repairLog()), FsHealth::kRepairable);
+    CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kClean);
+    CHECK_EQ(freeBytes(0), freeBefore);
+    CHECK(getFile(0, "/a.bin") == pseudoRandom(100000, 61));
+    CHECK(v.fsckClean("leaked blocks"));
+}
+
+static void test_repair_clears_the_unclean_flag() {
+    Vol v;
+    CHECK(v.format("ext4", 64));
+    CHECK(putFile(0, "/a.bin", pseudoRandom(1000, 62)));
+    CHECK(debugfs(v, "ssv state 0\n"));
+    CHECK_HEALTH(extCheckVolume(0, repairLog()), FsHealth::kRepairable);
+    CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kClean);
+    CHECK((volumes[0].extFs->super->s_state & EXT2_VALID_FS) != 0);
+    CHECK(v.fsckClean("unclean flag"));
+}
+
+static void test_repair_raises_link_counts_that_are_too_low() {
+    Vol v;
+    CHECK(v.format("ext4", 64));
+    CHECK(putFile(0, "/a.bin", pseudoRandom(50000, 81)));
+    CHECK(debugfs(v, "ln /a.bin second-name\n"));  // a second name, link count left at 1
+    CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kClean);
+    CHECK_EQ(linksOf(0, "/a.bin"), 2u);
+    CHECK(v.fsckClean("under-linked file"));
+    CHECK(extDeleteFile(0, "/second-name"));
+    CHECK(getFile(0, "/a.bin") == pseudoRandom(50000, 81));
+}
+
+// Found by the fuzz test: unnamed AND marked free, the file was invisible and its blocks were "released".
+static void test_repair_recovers_a_lost_file_the_bitmap_calls_free() {
+    for (const char* tool : {"mkfs.ext2", "mkfs.ext4"}) {
+        Vol v;
+        CHECK(v.mkfs(tool, "", 64));
+        CHECK(putFile(0, "/a.bin", pseudoRandom(20000, 82)));
+        const ext2_ino_t ino = inoOf(0, "/a.bin");
+        const blk64_t first = blockOf(v, "/a.bin", 0);
+        CHECK(debugfs(v, "freeb " + std::to_string(first) + " 3\nunlink /a.bin\nfreei <" + std::to_string(ino) + ">\n"));
+        CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kClean);
+        CHECK(getFile(0, recovered(ino)) == pseudoRandom(20000, 82));
+        CHECK(v.fsckClean("lost file marked free"));
+    }
+}
+
+static void test_repair_lowers_link_counts_that_are_too_high() {
+    Vol v;
+    CHECK(v.format("ext4", 64));
+    CHECK(extCreateDirectory(0, "/d"));
+    CHECK(putFile(0, "/d/a.bin", pseudoRandom(1000, 83)));
+    CHECK(debugfs(v, "sif /d/a.bin links_count 3\nsif /d links_count 7\n"));
+    CHECK_HEALTH(extCheckVolume(0, repairLog()), FsHealth::kRepairable);
+    CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kClean);
+    CHECK_EQ(linksOf(0, "/d/a.bin"), 1u);
+    CHECK_EQ(linksOf(0, "/d"), 2u);
+    CHECK(v.fsckClean("surplus links"));
+}
+
+// A name inside a lost folder is still a name: it must count before any link count is judged "too high".
+static void test_repair_counts_names_inside_lost_folders() {
+    Vol v;
+    CHECK(v.format("ext4", 64));
+    CHECK(extCreateDirectory(0, "/keep"));
+    CHECK(extCreateDirectory(0, "/lost"));
+    CHECK(putFile(0, "/keep/a.bin", pseudoRandom(30000, 84)));
+    const ext2_ino_t lost = inoOf(0, "/lost");
+    CHECK(debugfs(v, "ln /keep/a.bin /lost/second\nsif /keep/a.bin links_count 2\nunlink /lost\n"));
+    CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kClean);
+    CHECK_EQ(linksOf(0, "/keep/a.bin"), 2u);
+    CHECK(v.fsckClean("hard link into a lost folder"));
+    CHECK(extDeleteFile(0, recovered(lost) + "/second"));
+    CHECK(putFile(0, "/fill", Bytes(1u << 20, 0x5A)));
+    CHECK(getFile(0, "/keep/a.bin") == pseudoRandom(30000, 84));
+}
+
+static void test_repair_writes_nothing_when_it_cannot_be_safe() {
+    {   // The journal has not been replayed: whatever is on disk is stale.
+        Vol v;
+        CHECK(v.format("ext4", 64));
+        CHECK(putFile(0, "/a.bin", pseudoRandom(1000, 71)));
+        CHECK(debugfs(v, "unlink /a.bin\nfeature needs_recovery\nssv state 0\n"));
+        const uint64_t before = imageHash(v);
+        CHECK_HEALTH(extCheckVolume(0, repairLog()), FsHealth::kNeedsExternalTool);
+        CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kNeedsExternalTool);
+        CHECK(imageHash(v) == before);
+    }
+    {   // One file's block list is garbage: "nothing uses this block" cannot be known.
+        Vol v;
+        CHECK(v.mkfs("mkfs.ext2", "-b 1024", 32));
+        CHECK(putFile(0, "/big.bin", pseudoRandom(100000, 72)));
+        CHECK(putFile(0, "/lost.bin", pseudoRandom(100, 73)));
+        CHECK(debugfs(v, "sif /big.bin block[IND] 99999999\nunlink /lost.bin\n"));
+        const uint64_t before = imageHash(v);
+        CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kNeedsExternalTool);
+        CHECK(imageHash(v) == before);
+    }
+    {
+        Vol v;
+        CHECK(v.format("ext4", 64));
+        CHECK(putFile(0, "/a.bin", pseudoRandom(1000, 74)));
+        CHECK(debugfs(v, "unlink /a.bin\n"));
+        volumes[0].readOnly = true;
+        const uint64_t before = imageHash(v);
+        CHECK_HEALTH(extRepairVolume(0, repairLog()), FsHealth::kNeedsExternalTool);
+        CHECK(imageHash(v) == before);
+        volumes[0].readOnly = false;
+    }
+}
+
+// The guarantee that matters, on randomly damaged volumes: every file that could be read before a repair reads the
+// same after it -- also after the recovered files are deleted again and the free space is overwritten.
+static void collectFiles(const std::string& dir, int depth, std::vector<std::pair<std::string, Bytes>>& out) {
+    if (depth > 6) return;
+    for (const auto& entry : list(0, dir)) {
+        const std::string path = dir + "/" + entry.name;
+        if (entry.isDir) collectFiles(path, depth + 1, out);
+        else if (entry.size <= (1u << 20)) out.emplace_back(path, getFile(0, path));
+    }
+}
+static void deleteTree(const std::string& dir, int depth) {
+    if (depth > 6) return;
+    for (const auto& entry : list(0, dir)) {
+        const std::string path = dir + "/" + entry.name;
+        if (entry.isDir) deleteTree(path, depth + 1);
+        extDeleteFile(0, path);
+    }
+}
+
+static int g_fuzzSeeds = 40;
+
+static void test_fuzzed_damage_never_costs_a_readable_file() {
+    int wrote = 0, refused = 0;
+    for (int seed = 1; seed <= g_fuzzSeeds; ++seed) {
+        Vol v;
+        const char* opts = seed % 3 == 0 ? "" : seed % 3 == 1 ? "-O ^metadata_csum" : "-b 1024 -O ^metadata_csum";
+        CHECK(v.mkfs(seed % 5 == 0 ? "mkfs.ext2" : "mkfs.ext4", seed % 5 == 0 ? "" : opts, 32));
+        const Bytes noise = pseudoRandom(4096, seed);
+        size_t at = 0;
+        auto rnd = [&](uint32_t below) {
+            const uint32_t r = noise[at % 4096] | (noise[(at + 1) % 4096] << 8) | (noise[(at + 2) % 4096] << 16);
+            at += 3;
+            return r % below;
+        };
+        std::vector<std::string> dirs{""};
+        std::vector<std::string> paths;
+        for (int i = 0; i < 20; ++i) {
+            const std::string path = dirs[rnd(static_cast<uint32_t>(dirs.size()))] + "/n" + std::to_string(i);
+            if (rnd(4) == 0) {
+                if (extCreateDirectory(0, path)) dirs.push_back(path);
+            } else {
+                putFile(0, path, pseudoRandom(rnd(60000), seed * 100 + i));
+                paths.push_back(path);
+            }
+        }
+        ext2_filsys fs = volumes[0].extFs;
+        std::string commands;
+        for (int hits = 1 + static_cast<int>(rnd(3)); hits > 0 && !paths.empty(); --hits) {
+            const std::string victim = paths[rnd(static_cast<uint32_t>(paths.size()))];
+            const std::string folder = dirs[rnd(static_cast<uint32_t>(dirs.size()))];
+            const blk64_t block = blockOf(v, victim, 0);
+            const ext2_ino_t ino = inoOf(0, victim);
+            switch (rnd(10)) {
+                case 8:
+                case 9:  // a second name in another folder, which may then be lost
+                    if (ino && !folder.empty()) {
+                        commands += "ln " + victim + " " + folder + "/hl" + std::to_string(hits) + "\nsif " + victim +
+                                    " links_count 2\n";
+                        if (rnd(3) != 0) commands += "unlink " + folder + "\n";
+                    }
+                    break;
+                case 0: commands += "unlink " + victim + "\n"; break;
+                case 1: if (!folder.empty()) commands += "unlink " + folder + "\n"; break;
+                case 2: if (block) commands += "freeb " + std::to_string(block) + " " + std::to_string(1 + rnd(8)) + "\n"; break;
+                case 3: if (ino) commands += "freei <" + std::to_string(ino) + ">\n"; break;
+                case 4: commands += "setb " + std::to_string(2000 + rnd(3000)) + " " + std::to_string(1 + rnd(200)) + "\n"; break;
+                case 5: if (ino) commands += "sif " + victim + " links_count " + std::to_string(rnd(3)) + "\n"; break;
+                case 6: if (ino && block) {  // a second file claims this one's first block
+                    const std::string other = paths[rnd(static_cast<uint32_t>(paths.size()))];
+                    commands += "sif " + other + " block[0] " + std::to_string(block) + "\n";
+                } break;
+                default: {  // scribble into a folder's first block
+                    const blk64_t dirBlock = folder.empty() ? 0 : blockOf(v, folder, 0);
+                    if (dirBlock) {
+                        const unsigned per = fs->blocksize / 512;
+                        Bytes data(fs->blocksize);
+                        fflush(g_images[0]);
+                        disk_read(0, data.data(), dirBlock * per, per);
+                        for (int i = 0; i < 24; ++i) data[rnd(fs->blocksize)] = static_cast<uint8_t>(rnd(256));
+                        disk_write(0, data.data(), dirBlock * per, per);
+                    }
+                }
+            }
+        }
+        CHECK(debugfs(v, commands));
+        std::vector<std::pair<std::string, Bytes>> before;
+        collectFiles("", 0, before);
+
+        const FsHealth health = extRepairVolume(0, repairLog());
+        v.closeFs();
+        v.attach();
+        CHECK(v.mount());
+        bool intact = true;
+        for (const auto& file : before) intact = intact && getFile(0, file.first) == file.second;
+        CHECK(intact);
+        if (!intact) { std::printf("    seed %d (after repair)\n%s", seed, commands.c_str()); printRepairLog(); continue; }
+        if (health != FsHealth::kClean) {
+            ++refused;
+            continue;
+        }
+        ++wrote;
+        const std::string what = "fuzz seed " + std::to_string(seed);
+        if (!v.fsckClean(what.c_str())) { std::printf("%s", commands.c_str()); printRepairLog(); continue; }
+        std::vector<std::pair<std::string, Bytes>> recoveredFiles;
+        deleteTree("/lost+found", 0);
+        putFile(0, "/fill", Bytes(1u << 20, 0xA5));
+        for (const auto& file : before) {
+            if (file.first.rfind("/lost+found/", 0) != 0) intact = intact && getFile(0, file.first) == file.second;
+        }
+        CHECK(intact);
+        if (!intact) std::printf("    seed %d (after deleting recovered data)\n", seed);
+    }
+    std::printf("    %d volumes clean after repair, %d left for e2fsck\n", wrote, refused);
+}
+
 // ---- Runner -------------------------------------------------------------------------
 static void closeAllVolumes() {
     for (int i = 0; i < FF_VOLUMES; ++i) {
@@ -1041,6 +1513,7 @@ static void closeAllVolumes() {
 }
 
 int main() {
+    if (const char* seeds = std::getenv("EXT_FUZZ_SEEDS")) g_fuzzSeeds = std::atoi(seeds);
     if (!makeScratchDir("ext_backend_test")) return 2;
     if (!g_haveFsck) std::printf("NOTE: e2fsck not found; filesystem-consistency checks will be skipped.\n");
     const TestCase tests[] = {
@@ -1072,6 +1545,20 @@ int main() {
         T(test_grow_variants_pass_fsck),
         T(test_grow_images_made_by_system_mkfs),
         T(test_grow_refusals),
+        T(test_repair_leaves_healthy_volumes_byte_identical),
+        T(test_repair_reconnects_lost_files_and_folders),
+        T(test_repair_reconnects_more_files_than_lost_found_holds),
+        T(test_repair_keeps_files_with_unusual_metadata),
+        T(test_repair_recovers_the_contents_of_a_damaged_folder),
+        T(test_repair_protects_data_marked_as_free),
+        T(test_repair_returns_lost_free_space),
+        T(test_repair_clears_the_unclean_flag),
+        T(test_repair_raises_link_counts_that_are_too_low),
+        T(test_repair_recovers_a_lost_file_the_bitmap_calls_free),
+        T(test_repair_lowers_link_counts_that_are_too_high),
+        T(test_repair_counts_names_inside_lost_folders),
+        T(test_repair_writes_nothing_when_it_cannot_be_safe),
+        T(test_fuzzed_damage_never_costs_a_readable_file),
     };
     return runTests("ext_backend", tests, sizeof(tests) / sizeof(tests[0]), closeAllVolumes);
 }

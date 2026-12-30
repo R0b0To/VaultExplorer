@@ -723,6 +723,8 @@ set(VE_ENGINE_SOURCES
         containers/container_create_usb.cpp
         session/volume_state.cpp
         filesystems/ext_backend.cpp
+        filesystems/ext_repair.cpp
+        filesystems/fat_repair.cpp
         filesystems/fat_backend.cpp
         filesystems/filesystem_paths.cpp
         filesystems/ntfs_backend.cpp

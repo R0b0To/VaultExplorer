@@ -6,6 +6,7 @@
 
 #include "copy_progress_callback.h"
 #include "fs_grow.h"
+#include "fs_repair.h"
 
 struct _ntfs_volume;
 typedef struct _ntfs_volume ntfs_volume;
@@ -50,8 +51,10 @@ void ntfsCloseStream(int volumeId, void* handle);
 
 bool ntfsIsDirty(int volumeId);
 bool ntfsClearDirtyFlag(int volumeId);
-bool ntfsHasCorruptDirectoryEntries(int volumeId);
-bool ntfsRemoveCorruptDirectoryEntries(int volumeId);
+// Check & Repair (fs_repair.h). The check is read-only; repair only clears the dirty flag, and only when every
+// folder and file opens. It never removes a name: that is chkdsk's job.
+FsHealth ntfsCheckVolume(int volumeId, const FsRepairLog& log);
+FsHealth ntfsRepairVolume(int volumeId, const FsRepairLog& log);
 
 // Grows the mounted NTFS volume into unallocated space at the end of the volume (volumes[volumeId].
 // dataAreaLengthBytes larger than the file system), the way ntfsresize does. The caller must unmount and

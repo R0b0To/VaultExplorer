@@ -12,12 +12,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get usbAttachPromptTitle => 'Показать USB соединение';
 
   @override
-  String get usbAttachPromptSubtitle =>
-      'Покажите подсказку Android, когда подключен USB-накопитель. Подключение USB-накопителя все еще работает, когда выключен.';
+  String get usbAttachPromptSubtitle => 'Покажите подсказку Android, когда подключен USB-накопитель. Подключение USB-накопителя все еще работает, когда выключен.';
 
   @override
-  String get usbAttachPromptUpdateErrorMessage =>
-      'Не удалось обновить настройку USB-соединения.';
+  String get usbAttachPromptUpdateErrorMessage => 'Не удалось обновить настройку USB-соединения.';
 
   @override
   String get cancel => 'Отмена';
@@ -63,8 +61,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pdfViewerCannotOpenTitle => 'Не удалось открыть PDF';
 
   @override
-  String get pdfViewerEditUnavailable =>
-      'Редактирование не доступно для этого документа';
+  String get pdfViewerEditUnavailable => 'Редактирование не доступно для этого документа';
 
   @override
   String get paste => 'Вставить';
@@ -231,13 +228,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String validationNameTooLong(
-    int length,
-    String unit,
-    String fsLabel,
-    int maxLength,
-    String noun,
-  ) {
+  String validationNameTooLong(int length, String unit, String fsLabel, int maxLength, String noun) {
     return 'Длина имени: $length $unit. $fsLabel: не более $maxLength $unit ($noun).';
   }
 
@@ -252,24 +243,18 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String conflictCrossType(
-    String existingNoun,
-    String name,
-    String candidateNoun,
-  ) {
+  String conflictCrossType(String existingNoun, String name, String candidateNoun) {
     return 'Здесь уже есть $existingNoun «$name» — то же имя нельзя использовать ($candidateNoun).';
   }
 
   @override
-  String get readOnlyContainerWarning =>
-      'Этот контейнер подключён только для чтения.';
+  String get readOnlyContainerWarning => 'Этот контейнер подключён только для чтения.';
 
   @override
   String get protectHiddenVolumeToggleTitle => 'Защитить скрытый том';
 
   @override
-  String get protectHiddenVolumeToggleSubtitle =>
-      'Предотвращение повреждений, вызванных записью на внешний том';
+  String get protectHiddenVolumeToggleSubtitle => 'Предотвращение повреждений, вызванных записью на внешний том';
 
   @override
   String deleteItemsTitle(num count) {
@@ -285,12 +270,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get deleteFoldersWarning =>
-      'Эти элементы и все содержимое папок будут навсегда удалены.';
+  String get deleteFoldersWarning => 'Эти элементы и все содержимое папок будут навсегда удалены.';
 
   @override
-  String get deleteFilesWarning =>
-      'Эти элементы будут навсегда удалены из тома.';
+  String get deleteFilesWarning => 'Эти элементы будут навсегда удалены из тома.';
 
   @override
   String get delete => 'Удалить';
@@ -377,24 +360,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get hiddenVolumeErrorInvalidSize =>
-      'Введите действительный скрытый размер больше 0';
+  String get hiddenVolumeErrorInvalidSize => 'Введите действительный скрытый размер больше 0';
 
   @override
-  String get hiddenVolumeErrorTooLargeVsOuter =>
-      'Скрытый том должен быть меньше внешнего тома';
+  String get hiddenVolumeErrorTooLargeVsOuter => 'Скрытый том должен быть меньше внешнего тома';
 
   @override
-  String get hiddenVolumeErrorTooLargeForContainer =>
-      'Скрытый том слишком велик для такого размера контейнера.';
+  String get hiddenVolumeErrorTooLargeForContainer => 'Скрытый том слишком велик для такого размера контейнера.';
 
   @override
-  String get hiddenVolumeErrorCredentialsRequired =>
-      'Скрытый том нуждается в собственном пароле или ключевом файле.';
+  String get hiddenVolumeErrorCredentialsRequired => 'Скрытый том нуждается в собственном пароле или ключевом файле.';
 
   @override
-  String get hiddenVolumeErrorCredentialsMustDiffer =>
-      'Данные скрытого тома (пароль, PIM, ключевые файлы) не должны совпадать с данными внешнего.';
+  String get hiddenVolumeErrorCredentialsMustDiffer => 'Данные скрытого тома (пароль, PIM, ключевые файлы) не должны совпадать с данными внешнего.';
 
   @override
   String get vaultItemTypePassword => 'Пароль';
@@ -412,8 +390,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultItemTypeBankAccount => 'Банковский счет';
 
   @override
-  String get vaultItemTypeSoftwareLicense =>
-      'Лицензия на программное обеспечение';
+  String get vaultItemTypeSoftwareLicense => 'Лицензия на программное обеспечение';
 
   @override
   String get fieldUsernameEmail => 'Имя пользователя / Email';
@@ -551,8 +528,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fieldsSectionLabel => 'Поля';
 
   @override
-  String get encryptedStorageHint =>
-      'Все поля хранятся зашифрованными внутри контейнера.';
+  String get encryptedStorageHint => 'Все поля хранятся зашифрованными внутри контейнера.';
 
   @override
   String copiedSuffix(String fieldLabel) {
@@ -563,15 +539,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get copy => 'Копировать';
 
   @override
-  String get failedToSaveCheckMounted =>
-      'Не удалось сохранить — контрольный контейнер всё ещё подключён';
+  String get failedToSaveCheckMounted => 'Не удалось сохранить — контрольный контейнер всё ещё подключён';
 
   @override
   String get discardChangesTitle => 'Отменить изменения?';
 
   @override
-  String get discardChangesMessage =>
-      'Ваши несохраненные изменения будут потеряны.';
+  String get discardChangesMessage => 'Ваши несохраненные изменения будут потеряны.';
 
   @override
   String get discard => 'Не сохранять';
@@ -599,8 +573,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get noFieldsFilledIn =>
-      'Поле не заполнено.\nНажмите Edit, чтобы добавить детали.';
+  String get noFieldsFilledIn => 'Поле не заполнено.\nНажмите Edit, чтобы добавить детали.';
 
   @override
   String get sectionLabelDetails => 'Подробности';
@@ -623,8 +596,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get readOnlyCantAddItemsTooltip =>
-      'Только для чтения — нельзя добавлять элементы';
+  String get readOnlyCantAddItemsTooltip => 'Только для чтения — нельзя добавлять элементы';
 
   @override
   String get extractArchive => 'Распаковать архив';
@@ -714,8 +686,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get masterPasswordTitle => 'Мастер-пароль';
 
   @override
-  String get masterPasswordActiveSubtitle =>
-      'Активен — выключите переключатель, чтобы удалить';
+  String get masterPasswordActiveSubtitle => 'Активен — выключите переключатель, чтобы удалить';
 
   @override
   String get newPasswordLabel => 'Новый пароль';
@@ -736,8 +707,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoLockContainersTitle => 'Автоблокировка контейнеров';
 
   @override
-  String get autoLockContainersSubtitle =>
-      'Блокировать открытые хранилища при бездействии';
+  String get autoLockContainersSubtitle => 'Блокировать открытые хранилища при бездействии';
 
   @override
   String get autoLockTimeoutLabel => 'Тайм-аут автоблокировки';
@@ -781,15 +751,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sessionOnlyVaultsTitle => 'Не сохранять список хранилищ';
 
   @override
-  String get sessionOnlyVaultsSubtitle =>
-      'Храните хранилища, которые вы добавляете или открываете, только до тех пор, пока не закроете приложение; ничего, что их идентифицирует, не записывается на диск.';
+  String get sessionOnlyVaultsSubtitle => 'Храните хранилища, которые вы добавляете или открываете, только до тех пор, пока не закроете приложение; ничего, что их идентифицирует, не записывается на диск.';
 
   @override
   String get closeToTrayTitle => 'Сворачивать в трей при закрытии';
 
   @override
-  String get closeToTraySubtitle =>
-      'Закрытие окна скрывает приложение в системном лотоке вместо выхода. Используйте меню, чтобы бросить.';
+  String get closeToTraySubtitle => 'Закрытие окна скрывает приложение в системном лотоке вместо выхода. Используйте меню, чтобы бросить.';
 
   @override
   String get trayMenuShow => 'Показать VaultExplorer';
@@ -801,71 +769,58 @@ class AppLocalizationsRu extends AppLocalizations {
   String get blockScreenshotsTitle => 'Запретить снимки экрана';
 
   @override
-  String get blockScreenshotsSubtitle =>
-      'Предотвратить скриншоты и скрывать содержимое в списке недавних приложений';
+  String get blockScreenshotsSubtitle => 'Предотвратить скриншоты и скрывать содержимое в списке недавних приложений';
 
   @override
-  String get blockScreenshotsSubtitleDesktop =>
-      'Предотвращение скриншотов и записей экрана';
+  String get blockScreenshotsSubtitleDesktop => 'Предотвращение скриншотов и записей экрана';
 
   @override
   String get scramblePinPadTitle => 'Перемешивать цифры PIN-кода';
 
   @override
-  String get scramblePinPadSubtitle =>
-      'Менять порядок цифр при вводе PIN-кода для разблокировки';
+  String get scramblePinPadSubtitle => 'Менять порядок цифр при вводе PIN-кода для разблокировки';
 
   @override
   String get hidePatternTraceTitle => 'Скрывать след графического ключа';
 
   @override
-  String get hidePatternTraceSubtitle =>
-      'Не показывать линии и точки при вводе графического ключа';
+  String get hidePatternTraceSubtitle => 'Не показывать линии и точки при вводе графического ключа';
 
   @override
-  String get keepVaultsRunningInBackgroundTitle =>
-      'Поддерживать работу хранилищ в фоне';
+  String get keepVaultsRunningInBackgroundTitle => 'Поддерживать работу хранилищ в фоне';
 
   @override
-  String get keepVaultsRunningInBackgroundSubtitle =>
-      'Ключи хранятся в памяти до блокировки.';
+  String get keepVaultsRunningInBackgroundSubtitle => 'Ключи хранятся в памяти до блокировки.';
 
   @override
   String get lightModeTitle => 'Облегчённый режим (освобождать память в фоне)';
 
   @override
-  String get lightModeSubtitle =>
-      'Освобождает память, закрывая интерфейс приложения, когда оно находится в фоновом режиме в течение выбранного времени. Повторное открытие занимает некоторое время, и несохраненные правки теряются.';
+  String get lightModeSubtitle => 'Освобождает память, закрывая интерфейс приложения, когда оно находится в фоновом режиме в течение выбранного времени. Повторное открытие занимает некоторое время, и несохраненные правки теряются.';
 
   @override
   String get lightModeDelayLabel => 'Закрывать интерфейс через';
 
   @override
-  String get lightModeStatusReady =>
-      'Готовы: интерфейс закроется после выбранного времени в фоновом режиме.';
+  String get lightModeStatusReady => 'Готовы: интерфейс закроется после выбранного времени в фоновом режиме.';
 
   @override
-  String get lightModeStatusScreenLock =>
-      'Не действует: разблокированное хранилище блокируется после бездействия, а для этого нужен интерфейс. Выберите для его автозакрытия «Никогда» или «Только блокировка экрана» либо для автоблокировки приложения — «Только блокировка экрана» или «Сразу».';
+  String get lightModeStatusScreenLock => 'Не действует: разблокированное хранилище блокируется после бездействия, а для этого нужен интерфейс. Выберите для его автозакрытия «Никогда» или «Только блокировка экрана» либо для автоблокировки приложения — «Только блокировка экрана» или «Сразу».';
 
   @override
-  String get lightModeStatusKeepRunning =>
-      'Не действует: включите «Держать хранилища в фоне» (или откройте хранилище другим приложениям), чтобы разблокированные хранилища оставались доступны.';
+  String get lightModeStatusKeepRunning => 'Не действует: включите «Держать хранилища в фоне» (или откройте хранилище другим приложениям), чтобы разблокированные хранилища оставались доступны.';
 
   @override
-  String get lightModeStatusUsb =>
-      'Не действует: разблокировано USB-хранилище.';
+  String get lightModeStatusUsb => 'Не действует: разблокировано USB-хранилище.';
 
   @override
-  String get lightModeStatusBusy =>
-      'Не активен прямо сейчас: файловая операция, воспроизведение мультимедиа или запись в процессе.';
+  String get lightModeStatusBusy => 'Не активен прямо сейчас: файловая операция, воспроизведение мультимедиа или запись в процессе.';
 
   @override
   String get memoryProfileTitle => 'Использование памяти';
 
   @override
-  String get memoryProfileSubtitle =>
-      'Низкие настройки освобождают память, но чаще перезагружают изображения. Авто выбирает уровень с вашего устройства.';
+  String get memoryProfileSubtitle => 'Низкие настройки освобождают память, но чаще перезагружают изображения. Авто выбирает уровень с вашего устройства.';
 
   @override
   String get memoryProfileAuto => 'Авто';
@@ -880,19 +835,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get memoryProfileHigh => 'Высокое';
 
   @override
-  String get notificationPermissionDeniedMessage =>
-      'Разрешение на уведомление отклонено. Хранилища остаются открытыми, но уведомление не отображается.';
+  String get notificationPermissionDeniedMessage => 'Разрешение на уведомление отклонено. Хранилища остаются открытыми, но уведомление не отображается.';
 
   @override
   String get discreteModeTitle => 'Режим маскировки';
 
   @override
-  String get discreteModeActiveSubtitle =>
-      'Active — приложение в настоящее время выглядит как Archive Explorer';
+  String get discreteModeActiveSubtitle => 'Active — приложение в настоящее время выглядит как Archive Explorer';
 
   @override
-  String get discreteModeInactiveSubtitle =>
-      'Замаскировать приложение под браузер ZIP-архивов на главном экране';
+  String get discreteModeInactiveSubtitle => 'Замаскировать приложение под браузер ZIP-архивов на главном экране';
 
   @override
   String get enableDiscreteModeTitle => 'Включить режим маскировки?';
@@ -901,12 +853,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get disableDiscreteModeTitle => 'Отключить режим маскировки?';
 
   @override
-  String get enableDiscreteModeMessage =>
-      'Иконка приложения и изменение имени на «Archive Explorer», браузер ZIP-архивов и экстрактор.\n\nЧтобы открыть хранилище, держите название в течение 2 секунд.';
+  String get enableDiscreteModeMessage => 'Иконка приложения и изменение имени на «Archive Explorer», браузер ZIP-архивов и экстрактор.\n\nЧтобы открыть хранилище, держите название в течение 2 секунд.';
 
   @override
-  String get disableDiscreteModeMessage =>
-      'Иконка и имя меняются на «Vault Explorer».';
+  String get disableDiscreteModeMessage => 'Иконка и имя меняются на «Vault Explorer».';
 
   @override
   String get enable => 'Включить';
@@ -915,12 +865,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get disable => 'Отключить';
 
   @override
-  String get discreteModeEnabledSnack =>
-      'Режим маскировки включен. Приложение закроется — вновь откроет его с новой иконки.';
+  String get discreteModeEnabledSnack => 'Режим маскировки включен. Приложение закроется — вновь откроет его с новой иконки.';
 
   @override
-  String get discreteModeDisabledSnack =>
-      'Маск-режим отключен. Приложение закроется — вновь откроет его с новой иконки.';
+  String get discreteModeDisabledSnack => 'Маск-режим отключен. Приложение закроется — вновь откроет его с новой иконки.';
 
   @override
   String get failedToChangeDiscreteMode => 'Не удалось изменить режим маски';
@@ -929,8 +877,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cacheDerivedKeysTitle => 'Кэшировать производные ключи';
 
   @override
-  String get cacheDerivedKeysSubtitle =>
-      'Хранить производный ключ в Keystore для быстрой разблокировки';
+  String get cacheDerivedKeysSubtitle => 'Хранить производный ключ в Keystore для быстрой разблокировки';
 
   @override
   String get appThemeLabel => 'Тема приложения';
@@ -948,8 +895,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get useMaterialYouTitle => 'Использовать Material You';
 
   @override
-  String get useMaterialYouSubtitle =>
-      'Совместите цвета приложений с обоями (Android 12+)';
+  String get useMaterialYouSubtitle => 'Совместите цвета приложений с обоями (Android 12+)';
 
   @override
   String get sortContainersByLabel => 'Сортировка контейнеров';
@@ -958,12 +904,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoOpenOnUnlockTitle => 'Автооткрытие при разблокировке';
 
   @override
-  String get autoOpenOnUnlockActiveSubtitle =>
-      'Автоматическое открытие после разблокировки хранилища';
+  String get autoOpenOnUnlockActiveSubtitle => 'Автоматическое открытие после разблокировки хранилища';
 
   @override
-  String get autoOpenOnUnlockInactiveSubtitle =>
-      'Только разблокировать и остаться на главном экране';
+  String get autoOpenOnUnlockInactiveSubtitle => 'Только разблокировать и остаться на главном экране';
 
   @override
   String get enableJsHtmlTitle => 'Включить JavaScript при просмотре HTML';
@@ -972,56 +916,46 @@ class AppLocalizationsRu extends AppLocalizations {
   String get jsEnabledSubtitle => 'JavaScript для локальных HTML-файлов';
 
   @override
-  String get jsDisabledSubtitle =>
-      'JavaScript отключен для локальных HTML-файлов';
+  String get jsDisabledSubtitle => 'JavaScript отключен для локальных HTML-файлов';
 
   @override
   String get fastStorageAccessTitle => 'Быстрый доступ к памяти';
 
   @override
-  String get fastStorageAccessGrantedSubtitle =>
-      'Доступ ко всем файлам (максимальная скорость)';
+  String get fastStorageAccessGrantedSubtitle => 'Доступ ко всем файлам (максимальная скорость)';
 
   @override
-  String get fastStorageAccessNotGrantedSubtitle =>
-      'Предоставление доступа ко всем файлам в настройках системы для оптимальной скорости';
+  String get fastStorageAccessNotGrantedSubtitle => 'Предоставление доступа ко всем файлам в настройках системы для оптимальной скорости';
 
   @override
-  String get showStorageLocationsTitle =>
-      'Показать места хранения в боковой панели';
+  String get showStorageLocationsTitle => 'Показать места хранения в боковой панели';
 
   @override
-  String get showStorageLocationsSubtitle =>
-      'Покажите локальное хранилище и дополнительные места. Для доступа к локальной памяти требуется разрешение «Все файлы».';
+  String get showStorageLocationsSubtitle => 'Покажите локальное хранилище и дополнительные места. Для доступа к локальной памяти требуется разрешение «Все файлы».';
 
   @override
   String get localStorageCardTitle => 'Локальное хранилище';
 
   @override
-  String get enableFastStorageAccessTitle =>
-      'Возможность быстрого доступа к хранению';
+  String get enableFastStorageAccessTitle => 'Возможность быстрого доступа к хранению';
 
   @override
-  String get enableFastStorageAccessMessage =>
-      'Доступ ко всем файлам обеспечивает прямые операции с файлами и ускоряет папочные хранилища.';
+  String get enableFastStorageAccessMessage => 'Доступ ко всем файлам обеспечивает прямые операции с файлами и ускоряет папочные хранилища.';
 
   @override
   String get disableStorageAccessTitle => 'Отключить доступ к памяти';
 
   @override
-  String get disableStorageAccessMessage =>
-      'Android требует отключения доступа ко всем файлам в настройках системы. Открытые настройки?';
+  String get disableStorageAccessMessage => 'Android требует отключения доступа ко всем файлам в настройках системы. Открытые настройки?';
 
   @override
   String get enableStoragePermissionLegacyTitle => 'Разрешить доступ к памяти';
 
   @override
-  String get enableStoragePermissionLegacyMessage =>
-      'Разрешение на хранение позволяет выполнять прямые операции с файлами и ускоряет папочные хранилища. Android попросит вас подтвердить это.';
+  String get enableStoragePermissionLegacyMessage => 'Разрешение на хранение позволяет выполнять прямые операции с файлами и ускоряет папочные хранилища. Android попросит вас подтвердить это.';
 
   @override
-  String get disableStoragePermissionLegacyMessage =>
-      'Android требует отключения разрешения на хранение в настройках системы. Открытые настройки?';
+  String get disableStoragePermissionLegacyMessage => 'Android требует отключения разрешения на хранение в настройках системы. Открытые настройки?';
 
   @override
   String get openSettings => 'Открыть настройки';
@@ -1036,16 +970,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get androidFileProviderTitle => 'Доступ из других приложений';
 
   @override
-  String get androidFileProviderSubtitle =>
-      'Показывать открытые контейнеры в стандартном выборе файлов Android';
+  String get androidFileProviderSubtitle => 'Показывать открытые контейнеры в стандартном выборе файлов Android';
 
   @override
-  String get thumbnailCachingDefaultLabel =>
-      'Кэширование миниатюр (по умолчанию)';
+  String get thumbnailCachingDefaultLabel => 'Кэширование миниатюр (по умолчанию)';
 
   @override
-  String get thumbnailQualityDefaultLabel =>
-      'Качество миниатюры (по умолчанию)';
+  String get thumbnailQualityDefaultLabel => 'Качество миниатюры (по умолчанию)';
 
   @override
   String get fileAssociationsHeader => 'Ассоциации файлов';
@@ -1054,8 +985,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noFileAssociationsYet => 'Никаких сохраненных ассоциаций файлов.';
 
   @override
-  String get defaultActionsHeader =>
-      'Действия по умолчанию при открытии нестандартных файлов:';
+  String get defaultActionsHeader => 'Действия по умолчанию при открытии нестандартных файлов:';
 
   @override
   String get removeAssociationTooltip => 'Удалить ассоциацию';
@@ -1067,44 +997,37 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exportSettingsTitle => 'Экспорт настроек';
 
   @override
-  String get exportSettingsSubtitle =>
-      'Сохранить приложение, файловый менеджер, медиаплеер и настройки текстового редактора в файл. Скины необязательно.';
+  String get exportSettingsSubtitle => 'Сохранить приложение, файловый менеджер, медиаплеер и настройки текстового редактора в файл. Скины необязательно.';
 
   @override
   String get importSettingsTitle => 'Импорт настроек';
 
   @override
-  String get importSettingsSubtitle =>
-      'Восстановить приложение, файловый менеджер, медиаплеер и настройки текстового редактора из файла';
+  String get importSettingsSubtitle => 'Восстановить приложение, файловый менеджер, медиаплеер и настройки текстового редактора из файла';
 
   @override
   String get importSettingsConfirmTitle => 'Импортировать настройки?';
 
   @override
-  String get importSettingsConfirmMessage =>
-      'Замените настройки вашего приложения. Скины и макет сохранены. Его нельзя отменить.';
+  String get importSettingsConfirmMessage => 'Замените настройки вашего приложения. Скины и макет сохранены. Его нельзя отменить.';
 
   @override
   String get exportSettingsOnlyTitle => 'Только настройки';
 
   @override
-  String get exportSettingsOnlySubtitle =>
-      'Приложение, файловый менеджер, медиаплеер и настройки текстового редактора';
+  String get exportSettingsOnlySubtitle => 'Приложение, файловый менеджер, медиаплеер и настройки текстового редактора';
 
   @override
   String get exportSettingsWithSkinsTitle => 'Настройки и темы оформления';
 
   @override
-  String get exportSettingsWithSkinsSubtitle =>
-      'Также сохраняет ваши пользовательские темы оформления';
+  String get exportSettingsWithSkinsSubtitle => 'Также сохраняет ваши пользовательские темы оформления';
 
   @override
-  String get importSettingsConfirmFullMessage =>
-      'Заменяет ваше приложение, файловый менеджер, медиаплеер и настройки текстового редактора, включая макет. Скины хранятся. Его нельзя отменить.';
+  String get importSettingsConfirmFullMessage => 'Заменяет ваше приложение, файловый менеджер, медиаплеер и настройки текстового редактора, включая макет. Скины хранятся. Его нельзя отменить.';
 
   @override
-  String get importSettingsConfirmFullSkinsMessage =>
-      'Заменяет ваше приложение, файловый менеджер, медиаплеер и настройки текстового редактора, включая макет, и добавляет скины этого файла. Скины, которые у вас уже есть, заменены. Его нельзя отменить.';
+  String get importSettingsConfirmFullSkinsMessage => 'Заменяет ваше приложение, файловый менеджер, медиаплеер и настройки текстового редактора, включая макет, и добавляет скины этого файла. Скины, которые у вас уже есть, заменены. Его нельзя отменить.';
 
   @override
   String get exportSettingsSuccessMessage => 'Настройки экспортированы';
@@ -1113,12 +1036,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importSettingsSuccessMessage => 'Настройки импортированы';
 
   @override
-  String get exportSettingsErrorMessage =>
-      'Не удалось экспортировать настройки';
+  String get exportSettingsErrorMessage => 'Не удалось экспортировать настройки';
 
   @override
-  String get importSettingsInvalidFileMessage =>
-      'Этот файл не является действительным экспортом настроек';
+  String get importSettingsInvalidFileMessage => 'Этот файл не является действительным экспортом настроек';
 
   @override
   String get sectionDebug => 'Отладка';
@@ -1127,8 +1048,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get debugLoggingTitle => 'Журналирование (логи)';
 
   @override
-  String get debugLoggingSubtitle =>
-      'Запись подробных диагностических журналов для контейнерных операций';
+  String get debugLoggingSubtitle => 'Запись подробных диагностических журналов для контейнерных операций';
 
   @override
   String get logcatTitle => 'Журнал событий (логи)';
@@ -1148,8 +1068,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get logcatCopiedMessage => 'Лог скопирован в буфер обмена';
 
   @override
-  String get logcatUnavailableMessage =>
-      'Logcat не доступен на этом устройстве';
+  String get logcatUnavailableMessage => 'Logcat не доступен на этом устройстве';
 
   @override
   String get logcatEmptyMessage => 'Ожидание записей журнала…';
@@ -1197,19 +1116,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passwordsDoNotMatch => 'Пароли не совпадают';
 
   @override
-  String get failedToHashPassword =>
-      'Не удалось хешировать пароль — пожалуйста, попробуйте еще раз';
+  String get failedToHashPassword => 'Не удалось хешировать пароль — пожалуйста, попробуйте еще раз';
 
   @override
   String get languageLabel => 'Язык интерфейса';
 
   @override
-  String get biometricNotAvailable =>
-      'Биометрические данные недоступны на этом устройстве';
+  String get biometricNotAvailable => 'Биометрические данные недоступны на этом устройстве';
 
   @override
-  String get biometricsChangedFallbackMessage =>
-      'Биометрия устройства изменилась, поэтому биометрическая разблокировка была отключена. Используйте свой пароль.';
+  String get biometricsChangedFallbackMessage => 'Биометрия устройства изменилась, поэтому биометрическая разблокировка была отключена. Используйте свой пароль.';
 
   @override
   String get unlockVaultExplorerReason => 'Разблокировать VaultExplorer';
@@ -1265,8 +1181,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get brandNameNoSpace => 'VaultExplorer';
 
   @override
-  String get enterPasswordSubtitle =>
-      'Введите свой мастер-пароль, чтобы продолжить';
+  String get enterPasswordSubtitle => 'Введите свой мастер-пароль, чтобы продолжить';
 
   @override
   String get masterPasswordFieldLabelTitleCase => 'Мастер-пароль';
@@ -1308,8 +1223,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get enterUnlockPinTitle => 'Введите PIN разблокировки';
 
   @override
-  String get noPinConfiguredMessage =>
-      'PIN-код не настроен. Пожалуйста, введите пароль вручную.';
+  String get noPinConfiguredMessage => 'PIN-код не настроен. Пожалуйста, введите пароль вручную.';
 
   @override
   String pinLockedForSeconds(int seconds) {
@@ -1317,8 +1231,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get initSecureCredsPinMessage =>
-      'Создание безопасных учетных данных. Разблокируйте вручную один раз, чтобы разрешить доступ к PIN-коду.';
+  String get initSecureCredsPinMessage => 'Создание безопасных учетных данных. Разблокируйте вручную один раз, чтобы разрешить доступ к PIN-коду.';
 
   @override
   String get setPinButton => 'Установить PIN';
@@ -1327,8 +1240,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get changePinButton => 'Изменить PIN';
 
   @override
-  String get pinSetupRequiredBeforeSaving =>
-      'Настройте PIN-код перед сохранением.';
+  String get pinSetupRequiredBeforeSaving => 'Настройте PIN-код перед сохранением.';
 
   @override
   String get pinSetupRequiredAboveBeforeSaving => 'Сначала задайте PIN выше.';
@@ -1346,12 +1258,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get containerAlreadyMounted => 'Этот контейнер уже установлен.';
 
   @override
-  String get noVaultFolderFormatDetected =>
-      'Никакого осла. Криптоматор, gocryptfs.conf или cryfs.config в этой папке.';
+  String get noVaultFolderFormatDetected => 'Никакого осла. Криптоматор, gocryptfs.conf или cryfs.config в этой папке.';
 
   @override
-  String get savedContainerSettingsNotFound =>
-      'Сохраненные настройки для этого контейнера найти не удалось.';
+  String get savedContainerSettingsNotFound => 'Сохраненные настройки для этого контейнера найти не удалось.';
 
   @override
   String couldNotUpdateContainerLocation(String error) {
@@ -1364,23 +1274,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get passwordOrKeyfilesRequired =>
-      'Требуется пароль или ключевые файлы';
+  String get passwordOrKeyfilesRequired => 'Требуется пароль или ключевые файлы';
 
   @override
-  String get incorrectPasswordOrInvalidVault =>
-      'Неверный пароль или повреждённое хранилище';
+  String get incorrectPasswordOrInvalidVault => 'Неверный пароль или повреждённое хранилище';
 
   @override
-  String get incorrectPasswordOrInvalidContainer =>
-      'Неверный пароль или повреждённый контейнер';
+  String get incorrectPasswordOrInvalidContainer => 'Неверный пароль или повреждённый контейнер';
 
   @override
   String get decryptingLabel => 'Расшифровка...';
 
   @override
-  String get loadingContainerFromStorage =>
-      'Большие или облачные контейнеры могут занять некоторое время.';
+  String get loadingContainerFromStorage => 'Большие или облачные контейнеры могут занять некоторое время.';
 
   @override
   String luksKeyslotProgress(int attempted, int total) {
@@ -1420,19 +1326,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get encryptedContainerLabel => 'Зашифрованный контейнер';
 
   @override
-  String get tapToSelectVaultFolder =>
-      'Нажмите, чтобы выбрать папку хранилища…';
+  String get tapToSelectVaultFolder => 'Нажмите, чтобы выбрать папку хранилища…';
 
   @override
-  String get tapToSelectContainerFile =>
-      'Нажмите, чтобы выбрать файл контейнера...';
+  String get tapToSelectContainerFile => 'Нажмите, чтобы выбрать файл контейнера...';
 
   @override
   String get containerMissingTitle => 'Контейнер не найден';
 
   @override
-  String get containerMissingExplanation =>
-      'Контейнер был перемещен или удален, или его хранилище отключено.';
+  String get containerMissingExplanation => 'Контейнер был перемещен или удален, или его хранилище отключено.';
 
   @override
   String get retryButtonLabel => 'Повторить';
@@ -1453,19 +1356,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get usingSavedPasswordTooltip => 'Используется сохранённый пароль';
 
   @override
-  String get luksKeyfileReplacesPasswordNote =>
-      'Для контейнеров LUKS ключевой файл заменяет пароль.';
+  String get luksKeyfileReplacesPasswordNote => 'Для контейнеров LUKS ключевой файл заменяет пароль.';
 
   @override
-  String get readOnlyModeContainerSubtitle =>
-      'Монтаж без внесения изменений в этот контейнер';
+  String get readOnlyModeContainerSubtitle => 'Монтаж без внесения изменений в этот контейнер';
 
   @override
   String get rememberContainerLabel => 'Запомнить контейнер';
 
   @override
-  String get rememberContainerSubtitle =>
-      'Закрепить контейнер на главном экране';
+  String get rememberContainerSubtitle => 'Закрепить контейнер на главном экране';
 
   @override
   String get cancelUnlockButtonLabel => 'Отменить разблокировку';
@@ -1477,8 +1377,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get biometricSubjectUsbDrive => 'USB-диск';
 
   @override
-  String get usbNoSavedCredentialsMessage =>
-      'Сохраненный пароль не найден. Пожалуйста, введите его вручную.';
+  String get usbNoSavedCredentialsMessage => 'Сохраненный пароль не найден. Пожалуйста, введите его вручную.';
 
   @override
   String get decryptingDriveLabel => 'Расшифровка диска...';
@@ -1500,8 +1399,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get noPatternConfiguredMessage =>
-      'Графический ключ не задан. Введите пароль вручную.';
+  String get noPatternConfiguredMessage => 'Графический ключ не задан. Введите пароль вручную.';
 
   @override
   String patternLockedForSeconds(int seconds) {
@@ -1509,37 +1407,31 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get initSecureCredsBiometricMessage =>
-      'Настройка защищённых учётных данных. Один раз разблокируйте вручную, чтобы включить биометрию.';
+  String get initSecureCredsBiometricMessage => 'Настройка защищённых учётных данных. Один раз разблокируйте вручную, чтобы включить биометрию.';
 
   @override
-  String get initSecureCredsPatternMessage =>
-      'Настройка защищённых учётных данных. Один раз разблокируйте вручную, чтобы включить графический ключ.';
+  String get initSecureCredsPatternMessage => 'Настройка защищённых учётных данных. Один раз разблокируйте вручную, чтобы включить графический ключ.';
 
   @override
-  String get mountExistingContainerTitle =>
-      'Смонтировать существующий контейнер';
+  String get mountExistingContainerTitle => 'Смонтировать существующий контейнер';
 
   @override
   String get mountUsbDriveTitle => 'Смонтировать USB-диск';
 
   @override
-  String get mountUsbDriveSubtitle =>
-      'Разблокируйте контейнер на флэш-накопителе OTG';
+  String get mountUsbDriveSubtitle => 'Разблокируйте контейнер на флэш-накопителе OTG';
 
   @override
   String get formatUsbDriveTitle => 'Форматировать USB-накопитель';
 
   @override
-  String get formatUsbDriveSubtitle =>
-      'Стереть диск и создать на нем новый зашифрованный контейнер';
+  String get formatUsbDriveSubtitle => 'Стереть диск и создать на нем новый зашифрованный контейнер';
 
   @override
   String get createNewContainerTitle => 'Создать новый контейнер';
 
   @override
-  String get lockBeforeRemovingWarning =>
-      'Заблокируйте контейнер перед его удалением.';
+  String get lockBeforeRemovingWarning => 'Заблокируйте контейнер перед его удалением.';
 
   @override
   String get settingsTooltip => 'Настройки';
@@ -1612,8 +1504,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get readOnlyThumbnailWarning =>
-      'Монтаж только для чтения — миниатюры показывают, но не сохраняются в контейнере на этой сессии.';
+  String get readOnlyThumbnailWarning => 'Монтаж только для чтения — миниатюры показывают, но не сохраняются в контейнере на этой сессии.';
 
   @override
   String failedLoadingFolder(String type) {
@@ -1629,12 +1520,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get archivePasswordPromptTitle => 'Защищено паролем';
 
   @override
-  String get archivePasswordPromptMessage =>
-      'Защищенный паролем архив. Введите пароль, чтобы просмотреть его.';
+  String get archivePasswordPromptMessage => 'Защищенный паролем архив. Введите пароль, чтобы просмотреть его.';
 
   @override
-  String get failedToReadFileFromArchive =>
-      'Не удалось прочитать файл из архива';
+  String get failedToReadFileFromArchive => 'Не удалось прочитать файл из архива';
 
   @override
   String failedToExtractFile(String type) {
@@ -1664,8 +1553,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get alwaysRememberChoiceNoExt =>
-      'Всегда помните о выборе файлов без расширения';
+  String get alwaysRememberChoiceNoExt => 'Всегда помните о выборе файлов без расширения';
 
   @override
   String get openAsDialogTitle => 'Открыть как';
@@ -1692,8 +1580,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scanningSubfoldersForMedia => 'Поиск медиа в подпапках…';
 
   @override
-  String get noMediaFilesFoundRecursive =>
-      'Никаких мультимедийных файлов, найденных в этой папке или ее подпапках';
+  String get noMediaFilesFoundRecursive => 'Никаких мультимедийных файлов, найденных в этой папке или ее подпапках';
 
   @override
   String failedToScanSubfolders(String error) {
@@ -1709,12 +1596,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mediaScanCancelled => 'Сканирование медиа отменено';
 
   @override
-  String get mediaScanLimitReached =>
-      'Сканирование остановлено после большого числа папок. Медиа не найдены.';
+  String get mediaScanLimitReached => 'Сканирование остановлено после большого числа папок. Медиа не найдены.';
 
   @override
-  String get noAppFoundForFileType =>
-      'Не найдено приложение для этого типа файлов';
+  String get noAppFoundForFileType => 'Не найдено приложение для этого типа файлов';
 
   @override
   String couldNotOpenFile(String name) {
@@ -1725,27 +1610,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get couldNotShareFiles => 'Не могу поделиться выбранными файлами';
 
   @override
-  String get readOnlyCantMove =>
-      'Контейнер только для чтения - предметы не могут быть перемещены.';
+  String get readOnlyCantMove => 'Контейнер только для чтения - предметы не могут быть перемещены.';
 
   @override
-  String get readOnlyCantPaste =>
-      'Контейнер только для чтения — предметы не могут быть вставлены.';
+  String get readOnlyCantPaste => 'Контейнер только для чтения — предметы не могут быть вставлены.';
 
   @override
   String get clipboardSourceInvalid => 'Источник Clipboard недействителен';
 
   @override
-  String get crossContainerPasteNotConfigured =>
-      'Кросс-контейнерная паста не настроена.';
+  String get crossContainerPasteNotConfigured => 'Кросс-контейнерная паста не настроена.';
 
   @override
-  String get crossContainerPasteRequiresBothMounted =>
-      'Оба контейнера должны быть установлены для вставки между ними.';
+  String get crossContainerPasteRequiresBothMounted => 'Оба контейнера должны быть установлены для вставки между ними.';
 
   @override
-  String get readOnlyCantDelete =>
-      'Контейнер только для чтения — элементы не могут быть удалены.';
+  String get readOnlyCantDelete => 'Контейнер только для чтения — элементы не могут быть удалены.';
 
   @override
   String exportedCount(num count) {
@@ -1767,12 +1647,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteOriginalTitle => 'Удалить оригинал?';
 
   @override
-  String get deleteOriginalFolderMessage =>
-      'Импортировано. Удалите оригинальную папку с вашего устройства?';
+  String get deleteOriginalFolderMessage => 'Импортировано. Удалите оригинальную папку с вашего устройства?';
 
   @override
-  String get deleteOriginalFilesMessage =>
-      'Импортировано. Удалите исходные файлы с вашего устройства?';
+  String get deleteOriginalFilesMessage => 'Импортировано. Удалите исходные файлы с вашего устройства?';
 
   @override
   String get keepOriginal => 'Сохранить оригинал';
@@ -1794,8 +1672,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals =>
-      'Не удалось безопасно удалить оригиналы';
+  String get couldNotDeleteOriginals => 'Не удалось безопасно удалить оригиналы';
 
   @override
   String get videoCapturedEncrypted => 'Видео сохранено';
@@ -1869,8 +1746,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get addAVaultTitle => 'Добавить хранилище';
 
   @override
-  String get selectEmptyDestinationFolderFirst =>
-      'Сначала выберите пустую папку назначения';
+  String get selectEmptyDestinationFolderFirst => 'Сначала выберите пустую папку назначения';
 
   @override
   String get passwordRequired => 'Требуется пароль';
@@ -1879,8 +1755,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultCreatedSuccessfully => 'Успешно созданное хранилище.';
 
   @override
-  String get vaultCreationFailedEmptyFolder =>
-      'Создание хранилища провалилось — папка должна быть пустой.';
+  String get vaultCreationFailedEmptyFolder => 'Создание хранилища провалилось — папка должна быть пустой.';
 
   @override
   String get unknownErrorOccurred => 'Неизвестная ошибка';
@@ -1889,28 +1764,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get containerNameRequired => 'Требуется название контейнера';
 
   @override
-  String get enterValidSizeGreaterThanZero =>
-      'Введите действительный размер больше 0';
+  String get enterValidSizeGreaterThanZero => 'Введите действительный размер больше 0';
 
   @override
-  String get passwordOrKeyfileRequired =>
-      'Требуется пароль или хотя бы один файл ключа.';
+  String get passwordOrKeyfileRequired => 'Требуется пароль или хотя бы один файл ключа.';
 
   @override
-  String get standardVolumePasswordsDoNotMatch =>
-      'Пароли обычного тома не совпадают';
+  String get standardVolumePasswordsDoNotMatch => 'Пароли обычного тома не совпадают';
 
   @override
-  String get hiddenVolumePasswordsDoNotMatch =>
-      'Пароли скрытого тома не совпадают';
+  String get hiddenVolumePasswordsDoNotMatch => 'Пароли скрытого тома не совпадают';
 
   @override
-  String get containerFileCreatedSuccessfully =>
-      'Контейнерный файл создан успешно.';
+  String get containerFileCreatedSuccessfully => 'Контейнерный файл создан успешно.';
 
   @override
-  String get containerCreationCancelledOrFailed =>
-      'Создание контейнера отменено или не удалось.';
+  String get containerCreationCancelledOrFailed => 'Создание контейнера отменено или не удалось.';
 
   @override
   String insufficientSpaceForContainer(String needed, String available) {
@@ -1951,12 +1820,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createHiddenVolumeToggleTitle => 'Создать скрытый том';
 
   @override
-  String get createInvisibleSecondaryVolume =>
-      'Создание невидимого вторичного тома';
+  String get createInvisibleSecondaryVolume => 'Создание невидимого вторичного тома';
 
   @override
-  String get setOuterPasswordFirstToEnable =>
-      'Сначала установите внешний пароль или ключевые файлы, чтобы включить';
+  String get setOuterPasswordFirstToEnable => 'Сначала установите внешний пароль или ключевые файлы, чтобы включить';
 
   @override
   String get hiddenPasswordLabel => 'Скрытый пароль';
@@ -1983,12 +1850,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gocryptfsCipherLabel => 'Шифр содержимого';
 
   @override
-  String get gocryptfsNamesRandomIvOption =>
-      'Случайность в папке (по умолчанию)';
+  String get gocryptfsNamesRandomIvOption => 'Случайность в папке (по умолчанию)';
 
   @override
-  String get gocryptfsNamesDeterministicOption =>
-      'Детерминированный (для синхронизированных папок)';
+  String get gocryptfsNamesDeterministicOption => 'Детерминированный (для синхронизированных папок)';
 
   @override
   String get cryfsCipherLabel => 'Шифр содержимого';
@@ -2003,12 +1868,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get selectEmptyFolderLabel => 'Выберите пустую папку';
 
   @override
-  String get tapToChooseVaultLocation =>
-      'Нажмите, чтобы выбрать, где будет создан сейф...';
+  String get tapToChooseVaultLocation => 'Нажмите, чтобы выбрать, где будет создан сейф...';
 
   @override
-  String get folderVaultLimitationsNote =>
-      'Хранилища папок не поддерживают ключевые файлы, PIM, скрытые тома или шифры VeraCrypt/LUKS.';
+  String get folderVaultLimitationsNote => 'Хранилища папок не поддерживают ключевые файлы, PIM, скрытые тома или шифры VeraCrypt/LUKS.';
 
   @override
   String get createVaultButton => 'Создать хранилище';
@@ -2017,12 +1880,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createContainerButton => 'Создать контейнер';
 
   @override
-  String get vaultCreationInProgressWait =>
-      'Создание хранилища продолжается. Пожалуйста, подождите.';
+  String get vaultCreationInProgressWait => 'Создание хранилища продолжается. Пожалуйста, подождите.';
 
   @override
-  String get containerCreationInProgressWait =>
-      'Создание контейнеров продолжается. Пожалуйста, подождите.';
+  String get containerCreationInProgressWait => 'Создание контейнеров продолжается. Пожалуйста, подождите.';
 
   @override
   String get createEncryptedVaultTitle => 'Создать зашифрованное хранилище';
@@ -2037,8 +1898,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unitGbShort => 'ГБ';
 
   @override
-  String get couldNotReadDriveCapacity =>
-      'Не удалось прочитать объем диска — ввести размер вручную.';
+  String get couldNotReadDriveCapacity => 'Не удалось прочитать объем диска — ввести размер вручную.';
 
   @override
   String get selectUsbDriveFirst => 'Сначала выберите USB-накопитель';
@@ -2049,27 +1909,22 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get eraseDeviceMessage =>
-      'Это навсегда стирает все на этом USB-накопителе и заменяет его новым зашифрованным контейнером. Его нельзя отменить.';
+  String get eraseDeviceMessage => 'Это навсегда стирает все на этом USB-накопителе и заменяет его новым зашифрованным контейнером. Его нельзя отменить.';
 
   @override
   String get eraseAndCreateButton => 'Стирать и создавать';
 
   @override
-  String get usbPermissionRequiredToContinue =>
-      'USB-разрешение необходимо продолжать';
+  String get usbPermissionRequiredToContinue => 'USB-разрешение необходимо продолжать';
 
   @override
-  String get usbContainerCreatedSnack =>
-      'USB-контейнер создан. Для разблокировки нажмите «Смонтировать USB-диск».';
+  String get usbContainerCreatedSnack => 'USB-контейнер создан. Для разблокировки нажмите «Смонтировать USB-диск».';
 
   @override
-  String get usbContainerCreationFailed =>
-      'Создание USB-контейнера провалилось.';
+  String get usbContainerCreationFailed => 'Создание USB-контейнера провалилось.';
 
   @override
-  String get formattingErasesEverythingWarning =>
-      'Форматирование стирает все на диске.';
+  String get formattingErasesEverythingWarning => 'Форматирование стирает все на диске.';
 
   @override
   String get selectUsbDriveLabel => 'Выберите USB-накопитель';
@@ -2078,8 +1933,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noUsbStorageDetected => 'Не обнаружено USB-хранилища';
 
   @override
-  String get connectOtgDriveToFormat =>
-      'Подключите OTG-накопитель для форматирования';
+  String get connectOtgDriveToFormat => 'Подключите OTG-накопитель для форматирования';
 
   @override
   String get refreshListButton => 'Обновить список';
@@ -2094,29 +1948,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get readingDriveCapacity => 'Чтение ёмкости диска…';
 
   @override
-  String get mustNotExceedDriveCapacity =>
-      'Не должен превышать фактическую мощность привода.';
+  String get mustNotExceedDriveCapacity => 'Не должен превышать фактическую мощность привода.';
 
   @override
   String get quickFormatTitle => 'Быстрое форматирование';
 
   @override
-  String get quickFormatDescription =>
-      'Пропускает нулевое наполнение. Быстрее, но старые данные надежно не стираются.';
+  String get quickFormatDescription => 'Пропускает нулевое наполнение. Быстрее, но старые данные надежно не стираются.';
 
   @override
   String get eraseAndCreateContainerButton => 'Стирать и создавать контейнеры';
 
   @override
-  String get usbContainerCreationInProgressWait =>
-      'Создание контейнеров продолжается. Пожалуйста, подождите.';
+  String get usbContainerCreationInProgressWait => 'Создание контейнеров продолжается. Пожалуйста, подождите.';
 
   @override
   String get formatUsbDriveScreenTitle => 'Форматировать USB-накопитель';
 
   @override
-  String get playlistTransitionAnimationLabel =>
-      'Анимация перехода в плейлисте';
+  String get playlistTransitionAnimationLabel => 'Анимация перехода в плейлисте';
 
   @override
   String get playlistTransitionSlideLabel => 'Слайд (по умолчанию)';
@@ -2140,23 +1990,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get useBackupHeaderToggleTitle => 'Использовать резервный заголовок';
 
   @override
-  String get useBackupHeaderToggleSubtitle =>
-      'Использовать резервный заголовок в конце тома, если основной повреждён.';
+  String get useBackupHeaderToggleSubtitle => 'Использовать резервный заголовок в конце тома, если основной повреждён.';
 
   @override
   String get keepCurrentOption => 'Оставить текущий';
 
   @override
-  String get toolExpandVolumeSubtitle =>
-      'Увеличьте стандартный объем, например, рабочий стол Volume Expander';
+  String get toolExpandVolumeSubtitle => 'Увеличьте стандартный объем, например, рабочий стол Volume Expander';
 
   @override
-  String get luksToolsExpandNote =>
-      'Сначала сделайте резервную копию контейнера. Поддерживаются LUKS1 и LUKS2. NTFS и ext2/3/4 расширяются на месте, FAT и exFAT — нет. Новое место можно заполнить зашифрованными нулями. Ключевой файл заменяет пароль.';
+  String get luksToolsExpandNote => 'Сначала сделайте резервную копию контейнера. Поддерживаются LUKS1 и LUKS2. NTFS и ext2/3/4 расширяются на месте, FAT и exFAT — нет. Новое место можно заполнить зашифрованными нулями. Ключевой файл заменяет пароль.';
 
   @override
-  String get bitlockerToolsExpandNote =>
-      'Сначала сделайте резервную копию контейнера. Метаданные BitLocker будут перезаписаны, чтобы охватить новое место; сначала проверьте на копии. Работает с полностью зашифрованными томами BitLocker (Windows 7+): обычным файлом или внутри фиксированного или динамического VHD/VHDX. Для образов дисков укажите новый общий размер; виртуальный диск и его последний раздел (MBR или GPT) тоже увеличатся, поэтому раздел BitLocker должен быть последним. BitLocker To Go и шифрование только занятого места не поддерживаются. NTFS расширяется на месте, FAT и exFAT — нет. Новое место можно заполнить зашифрованными нулями. Разблокируйте паролем или 48-значным ключом восстановления.';
+  String get bitlockerToolsExpandNote => 'Сначала сделайте резервную копию контейнера. Метаданные BitLocker будут перезаписаны, чтобы охватить новое место; сначала проверьте на копии. Работает с полностью зашифрованными томами BitLocker (Windows 7+): обычным файлом или внутри фиксированного или динамического VHD/VHDX. Для образов дисков укажите новый общий размер; виртуальный диск и его последний раздел (MBR или GPT) тоже увеличатся, поэтому раздел BitLocker должен быть последним. BitLocker To Go и шифрование только занятого места не поддерживаются. NTFS расширяется на месте, FAT и exFAT — нет. Новое место можно заполнить зашифрованными нулями. Разблокируйте паролем или 48-значным ключом восстановления.';
 
   @override
   String get bitlockerToolsPasswordLabel => 'Пароль или ключ восстановления';
@@ -2165,8 +2011,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get toolHiddenInExistingTitle => 'Добавить скрытый том';
 
   @override
-  String get toolHiddenInExistingSubtitle =>
-      'Создать скрытый том внутри существующего обычного тома';
+  String get toolHiddenInExistingSubtitle => 'Создать скрытый том внутри существующего обычного тома';
 
   @override
   String get vcToolsNoContainer => 'Не выбран контейнер';
@@ -2181,15 +2026,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vcToolsInitFreeSpace => 'Инициализировать новое пространство';
 
   @override
-  String get vcToolsInitFreeSpaceHint =>
-      'Заполняет дополнительное пространство зашифрованными данными, чтобы его нельзя было отличить от остальных. Выключите для быстрого расширения.';
+  String get vcToolsInitFreeSpaceHint => 'Заполняет дополнительное пространство зашифрованными данными, чтобы его нельзя было отличить от остальных. Выключите для быстрого расширения.';
 
   @override
   String get vcToolsExpandAction => 'Расширить том';
 
   @override
-  String get vcToolsExpandNote =>
-      'Контейнер сначала увеличивается, затем файловая система вырастает в новое пространство, где это возможно (NTFS, ext2/3/4). FAT и exFAT не могут расти на месте; их новое пространство остается нераспределенным. Сначала отойди.';
+  String get vcToolsExpandNote => 'Контейнер сначала увеличивается, затем файловая система вырастает в новое пространство, где это возможно (NTFS, ext2/3/4). FAT и exFAT не могут расти на месте; их новое пространство остается нераспределенным. Сначала отойди.';
 
   @override
   String get vcToolsExpandDone => 'Том расширен';
@@ -2198,34 +2041,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vcToolsGrowFsToggle => 'Растет и файловая система';
 
   @override
-  String get vcToolsGrowFsToggleHint =>
-      'Позволяет NTFS и ext2/3/4 использовать новое пространство сразу, без переформатирования.';
+  String get vcToolsGrowFsToggleHint => 'Позволяет NTFS и ext2/3/4 использовать новое пространство сразу, без переформатирования.';
 
   @override
   String get vcToolsGrowFsOnlyAction => 'Растет только файловая система';
 
   @override
-  String get vcToolsFsGrown =>
-      'Файловая система выросла: добавленное пространство готово к использованию.';
+  String get vcToolsFsGrown => 'Файловая система выросла: добавленное пространство готово к использованию.';
 
   @override
   String get vcToolsFsAlreadyFills => 'Файловая система уже заполняет объем.';
 
   @override
-  String get vcToolsFsUnsupported =>
-      'Эту файловую систему (FAT, exFAT) нельзя расширить на месте. Новое место останется нераспределённым до переформатирования; сначала сделайте резервную копию файлов.';
+  String get vcToolsFsUnsupported => 'Эту файловую систему (FAT, exFAT) нельзя расширить на месте. Новое место останется нераспределённым до переформатирования; сначала сделайте резервную копию файлов.';
 
   @override
-  String get vcToolsFsBusy =>
-      'Файлы всё ещё открыты. Закройте их, заблокируйте том и повторите «Только расширить файловую систему».';
+  String get vcToolsFsBusy => 'Файлы всё ещё открыты. Закройте их, заблокируйте том и повторите «Только расширить файловую систему».';
 
   @override
-  String get vcToolsFsNeedsCheck =>
-      'Файловая система нуждается в проверке. Запустите Check & Repair, затем используйте «Только вырастить файловую систему».';
+  String get vcToolsFsNeedsCheck => 'Файловая система нуждается в проверке. Запустите Check & Repair, затем используйте «Только вырастить файловую систему».';
 
   @override
-  String get vcToolsFsFailed =>
-      'Файловая система не может быть выращена. Сам объем расширен; проверьте и отремонтируйте перед его использованием.';
+  String get vcToolsFsFailed => 'Файловая система не может быть выращена. Сам объем расширен; проверьте и отремонтируйте перед его использованием.';
 
   @override
   String get vcToolsAnalyzeAction => 'Проверьте свободное пространство';
@@ -2234,8 +2071,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vcToolsMaxHidden => 'Максимально возможный скрытый том';
 
   @override
-  String get vcToolsNoRoom =>
-      'Нет места для скрытого тома: конец внешнего тома занят.';
+  String get vcToolsNoRoom => 'Нет места для скрытого тома: конец внешнего тома занят.';
 
   @override
   String get vcToolsHiddenSizeLabel => 'Размер скрытого тома (МиБ)';
@@ -2259,8 +2095,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vcToolsHiddenDone => 'Скрытый том создан';
 
   @override
-  String get vcToolsHiddenNote =>
-      'Скрытый том использует свободное пространство в конце внешнего тома. Всегда устанавливайте внешний том со скрытой защитой объема при записи на него, или скрытый том может быть перезаписан.';
+  String get vcToolsHiddenNote => 'Скрытый том использует свободное пространство в конце внешнего тома. Всегда устанавливайте внешний том со скрытой защитой объема при записи на него, или скрытый том может быть перезаписан.';
 
   @override
   String get vcToolsPasswordsDiffer => 'Пароли не совпадают.';
@@ -2269,8 +2104,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vcToolsInvalidSize => 'Введите корректный размер.';
 
   @override
-  String get vcToolsCredentialsRequired =>
-      'Введите пароль тома или добавьте ключевой файл.';
+  String get vcToolsCredentialsRequired => 'Введите пароль тома или добавьте ключевой файл.';
 
   @override
   String get readOnlyModeLabel => 'Режим только для чтения';
@@ -2291,8 +2125,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get textEditorReadOnlyIndicatorLabel => 'только для чтения';
 
   @override
-  String get textEditorCaretScrubberLabel =>
-      'Перетащите влево или вправо, чтобы переместить курсор';
+  String get textEditorCaretScrubberLabel => 'Перетащите влево или вправо, чтобы переместить курсор';
 
   @override
   String get textEditorFindTooltip => 'Найти в файле';
@@ -2346,8 +2179,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get textEditorMinifyJsonMenuItem => 'Минифицировать JSON';
 
   @override
-  String get textEditorFormatFailedMessage =>
-      'Не удалось форматировать файл — сначала проверьте его корректность';
+  String get textEditorFormatFailedMessage => 'Не удалось форматировать файл — сначала проверьте его корректность';
 
   @override
   String get textEditorGoToLineDialogTitle => 'Перейти к строке';
@@ -2400,8 +2232,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sortContainersModeManual => 'Вручную (перетаскиванием)';
 
   @override
-  String get sortContainersModeUnlockStatus =>
-      'Статус разблокировки (сначала разблокированные)';
+  String get sortContainersModeUnlockStatus => 'Статус разблокировки (сначала разблокированные)';
 
   @override
   String get sortContainersModeNameAZ => 'Имя (A-Z)';
@@ -2419,29 +2250,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get thumbnailCacheAppCacheLabel => 'Кэш приложения';
 
   @override
-  String get thumbnailCacheAppCacheDesc =>
-      'Зашифровано в кэше приложения. Быстро; очищается автоматически при нехватке места.';
+  String get thumbnailCacheAppCacheDesc => 'Зашифровано в кэше приложения. Быстро; очищается автоматически при нехватке места.';
 
   @override
   String get thumbnailCacheInContainerLabel => 'Внутри контейнера';
 
   @override
-  String get thumbnailCacheInContainerDesc =>
-      'Хранится внутри зашифрованного контейнера. Защищено, но запись медленнее.';
+  String get thumbnailCacheInContainerDesc => 'Хранится внутри зашифрованного контейнера. Защищено, но запись медленнее.';
 
   @override
   String get thumbnailCacheHiddenFolderLabel => 'Скрытая папка';
 
   @override
-  String get thumbnailCacheHiddenFolderDesc =>
-      'Хранится в скрытой папке .thumbcache в корне. Не очищается автоматически.';
+  String get thumbnailCacheHiddenFolderDesc => 'Хранится в скрытой папке .thumbcache в корне. Не очищается автоматически.';
 
   @override
   String get thumbnailCacheDisabledLabel => 'Отключено';
 
   @override
-  String get thumbnailCacheDisabledDesc =>
-      'Без кэша диска. На каждой нагрузке регенерируются миниатюры.';
+  String get thumbnailCacheDisabledDesc => 'Без кэша диска. На каждой нагрузке регенерируются миниатюры.';
 
   @override
   String get unlockContainerTitle => 'Разблокировать контейнер';
@@ -2456,12 +2283,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unlockVaultButtonLabel => 'Разблокировать хранилище';
 
   @override
-  String get cryfsStorageAccessWarning =>
-      'CryFS использует тысячи мелких файлов-блоков. Без прямого доступа к памяти он намного медленнее.';
+  String get cryfsStorageAccessWarning => 'CryFS использует тысячи мелких файлов-блоков. Без прямого доступа к памяти он намного медленнее.';
 
   @override
-  String get folderVaultStorageAccessWarning =>
-      'Прямой доступ к памяти отключён. Папочные хранилища могут работать медленнее.';
+  String get folderVaultStorageAccessWarning => 'Прямой доступ к памяти отключён. Папочные хранилища могут работать медленнее.';
 
   @override
   String get unlockDriveButton => 'Разблокировать диск';
@@ -2512,8 +2337,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get documentProviderSettingsMenu => 'Настройки поставщика документов';
 
   @override
-  String get exposeAsDocumentProviderMenu =>
-      'Экспозиция как поставщик документов';
+  String get exposeAsDocumentProviderMenu => 'Экспозиция как поставщик документов';
 
   @override
   String get searchInThisFolderHint => 'Поиск в этой папке...';
@@ -2543,12 +2367,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get clearAllButton => 'Очистить всё';
 
   @override
-  String get autoMountWhenUnlocksTitle =>
-      'Монтировать при разблокировке контейнера';
+  String get autoMountWhenUnlocksTitle => 'Монтировать при разблокировке контейнера';
 
   @override
-  String get autoMountWhenUnlocksSubtitle =>
-      'Повторите эту папку автоматически в следующий раз.';
+  String get autoMountWhenUnlocksSubtitle => 'Повторите эту папку автоматически в следующий раз.';
 
   @override
   String get unmountButton => 'Размонтировать';
@@ -2593,15 +2415,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteFileDialogTitle => 'Удалить файл?';
 
   @override
-  String get deleteFilePermanentWarning =>
-      'Это действие является постоянным и не может быть отменено.';
+  String get deleteFilePermanentWarning => 'Это действие является постоянным и не может быть отменено.';
 
   @override
   String get unsavedChangesTitle => 'Несохранённые изменения';
 
   @override
-  String get unsavedChangesMessage =>
-      'Есть несохранённые изменения. Сохранить перед закрытием?';
+  String get unsavedChangesMessage => 'Есть несохранённые изменения. Сохранить перед закрытием?';
 
   @override
   String get discardButton => 'Не сохранять';
@@ -2631,16 +2451,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get textEditorDecryptFailedMessage =>
-      'Не удалось расшифровать файл из хранилища.';
+  String get textEditorDecryptFailedMessage => 'Не удалось расшифровать файл из хранилища.';
 
   @override
-  String get textEditorInvalidTextFileMessage =>
-      'Файл не является действительным текстовым файлом.';
+  String get textEditorInvalidTextFileMessage => 'Файл не является действительным текстовым файлом.';
 
   @override
-  String get textEditorWriteBackFailedMessage =>
-      'Не удалось вернуть файл в хранилище.';
+  String get textEditorWriteBackFailedMessage => 'Не удалось вернуть файл в хранилище.';
 
   @override
   String get markdownViewerPreviewTooltip => 'Предварительный просмотр';
@@ -2670,8 +2487,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get enableJavaScriptDialogTitle => 'Включить JavaScript?';
 
   @override
-  String get enableJavaScriptDialogMessage =>
-      'Страница может запускать собственные локальные сценарии. До сих пор нет доступа к сети.';
+  String get enableJavaScriptDialogMessage => 'Страница может запускать собственные локальные сценарии. До сих пор нет доступа к сети.';
 
   @override
   String get disableJavaScriptMenu => 'Отключить JavaScript';
@@ -2722,8 +2538,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nextTooltip => 'Следующий';
 
   @override
-  String get diagnosticsCopiedToClipboard =>
-      'Диагностика скопирована в буфер обмена';
+  String get diagnosticsCopiedToClipboard => 'Диагностика скопирована в буфер обмена';
 
   @override
   String get diagnosticsErrorLabel => 'ошибка';
@@ -2814,31 +2629,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get clearThumbnailCacheDialogTitle => 'Очистить кэш миниатюр?';
 
   @override
-  String get clearThumbnailCacheDialogMessage =>
-      'Удаляет кэш миниатюр этого хранилища. Они создаются заново при просмотре медиа.';
+  String get clearThumbnailCacheDialogMessage => 'Удаляет кэш миниатюр этого хранилища. Они создаются заново при просмотре медиа.';
 
   @override
   String get clearCacheButton => 'Очистить кэш';
 
   @override
-  String get appCacheClearedUnlockMessage =>
-      'Кэш приложения очищен. Разблокируйте контейнер, чтобы очистить внутренний кэш.';
+  String get appCacheClearedUnlockMessage => 'Кэш приложения очищен. Разблокируйте контейнер, чтобы очистить внутренний кэш.';
 
   @override
-  String get allThumbnailCachesClearedMessage =>
-      'Все кэши с миниатюрами успешно очищены.';
+  String get allThumbnailCachesClearedMessage => 'Все кэши с миниатюрами успешно очищены.';
 
   @override
-  String get appCacheClearedContainerFailedMessage =>
-      'Кэш приложения очищается, но не очищается внутри контейнера.';
+  String get appCacheClearedContainerFailedMessage => 'Кэш приложения очищается, но не очищается внутри контейнера.';
 
   @override
-  String get failedToClearThumbnailCachesMessage =>
-      'Не удалось расчистить тайники для ногтей.';
+  String get failedToClearThumbnailCachesMessage => 'Не удалось расчистить тайники для ногтей.';
 
   @override
-  String get authenticateToModifySettingsPrompt =>
-      'Аутентификация для изменения настроек';
+  String get authenticateToModifySettingsPrompt => 'Аутентификация для изменения настроек';
 
   @override
   String get usbVaultSettingsTitle => 'Настройки USB-хранилища';
@@ -2850,16 +2659,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get generalSectionHeader => 'Общие';
 
   @override
-  String get securityCredentialsSectionHeader =>
-      'Безопасность и учётные данные';
+  String get securityCredentialsSectionHeader => 'Безопасность и учётные данные';
 
   @override
-  String get securityOptionsLockedTitle =>
-      'Настройки безопасности заблокированы';
+  String get securityOptionsLockedTitle => 'Настройки безопасности заблокированы';
 
   @override
-  String get authenticateOriginalCredentialsMessage =>
-      'Аутентификация с оригинальными учетными данными для изменения настроек безопасности.';
+  String get authenticateOriginalCredentialsMessage => 'Аутентификация с оригинальными учетными данными для изменения настроек безопасности.';
 
   @override
   String get unlockCredentialsLabel => 'Разблокировать учётные данные';
@@ -2868,8 +2674,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unavailableSuffixLabel => '(недоступно)';
 
   @override
-  String get patternSetupRequiredBeforeSaving =>
-      'Настройте шаблон перед сохранением.';
+  String get patternSetupRequiredBeforeSaving => 'Настройте шаблон перед сохранением.';
 
   @override
   String get changePatternButton => 'Изменить графический ключ';
@@ -2881,12 +2686,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cacheDerivedKeyLabel => 'Кэшировать производный ключ';
 
   @override
-  String get cryfsSkipScryptKdfSubtitle =>
-      'Skip CryFS’s scrypt KDF в следующий раз (ключ хранится в Android Keystore)';
+  String get cryfsSkipScryptKdfSubtitle => 'Skip CryFS’s scrypt KDF в следующий раз (ключ хранится в Android Keystore)';
 
   @override
-  String get reuseKeyMaterialKeystoreSubtitle =>
-      'Повторное использование ключевого материала в Android Keystore';
+  String get reuseKeyMaterialKeystoreSubtitle => 'Повторное использование ключевого материала в Android Keystore';
 
   @override
   String nDays(num count) {
@@ -2913,15 +2716,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pinAlgorithmSkipAutoDetectSubtitle =>
-      'Закрепить алгоритм, чтобы не определять его при разблокировке.';
+  String get pinAlgorithmSkipAutoDetectSubtitle => 'Закрепить алгоритм, чтобы не определять его при разблокировке.';
 
   @override
   String get changeContainerPasswordTitle => 'Изменить пароль контейнера';
 
   @override
-  String get bitlockerCredentialsChangeNotSupportedMessage =>
-      'Удостоверения BitLocker здесь изменить нельзя. Используйте «Управление BitLocker» в Windows.';
+  String get bitlockerCredentialsChangeNotSupportedMessage => 'Удостоверения BitLocker здесь изменить нельзя. Используйте «Управление BitLocker» в Windows.';
 
   @override
   String get systemIntegrationSectionHeader => 'Система и интеграция';
@@ -2930,16 +2731,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoLockDurationLabel => 'Время автоблокировки';
 
   @override
-  String get neverAutoLockOptionSubtitle =>
-      'Остается открытым, даже когда приложение блокируется или экран выключается';
+  String get neverAutoLockOptionSubtitle => 'Остается открытым, даже когда приложение блокируется или экран выключается';
 
   @override
-  String get defaultAutoLockOptionSubtitle =>
-      'Следует настройкам автоблокировки и блокировки экрана';
+  String get defaultAutoLockOptionSubtitle => 'Следует настройкам автоблокировки и блокировки экрана';
 
   @override
-  String get exposeContentToFilePickerSubtitle =>
-      'Показывать содержимое в системном выборе файлов после разблокировки';
+  String get exposeContentToFilePickerSubtitle => 'Показывать содержимое в системном выборе файлов после разблокировки';
 
   @override
   String get thumbnailStorageSectionHeader => 'Хранение миниатюр';
@@ -2969,16 +2767,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultInfoRequiresUnlockTitle => 'Нужна разблокировка';
 
   @override
-  String get vaultInfoRequiresUnlockMessage =>
-      'Разблокируйте хранилище, чтобы увидеть технические сведения.';
+  String get vaultInfoRequiresUnlockMessage => 'Разблокируйте хранилище, чтобы увидеть технические сведения.';
 
   @override
-  String get vaultInfoLoadFailedTitle =>
-      'Не удалось загрузить информацию из хранилища';
+  String get vaultInfoLoadFailedTitle => 'Не удалось загрузить информацию из хранилища';
 
   @override
-  String get vaultInfoLoadFailedMessage =>
-      'Что-то пошло не так, читая детали этого хранилища.';
+  String get vaultInfoLoadFailedMessage => 'Что-то пошло не так, читая детали этого хранилища.';
 
   @override
   String get vaultInfoVolumeSizeLabel => 'Размер тома';
@@ -3002,8 +2797,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultInfoCipherComboLabel => 'Комбинация шифров';
 
   @override
-  String get vaultInfoShorteningThresholdLabel =>
-      'Оригинальное название: Shortening Threshold';
+  String get vaultInfoShorteningThresholdLabel => 'Оригинальное название: Shortening Threshold';
 
   @override
   String get vaultInfoFormatVersionLabel => 'Версия формата';
@@ -3036,16 +2830,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultInfoNoValue => 'Нет';
 
   @override
-  String get vaultInfoBitlockerNote =>
-      'Метаданные заголовка BitLocker не анализируются, поэтому шифр и детали версии недоступны.';
+  String get vaultInfoBitlockerNote => 'Метаданные заголовка BitLocker не анализируются, поэтому шифр и детали версии недоступны.';
 
   @override
-  String get patternSetupRequiredAboveBeforeSaving =>
-      'Настройте шаблон выше, прежде чем экономить.';
+  String get patternSetupRequiredAboveBeforeSaving => 'Настройте шаблон выше, прежде чем экономить.';
 
   @override
-  String get passwordOrCacheDerivedKeyRequiredMessage =>
-      'Этот метод разблокировки требует пароля или «Cache Derived Key» с ключевыми файлами.';
+  String get passwordOrCacheDerivedKeyRequiredMessage => 'Этот метод разблокировки требует пароля или «Cache Derived Key» с ключевыми файлами.';
 
   @override
   String get saveConfigurationButton => 'Сохранить конфигурацию';
@@ -3063,8 +2854,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get incorrectCredentialsError => 'Неверные учётные данные';
 
   @override
-  String get containerPasswordOptionalLabel =>
-      'Пароль контейнера (не нужен, если только ключевые файлы)';
+  String get containerPasswordOptionalLabel => 'Пароль контейнера (не нужен, если только ключевые файлы)';
 
   @override
   String get pimOptionalLabel => 'PIM (необязательно)';
@@ -3076,8 +2866,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get lockedContainerLabel => 'Заблокированный контейнер';
 
   @override
-  String get operationInProgressWaitMessage =>
-      'Идёт операция. Подождите перед блокировкой.';
+  String get operationInProgressWaitMessage => 'Идёт операция. Подождите перед блокировкой.';
 
   @override
   String lockFailedMessage(String errorType) {
@@ -3085,8 +2874,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get newPasswordOrKeyfilesRequired =>
-      'Требуется новый пароль или ключевые файлы.';
+  String get newPasswordOrKeyfilesRequired => 'Требуется новый пароль или ключевые файлы.';
 
   @override
   String get newPasswordsDoNotMatch => 'Новые пароли не совпадают.';
@@ -3095,8 +2883,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passwordChangedSuccessfullyMessage => 'Пароль изменён.';
 
   @override
-  String get failedToChangePasswordMessage =>
-      'Не удалось сменить пароль. Проверьте старые учетные данные.';
+  String get failedToChangePasswordMessage => 'Не удалось сменить пароль. Проверьте старые учетные данные.';
 
   @override
   String get currentCredentialsSectionHeader => 'Текущие учётные данные';
@@ -3117,8 +2904,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noContainersYetTitle => 'Контейнеров пока нет';
 
   @override
-  String get dashboardEmptyStateMessage =>
-      'Соберите контейнер VeraCrypt, подключите USB-накопитель или создайте новое хранилище.';
+  String get dashboardEmptyStateMessage => 'Соберите контейнер VeraCrypt, подключите USB-накопитель или создайте новое хранилище.';
 
   @override
   String get sortFieldName => 'Имя';
@@ -3166,12 +2952,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get readOnlyCantDeleteTooltip => 'Только чтение — удаление невозможно';
 
   @override
-  String get readOnlyCantMoveTooltip =>
-      'Только чтение — перемещение невозможно';
+  String get readOnlyCantMoveTooltip => 'Только чтение — перемещение невозможно';
 
   @override
-  String get readOnlyCantRenameTooltip =>
-      'Только чтение — переименование невозможно';
+  String get readOnlyCantRenameTooltip => 'Только чтение — переименование невозможно';
 
   @override
   String sizeCalculatingWithBytesLabel(String bytes) {
@@ -3182,16 +2966,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sizeCalculatingLabel => 'подсчёт…';
 
   @override
-  String get editSecureItemsToRenameMessage =>
-      'Редактировать безопасные предметы, чтобы переименовать их';
+  String get editSecureItemsToRenameMessage => 'Редактировать безопасные предметы, чтобы переименовать их';
 
   @override
-  String get vaultItemsCannotBeOpenedExternallyMessage =>
-      'Предметы хранилища не могут быть открыты во внешних приложениях';
+  String get vaultItemsCannotBeOpenedExternallyMessage => 'Предметы хранилища не могут быть открыты во внешних приложениях';
 
   @override
-  String get itemsCannotBeSharedMessage =>
-      'Этими элементами нельзя делиться с другими приложениями';
+  String get itemsCannotBeSharedMessage => 'Этими элементами нельзя делиться с другими приложениями';
 
   @override
   String get mountedReadOnlyTooltip => 'Только чтение';
@@ -3249,8 +3030,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filterDocumentsOption => 'Документы';
 
   @override
-  String get folderExposedAsStorageExplanation =>
-      'Эта папка отображается как место хранения, поэтому другие приложения могут просматривать ее файлы.';
+  String get folderExposedAsStorageExplanation => 'Эта папка отображается как место хранения, поэтому другие приложения могут просматривать ее файлы.';
 
   @override
   String conflictItemsAlreadyExistTitle(num count) {
@@ -3266,8 +3046,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get conflictResolutionSubtitle =>
-      'Выберите действие для каждого элемента или примените его ко всем.';
+  String get conflictResolutionSubtitle => 'Выберите действие для каждого элемента или примените его ко всем.';
 
   @override
   String get skipAllChipLabel => 'Пропустить все';
@@ -3291,8 +3070,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fileOpsNoRecentTransfersMessage => 'Нет недавних операций';
 
   @override
-  String get fileOpsNoRecentTransfersSubtitle =>
-      'Здесь отображаются копирование, перемещение и удаление, пока они выполняются.';
+  String get fileOpsNoRecentTransfersSubtitle => 'Здесь отображаются копирование, перемещение и удаление, пока они выполняются.';
 
   @override
   String fileOpsShowDetailsLabel(num count) {
@@ -3339,15 +3117,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get archivePreviewNotAvailableMessage =>
-      'Предварительный просмотр недоступен для этого типа файлов.';
+  String get archivePreviewNotAvailableMessage => 'Предварительный просмотр недоступен для этого типа файлов.';
 
   @override
   String get avifFailedToRenderMessage => 'Не удалось отобразить AVIF';
 
   @override
-  String get encryptedImageLoadFailedMessage =>
-      'Не удалось загрузить зашифрованное изображение';
+  String get encryptedImageLoadFailedMessage => 'Не удалось загрузить зашифрованное изображение';
 
   @override
   String encryptedImageLoadFailedWithReasonMessage(String error) {
@@ -3355,16 +3131,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get imagePreviewTooLargeMessage =>
-      'Это изображение слишком большое для предварительного просмотра';
+  String get imagePreviewTooLargeMessage => 'Это изображение слишком большое для предварительного просмотра';
 
   @override
-  String get imagePreviewOutOfMemoryMessage =>
-      'Недостаточно памяти для предварительного просмотра этого изображения. Закройте другие приложения и повторите.';
+  String get imagePreviewOutOfMemoryMessage => 'Недостаточно памяти для предварительного просмотра этого изображения. Закройте другие приложения и повторите.';
 
   @override
-  String get invalidOrCorruptedImageMessage =>
-      'Недействительный или поврежденный формат изображения.';
+  String get invalidOrCorruptedImageMessage => 'Недействительный или поврежденный формат изображения.';
 
   @override
   String mediaViewerPlaylistPositionLabel(num current, num total) {
@@ -3401,36 +3174,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String get showMediaThumbnailsLabel => 'Показывать миниатюры медиа';
 
   @override
-  String get showMediaThumbnailsDesc =>
-      'Показать изображения и видео миниатюры в виде списка';
+  String get showMediaThumbnailsDesc => 'Показать изображения и видео миниатюры в виде списка';
 
   @override
   String get showFileNamesLabel => 'Показывать имена файлов';
 
   @override
-  String get showFileNamesDesc =>
-      'Отображение текстовых меток под элементами в макете сетки';
+  String get showFileNamesDesc => 'Отображение текстовых меток под элементами в макете сетки';
 
   @override
   String get showBreadcrumbBarLabel => 'Показывать строку пути';
 
   @override
-  String get showBreadcrumbBarDesc =>
-      'Панель навигации по пути в верхней части браузера';
+  String get showBreadcrumbBarDesc => 'Панель навигации по пути в верхней части браузера';
 
   @override
   String get showStatsBarLabel => 'Показывать панель статистики';
 
   @override
-  String get showStatsBarDesc =>
-      'Подсчет файлов и бесплатный информационный баннер';
+  String get showStatsBarDesc => 'Подсчет файлов и бесплатный информационный баннер';
 
   @override
   String get autoStartPlaylistModeLabel => 'Автозапуск плейлиста';
 
   @override
-  String get autoStartPlaylistModeDesc =>
-      'Начните в режиме плейлиста при открытии медиа-элемента';
+  String get autoStartPlaylistModeDesc => 'Начните в режиме плейлиста при открытии медиа-элемента';
 
   @override
   String get showPlaylistCarouselLabel => 'Показывать ленту плейлиста';
@@ -3445,8 +3213,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get emptyFolderTitle => 'Пустая папка';
 
   @override
-  String get emptyFolderMessage =>
-      'Используйте действие Add для создания файлов или импорта с устройства.';
+  String get emptyFolderMessage => 'Используйте действие Add для создания файлов или импорта с устройства.';
 
   @override
   String get noResultsTitle => 'Нет результатов';
@@ -3466,8 +3233,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get playlistScrollVerticalPageLabel => 'Вертикальная постранично';
 
   @override
-  String get playlistScrollVerticalContinuousLabel =>
-      'Вертикальная непрерывная';
+  String get playlistScrollVerticalContinuousLabel => 'Вертикальная непрерывная';
 
   @override
   String get redoTooltip => 'Повторить';
@@ -3501,12 +3267,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get panoramaWaitingForMotionSensor => 'В ожидании датчика движения...';
 
   @override
-  String get panoramaStartSphereHint =>
-      'Нажмите на затвор, затем наведите на каждую точку';
+  String get panoramaStartSphereHint => 'Нажмите на затвор, затем наведите на каждую точку';
 
   @override
-  String get panoramaStartWideHint =>
-      'Нажмите на затвор, затем проведите плавно';
+  String get panoramaStartWideHint => 'Нажмите на затвор, затем проведите плавно';
 
   @override
   String get panoramaHoldStillHint => 'Не двигайтесь…';
@@ -3518,8 +3282,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get panoramaKeepLevelHint => 'Держите телефон ровно';
 
   @override
-  String get panoramaAimAtDotOrHoldStillHint =>
-      'Цельтесь в точку (или держитесь, чтобы щелкнуть)';
+  String get panoramaAimAtDotOrHoldStillHint => 'Цельтесь в точку (или держитесь, чтобы щелкнуть)';
 
   @override
   String get panoramaSlowDownHint => 'Помедленнее';
@@ -3533,22 +3296,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get panoramaNoMotionSensorError =>
-      'У этого устройства нет датчика движения для панорам';
+  String get panoramaNoMotionSensorError => 'У этого устройства нет датчика движения для панорам';
 
   @override
   String get panoramaRearCameraRequiredError => 'Панорамам нужна задняя камера';
 
   @override
-  String get panoramaNotEnoughPhotosError =>
-      'Недостаточно фотографий. Продолжайте подметать немного дольше.';
+  String get panoramaNotEnoughPhotosError => 'Недостаточно фотографий. Продолжайте подметать немного дольше.';
 
   @override
   String get panoramaStitchFailedError => 'Не удалось сшить панораму';
 
   @override
-  String get cameraPermissionsRequiredMessage =>
-      'Требуется разрешение камеры и микрофона.';
+  String get cameraPermissionsRequiredMessage => 'Требуется разрешение камеры и микрофона.';
 
   @override
   String cameraErrorMessage(String error) {
@@ -3567,20 +3327,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get cameraRecordingTooShortMessage =>
-      'Запись была слишком короткой для сохранения';
+  String get cameraRecordingTooShortMessage => 'Запись была слишком короткой для сохранения';
 
   @override
-  String get cameraCouldNotSaveRecordingMessage =>
-      'Не удалось сохранить запись';
+  String get cameraCouldNotSaveRecordingMessage => 'Не удалось сохранить запись';
 
   @override
-  String get cameraCouldNotSaveCaptureMessage =>
-      'Не удалось сохранить снимок. Можно повторить попытку.';
+  String get cameraCouldNotSaveCaptureMessage => 'Не удалось сохранить снимок. Можно повторить попытку.';
 
   @override
-  String get cameraNotEnoughVaultSpaceMessage =>
-      'Недостаточно места в хранилище. Освободите немного и повторите.';
+  String get cameraNotEnoughVaultSpaceMessage => 'Недостаточно места в хранилище. Освободите немного и повторите.';
 
   @override
   String cameraCouldNotSaveRecordingWithReasonMessage(String error) {
@@ -3605,23 +3361,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutWhatsNewTitle => 'Что нового';
 
   @override
-  String get aboutWhatsNewSubtitle =>
-      'См. последние изменения и выпуск заметок';
+  String get aboutWhatsNewSubtitle => 'См. последние изменения и выпуск заметок';
 
   @override
   String get aboutPrivacySecurityTitle => 'Приватность и безопасность';
 
   @override
-  String get aboutPrivacySecuritySubtitleDesktop =>
-      'Нет телеметрии, расшифровка происходит в памяти';
+  String get aboutPrivacySecuritySubtitleDesktop => 'Нет телеметрии, расшифровка происходит в памяти';
 
   @override
-  String get aboutPrivacySheetSubtitleDesktop =>
-      'Никакой телеметрии, расшифровки в памяти и того, что система все еще может сохранить.';
+  String get aboutPrivacySheetSubtitleDesktop => 'Никакой телеметрии, расшифровки в памяти и того, что система все еще может сохранить.';
 
   @override
-  String get aboutPrivacySecuritySubtitle =>
-      'Нет доступа к сети, расшифровка происходит в памяти';
+  String get aboutPrivacySecuritySubtitle => 'Нет доступа к сети, расшифровка происходит в памяти';
 
   @override
   String get aboutSupportedFormatsSectionHeader => 'Поддерживаемые форматы';
@@ -3630,29 +3382,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutVeraCryptLuksTitle => 'VeraCrypt и LUKS1/2';
 
   @override
-  String get aboutVeraCryptLuksSubtitle =>
-      'Стандартные и скрытые тома, пользовательские PIM, ключевые файлы, xts-plain64, Argon2id/i';
+  String get aboutVeraCryptLuksSubtitle => 'Стандартные и скрытые тома, пользовательские PIM, ключевые файлы, xts-plain64, Argon2id/i';
 
   @override
   String get aboutBitLockerTitle => 'BitLocker и BitLocker To Go';
 
   @override
-  String get aboutBitLockerSubtitle =>
-      'Пассфразы пользователей и 48-значный ключ восстановления';
+  String get aboutBitLockerSubtitle => 'Пассфразы пользователей и 48-значный ключ восстановления';
 
   @override
   String get aboutDirectoryVaultsTitle => 'Папочные хранилища';
 
   @override
-  String get aboutDirectoryVaultsSubtitle =>
-      'Cryptomator (v7/v8 SIV GCM & SIV CTRMAC), gocryptfs (v2 AES-GCM, XChaCha20 & AES-SIV), CryFS (v0.10+, 21 шифр)';
+  String get aboutDirectoryVaultsSubtitle => 'Cryptomator (v7/v8 SIV GCM & SIV CTRMAC), gocryptfs (v2 AES-GCM, XChaCha20 & AES-SIV), CryFS (v0.10+, 21 шифр)';
 
   @override
   String get aboutVhdTitle => 'Виртуальные жесткие диски (VHD / VHDX)';
 
   @override
-  String get aboutVhdSubtitle =>
-      'Перевод BAT для фиксированных и динамически расширяемых изображений диска';
+  String get aboutVhdSubtitle => 'Перевод BAT для фиксированных и динамически расширяемых изображений диска';
 
   @override
   String get aboutNativeCoreEngineSectionHeader => 'Нативное ядро';
@@ -3661,8 +3409,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutCompiledLibrariesTitle => 'Скомпилированные библиотеки C++';
 
   @override
-  String get aboutCompiledLibrariesBody =>
-      '• BoringSSL (аппаратная криптография ARMv8/x86 и SHA-2)\n• libavif и libgav1 (нативный декодер изображений AVIF)\n• libarchive v3.8.9 (обработка архивов ZIP, 7-Zip, RAR и TAR)\n• ChaN FatFs v4.0.4 (FAT12/16/32 и exFAT)\n• Tuxera NTFS-3G и встроенный mkntfs\n• e2fsprogs v1.47.4 libext2fs (ext2/ext3/ext4)\n• Dislocker Virtual I/O (BitLocker FVE/To Go)\n• VeraCrypt 1.26.29 (Twofish, Serpent, Camellia, Kuznyechik, Whirlpool, Streebog, BLAKE2s, Argon2id/i)\n• ZXing-C++ v3.1.1 (сканирование QR-кода)\n• cJSON v1.7.18 (метаданные LUKS2 и Cryptomator)';
+  String get aboutCompiledLibrariesBody => '• BoringSSL (аппаратная криптография ARMv8/x86 и SHA-2)\n• libavif и libgav1 (нативный декодер изображений AVIF)\n• libarchive v3.8.9 (обработка архивов ZIP, 7-Zip, RAR и TAR)\n• ChaN FatFs v4.0.4 (FAT12/16/32 и exFAT)\n• Tuxera NTFS-3G и встроенный mkntfs\n• e2fsprogs v1.47.4 libext2fs (ext2/ext3/ext4)\n• Dislocker Virtual I/O (BitLocker FVE/To Go)\n• VeraCrypt 1.26.29 (Twofish, Serpent, Camellia, Kuznyechik, Whirlpool, Streebog, BLAKE2s, Argon2id/i)\n• ZXing-C++ v3.1.1 (сканирование QR-кода)\n• cJSON v1.7.18 (метаданные LUKS2 и Cryptomator)';
 
   @override
   String get aboutCommunitySectionHeader => 'Сообщество и открытый код';
@@ -3671,15 +3418,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutReportIssueTitle => 'Сообщить о проблеме';
 
   @override
-  String get aboutReportIssueSubtitle =>
-      'Нашёл жучок? Отправить вопрос на GitHub';
+  String get aboutReportIssueSubtitle => 'Нашёл жучок? Отправить вопрос на GitHub';
 
   @override
   String get reportIssueSheetTitle => 'Сообщить о проблеме';
 
   @override
-  String get reportIssueSheetSubtitle =>
-      'Выберите ближайший матч — откройте предварительно заполненную форму GitHub';
+  String get reportIssueSheetSubtitle => 'Выберите ближайший матч — откройте предварительно заполненную форму GitHub';
 
   @override
   String get reportIssueBugTitle => 'Сообщить об ошибке';
@@ -3688,8 +3433,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get reportIssueContainerTitle => 'Контейнер / Проблема с хранилищем';
 
   @override
-  String get reportIssueContainerSubtitle =>
-      'Проблема с разблокировкой, монтированием или конкретным форматом';
+  String get reportIssueContainerSubtitle => 'Проблема с разблокировкой, монтированием или конкретным форматом';
 
   @override
   String get reportIssueFeatureTitle => 'Предложить функцию';
@@ -3704,15 +3448,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutContributorsTitle => 'Участники';
 
   @override
-  String get aboutContributorsSubtitle =>
-      'Люди, которые помогли создать VaultExplorer';
+  String get aboutContributorsSubtitle => 'Люди, которые помогли создать VaultExplorer';
 
   @override
   String get aboutLicensesTitle => 'Лицензии Open Source';
 
   @override
-  String get aboutLicensesSubtitle =>
-      'Сторонние библиотеки, используемые в этом приложении';
+  String get aboutLicensesSubtitle => 'Сторонние библиотеки, используемые в этом приложении';
 
   @override
   String get aboutFooterMadeWithLove => 'Сделано для конфиденциальности.';
@@ -3723,108 +3465,88 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get aboutShareLinkCopiedMessage =>
-      'Скопирована общая ссылка на ваш буфер обмена';
+  String get aboutShareLinkCopiedMessage => 'Скопирована общая ссылка на ваш буфер обмена';
 
   @override
-  String get aboutPrivacySheetTitle =>
-      'Конфиденциальность и безопасность данных';
+  String get aboutPrivacySheetTitle => 'Конфиденциальность и безопасность данных';
 
   @override
-  String get aboutPrivacySheetSubtitle =>
-      '100% офлайн, локальный дизайн безопасности памяти';
+  String get aboutPrivacySheetSubtitle => '100% офлайн, локальный дизайн безопасности памяти';
 
   @override
   String get privacyPointNoNetworkTitle => 'Нет необходимости в доступе к сети';
 
   @override
-  String get privacyPointNoNetworkBody =>
-      'VaultExplorer не запрашивает разрешение Android. Интернет-разрешение, поэтому он не может использовать любую сеть.';
+  String get privacyPointNoNetworkBody => 'VaultExplorer не запрашивает разрешение Android. Интернет-разрешение, поэтому он не может использовать любую сеть.';
 
   @override
-  String get privacyPointNoNetworkBodyDesktop =>
-      'VaultExplorer не имеет аналитики или телеметрии. Воспроизведение мультимедиа достигает встроенного плеера через локальное соединение на этом компьютере, которое защищено случайным токеном.';
+  String get privacyPointNoNetworkBodyDesktop => 'VaultExplorer не имеет аналитики или телеметрии. Воспроизведение мультимедиа достигает встроенного плеера через локальное соединение на этом компьютере, которое защищено случайным токеном.';
 
   @override
-  String get privacyPointNoDiskLeaksBodyDesktop =>
-      'Расшифровка и повторное шифрование происходят в памяти. Некоторые действия оставляют читаемые данные на этом компьютере: экспорт, открытие файла в другом приложении и предпросмотр файла из архива. Для предпросмотра архивов используется личная папка, доступная только вашей учётной записи; она очищается при блокировке хранилища или закрытии приложения. Крупные изменения в хранилищах CryFS держатся в памяти или в зашифрованном временном файле.';
+  String get privacyPointNoDiskLeaksBodyDesktop => 'Расшифровка и повторное шифрование происходят в памяти. Некоторые действия оставляют читаемые данные на этом компьютере: экспорт, открытие файла в другом приложении и предпросмотр файла из архива. Для предпросмотра архивов используется личная папка, доступная только вашей учётной записи; она очищается при блокировке хранилища или закрытии приложения. Крупные изменения в хранилищах CryFS держатся в памяти или в зашифрованном временном файле.';
 
   @override
-  String get privacyPointSavedVaultsTitleDesktop =>
-      'Список сохраненных хранилищ';
+  String get privacyPointSavedVaultsTitleDesktop => 'Список сохраненных хранилищ';
 
   @override
-  String get privacyPointSavedVaultsBodyDesktop =>
-      'Имена, пути и методы разблокировки хранилища, которые вы решили запомнить, хранятся в зашифрованном файле в папке данных локального приложения вашей учетной записи, а не в документах или любой синхронизированной папке. Включите «Не сохраняйте список хранилища» в настройках, чтобы сохранить их только в памяти. Старые версии сохраняли этот список незашифрованным в Документах; если эта папка синхронизирована с облаком, удалите старый файл containers v2.json.';
+  String get privacyPointSavedVaultsBodyDesktop => 'Имена, пути и методы разблокировки хранилища, которые вы решили запомнить, хранятся в зашифрованном файле в папке данных локального приложения вашей учетной записи, а не в документах или любой синхронизированной папке. Включите «Не сохраняйте список хранилища» в настройках, чтобы сохранить их только в памяти. Старые версии сохраняли этот список незашифрованным в Документах; если эта папка синхронизирована с облаком, удалите старый файл containers v2.json.';
 
   @override
   String get privacyPointOsLimitsTitleDesktop => 'Что система может сохранить';
 
   @override
-  String get privacyPointOsLimitsBodyDesktop =>
-      'Все, что вы экспортируете, открываете в другом приложении, монтируете или копируете, оставляет защиту VaultExplorer: принимающее приложение может хранить копию, а ваша операционная система может хранить списки последних файлов, сбои или свалки памяти и следы установки. Используйте эти действия только для того, что вам нужно.';
+  String get privacyPointOsLimitsBodyDesktop => 'Все, что вы экспортируете, открываете в другом приложении, монтируете или копируете, оставляет защиту VaultExplorer: принимающее приложение может хранить копию, а ваша операционная система может хранить списки последних файлов, сбои или свалки памяти и следы установки. Используйте эти действия только для того, что вам нужно.';
 
   @override
   String get privacyPointNoDiskLeaksTitle => 'Расшифровано в памяти';
 
   @override
-  String get privacyPointNoDiskLeaksBody =>
-      'Расшифровка и повторное шифрование происходят в памяти. Редкие операции, которым нужен временный файл (запись видео, экспорт), держат его в личной памяти приложения и затирают нулями по завершении.';
+  String get privacyPointNoDiskLeaksBody => 'Расшифровка и повторное шифрование происходят в памяти. Редкие операции, которым нужен временный файл (запись видео, экспорт), держат его в личной памяти приложения и затирают нулями по завершении.';
 
   @override
   String get privacyPointNoAnalyticsTitle => 'Нет аналитики или телеметрии';
 
   @override
-  String get privacyPointNoAnalyticsBody =>
-      'Никакая отчетность о сбоях, отслеживание использования или сторонний SDK не собирает данные о вас или вашем устройстве.';
+  String get privacyPointNoAnalyticsBody => 'Никакая отчетность о сбоях, отслеживание использования или сторонний SDK не собирает данные о вас или вашем устройстве.';
 
   @override
-  String get privacyPointKeystoreTitleDesktop =>
-      'Секреты остаются в системном хранилище учетных данных';
+  String get privacyPointKeystoreTitleDesktop => 'Секреты остаются в системном хранилище учетных данных';
 
   @override
-  String get privacyPointKeystoreBodyDesktop =>
-      'Запомненные пароли и ключи хранятся в защищённом хранилище учётных данных ОС (Windows DPAPI или связка ключей Linux), а не в файлах VaultExplorer.';
+  String get privacyPointKeystoreBodyDesktop => 'Запомненные пароли и ключи хранятся в защищённом хранилище учётных данных ОС (Windows DPAPI или связка ключей Linux), а не в файлах VaultExplorer.';
 
   @override
   String get privacyPointKeystoreTitle => 'Секреты остаются в Android Keystore';
 
   @override
-  String get privacyPointKeystoreBody =>
-      'Запомненные пароли, графические ключи и кэшированные производные ключи зашифрованы AES-GCM ключом из Android Keystore (аппаратная защита, где поддерживается).';
+  String get privacyPointKeystoreBody => 'Запомненные пароли, графические ключи и кэшированные производные ключи зашифрованы AES-GCM ключом из Android Keystore (аппаратная защита, где поддерживается).';
 
   @override
   String get privacyPointPosixTitle => 'Ускорение POSIX и доступ к хранилищам';
 
   @override
-  String get privacyPointPosixBody =>
-      'Файлы хранилища каталогов читаются и пишутся напрямую, когда это возможно, минуя более медленный слой SAF Android.';
+  String get privacyPointPosixBody => 'Файлы хранилища каталогов читаются и пишутся напрямую, когда это возможно, минуя более медленный слой SAF Android.';
 
   @override
   String get privacyPointScreenClipboardTitle => 'Защита экрана и трамплина';
 
   @override
-  String get privacyPointScreenClipboardBody =>
-      'Блокировка предпросмотра в списке задач, опциональный запрет снимков экрана (FLAG_SECURE) и автоматическая очистка повреждённого буфера обмена при фокусе окна. Пароли, скопированные из хранилища записей, на Android 13+ помечаются как конфиденциальные и удаляются через 30 секунд, если их не трогали.';
+  String get privacyPointScreenClipboardBody => 'Блокировка предпросмотра в списке задач, опциональный запрет снимков экрана (FLAG_SECURE) и автоматическая очистка повреждённого буфера обмена при фокусе окна. Пароли, скопированные из хранилища записей, на Android 13+ помечаются как конфиденциальные и удаляются через 30 секунд, если их не трогали.';
 
   @override
   String get privacyPointMaskModeTitle => 'Режим маскировки';
 
   @override
-  String get privacyPointMaskModeBody =>
-      'Опционально маскирует приложение как работающий локальный файловый менеджер с другим значком и именем. Держите название в течение 2 секунд, чтобы добраться до вашего хранилища.';
+  String get privacyPointMaskModeBody => 'Опционально маскирует приложение как работающий локальный файловый менеджер с другим значком и именем. Держите название в течение 2 секунд, чтобы добраться до вашего хранилища.';
 
   @override
-  String get privacyPointExternalLinksTitle =>
-      'Внешние ссылки открываются в браузере';
+  String get privacyPointExternalLinksTitle => 'Внешние ссылки открываются в браузере';
 
   @override
-  String get privacyPointExternalLinksBody =>
-      'Ссылки открываются в вашем браузере по умолчанию.';
+  String get privacyPointExternalLinksBody => 'Ссылки открываются в вашем браузере по умолчанию.';
 
   @override
-  String get truncatedListingWarning =>
-      'Показаны первые 50 000 элементов — в этой папке больше файлов.';
+  String get truncatedListingWarning => 'Показаны первые 50 000 элементов — в этой папке больше файлов.';
 
   @override
   String get masonryStyleLabel => 'Плиточная сетка (Masonry)';
@@ -3875,8 +3597,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get listViewOptionsSectionHeader => 'Параметры списка';
 
   @override
-  String get detailedListViewColumnsSectionHeader =>
-      'Подробный список View Columns';
+  String get detailedListViewColumnsSectionHeader => 'Подробный список View Columns';
 
   @override
   String get galleryGridViewSectionHeader => 'Вид сетки галереи';
@@ -3973,8 +3694,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get libraryEmptyTitle => 'Музыка не найдена';
 
   @override
-  String get libraryEmptyMessage =>
-      'Никаких аудиофайлов в этом хранилище, или их папки не могли быть прочитаны.';
+  String get libraryEmptyMessage => 'Никаких аудиофайлов в этом хранилище, или их папки не могли быть прочитаны.';
 
   @override
   String get libraryNoResults => 'Ничто не соответствует вашему поиску';
@@ -4036,8 +3756,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get libraryMenuDeleteSavedDone => 'Сохранённый индекс удалён';
 
   @override
-  String get libraryIncompleteNote =>
-      'Некоторые папки не могут быть прочитаны, поэтому удаленные файлы все еще могут быть перечислены.';
+  String get libraryIncompleteNote => 'Некоторые папки не могут быть прочитаны, поэтому удаленные файлы все еще могут быть перечислены.';
 
   @override
   String libraryReadFailuresNote(num count) {
@@ -4092,19 +3811,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get libraryStorageInVault => 'Индекс сохранен внутри этого хранилища';
 
   @override
-  String get libraryStorageThisDevice =>
-      'Индекс сохранен зашифрованным на этом устройстве';
+  String get libraryStorageThisDevice => 'Индекс сохранен зашифрованным на этом устройстве';
 
   @override
-  String get musicScopeMessage =>
-      'Выберите, какой музыкальный режим должен включать.';
+  String get musicScopeMessage => 'Выберите, какой музыкальный режим должен включать.';
 
   @override
   String get musicScopeAll => 'Все в этом месте';
 
   @override
-  String get musicScopeAllHint =>
-      'Просматривает каждую папку. Медленнее в больших местах.';
+  String get musicScopeAllHint => 'Просматривает каждую папку. Медленнее в больших местах.';
 
   @override
   String get musicScopeChoose => 'Только некоторые папки';
@@ -4176,8 +3892,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get musicCoverRemove => 'Удалить свою обложку';
 
   @override
-  String get musicCoverFailed =>
-      'Это изображение не может быть использовано в качестве обложки.';
+  String get musicCoverFailed => 'Это изображение не может быть использовано в качестве обложки.';
 
   @override
   String get musicMiniPrevious => 'Предыдущий';
@@ -4228,12 +3943,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unlockMethodSubtitlePassword => 'Введите пароль каждый раз';
 
   @override
-  String get unlockMethodSubtitleRememberPassword =>
-      'Безопасно хранится в Android Keystore';
+  String get unlockMethodSubtitleRememberPassword => 'Безопасно хранится в Android Keystore';
 
   @override
-  String get unlockMethodSubtitleBiometrics =>
-      'Используйте отпечаток пальца или лицо для разблокировки';
+  String get unlockMethodSubtitleBiometrics => 'Используйте отпечаток пальца или лицо для разблокировки';
 
   @override
   String get unlockMethodSubtitlePattern => 'Нарисуйте графический ключ';
@@ -4242,12 +3955,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unlockMethodSubtitlePin => 'Введите PIN, чтобы разблокировать';
 
   @override
-  String get videoDecoderUnavailableError =>
-      'Видеодекодер недоступен — аппаратный кодек';
+  String get videoDecoderUnavailableError => 'Видеодекодер недоступен — аппаратный кодек';
 
   @override
-  String get mediaStreamInitFailedError =>
-      'Инициализация медиапотока провалилась';
+  String get mediaStreamInitFailedError => 'Инициализация медиапотока провалилась';
 
   @override
   String get invalidAvifImage => 'Недействительное изображение AVIF';
@@ -4404,12 +4115,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get searchInSubfoldersHint => 'Поиск во всех подпапках…';
 
   @override
-  String get deepSearchEnabledTooltip =>
-      'Поиск подпапок — нажмите только для текущей папки';
+  String get deepSearchEnabledTooltip => 'Поиск подпапок — нажмите только для текущей папки';
 
   @override
-  String get deepSearchDisabledTooltip =>
-      'Поиск текущей папки - нажмите для поиска подпапок';
+  String get deepSearchDisabledTooltip => 'Поиск текущей папки - нажмите для поиска подпапок';
 
   @override
   String get filterAction => 'Фильтр';
@@ -4456,8 +4165,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get showBookmarkBarLabel => 'Показывать панель закладок';
 
   @override
-  String get showBookmarkBarDesc =>
-      'Отображение закладок в закладке или боковой панели';
+  String get showBookmarkBarDesc => 'Отображение закладок в закладке или боковой панели';
 
   @override
   String get bookmarkBarSectionHeader => 'Панель закладок';
@@ -4499,8 +4207,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get toolContainerSplitterTitle => 'Разделить и объединить';
 
   @override
-  String get toolContainerSplitterSubtitle =>
-      'Разделите контейнер на куски или воссоедините их';
+  String get toolContainerSplitterSubtitle => 'Разделите контейнер на куски или воссоедините их';
 
   @override
   String get toolContainerRepairTitle => 'Проверка и ремонт';
@@ -4512,29 +4219,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get toolSingleFileCryptoTitle => 'Шифрование файлов';
 
   @override
-  String get toolSingleFileCryptoSubtitle =>
-      'Защита одного или нескольких файлов без полного контейнера';
+  String get toolSingleFileCryptoSubtitle => 'Защита одного или нескольких файлов без полного контейнера';
 
   @override
   String get toolStorageAnalyzerTitle => 'Анализатор хранения';
 
   @override
-  String get toolStorageAnalyzerSubtitle =>
-      'Посмотрите, что занимает место в местном хранилище или установленном хранилище';
+  String get toolStorageAnalyzerSubtitle => 'Посмотрите, что занимает место в местном хранилище или установленном хранилище';
 
   @override
   String get toolDuplicateFinderTitle => 'Поиск дубликатов';
 
   @override
-  String get toolDuplicateFinderSubtitle =>
-      'Найти и удалить байт-идентичные дубликаты файлов';
+  String get toolDuplicateFinderSubtitle => 'Найти и удалить байт-идентичные дубликаты файлов';
 
   @override
   String get toolHashVerifierTitle => 'Файл Checksum & Hash Verifier';
 
   @override
-  String get toolHashVerifierSubtitle =>
-      'Проверка больших файлов не была повреждена с помощью контрольных сумм MD5 / SHA';
+  String get toolHashVerifierSubtitle => 'Проверка больших файлов не была повреждена с помощью контрольных сумм MD5 / SHA';
 
   @override
   String get hashVerifierModeCompute => 'Вычислить';
@@ -4549,8 +4252,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hashVerifierAlgorithmsLabel => 'Алгоритмы';
 
   @override
-  String get hashVerifierNoAlgorithmSelected =>
-      'Выберите хотя бы один алгоритм';
+  String get hashVerifierNoAlgorithmSelected => 'Выберите хотя бы один алгоритм';
 
   @override
   String get hashVerifierFilesLabel => 'Файлы для хеширования';
@@ -4632,12 +4334,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get hashVerifierAutoAddFolderButton =>
-      'Добавьте все файлы из этой папки';
+  String get hashVerifierAutoAddFolderButton => 'Добавьте все файлы из этой папки';
 
   @override
-  String get hashVerifierAddFilesToVerifyButton =>
-      'Добавить файлы для проверки';
+  String get hashVerifierAddFilesToVerifyButton => 'Добавить файлы для проверки';
 
   @override
   String get hashVerifierVerifyAllButton => 'Проверить все';
@@ -4648,11 +4348,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String hashVerifierSummaryMessage(
-    Object ok,
-    Object mismatch,
-    Object missing,
-  ) {
+  String hashVerifierSummaryMessage(Object ok, Object mismatch, Object missing) {
     return 'Совпало: $ok, не совпало: $mismatch, отсутствует: $missing';
   }
 
@@ -4688,12 +4384,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get hashVerifierNoManifestLoadedMessage =>
-      'Загрузите файл манифеста, чтобы начать';
+  String get hashVerifierNoManifestLoadedMessage => 'Загрузите файл манифеста, чтобы начать';
 
   @override
-  String get hashVerifierManifestParseEmptyMessage =>
-      'Нет записей контрольной суммы, найденных в этом файле';
+  String get hashVerifierManifestParseEmptyMessage => 'Нет записей контрольной суммы, найденных в этом файле';
 
   @override
   String hashVerifierLoadManifestFailedMessage(Object error) {
@@ -4721,8 +4415,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hashVerifierVaultPickerLabel => 'Хранилище';
 
   @override
-  String get hashVerifierVaultNoVaultsMessage =>
-      'В настоящее время никаких хранилищ не установлено';
+  String get hashVerifierVaultNoVaultsMessage => 'В настоящее время никаких хранилищ не установлено';
 
   @override
   String get hashVerifierCheckEntireVaultButton => 'Проверить всё хранилище';
@@ -4822,8 +4515,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get hashVerifierVaultCancelledMessage =>
-      'Проверка хранилища отменена.';
+  String get hashVerifierVaultCancelledMessage => 'Проверка хранилища отменена.';
 
   @override
   String hashVerifierVaultFailedMessage(Object error) {
@@ -4840,8 +4532,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hashVerifierVaultActionVerifyTitle => 'Проверить все хранилище';
 
   @override
-  String get hashVerifierVaultVerifyRequiresVaultManifestMessage =>
-      'Проверка всего хранилища требует манифеста изнутри хранилища.';
+  String get hashVerifierVaultVerifyRequiresVaultManifestMessage => 'Проверка всего хранилища требует манифеста изнутри хранилища.';
 
   @override
   String get duplicateFinderTargetLabel => 'Целевое хранилище';
@@ -4859,23 +4550,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get duplicateFinderRescan => 'Повторить';
 
   @override
-  String get duplicateFinderScanningStage1 =>
-      'Этап 1: Индексация и группирование размеров';
+  String get duplicateFinderScanningStage1 => 'Этап 1: Индексация и группирование размеров';
 
   @override
-  String get duplicateFinderScanningStage2 =>
-      'Этап 2: Проверка частичных заголовков файлов';
+  String get duplicateFinderScanningStage2 => 'Этап 2: Проверка частичных заголовков файлов';
 
   @override
-  String get duplicateFinderScanningStage3 =>
-      'Стадия 3: Проверка полных байтовых хешей';
+  String get duplicateFinderScanningStage3 => 'Стадия 3: Проверка полных байтовых хешей';
 
   @override
   String get duplicateFinderNoDuplicatesTitle => 'Дубликаты не найдены';
 
   @override
-  String get duplicateFinderNoDuplicatesMessage =>
-      'Нет дубликатов — все отсканированные файлы уникальны.';
+  String get duplicateFinderNoDuplicatesMessage => 'Нет дубликатов — все отсканированные файлы уникальны.';
 
   @override
   String get duplicateFinderSelectRedundant => 'Выбрать лишние';
@@ -4893,12 +4580,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get duplicateFinderConfirmDeleteTitle => 'Удалить дубликаты?';
 
   @override
-  String get duplicateFinderSearchHint =>
-      'Поиск дубликатов по имени файла или пути...';
+  String get duplicateFinderSearchHint => 'Поиск дубликатов по имени файла или пути...';
 
   @override
-  String get toolNotImplementedYetMessage =>
-      'Пока недоступна — в будущем обновление.';
+  String get toolNotImplementedYetMessage => 'Пока недоступна — в будущем обновление.';
 
   @override
   String get splitJoinModeSplit => 'Разделить';
@@ -4984,20 +4669,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get singleFileCryptoCipherLabel => 'Шифр';
 
   @override
-  String get singleFileCryptoDeleteOriginalLabel =>
-      'Удаление оригинальных файлов после шифрования';
+  String get singleFileCryptoDeleteOriginalLabel => 'Удаление оригинальных файлов после шифрования';
 
   @override
-  String get agePassphraseOnly =>
-      'Файлы age защищаются только парольной фразой. Ключевые файлы использовать нельзя.';
+  String get agePassphraseOnly => 'Файлы age защищаются только парольной фразой. Ключевые файлы использовать нельзя.';
 
   @override
-  String get ageNotPassphraseError =>
-      'Этот файл age зашифрован открытым ключом, а не парольной фразой, поэтому открыть его здесь нельзя.';
+  String get ageNotPassphraseError => 'Этот файл age зашифрован открытым ключом, а не парольной фразой, поэтому открыть его здесь нельзя.';
 
   @override
-  String get ageWorkFactorError =>
-      'Сложность подбора (work factor) пароля этого файла age выше, чем поддерживает приложение.';
+  String get ageWorkFactorError => 'Сложность подбора (work factor) пароля этого файла age выше, чем поддерживает приложение.';
 
   @override
   String get qrBackupButton => 'Показать QR-кодом';
@@ -5006,12 +4687,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get qrBackupTitle => 'Резервная копия в QR';
 
   @override
-  String get qrBackupHint =>
-      'В этом коде зашифрованный файл, но не парольная фраза. Сохраните или распечатайте его, а фразу держите отдельно.';
+  String get qrBackupHint => 'В этом коде зашифрованный файл, но не парольная фраза. Сохраните или распечатайте его, а фразу держите отдельно.';
 
   @override
-  String get qrBackupFailedError =>
-      'Не удалось создать QR-код. Код вмещает не более 1,9 КиБ — возможно, файл слишком велик.';
+  String get qrBackupFailedError => 'Не удалось создать QR-код. Код вмещает не более 1,9 КиБ — возможно, файл слишком велик.';
 
   @override
   String get qrNotAgeError => 'В этом QR-коде нет файла age.';
@@ -5056,11 +4735,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String singleFileCryptoPartialFailureMessage(
-    Object succeeded,
-    Object total,
-    Object failed,
-  ) {
+  String singleFileCryptoPartialFailureMessage(Object succeeded, Object total, Object failed) {
     return 'Обработано файлов: $succeeded из $total, с ошибкой: $failed';
   }
 
@@ -5096,16 +4771,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get repairTargetUnmountedFileOption => 'Несмонтированный файл';
 
   @override
-  String get repairTargetUnmountedFileSubtitle =>
-      'Восстановите резервный заголовок на контейнере, который вы не открыли';
+  String get repairTargetUnmountedFileSubtitle => 'Восстановите резервный заголовок на контейнере, который вы не открыли';
 
   @override
-  String get repairTargetMountedVolumeSubtitle =>
-      'Запустите проверку файловой системы в уже открытом хранилище';
+  String get repairTargetMountedVolumeSubtitle => 'Запустите проверку файловой системы в уже открытом хранилище';
 
   @override
-  String get repairNoMountedVolumes =>
-      'В настоящее время никаких хранилищ не установлено';
+  String get repairNoMountedVolumes => 'В настоящее время никаких хранилищ не установлено';
 
   @override
   String get repairScanButton => 'Запустить диагностику';
@@ -5117,23 +4789,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get repairDiagnosisHeaderCorrupted => 'Заголовок поврежден';
 
   @override
-  String get repairDiagnosisFilesystemDirty =>
-      'Файловая система Dirty / Unclean Unmount';
+  String get repairDiagnosisFilesystemDirty => 'Файловая система Dirty / Unclean Unmount';
 
   @override
-  String get repairRestoreBackupHeaderButton =>
-      'Восстановить резервный заголовок';
+  String get repairRestoreBackupHeaderButton => 'Восстановить резервный заголовок';
 
   @override
-  String get repairRunFilesystemCheckButton =>
-      'Запустите Filesystem Check & Fix';
+  String get repairRunFilesystemCheckButton => 'Запустите Filesystem Check & Fix';
 
   @override
   String get repairActionSucceededMessage => 'Ремонт успешно завершен';
 
   @override
-  String get repairActionFailedMessage =>
-      'Ремонтные работы не увенчались успехом';
+  String get repairActionFailedMessage => 'Ремонтные работы не увенчались успехом';
 
   @override
   String get storageAnalyzerTargetLabel => 'Том';
@@ -5142,8 +4810,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storageAnalyzerNoTargetsTitle => 'Нечего анализировать';
 
   @override
-  String get storageAnalyzerNoTargetsMessage =>
-      'Сначала откройте локальное хранилище или установите хранилище.';
+  String get storageAnalyzerNoTargetsMessage => 'Сначала откройте локальное хранилище или установите хранилище.';
 
   @override
   String storageAnalyzerUsedOfTotal(String used, String total) {
@@ -5230,12 +4897,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get storageAnalyzerPartialNotice =>
-      'Некоторые папки не могут быть полностью прочитаны, поэтому общее количество может быть слишком низким.';
+  String get storageAnalyzerPartialNotice => 'Некоторые папки не могут быть полностью прочитаны, поэтому общее количество может быть слишком низким.';
 
   @override
-  String get storageAnalyzerStaleNotice =>
-      'Этот объем изменился с момента его сканирования.';
+  String get storageAnalyzerStaleNotice => 'Этот объем изменился с момента его сканирования.';
 
   @override
   String get storageAnalyzerUpOneLevel => 'На уровень выше';
@@ -5244,8 +4909,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storageAnalyzerEmptyFolder => 'Эта папка пуста.';
 
   @override
-  String get storageAnalyzerMapHint =>
-      'Нажмите папку, чтобы открыть его. Нажмите и удерживайте, чтобы выбрать.';
+  String get storageAnalyzerMapHint => 'Нажмите папку, чтобы открыть его. Нажмите и удерживайте, чтобы выбрать.';
 
   @override
   String get storageAnalyzerSortFiles => 'Количество файлов';
@@ -5277,15 +4941,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storageAnalyzerCleanupReview => 'Проверить';
 
   @override
-  String get storageAnalyzerCleanupNothing =>
-      'Нет ничего очевидного для уборки. Этот объем выглядит аккуратно.';
+  String get storageAnalyzerCleanupNothing => 'Нет ничего очевидного для уборки. Этот объем выглядит аккуратно.';
 
   @override
   String get storageAnalyzerBiggestFiles => 'Самые большие файлы';
 
   @override
-  String get storageAnalyzerBiggestFilesSubtitle =>
-      'Просмотрите самые большие файлы на этом томе';
+  String get storageAnalyzerBiggestFilesSubtitle => 'Просмотрите самые большие файлы на этом томе';
 
   @override
   String get storageAnalyzerAllSuggestions => 'Все предложения';
@@ -5311,11 +4973,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String storageAnalyzerDeletePartial(
-    String deleted,
-    String failed,
-    String size,
-  ) {
+  String storageAnalyzerDeletePartial(String deleted, String failed, String size) {
     return 'Удалено: $deleted, не удалось удалить: $failed. Освобождено $size.';
   }
 
@@ -5323,8 +4981,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storageAnalyzerDeleteNone => 'Ничего не было удалено.';
 
   @override
-  String get storageAnalyzerDeleteError =>
-      'Не удалось удалить выбранные элементы.';
+  String get storageAnalyzerDeleteError => 'Не удалось удалить выбранные элементы.';
 
   @override
   String get storageAnalyzerRescanFolder => 'Сканировать эту папку';
@@ -5339,12 +4996,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storageAnalyzerOpenFolder => 'Открыть папку';
 
   @override
-  String get keyfilePassphraseGeneratorTitle =>
-      'Генератор ключевых файлов и парольных фраз';
+  String get keyfilePassphraseGeneratorTitle => 'Генератор ключевых файлов и парольных фраз';
 
   @override
-  String get keyfilePassphraseGeneratorSubtitle =>
-      'Создание паролей и ключевых файлов';
+  String get keyfilePassphraseGeneratorSubtitle => 'Создание паролей и ключевых файлов';
 
   @override
   String get tabPassphrase => 'Парольная фраза';
@@ -5365,12 +5020,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get keyfileTypeImage => 'Ключевой файл-изображение (.png)';
 
   @override
-  String get copyPassphraseSuccess =>
-      'Парольная фраза скопирована в защищённый буфер обмена';
+  String get copyPassphraseSuccess => 'Парольная фраза скопирована в защищённый буфер обмена';
 
   @override
-  String get copyFingerprintSuccess =>
-      'Отпечаток пальца SHA-256 скопирован в буфер обмена';
+  String get copyFingerprintSuccess => 'Отпечаток пальца SHA-256 скопирован в буфер обмена';
 
   @override
   String get saveKeyfileToVault => 'Сохранить в смонтированное хранилище';
@@ -5379,12 +5032,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exportKeyfileToStorage => 'Экспорт в хранилище устройств';
 
   @override
-  String get keyfileNoOpenVaultsMessage =>
-      'Открытых хранилищ нет. Пожалуйста, сначала смонтируйте хранилище.';
+  String get keyfileNoOpenVaultsMessage => 'Открытых хранилищ нет. Пожалуйста, сначала смонтируйте хранилище.';
 
   @override
-  String get keyfileSelectDestinationVaultTitle =>
-      'Выберите хранилище назначения';
+  String get keyfileSelectDestinationVaultTitle => 'Выберите хранилище назначения';
 
   @override
   String keyfileVolumeIdLabel(Object volId) {
@@ -5402,8 +5053,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get keyfileWriteFailedMessage =>
-      'Не удалось записать ключевой файл в хранилище';
+  String get keyfileWriteFailedMessage => 'Не удалось записать ключевой файл в хранилище';
 
   @override
   String keyfileSaveErrorMessage(Object error) {
@@ -5538,8 +5188,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get customPasswordSymbolsLabel => 'Символы (!@#\$%^&*)';
 
   @override
-  String get customPasswordExcludeAmbiguousLabel =>
-      'Исключая двусмысленные (1, l, I, 0, O)';
+  String get customPasswordExcludeAmbiguousLabel => 'Исключая двусмысленные (1, l, I, 0, O)';
 
   @override
   String get keyfileBinarySizeTitle => 'Размер бинарного ключевого файла';
@@ -5589,8 +5238,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get duplicateFinderNoVaultsTitle => 'Нет смонтированных хранилищ';
 
   @override
-  String get duplicateFinderNoVaultsMessage =>
-      'Установите хотя бы одно хранилище для сканирования дубликатов.';
+  String get duplicateFinderNoVaultsMessage => 'Установите хотя бы одно хранилище для сканирования дубликатов.';
 
   @override
   String duplicateFinderConfirmDeleteMessage(Object count, Object size) {
@@ -5609,8 +5257,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get duplicateFinderIntroTitle => '3-ступенчатый Byte-Equal Finder';
 
   @override
-  String get duplicateFinderStagesDescription =>
-      '• Этап 1: группировка по размеру (мгновенный обход метаданных)\n• Этап 2: частичная проверка заголовка (SHA-256 первых 16 КБ)\n• Этап 3: полная проверка хеша (точное побайтовое совпадение SHA-256)';
+  String get duplicateFinderStagesDescription => '• Этап 1: группировка по размеру (мгновенный обход метаданных)\n• Этап 2: частичная проверка заголовка (SHA-256 первых 16 КБ)\n• Этап 3: полная проверка хеша (точное побайтовое совпадение SHA-256)';
 
   @override
   String get duplicateFinderScanningVaultFallback => 'Сканирование хранилища…';
@@ -5621,11 +5268,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String duplicateFinderScanStatsLabel(
-    Object scanned,
-    Object groups,
-    Object saved,
-  ) {
+  String duplicateFinderScanStatsLabel(Object scanned, Object groups, Object saved) {
     return 'Просканировано: $scanned | Групп дубликатов: $groups ($saved)';
   }
 
@@ -5645,11 +5288,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String duplicateFinderGroupTitleLabel(
-    Object groupIndex,
-    Object size,
-    Object count,
-  ) {
+  String duplicateFinderGroupTitleLabel(Object groupIndex, Object size, Object count) {
     return 'Группа $groupIndex: $size (копий: $count)';
   }
 
@@ -5659,8 +5298,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get duplicateFinderPreviewFileTooltip =>
-      'Предварительный просмотр файла';
+  String get duplicateFinderPreviewFileTooltip => 'Предварительный просмотр файла';
 
   @override
   String duplicateFinderPreviewFailedMessage(Object fileName) {
@@ -5726,34 +5364,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get singleFileCryptoFromDeviceTitle => 'Из памяти устройства';
 
   @override
-  String get singleFileCryptoFromDeviceSubtitle =>
-      'Выберите файлы с устройства, используя системный сборщик файлов';
+  String get singleFileCryptoFromDeviceSubtitle => 'Выберите файлы с устройства, используя системный сборщик файлов';
 
   @override
   String get singleFileCryptoFromVaultTitle => 'Из смонтированного хранилища';
 
   @override
-  String get singleFileCryptoFromVaultSubtitle =>
-      'Выбор файлов из открытого зашифрованного контейнера';
+  String get singleFileCryptoFromVaultSubtitle => 'Выбор файлов из открытого зашифрованного контейнера';
 
   @override
-  String get singleFileCryptoSelectDestinationTitle =>
-      'Выберите папку назначения';
+  String get singleFileCryptoSelectDestinationTitle => 'Выберите папку назначения';
 
   @override
   String get singleFileCryptoDeviceFolderTitle => 'Папка в памяти устройства';
 
   @override
-  String get singleFileCryptoDeviceFolderSubtitle =>
-      'Сохранить выход в папку на устройстве хранения';
+  String get singleFileCryptoDeviceFolderSubtitle => 'Сохранить выход в папку на устройстве хранения';
 
   @override
-  String get singleFileCryptoVaultFolderTitle =>
-      'Папка в смонтированном хранилище';
+  String get singleFileCryptoVaultFolderTitle => 'Папка в смонтированном хранилище';
 
   @override
-  String get singleFileCryptoVaultFolderSubtitle =>
-      'Сохранить результат в открытый зашифрованный контейнер';
+  String get singleFileCryptoVaultFolderSubtitle => 'Сохранить результат в открытый зашифрованный контейнер';
 
   @override
   String get toolsSectionBackupSync => 'Копии и синхронизация';
@@ -5762,8 +5394,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get toolVaultSyncTitle => 'Синхронизация';
 
   @override
-  String get toolVaultSyncSubtitle =>
-      'Сравните две папки и скопируйте то, что отсутствует или новее';
+  String get toolVaultSyncSubtitle => 'Сравните две папки и скопируйте то, что отсутствует или новее';
 
   @override
   String get vaultSyncTapToSelect => 'Нажмите, чтобы выбрать хранилище и папку';
@@ -5784,8 +5415,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultSyncScanFailedTitle => 'Не удалось прочитать папку';
 
   @override
-  String get vaultSyncScanFailedMessage =>
-      'Папку хранилища невозможно было прочитать, поэтому сравнение прекратилось. Ничего не изменилось. Заблокируйте и разблокируйте хранилище, затем сравните снова.';
+  String get vaultSyncScanFailedMessage => 'Папку хранилища невозможно было прочитать, поэтому сравнение прекратилось. Ничего не изменилось. Заблокируйте и разблокируйте хранилище, затем сравните снова.';
 
   @override
   String vaultSyncCompareStatsLabel(Object dirs, Object entries) {
@@ -5825,8 +5455,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultSyncDirectionTwoWay => 'Двусторонняя';
 
   @override
-  String get vaultSyncDirectionTwoWaySubtitle =>
-      'Копии отсутствующих файлов и новые версии на другой стороне.';
+  String get vaultSyncDirectionTwoWaySubtitle => 'Копии отсутствующих файлов и новые версии на другой стороне.';
 
   @override
   String get vaultSyncStatusConflict => 'Требует проверки';
@@ -5835,8 +5464,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultSyncStatusTypeMismatch => 'Несовпадение типов';
 
   @override
-  String get vaultSyncTypeMismatchTooltip =>
-      'Файл с одной стороны, папка с другой — решение в файловом браузере';
+  String get vaultSyncTypeMismatchTooltip => 'Файл с одной стороны, папка с другой — решение в файловом браузере';
 
   @override
   String get vaultSyncChangeActionTooltip => 'Изменить действие';
@@ -5863,8 +5491,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncOverlapWarning =>
-      'Папки не могут быть одинаковыми или вложенными.';
+  String get vaultSyncOverlapWarning => 'Папки не могут быть одинаковыми или вложенными.';
 
   @override
   String vaultSyncPlaintextWarning(Object targets) {
@@ -5875,30 +5502,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultSyncTargetKindVault => 'Зашифрованное хранилище';
 
   @override
-  String get vaultSyncTargetKindDevice =>
-      'Хранилище устройств · не зашифрованное';
+  String get vaultSyncTargetKindDevice => 'Хранилище устройств · не зашифрованное';
 
   @override
-  String get vaultSyncTargetKindProvider =>
-      'Поставщик документов · не зашифрованный';
+  String get vaultSyncTargetKindProvider => 'Поставщик документов · не зашифрованный';
 
   @override
-  String get vaultSyncEnableLocalStorageTooltip =>
-      'Доступ к локальному хранению';
+  String get vaultSyncEnableLocalStorageTooltip => 'Доступ к локальному хранению';
 
   @override
   String get vaultSyncNoStoragesTitle => 'Пока нечего синхронизировать';
 
   @override
-  String get vaultSyncNoStoragesMessage =>
-      'Добавьте папку или провайдер с + или установите хранилище.';
+  String get vaultSyncNoStoragesMessage => 'Добавьте папку или провайдер с + или установите хранилище.';
 
   @override
   String get vaultSyncReadOnlyBadge => 'Только чтение';
 
   @override
-  String get vaultSyncReadOnlyTooltip =>
-      'Хранилище только для чтения — не может копировать файлы в него';
+  String get vaultSyncReadOnlyTooltip => 'Хранилище только для чтения — не может копировать файлы в него';
 
   @override
   String get vaultSyncSyncingButton => 'Синхронизация...';
@@ -5907,11 +5529,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultSyncNotEnoughSpaceTitle => 'Недостаточно пространства';
 
   @override
-  String vaultSyncNotEnoughSpaceMessage(
-    Object side,
-    Object required,
-    Object free,
-  ) {
+  String vaultSyncNotEnoughSpaceMessage(Object side, Object required, Object free) {
     return 'Недостаточно места ($side): нужно $required, свободно $free.';
   }
 
@@ -5919,19 +5537,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get removeMasterPasswordTitle => 'Удалить мастер-пароль';
 
   @override
-  String get confirmRemoveMasterPasswordMessage =>
-      'Введите текущий мастер-пароль, чтобы подтвердить удаление:';
+  String get confirmRemoveMasterPasswordMessage => 'Введите текущий мастер-пароль, чтобы подтвердить удаление:';
 
   @override
   String get incorrectPassword => 'Неправильный пароль';
 
   @override
-  String get rememberPerFolderLayoutLabel =>
-      'Запоминать вид и сортировку для каждой папки';
+  String get rememberPerFolderLayoutLabel => 'Запоминать вид и сортировку для каждой папки';
 
   @override
-  String get rememberPerFolderLayoutDesc =>
-      'Сохранить макет (список, сетку, кладку) и сортировать заказ по папке';
+  String get rememberPerFolderLayoutDesc => 'Сохранить макет (список, сетку, кладку) и сортировать заказ по папке';
 
   @override
   String get defaultFolderLayoutLabel => 'Вид папок по умолчанию';
@@ -5949,15 +5564,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get automationTileTitle => 'Автоматизация';
 
   @override
-  String get automationTileSubtitle =>
-      'Разрешить автоматизации разблокировать, блокировать, импортировать и экспортировать это хранилище';
+  String get automationTileSubtitle => 'Разрешить автоматизации разблокировать, блокировать, импортировать и экспортировать это хранилище';
 
   @override
   String get automationScreenTitle => 'Автоматизация (Tasker / MacroDroid)';
 
   @override
-  String get automationUsbUnsupportedMessage =>
-      'Автоматизация еще не доступна для хранилищ, подключенных к USB.';
+  String get automationUsbUnsupportedMessage => 'Автоматизация еще не доступна для хранилищ, подключенных к USB.';
 
   @override
   String get automationThisVaultSectionHeader => 'Это хранилище';
@@ -5969,12 +5582,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get automationPasswordSectionHeader => 'Пароль автоматизации';
 
   @override
-  String get automationPasswordStoredHint =>
-      'Пароль сохранён для UNLOCK_VAULT без участия пользователя. Сохраните новый, чтобы заменить его, или пустой, чтобы удалить. Автоматизация может также передавать пароль в broadcast.';
+  String get automationPasswordStoredHint => 'Пароль сохранён для UNLOCK_VAULT без участия пользователя. Сохраните новый, чтобы заменить его, или пустой, чтобы удалить. Автоматизация может также передавать пароль в broadcast.';
 
   @override
-  String get automationPasswordNotStoredHint =>
-      'Необязательно. Без него автоматизация должна передавать пароль в каждом broadcast UNLOCK_VAULT.';
+  String get automationPasswordNotStoredHint => 'Необязательно. Без него автоматизация должна передавать пароль в каждом broadcast UNLOCK_VAULT.';
 
   @override
   String get automationNewPasswordFieldLabel => 'Новый пароль';
@@ -5992,8 +5603,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get automationTokenSectionHeader => 'API-токен';
 
   @override
-  String get automationTokenDescription =>
-      'Все хранилища имеют доступ к автоматизации. Отправлено обратно на каждую передачу; неправильный или отсутствующий токен молча игнорируется.';
+  String get automationTokenDescription => 'Все хранилища имеют доступ к автоматизации. Отправлено обратно на каждую передачу; неправильный или отсутствующий токен молча игнорируется.';
 
   @override
   String get automationRegenerateTokenButton => 'Создать новый токен';
@@ -6002,8 +5612,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get automationRegenerateTokenDialogTitle => 'Создать новый токен?';
 
   @override
-  String get automationRegenerateTokenDialogMessage =>
-      'Профили Tasker и макросы MacroDroid, использующие текущий токен, молча перестают работать, пока вы не обновите их.';
+  String get automationRegenerateTokenDialogMessage => 'Профили Tasker и макросы MacroDroid, использующие текущий токен, молча перестают работать, пока вы не обновите их.';
 
   @override
   String get automationRegenerateConfirmLabel => 'Создать заново';
@@ -6012,16 +5621,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get automationTokenRegeneratedMessage => 'Создан новый токен.';
 
   @override
-  String get automationRegenerateTokenFailedMessage =>
-      'Не удалось восстановить токен.';
+  String get automationRegenerateTokenFailedMessage => 'Не удалось восстановить токен.';
 
   @override
-  String get automationUpdateSettingsFailedMessage =>
-      'Не удалось обновить настройки автоматизации.';
+  String get automationUpdateSettingsFailedMessage => 'Не удалось обновить настройки автоматизации.';
 
   @override
-  String get automationSavePasswordFailedMessage =>
-      'Не удалось сохранить пароль автоматизации.';
+  String get automationSavePasswordFailedMessage => 'Не удалось сохранить пароль автоматизации.';
 
   @override
   String get automationPasswordClearedMessage => 'Пароль автоматизации удален.';
@@ -6033,8 +5639,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get automationConfigSectionHeader => 'Строки конфигурации';
 
   @override
-  String get automationConfigIntro =>
-      'Нажмите значение, чтобы скопировать его. В Tasker используйте «Send Intent»; в MacroDroid используйте «Intent» с набором Intent Type для Broadcast. Деятельность или услуга терпят неудачу с «невозможностью найти явный класс деятельности».';
+  String get automationConfigIntro => 'Нажмите значение, чтобы скопировать его. В Tasker используйте «Send Intent»; в MacroDroid используйте «Intent» с набором Intent Type для Broadcast. Деятельность или услуга терпят неудачу с «невозможностью найти явный класс деятельности».';
 
   @override
   String get automationConfigPackageLabel => 'Имя пакета';
@@ -6064,8 +5669,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get automationActionWipeLabel => 'Файл Wipe';
 
   @override
-  String get automationActionEmergencyLockLabel =>
-      'Экстренная блокировка (уровень 1)';
+  String get automationActionEmergencyLockLabel => 'Экстренная блокировка (уровень 1)';
 
   @override
   String get automationActionEmergencyPurgeLabel => 'Аварийная чистка';
@@ -6074,24 +5678,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get automationTierOffLabel => 'Выкл.';
 
   @override
-  String get automationTierOffSubtitle =>
-      'Автоматизация не может коснуться этого хранилища';
+  String get automationTierOffSubtitle => 'Автоматизация не может коснуться этого хранилища';
 
   @override
-  String get automationTierLifecycleLabel =>
-      'Только разблокировка и блокировка';
+  String get automationTierLifecycleLabel => 'Только разблокировка и блокировка';
 
   @override
-  String get automationTierLifecycleSubtitle =>
-      'Автоматизация может только разблокировать и блокировать это хранилище';
+  String get automationTierLifecycleSubtitle => 'Автоматизация может только разблокировать и блокировать это хранилище';
 
   @override
-  String get automationTierFullLabel =>
-      'Разблокировка и блокировка + импорт, экспорт и синхронизация';
+  String get automationTierFullLabel => 'Разблокировка и блокировка + импорт, экспорт и синхронизация';
 
   @override
-  String get automationTierFullSubtitle =>
-      'Автоматизация также может синхронизировать папки и импортировать или экспортировать файлы, пока это хранилище разблокировано.';
+  String get automationTierFullSubtitle => 'Автоматизация также может синхронизировать папки и импортировать или экспортировать файлы, пока это хранилище разблокировано.';
 
   @override
   String get automationTutorialLinkLabel => 'Читайте полный пошаговый учебник';
@@ -6112,26 +5711,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteAfterImportModeAsk => 'Всегда спрашивать';
 
   @override
-  String get deleteAfterImportModeAskSubtitle =>
-      'Спрашивать после импорта, удалить ли оригиналы';
+  String get deleteAfterImportModeAskSubtitle => 'Спрашивать после импорта, удалить ли оригиналы';
 
   @override
   String get deleteAfterImportModeKeep => 'Сохранять оригиналы (не удалять)';
 
   @override
-  String get deleteAfterImportModeKeepSubtitle =>
-      'Никогда не удалять оригиналы и не спрашивать';
+  String get deleteAfterImportModeKeepSubtitle => 'Никогда не удалять оригиналы и не спрашивать';
 
   @override
   String get deleteAfterImportModeDelete => 'Удалить оригиналы автоматически';
 
   @override
-  String get deleteAfterImportModeDeleteSubtitle =>
-      'Автоматически удалять оригиналы с устройства после импорта';
+  String get deleteAfterImportModeDeleteSubtitle => 'Автоматически удалять оригиналы с устройства после импорта';
 
   @override
-  String get deleteAfterImportVaultSettingLabel =>
-      'Удалить файлы после импорта для этого хранилища';
+  String get deleteAfterImportVaultSettingLabel => 'Удалить файлы после импорта для этого хранилища';
 
   @override
   String get deleteAfterImportInheritGlobal => 'Как в общих настройках';
@@ -6196,8 +5791,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get wizardSummaryDriveLabel => 'USB-диск';
 
   @override
-  String get sectionKeyStorageIntegration =>
-      'Ключевое хранилище и доступ к системе';
+  String get sectionKeyStorageIntegration => 'Ключевое хранилище и доступ к системе';
 
   @override
   String get advancedOptionsTitle => 'Дополнительно';
@@ -6255,8 +5849,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editImageAction => 'Редактировать изображение';
 
   @override
-  String get imageEditorUnsupportedFormatMessage =>
-      'Этот формат изображения не поддерживается для редактирования.';
+  String get imageEditorUnsupportedFormatMessage => 'Этот формат изображения не поддерживается для редактирования.';
 
   @override
   String get cropToolLabel => 'Обрезать';
@@ -6289,8 +5882,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resetImageConfirmTitle => 'Сбросить изменения?';
 
   @override
-  String get resetImageConfirmMessage =>
-      'Отбрасывает все урожаи и черпает изменения из этой сессии.';
+  String get resetImageConfirmMessage => 'Отбрасывает все урожаи и черпает изменения из этой сессии.';
 
   @override
   String get addTextAnnotationTitle => 'Добавить текст';
@@ -6311,8 +5903,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get newFileNameLabel => 'Имя файла';
 
   @override
-  String get imageEditorPngNoteMessage =>
-      'Отредактированные изображения сохраняются как PNG.';
+  String get imageEditorPngNoteMessage => 'Отредактированные изображения сохраняются как PNG.';
 
   @override
   String get imageSavedMessage => 'Изображение сохранено';
@@ -6343,8 +5934,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get advancedRenameFindTextLabel => 'Найти текст';
 
   @override
-  String get advancedRenameFindTextHint =>
-      'Введите текст или шаблон, чтобы соответствовать ...';
+  String get advancedRenameFindTextHint => 'Введите текст или шаблон, чтобы соответствовать ...';
 
   @override
   String get advancedRenameReplaceWithLabel => 'Заменить на';
@@ -6353,8 +5943,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get advancedRenameReplaceWithHint => 'Новый текст или переменные...';
 
   @override
-  String get advancedRenameInsertVariableTooltip =>
-      'Включить динамический переменный маркер';
+  String get advancedRenameInsertVariableTooltip => 'Включить динамический переменный маркер';
 
   @override
   String get advancedRenameDateTimeTokens => 'ДАТА И ВРЕМЯ';
@@ -6393,8 +5982,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get advancedRenameRandomAlphanumeric =>
-      'Случайный Alphanumeric (8 chars)';
+  String get advancedRenameRandomAlphanumeric => 'Случайный Alphanumeric (8 chars)';
 
   @override
   String get advancedRenameRandomDigits => 'Случайные цифры (6 цифр)';
@@ -6447,8 +6035,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get advancedRenameSequentialCounter => 'Последовательный счетчик';
 
   @override
-  String get advancedRenameCounterDescription =>
-      'Добавить или заранее заказать номера';
+  String get advancedRenameCounterDescription => 'Добавить или заранее заказать номера';
 
   @override
   String get advancedRenameSuffix => 'Суффикс (конец)';
@@ -6487,8 +6074,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get advancedRenameNameConflictDetected => 'Обнаружен конфликт имени';
 
   @override
-  String get advancedRenameCheckPreviewToFix =>
-      'Проверьте вкладку Preview, чтобы исправить';
+  String get advancedRenameCheckPreviewToFix => 'Проверьте вкладку Preview, чтобы исправить';
 
   @override
   String get advancedRenameReadyToRename => 'Готово к переименованию';
@@ -6502,12 +6088,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get advancedRenameNameCollisionWithinBatch =>
-      'Столкновение имен внутри партии.';
+  String get advancedRenameNameCollisionWithinBatch => 'Столкновение имен внутри партии.';
 
   @override
-  String get advancedRenameCollidesWithUnselectedFile =>
-      'Коллиды с невыбранным файлом.';
+  String get advancedRenameCollidesWithUnselectedFile => 'Коллиды с невыбранным файлом.';
 
   @override
   String advancedRenameReadyCount(int valid, int total) {
@@ -6530,23 +6114,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get advancedRenameMonthsFull =>
-      'Январь / февраль / март / апрель / май / июнь / июль / август / сентябрь / октябрь / ноябрь / декабрь';
+  String get advancedRenameMonthsFull => 'Январь / февраль / март / апрель / май / июнь / июль / август / сентябрь / октябрь / ноябрь / декабрь';
 
   @override
-  String get advancedRenameMonthsAbbr =>
-      'Ян | Феб | Мар | Апрель | Май | Июнь | Июль | Август | Сеп | Окт | Нов | Декларация';
+  String get advancedRenameMonthsAbbr => 'Ян | Феб | Мар | Апрель | Май | Июнь | Июль | Август | Сеп | Окт | Нов | Декларация';
 
   @override
-  String get advancedRenameDaysFull =>
-      'Понедельник | вторник | среда | четверг | пятницу | субботу | воскресенье';
+  String get advancedRenameDaysFull => 'Понедельник | вторник | среда | четверг | пятницу | субботу | воскресенье';
 
   @override
   String get advancedRenameDaysAbbr => 'Пн|Вт|Ср|Чт|Пт|Сб|Вс';
 
   @override
-  String get advancedRenameResolveConflicts =>
-      'Разрешите конфликты имен перед применением';
+  String get advancedRenameResolveConflicts => 'Разрешите конфликты имен перед применением';
 
   @override
   String advancedRenameChangedCount(int changed, int total) {
@@ -6557,19 +6137,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get automationKeyfilesPimSectionHeader => 'Ключевые файлы и PIM';
 
   @override
-  String get automationKeyfilesPimDescription =>
-      'Хранится вместе с паролем автоматизации и так же используется для UNLOCK_VAULT — для хранилищ VeraCrypt/LUKS, которым нужен ключевой файл или нестандартный PIM.';
+  String get automationKeyfilesPimDescription => 'Хранится вместе с паролем автоматизации и так же используется для UNLOCK_VAULT — для хранилищ VeraCrypt/LUKS, которым нужен ключевой файл или нестандартный PIM.';
 
   @override
   String get automationSavePimButton => 'Сохранить PIM';
 
   @override
-  String get automationCameraDescription =>
-      'Позволяет автоматизировать запуск TAKE PHOTO / START RECORDING / STOP RECORDING / START AUDIO RECORDING / STOP AUDIO RECORDING для этого хранилища. Выключен по умолчанию, даже при полном доступе: фотография не нуждается в индикаторе на экране, поэтому это отдельный вход.';
+  String get automationCameraDescription => 'Позволяет автоматизировать запуск TAKE PHOTO / START RECORDING / STOP RECORDING / START AUDIO RECORDING / STOP AUDIO RECORDING для этого хранилища. Выключен по умолчанию, даже при полном доступе: фотография не нуждается в индикаторе на экране, поэтому это отдельный вход.';
 
   @override
-  String get automationOverlayPermissionTitle =>
-      'Показ поверх других приложений';
+  String get automationOverlayPermissionTitle => 'Показ поверх других приложений';
 
   @override
   String get automationPimSavedMessage => 'PIM сохранён';
@@ -6587,8 +6164,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get automationActionStartAudioRecordingLabel => 'Начать аудиозапись';
 
   @override
-  String get automationActionStopAudioRecordingLabel =>
-      'Остановить аудиозапись';
+  String get automationActionStopAudioRecordingLabel => 'Остановить аудиозапись';
 
   @override
   String get filePropertiesSectionHeader => 'СВОЙСТВА ФАЙЛА';
@@ -6648,8 +6224,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gpsLocationLabel => 'GPS местоположение';
 
   @override
-  String get integrityChecksumSectionHeader =>
-      'ЦЕЛОСТНОСТЬ И КОНТРОЛЬНАЯ СУММА';
+  String get integrityChecksumSectionHeader => 'ЦЕЛОСТНОСТЬ И КОНТРОЛЬНАЯ СУММА';
 
   @override
   String get computingHashMessage => 'Вычисление хеша…';
@@ -6750,8 +6325,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filesTabLabel => 'Файлы';
 
   @override
-  String get filesPermissionMessage =>
-      'Разрешить доступ к просмотру файлов на вашем устройстве.';
+  String get filesPermissionMessage => 'Разрешить доступ к просмотру файлов на вашем устройстве.';
 
   @override
   String get filesEmptyMessage => 'Эта папка пуста.';
@@ -6763,8 +6337,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get toolHeaderBackupTitle => 'Резервная копия заголовка';
 
   @override
-  String get toolHeaderBackupSubtitle =>
-      'Резервное копирование или восстановление заголовков контейнеров и конфигураций хранилища';
+  String get toolHeaderBackupSubtitle => 'Резервное копирование или восстановление заголовков контейнеров и конфигураций хранилища';
 
   @override
   String get headerBackupModeExport => 'Сохранить';
@@ -6773,28 +6346,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get headerBackupModeRestore => 'Восстановить';
 
   @override
-  String get headerBackupPickExportTarget =>
-      'Выберите то, что вы хотите поддержать.';
+  String get headerBackupPickExportTarget => 'Выберите то, что вы хотите поддержать.';
 
   @override
-  String get headerBackupPickRestoreTarget =>
-      'Выберите то, на что вы хотите восстановить резервную копию.';
+  String get headerBackupPickRestoreTarget => 'Выберите то, на что вы хотите восстановить резервную копию.';
 
   @override
-  String get headerBackupTargetContainerSubtitle =>
-      'Веракрипт, LUKS1 или LUKS2';
+  String get headerBackupTargetContainerSubtitle => 'Веракрипт, LUKS1 или LUKS2';
 
   @override
-  String get headerBackupTargetFolderSubtitle =>
-      'Gocryptfs, CryFS или Cryptomator';
+  String get headerBackupTargetFolderSubtitle => 'Gocryptfs, CryFS или Cryptomator';
 
   @override
-  String get headerBackupExportInfoBanner =>
-      'В заголовке контейнера хранятся ключи. Если он утрачен (плохие секторы, сбой записи), данные не восстановить, даже если они целы. Папочные хранилища держат это в небольшом файле настроек в корне. Храните копию отдельно от контейнера.';
+  String get headerBackupExportInfoBanner => 'В заголовке контейнера хранятся ключи. Если он утрачен (плохие секторы, сбой записи), данные не восстановить, даже если они целы. Папочные хранилища держат это в небольшом файле настроек в корне. Храните копию отдельно от контейнера.';
 
   @override
-  String get headerBackupRestoreInfoBanner =>
-      'Восстановление перезаписывает заголовок цели (или файл конфигурации) с резервной копией. Резервная копия сначала проверяется на этот формат, но убедитесь, что вы выбрали правильную цель.';
+  String get headerBackupRestoreInfoBanner => 'Восстановление перезаписывает заголовок цели (или файл конфигурации) с резервной копией. Резервная копия сначала проверяется на этот формат, но убедитесь, что вы выбрали правильную цель.';
 
   @override
   String headerBackupUnhealthyExportWarning(String diagnosis) {
@@ -6808,8 +6375,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get headerBackupExportHeader => 'Экспорт заголовка';
 
   @override
-  String get headerBackupSavedBanner =>
-      'Копия сохранена. Храните её отдельно от контейнера.';
+  String get headerBackupSavedBanner => 'Копия сохранена. Храните её отдельно от контейнера.';
 
   @override
   String get headerBackupSaveBackupFile => 'Сохранить файл копии';
@@ -6818,12 +6384,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get headerBackupPickBackupFile => 'Выбрать файл копии';
 
   @override
-  String get headerBackupMismatchFolderVaultError =>
-      'Эта резервная копия предназначена для хранилища папок, но целью является файл контейнера.';
+  String get headerBackupMismatchFolderVaultError => 'Эта резервная копия предназначена для хранилища папок, но целью является файл контейнера.';
 
   @override
-  String get headerBackupMismatchContainerFileError =>
-      'Эта резервная копия предназначена для файла контейнера, но целью является хранилище папок.';
+  String get headerBackupMismatchContainerFileError => 'Эта резервная копия предназначена для файла контейнера, но целью является хранилище папок.';
 
   @override
   String get headerBackupRestoredSuccess => 'Заголовок восстановлен.';
@@ -6837,8 +6401,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get headerBackupLogIdle =>
-      'Консольный выход журнала остается праздным...';
+  String get headerBackupLogIdle => 'Консольный выход журнала остается праздным...';
 
   @override
   String get compositeCreateScreenTitle => 'Создание композитного контейнера';
@@ -6855,8 +6418,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get compositeAddCarrierFilesTitle => 'Добавить файлы-носители';
 
   @override
-  String get compositeAddCarrierFilesSubtitle =>
-      'Выберите изображения, видео, аудио или документы';
+  String get compositeAddCarrierFilesSubtitle => 'Выберите изображения, видео, аудио или документы';
 
   @override
   String get compositeBrowseButtonLabel => 'Обзор';
@@ -6884,12 +6446,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get compositeRememberContainerTitle => 'Запомнить этот контейнер';
 
   @override
-  String get compositeRememberContainerSubtitle =>
-      'Закрепите на главном экране, чтобы не выбирать файлы заново. Список связанных файлов хранится на устройстве в зашифрованном виде.';
+  String get compositeRememberContainerSubtitle => 'Закрепите на главном экране, чтобы не выбирать файлы заново. Список связанных файлов хранится на устройстве в зашифрованном виде.';
 
   @override
-  String get compositeEncryptionAndFilesystemHeader =>
-      'Шифрование и файловая система';
+  String get compositeEncryptionAndFilesystemHeader => 'Шифрование и файловая система';
 
   @override
   String get compositeEncryptionAlgorithmLabel => 'Алгоритм шифрования';
@@ -6904,15 +6464,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get compositeQuickFormatTitle => 'Быстрый формат';
 
   @override
-  String get compositeQuickFormatSubtitle =>
-      'Скипы нулевого заполнения носителя выделенного пространства';
+  String get compositeQuickFormatSubtitle => 'Скипы нулевого заполнения носителя выделенного пространства';
 
   @override
   String get compositeCreateContainerButton => 'Создать контейнер';
 
   @override
-  String get compositeCreateSuccessMessage =>
-      'Композитный контейнер создан успешно!';
+  String get compositeCreateSuccessMessage => 'Композитный контейнер создан успешно!';
 
   @override
   String compositeDefaultContainerName(int count) {
@@ -6920,8 +6478,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get compositeAlreadyHaveUnlockPrompt =>
-      'Уже есть композитный контейнер? Разблокировать и смонтировать';
+  String get compositeAlreadyHaveUnlockPrompt => 'Уже есть композитный контейнер? Разблокировать и смонтировать';
 
   @override
   String compositeBadgeMultipleCarriers(int count) {
@@ -6929,22 +6486,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get compositeBadgeSingleCarrier =>
-      'Композитный перевозчик (1 выбранный)';
+  String get compositeBadgeSingleCarrier => 'Композитный перевозчик (1 выбранный)';
 
   @override
   String get compositeBadgeDefault => 'Композитный контейнер';
 
   @override
-  String get compositeSingleCarrierWarningBanner =>
-      'Обнаружен композитный носитель. Для разблокировки нужны все файлы-носители.';
+  String get compositeSingleCarrierWarningBanner => 'Обнаружен композитный носитель. Для разблокировки нужны все файлы-носители.';
 
   @override
   String get compositeCarriersMissingTitle => 'Композитные перевозчики пропали';
 
   @override
-  String get compositeCarriersMissingExplanation =>
-      'Один или несколько файлов-носителей были перемещены или недоступны.';
+  String get compositeCarriersMissingExplanation => 'Один или несколько файлов-носителей были перемещены или недоступны.';
 
   @override
   String get compositeRelocateCarriersButton => 'Указать файлы-носители заново';
@@ -6956,43 +6510,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cryfsBlockSizeDefaultLabel => '32 КиБ (по умолчанию)';
 
   @override
-  String get hiddenVolumeConfiguredInNextStepNotice =>
-      'Параметры скрытого тома задаются на следующем шаге.';
+  String get hiddenVolumeConfiguredInNextStepNotice => 'Параметры скрытого тома задаются на следующем шаге.';
 
   @override
-  String get hiddenVolumeExplanationBanner =>
-      'Скрытый том находится в свободном месте внешнего тома. Его пароль и ключевые файлы ДОЛЖНЫ отличаться от внешних.';
+  String get hiddenVolumeExplanationBanner => 'Скрытый том находится в свободном месте внешнего тома. Его пароль и ключевые файлы ДОЛЖНЫ отличаться от внешних.';
 
   @override
-  String get hiddenVolumeCredentialsSectionHeader =>
-      'Учётные данные скрытого тома';
+  String get hiddenVolumeCredentialsSectionHeader => 'Учётные данные скрытого тома';
 
   @override
-  String get hiddenVolumeSizeAndFormatSectionHeader =>
-      'Размер и формат скрытого тома';
+  String get hiddenVolumeSizeAndFormatSectionHeader => 'Размер и формат скрытого тома';
 
   @override
   String get shareSheetIntegrationTitle => 'Интеграция в меню «Поделиться»';
 
   @override
-  String get shareSheetIntegrationSubtitle =>
-      'Пусть другие приложения обмениваются файлами в хранилище через меню Share Android.';
+  String get shareSheetIntegrationSubtitle => 'Пусть другие приложения обмениваются файлами в хранилище через меню Share Android.';
 
   @override
-  String get shareSheetIntegrationUpdateErrorMessage =>
-      'Не удалось обновить Share Sheet Integration.';
+  String get shareSheetIntegrationUpdateErrorMessage => 'Не удалось обновить Share Sheet Integration.';
 
   @override
-  String get autoLockOnShareImportTitle =>
-      'Автозакрытие после импорта через «Поделиться»';
+  String get autoLockOnShareImportTitle => 'Автозакрытие после импорта через «Поделиться»';
 
   @override
-  String get autoLockOnShareImportSubtitle =>
-      'Снова блокировать хранилище, разблокированное только для импорта файла';
+  String get autoLockOnShareImportSubtitle => 'Снова блокировать хранилище, разблокированное только для импорта файла';
 
   @override
-  String get shareImportExpiredMessage =>
-      'Импортировать нечего - запрос на акции истек.';
+  String get shareImportExpiredMessage => 'Импортировать нечего - запрос на акции истек.';
 
   @override
   String get sharedFileDefaultDisplayName => 'Общий файл';
@@ -7030,8 +6575,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get saveToVaultTitle => 'Сохранить в хранилище';
 
   @override
-  String get noVaultsAvailableAddFromDashboardPrompt =>
-      'Хранилищ пока нет. Сначала добавьте один из приборной панели.';
+  String get noVaultsAvailableAddFromDashboardPrompt => 'Хранилищ пока нет. Сначала добавьте один из приборной панели.';
 
   @override
   String get vaultStatusUnlocked => 'Разблокирован';
@@ -7051,23 +6595,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get compositeCarrierGrowthUltraStealthDesc =>
-      'Ultra Stealth (~5%): файлы едва расширяются. Полностью неотличима от естественной дисперсии датчика камеры.';
+  String get compositeCarrierGrowthUltraStealthDesc => 'Ultra Stealth (~5%): файлы едва расширяются. Полностью неотличима от естественной дисперсии датчика камеры.';
 
   @override
-  String get compositeCarrierGrowthRecommendedDesc =>
-      'Рекомендуемый (~ 10%): балансирует скрытность с хорошей полезной емкостью хранилища.';
+  String get compositeCarrierGrowthRecommendedDesc => 'Рекомендуемый (~ 10%): балансирует скрытность с хорошей полезной емкостью хранилища.';
 
   @override
-  String get compositeCarrierGrowthHighCapacityDesc =>
-      'Высокая пропускная способность (~20%+): Максимизирует пространство хранилища, но файлы-носители заметно расширяются.';
+  String get compositeCarrierGrowthHighCapacityDesc => 'Высокая пропускная способность (~20%+): Максимизирует пространство хранилища, но файлы-носители заметно расширяются.';
 
   @override
   String get emergencyPanicTitle => 'Экстренная блокировка и принуждение';
 
   @override
-  String get emergencyPanicSubtitle =>
-      'Панические триггеры, плитка Quick Settings, PanicKit и разблокировка duress';
+  String get emergencyPanicSubtitle => 'Панические триггеры, плитка Quick Settings, PanicKit и разблокировка duress';
 
   @override
   String get sectionPanicTiers => 'Уровень экстренной очистки';
@@ -7076,36 +6616,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String get panicTierSessionLabel => 'Уровень 1: Сессионная чистка';
 
   @override
-  String get panicTierSessionSubtitle =>
-      'Размонтировать хранилища, очистить оперативную память, очистить запоминаемые пароли';
+  String get panicTierSessionSubtitle => 'Размонтировать хранилища, очистить оперативную память, очистить запоминаемые пароли';
 
   @override
   String get panicTierCredentialLabel => 'Уровень 2: Полномочная чистка';
 
   @override
-  String get panicTierCredentialSubtitle =>
-      'Стереть список хранилищ, сбросить мастер-блокировку и настройки, очистить Keystore';
+  String get panicTierCredentialSubtitle => 'Стереть список хранилищ, сбросить мастер-блокировку и настройки, очистить Keystore';
 
   @override
   String get panicTierNuclearLabel => 'Уровень 3: полное уничтожение';
 
   @override
-  String get panicTierNuclearSubtitle =>
-      'Zero-fill и shred все хранилища приложений, а затем запросить удаление';
+  String get panicTierNuclearSubtitle => 'Zero-fill и shred все хранилища приложений, а затем запросить удаление';
 
   @override
   String get panicQuickTileTitle => 'Плитка в шторке быстрых настроек';
 
   @override
-  String get panicQuickTileSubtitle =>
-      'Вооружить систему Quick Settings плиткой, чтобы сразу запустить настроенный уровень паники';
+  String get panicQuickTileSubtitle => 'Вооружить систему Quick Settings плиткой, чтобы сразу запустить настроенный уровень паники';
 
   @override
   String get triggerPanicNowTitle => 'Активировать экстренную очистку сейчас';
 
   @override
-  String get triggerPanicNowSubtitle =>
-      'Немедленно выполните настроенный уровень очистки от паники';
+  String get triggerPanicNowSubtitle => 'Немедленно выполните настроенный уровень очистки от паники';
 
   @override
   String get triggerPanicConfirmTitle => 'Неотложная паника?';
@@ -7133,8 +6668,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get panicBootTriggerDisarmedSubtitle =>
-      'Выключено — перезагрузка этого устройства ведет себя нормально';
+  String get panicBootTriggerDisarmedSubtitle => 'Выключено — перезагрузка этого устройства ведет себя нормально';
 
   @override
   String get panicBootTriggerConfirmTitle => 'Протирание руки на перезагрузке?';
@@ -7148,26 +6682,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get panicBootTriggerArmButton => 'Активировать';
 
   @override
-  String get panicBootTriggerArmedSuccessMessage =>
-      'Срабатывание при загрузке активировано';
+  String get panicBootTriggerArmedSuccessMessage => 'Срабатывание при загрузке активировано';
 
   @override
-  String get panicBootTriggerDisarmedSuccessMessage =>
-      'Срабатывание при загрузке отключено';
+  String get panicBootTriggerDisarmedSuccessMessage => 'Срабатывание при загрузке отключено';
 
   @override
   String get sectionPanicKit => 'Поддержка PanicKit';
 
   @override
-  String get panicKitEnableSubtitle =>
-      'Разрешить совместимым тревожным приложениям (например, Ripple, Wasted) запускать экстренную очистку';
+  String get panicKitEnableSubtitle => 'Разрешить совместимым тревожным приложениям (например, Ripple, Wasted) запускать экстренную очистку';
 
   @override
   String get panicKitEnforcePairingTitle => 'Требовать сопряжения приложений';
 
   @override
-  String get panicKitEnforcePairingSubtitle =>
-      'Проверяйте идентификационные данные пакета и дайджест сертификата SHA-256 на каждый триггер';
+  String get panicKitEnforcePairingSubtitle => 'Проверяйте идентификационные данные пакета и дайджест сертификата SHA-256 на каждый триггер';
 
   @override
   String get panicKitPairedAppLabel => 'Сопряжённое тревожное приложение';
@@ -7188,12 +6718,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get duressPasswordTitle => 'Пароль принуждения';
 
   @override
-  String get duressPasswordConfiguredSubtitle =>
-      'Включено — ввод этого пароля на экране блокировки запускает режим принуждения';
+  String get duressPasswordConfiguredSubtitle => 'Включено — ввод этого пароля на экране блокировки запускает режим принуждения';
 
   @override
-  String get duressPasswordNotConfiguredSubtitle =>
-      'Задайте отдельный пароль: его ввод на экране блокировки запустит экстренные действия';
+  String get duressPasswordNotConfiguredSubtitle => 'Задайте отдельный пароль: его ввод на экране блокировки запустит экстренные действия';
 
   @override
   String get removeDuressPasswordButton => 'Удалить пароль принуждения';
@@ -7208,12 +6736,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get duressPinConfiguredTitle => 'PIN принуждения';
 
   @override
-  String get duressPinConfiguredSubtitle =>
-      'Включено — ввод этого PIN запускает режим принуждения';
+  String get duressPinConfiguredSubtitle => 'Включено — ввод этого PIN запускает режим принуждения';
 
   @override
-  String get duressPinNotConfiguredSubtitle =>
-      'Задайте отдельный PIN: его ввод запустит экстренные действия';
+  String get duressPinNotConfiguredSubtitle => 'Задайте отдельный PIN: его ввод запустит экстренные действия';
 
   @override
   String get removeDuressPinButton => 'Удалить PIN принуждения';
@@ -7228,12 +6754,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get duressPatternTitle => 'Графический ключ принуждения';
 
   @override
-  String get duressPatternConfiguredSubtitle =>
-      'Включено — этот графический ключ запускает режим принуждения';
+  String get duressPatternConfiguredSubtitle => 'Включено — этот графический ключ запускает режим принуждения';
 
   @override
-  String get duressPatternNotConfiguredSubtitle =>
-      'Задайте отдельный графический ключ: его ввод на экране блокировки запустит экстренные действия';
+  String get duressPatternNotConfiguredSubtitle => 'Задайте отдельный графический ключ: его ввод на экране блокировки запустит экстренные действия';
 
   @override
   String get removeDuressPatternButton => 'Удалить ключ принуждения';
@@ -7245,66 +6769,52 @@ class AppLocalizationsRu extends AppLocalizations {
   String get duressPatternRemovedSuccess => 'Ключ принуждения удалён';
 
   @override
-  String get duressMatchesMasterPasswordError =>
-      'Пароль принуждения не должен совпадать с мастер-паролем';
+  String get duressMatchesMasterPasswordError => 'Пароль принуждения не должен совпадать с мастер-паролем';
 
   @override
-  String get duressMatchesMasterPinError =>
-      'Не должен совпадать с основным PIN';
+  String get duressMatchesMasterPinError => 'Не должен совпадать с основным PIN';
 
   @override
-  String get duressMatchesMasterPatternError =>
-      'Не может сравниться с мастером';
+  String get duressMatchesMasterPatternError => 'Не может сравниться с мастером';
 
   @override
-  String get masterMatchesDuressPasswordError =>
-      'Мастер-пароль не должен совпадать с паролем принуждения';
+  String get masterMatchesDuressPasswordError => 'Мастер-пароль не должен совпадать с паролем принуждения';
 
   @override
-  String get masterMatchesDuressPinError =>
-      'Не должен совпадать с PIN принуждения';
+  String get masterMatchesDuressPinError => 'Не должен совпадать с PIN принуждения';
 
   @override
-  String get masterMatchesDuressPatternError =>
-      'Не должен совпадать с ключом принуждения';
+  String get masterMatchesDuressPatternError => 'Не должен совпадать с ключом принуждения';
 
   @override
   String get toolCompositeContainerTitle => 'Композитный контейнер';
 
   @override
-  String get toolCompositeContainerSubtitle =>
-      'Встроить и смонтировать зашифрованное хранилище в нескольких медиафайлах';
+  String get toolCompositeContainerSubtitle => 'Встроить и смонтировать зашифрованное хранилище в нескольких медиафайлах';
 
   @override
-  String get compositePasswordChangeNotSupportedMessage =>
-      'Изменение пароля не поддерживается для контейнеров';
+  String get compositePasswordChangeNotSupportedMessage => 'Изменение пароля не поддерживается для контейнеров';
 
   @override
-  String get compositeNoCarrierFilesFoundError =>
-      'Не найдено файлов-носителей для композитного контейнера';
+  String get compositeNoCarrierFilesFoundError => 'Не найдено файлов-носителей для композитного контейнера';
 
   @override
-  String get compositeIncorrectCredentialsOrCarrierMismatchError =>
-      'Неправильные учетные данные или несоответствие параметров перевозчика';
+  String get compositeIncorrectCredentialsOrCarrierMismatchError => 'Неправильные учетные данные или несоответствие параметров перевозчика';
 
   @override
-  String get incorrectCredentialsOrInvalidContainer =>
-      'Неправильные учетные данные или недействительный контейнер';
+  String get incorrectCredentialsOrInvalidContainer => 'Неправильные учетные данные или недействительный контейнер';
 
   @override
   String get repairTargetFolderVaultOption => 'Хранилище папок';
 
   @override
-  String get repairTargetFolderVaultSubtitle =>
-      'Gocryptfs, CryFS или Cryptomator';
+  String get repairTargetFolderVaultSubtitle => 'Gocryptfs, CryFS или Cryptomator';
 
   @override
-  String get repairFolderVaultHealthyDeepScan =>
-      'Никаких проблем не обнаружено - содержимое каждого файла проверено.';
+  String get repairFolderVaultHealthyDeepScan => 'Никаких проблем не обнаружено - содержимое каждого файла проверено.';
 
   @override
-  String get repairFolderVaultHealthyStructureOnly =>
-      'Никаких структурных проблем. Запустите глубокое сканирование с паролем для проверки содержимого файла.';
+  String get repairFolderVaultHealthyStructureOnly => 'Никаких структурных проблем. Запустите глубокое сканирование с паролем для проверки содержимого файла.';
 
   @override
   String repairFolderVaultIssuesCount(num count) {
@@ -7320,19 +6830,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get repairFolderVaultStructureOnlySuffix =>
-      ' (только структура — для проверки содержимого запустите глубокое сканирование)';
+  String get repairFolderVaultStructureOnlySuffix => ' (только структура — для проверки содержимого запустите глубокое сканирование)';
 
   @override
-  String get repairDeepScanWithPasswordButton =>
-      'Глубокое сканирование с паролем';
+  String get repairDeepScanWithPasswordButton => 'Глубокое сканирование с паролем';
 
   @override
-  String repairFolderVaultSummary(
-    Object fixed,
-    Object recovered,
-    Object removed,
-  ) {
+  String repairFolderVaultSummary(Object fixed, Object recovered, Object removed) {
     return 'Итог ремонта: исправлено $fixed, восстановлено в /LOST+FOUND $recovered, очищено $removed.';
   }
 
@@ -7367,31 +6871,25 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get compositeSpaceTooSmallError =>
-      'Распределяемое пространство слишком мало (необходимо не более 300 КБ).';
+  String get compositeSpaceTooSmallError => 'Распределяемое пространство слишком мало (необходимо не более 300 КБ).';
 
   @override
-  String get compositeInitializingStatusMessage =>
-      'Инициирование композитного объема VeraCrypt';
+  String get compositeInitializingStatusMessage => 'Инициирование композитного объема VeraCrypt';
 
   @override
-  String get compositeCreationFailedError =>
-      'Не удалось создать композитный контейнер';
+  String get compositeCreationFailedError => 'Не удалось создать композитный контейнер';
 
   @override
-  String get compositeSelectCarriersFirstError =>
-      'Сначала выберите файлы оператора';
+  String get compositeSelectCarriersFirstError => 'Сначала выберите файлы оператора';
 
   @override
-  String get compositePasswordOrKeyfileRequiredError =>
-      'Требуется пароль или файл ключа';
+  String get compositePasswordOrKeyfileRequiredError => 'Требуется пароль или файл ключа';
 
   @override
   String get compositeMountingStatusMessage => 'Монтаж композитного объема...';
 
   @override
-  String get compositeAuthFailedOrCarrierMismatchError =>
-      'Аутентификация не удалась или перевозчик установил несоответствие';
+  String get compositeAuthFailedOrCarrierMismatchError => 'Аутентификация не удалась или перевозчик установил несоответствие';
 
   @override
   String get layoutModeColumnedList => 'Таблица (список со столбцами)';
@@ -7403,22 +6901,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get longFileNameEllipsizeStartLabel => 'Многоточие в начале';
 
   @override
-  String get longFileNameEllipsizeStartDesc =>
-      'Обрезает начало длинных имен; конец и расширение остаются видимыми.';
+  String get longFileNameEllipsizeStartDesc => 'Обрезает начало длинных имен; конец и расширение остаются видимыми.';
 
   @override
   String get longFileNameEllipsizeMiddleLabel => 'Многоточие в середине';
 
   @override
-  String get longFileNameEllipsizeMiddleDesc =>
-      'Обрезает середину длинных имен; начало и расширение остаются видимыми.';
+  String get longFileNameEllipsizeMiddleDesc => 'Обрезает середину длинных имен; начало и расширение остаются видимыми.';
 
   @override
   String get longFileNameEllipsizeEndLabel => 'Многоточие в конце';
 
   @override
-  String get longFileNameEllipsizeEndDesc =>
-      'Обрезает конец длинных имен; начало остается видимым.';
+  String get longFileNameEllipsizeEndDesc => 'Обрезает конец длинных имен; начало остается видимым.';
 
   @override
   String get longFileNameMarqueeLabel => 'Бегущая строка';
@@ -7430,8 +6925,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get showItemActionsMenuLabel => 'Показывать меню «три точки»';
 
   @override
-  String get showItemActionsMenuDesc =>
-      'Показать 3-точечное меню на файлах и папках в списке, сетке и видах кладки';
+  String get showItemActionsMenuDesc => 'Показать 3-точечное меню на файлах и папках в списке, сетке и видах кладки';
 
   @override
   String get gridAspectRatioLabel => 'Пропорции ячеек сетки';
@@ -7452,24 +6946,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoHideAppBarDesc => 'Спрячьте верхнюю планку при прокрутке вниз';
 
   @override
-  String get autoHideToolbarLabel =>
-      'Автозащита панели инструментов при прокрутке';
+  String get autoHideToolbarLabel => 'Автозащита панели инструментов при прокрутке';
 
   @override
-  String get autoHideToolbarDesc =>
-      'Скрыть нижнюю панель инструментов при прокрутке вниз';
+  String get autoHideToolbarDesc => 'Скрыть нижнюю панель инструментов при прокрутке вниз';
 
   @override
-  String get autoHideBreadcrumbBarLabel =>
-      'Авто-спрятать строку пути при прокрутке';
+  String get autoHideBreadcrumbBarLabel => 'Авто-спрятать строку пути при прокрутке';
 
   @override
-  String get autoHideBreadcrumbBarDesc =>
-      'Скрыть полосу тропы при прокрутке вниз';
+  String get autoHideBreadcrumbBarDesc => 'Скрыть полосу тропы при прокрутке вниз';
 
   @override
-  String get useFabForToolbarLabel =>
-      'Используйте плавающую кнопку для панели инструментов';
+  String get useFabForToolbarLabel => 'Используйте плавающую кнопку для панели инструментов';
 
   @override
   String get useFabForToolbarDesc => 'Заменить нижнюю панель плавающей кнопкой';
@@ -7478,12 +6967,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bottomSelectionBarLabel => 'Показать бар выбора внизу';
 
   @override
-  String get bottomSelectionBarDesc =>
-      'Отображение панели инструментов выбора внизу вместо верхней';
+  String get bottomSelectionBarDesc => 'Отображение панели инструментов выбора внизу вместо верхней';
 
   @override
-  String get clipboardFabTapToPaste =>
-      'Нажмите, чтобы вставить, держать для деталей';
+  String get clipboardFabTapToPaste => 'Нажмите, чтобы вставить, держать для деталей';
 
   @override
   String get storageLocationsTitle => 'Расположения';
@@ -7503,8 +6990,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get storageLocationSelfReferenceError =>
-      'Это собственное хранилище приложения и не может быть добавлено в качестве внешнего местоположения. Откройте его из своего списка.';
+  String get storageLocationSelfReferenceError => 'Это собственное хранилище приложения и не может быть добавлено в качестве внешнего местоположения. Откройте его из своего списка.';
 
   @override
   String get internalStorageSubtitle => 'Внутренняя память';
@@ -7566,12 +7052,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mediaViewerHoldToUnlock => 'Удерживайте для разблокировки';
 
   @override
-  String get keepAudioPlayingTitle =>
-      'Продолжайте проигрывать аудио после закрытия';
+  String get keepAudioPlayingTitle => 'Продолжайте проигрывать аудио после закрытия';
 
   @override
-  String get mediaControlsResetSuccess =>
-      'Медиа-контроль сбрасывается по умолчанию';
+  String get mediaControlsResetSuccess => 'Медиа-контроль сбрасывается по умолчанию';
 
   @override
   String get playbackAndDisplayHeader => 'Воспроизведение и экран';
@@ -7592,52 +7076,43 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scrubPreviewFullscreenLabel => 'Полный экран';
 
   @override
-  String get scrubPreviewFullscreenDesc =>
-      'Большой кадр заполняет экран, пока вы перетаскиваете панель поиска';
+  String get scrubPreviewFullscreenDesc => 'Большой кадр заполняет экран, пока вы перетаскиваете панель поиска';
 
   @override
-  String get showTransportControlsOnPhotosTitle =>
-      'Транспортный контроль на фотографиях';
+  String get showTransportControlsOnPhotosTitle => 'Транспортный контроль на фотографиях';
 
   @override
   String get statusBadgeTitle => 'Значок состояния';
 
   @override
-  String get statusBadgeSubtitle =>
-      'Показывает обратный отсчет слайд-шоу, пока играет слайд-шоу';
+  String get statusBadgeSubtitle => 'Показывает обратный отсчет слайд-шоу, пока играет слайд-шоу';
 
   @override
   String get topBarActionsHeader => 'Кнопки верхней панели';
 
   @override
-  String get topBarActionsEmptyHint =>
-      'Перетащите действия здесь, чтобы прижать к Top Bar';
+  String get topBarActionsEmptyHint => 'Перетащите действия здесь, чтобы прижать к Top Bar';
 
   @override
   String get bottomDockActionsHeader => 'Кнопки нижней панели';
 
   @override
-  String get bottomDockActionsEmptyHint =>
-      'Перетаскивайте действия сюда, чтобы прикрепить к нижней доке';
+  String get bottomDockActionsEmptyHint => 'Перетаскивайте действия сюда, чтобы прикрепить к нижней доке';
 
   @override
   String get moreMenuActionsHeader => 'Кнопки меню (•••)';
 
   @override
-  String get moreMenuActionsEmptyHint =>
-      'Перетащите действия здесь для выпадающего меню Top Bar';
+  String get moreMenuActionsEmptyHint => 'Перетащите действия здесь для выпадающего меню Top Bar';
 
   @override
-  String get advancedSettingsActionsHeader =>
-      'Продвинутые настройки (Overflow)';
+  String get advancedSettingsActionsHeader => 'Продвинутые настройки (Overflow)';
 
   @override
-  String get advancedSettingsActionsEmptyHint =>
-      'Перетащите сюда действия для панели расширенных настроек';
+  String get advancedSettingsActionsEmptyHint => 'Перетащите сюда действия для панели расширенных настроек';
 
   @override
-  String get moveToAdvancedSettingsTooltip =>
-      'Перейдите к расширенным настройкам';
+  String get moveToAdvancedSettingsTooltip => 'Перейдите к расширенным настройкам';
 
   @override
   String get vaultsSectionTitle => 'Хранилища';
@@ -7684,15 +7159,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get edgeSwipeBrightnessTitle => 'Жест яркости';
 
   @override
-  String get edgeSwipeBrightnessSubtitle =>
-      'Прокрутите около левого края, чтобы настроить яркость экрана';
+  String get edgeSwipeBrightnessSubtitle => 'Прокрутите около левого края, чтобы настроить яркость экрана';
 
   @override
   String get edgeSwipeVolumeTitle => 'Жест громкости';
 
   @override
-  String get edgeSwipeVolumeSubtitle =>
-      'Прокрутка около правого края для регулировки объема';
+  String get edgeSwipeVolumeSubtitle => 'Прокрутка около правого края для регулировки объема';
 
   @override
   String get edgeSwipeHudTitle => 'Показать индикатор жеста';
@@ -7707,8 +7180,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get minZoomTitle => 'Минимальный масштаб';
 
   @override
-  String get holdSpeedMultiplierTitle =>
-      'Скорость торможения - Fast-Forward Speed';
+  String get holdSpeedMultiplierTitle => 'Скорость торможения - Fast-Forward Speed';
 
   @override
   String get defaultAspectRatioTitle => 'Соотношение сторон по умолчанию';
@@ -7738,8 +7210,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoSyncSheetTitle => 'Автосинхронизация';
 
   @override
-  String get autoSyncSheetIntro =>
-      'Сохраняет эту папку и другую в синхронизации. Если файл изменился с обеих сторон, обе версии сохраняются, если вы не решите иначе.';
+  String get autoSyncSheetIntro => 'Сохраняет эту папку и другую в синхронизации. Если файл изменился с обеих сторон, обе версии сохраняются, если вы не решите иначе.';
 
   @override
   String get autoSyncTargetSection => 'Синхронизировать с';
@@ -7748,8 +7219,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoSyncChooseFolder => 'Выберите папку';
 
   @override
-  String get autoSyncTargetNotSetHere =>
-      'Это правило было установлено на другом устройстве. Выберите папку для использования здесь.';
+  String get autoSyncTargetNotSetHere => 'Это правило было установлено на другом устройстве. Выберите папку для использования здесь.';
 
   @override
   String get autoSyncPickerSideLabel => 'Папка назначения';
@@ -7761,22 +7231,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoSyncDirectionTwoWay => 'В обе стороны';
 
   @override
-  String get autoSyncDirectionTwoWayHint =>
-      'Изменения с обеих сторон копируются с другой стороны.';
+  String get autoSyncDirectionTwoWayHint => 'Изменения с обеих сторон копируются с другой стороны.';
 
   @override
   String get autoSyncDirectionVaultToTarget => 'Из хранилища в папку';
 
   @override
-  String get autoSyncDirectionVaultToTargetHint =>
-      'Резервная копия: папка повторяет хранилище. Изменения в папке не переносятся обратно.';
+  String get autoSyncDirectionVaultToTargetHint => 'Резервная копия: папка повторяет хранилище. Изменения в папке не переносятся обратно.';
 
   @override
   String get autoSyncDirectionTargetToVault => 'Из папки в хранилище';
 
   @override
-  String get autoSyncDirectionTargetToVaultHint =>
-      'Импорт: хранилище следует за папкой. Изменения в хранилище не копируются.';
+  String get autoSyncDirectionTargetToVaultHint => 'Импорт: хранилище следует за папкой. Изменения в хранилище не копируются.';
 
   @override
   String get autoSyncConflictSection => 'Если обе стороны изменили файл';
@@ -7785,15 +7252,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoSyncConflictKeepBoth => 'Сохранять обе версии';
 
   @override
-  String get autoSyncConflictKeepBothHint =>
-      'Другая версия хранится в виде переименованной копии с обеих сторон.';
+  String get autoSyncConflictKeepBothHint => 'Другая версия хранится в виде переименованной копии с обеих сторон.';
 
   @override
   String get autoSyncConflictKeepNewer => 'Оставлять более новую';
 
   @override
-  String get autoSyncConflictKeepNewerHint =>
-      'Сохраняет и то, и другое, когда не может сказать, что новее.';
+  String get autoSyncConflictKeepNewerHint => 'Сохраняет и то, и другое, когда не может сказать, что новее.';
 
   @override
   String get autoSyncConflictVaultWins => 'Приоритет у хранилища';
@@ -7811,37 +7276,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoSyncOptionsSection => 'Варианты';
 
   @override
-  String get autoSyncOnUnlockTitle =>
-      'Синхронизация, когда хранилище разблокировано';
+  String get autoSyncOnUnlockTitle => 'Синхронизация, когда хранилище разблокировано';
 
   @override
   String get autoSyncLiveTitle => 'Синхронизировать, пока разблокировано';
 
   @override
-  String get autoSyncLiveSubtitle =>
-      'Периодически проверяет изменения, пока хранилище открыто. Не все изменения замечаются мгновенно.';
+  String get autoSyncLiveSubtitle => 'Периодически проверяет изменения, пока хранилище открыто. Не все изменения замечаются мгновенно.';
 
   @override
   String get autoSyncDeleteTitle => 'Переносить удаления';
 
   @override
-  String get autoSyncDeleteSubtitle =>
-      'Удаление файла с одной стороны удаляет его с другой. Удаления приостанавливаются, если папка выглядит неожиданно пустой.';
+  String get autoSyncDeleteSubtitle => 'Удаление файла с одной стороны удаляет его с другой. Удаления приостанавливаются, если папка выглядит неожиданно пустой.';
 
   @override
-  String get autoSyncDeleteSourceAfterImportTitle =>
-      'Удалить исходные файлы после импорта';
+  String get autoSyncDeleteSourceAfterImportTitle => 'Удалить исходные файлы после импорта';
 
   @override
-  String get autoSyncDeleteSourceAfterImportSubtitle =>
-      'Только из папки в хранилище. Исходный файл удаляется после записи копии в хранилище и совпадения SHA-256.';
+  String get autoSyncDeleteSourceAfterImportSubtitle => 'Только из папки в хранилище. Исходный файл удаляется после записи копии в хранилище и совпадения SHA-256.';
 
   @override
   String get autoSyncIgnoreLabel => 'Пропустить файлы и папки, соответствующие';
 
   @override
-  String get autoSyncIgnoreHelper =>
-      'Один шаблон на строку: *.tmp соответствует именам в любом месте; node modules пропускает эту папку в любом месте; Projects/old пропускает этот путь из корня синхронизации.';
+  String get autoSyncIgnoreHelper => 'Один шаблон на строку: *.tmp соответствует именам в любом месте; node modules пропускает эту папку в любом месте; Projects/old пропускает этот путь из корня синхронизации.';
 
   @override
   String get autoSyncNeverSynced => 'Ещё не синхронизировано';
@@ -7862,12 +7321,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get autoSyncReportDeletionsPaused =>
-      'Удаления приостановлены: папка неожиданно оказалась пустой или удалить пришлось бы слишком много файлов.';
+  String get autoSyncReportDeletionsPaused => 'Удаления приостановлены: папка неожиданно оказалась пустой или удалить пришлось бы слишком много файлов.';
 
   @override
-  String get autoSyncReportIncomplete =>
-      'Часть папки не могла быть прочитана, поэтому эти файлы остались одни.';
+  String get autoSyncReportIncomplete => 'Часть папки не могла быть прочитана, поэтому эти файлы остались одни.';
 
   @override
   String get autoSyncSyncNow => 'Синхронизировать сейчас';
@@ -7879,8 +7336,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoSyncRemoveTitle => 'Удалить автосинхронизацию?';
 
   @override
-  String get autoSyncRemoveMessage =>
-      'Синхронизация прекращается для этой папки. Файлы в обеих папках остаются такими, какие они есть.';
+  String get autoSyncRemoveMessage => 'Синхронизация прекращается для этой папки. Файлы в обеих папках остаются такими, какие они есть.';
 
   @override
   String get autoSyncSaved => 'Автосинхронизация сохранена';
@@ -7892,35 +7348,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoSyncRemoved => 'Автосинхронизация удалена';
 
   @override
-  String get autoSyncSaveFailed =>
-      'Не удалось сохранить настройки автосинхронизации';
+  String get autoSyncSaveFailed => 'Не удалось сохранить настройки автосинхронизации';
 
   @override
-  String get autoSyncUnavailable =>
-      'Синхронизация сейчас недоступна для этого хранилища.';
+  String get autoSyncUnavailable => 'Синхронизация сейчас недоступна для этого хранилища.';
 
   @override
   String get autoSyncProblemNoTarget => 'Выберите папку для синхронизации.';
 
   @override
-  String get autoSyncProblemOverlapsTarget =>
-      'Папка синхронизации не может быть внутри этой папки или содержать ее.';
+  String get autoSyncProblemOverlapsTarget => 'Папка синхронизации не может быть внутри этой папки или содержать ее.';
 
   @override
-  String get autoSyncProblemOverlapsOtherRule =>
-      'Эта папка, выше или внутри нее, уже имеет автосинхронизацию.';
+  String get autoSyncProblemOverlapsOtherRule => 'Эта папка, выше или внутри нее, уже имеет автосинхронизацию.';
 
   @override
-  String get autoSyncProblemTargetIsVault =>
-      'В этой папке лежат зашифрованные данные хранилища. Разблокируйте его и выберите в списке хранилищ.';
+  String get autoSyncProblemTargetIsVault => 'В этой папке лежат зашифрованные данные хранилища. Разблокируйте его и выберите в списке хранилищ.';
 
   @override
-  String get autoSyncReadOnlyNotice =>
-      'Это хранилище только для чтения, поэтому автосинхронизация не может быть сохранена.';
+  String get autoSyncReadOnlyNotice => 'Это хранилище только для чтения, поэтому автосинхронизация не может быть сохранена.';
 
   @override
-  String get autoSyncConfigUnreadable =>
-      'Настройки автосинхронизации этого хранилища не могли быть прочитаны.';
+  String get autoSyncConfigUnreadable => 'Настройки автосинхронизации этого хранилища не могли быть прочитаны.';
 
   @override
   String autoSyncBannerRunning(String target, int done, int total) {
@@ -7928,8 +7377,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get autoSyncBannerAttention =>
-      'Некоторые папки не полностью синхронизировались. Смотрите настройки автоматической синхронизации папки для деталей.';
+  String get autoSyncBannerAttention => 'Некоторые папки не полностью синхронизировались. Смотрите настройки автоматической синхронизации папки для деталей.';
 
   @override
   String autoSyncAttentionOne(String folder) {
@@ -7956,27 +7404,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get quickCaptureSettingsTitle => 'Быстрая съёмка';
 
   @override
-  String get quickCaptureSettingsSubtitle =>
-      'Быстрые настройки плитки и ярлык домашнего экрана для захвата прямо в хранилище';
+  String get quickCaptureSettingsSubtitle => 'Быстрые настройки плитки и ярлык домашнего экрана для захвата прямо в хранилище';
 
   @override
-  String get quickCaptureTileToggleSubtitle =>
-      'Открывает камеру прямо из быстрых настроек без PIN и графического ключа. Хранилище всё равно нужно выбрать и разблокировать перед сохранением.';
+  String get quickCaptureTileToggleSubtitle => 'Открывает камеру прямо из быстрых настроек без PIN и графического ключа. Хранилище всё равно нужно выбрать и разблокировать перед сохранением.';
 
   @override
   String get quickCaptureAddShortcutTitle => 'Добавить на домашний экран';
 
   @override
-  String get quickCaptureAddShortcutSubtitle =>
-      'Выберите значок Quick Capture на домашнем экране, если его поддерживает ваша пусковая установка';
+  String get quickCaptureAddShortcutSubtitle => 'Выберите значок Quick Capture на домашнем экране, если его поддерживает ваша пусковая установка';
 
   @override
-  String get quickCaptureShortcutRequestedMessage =>
-      'Запрошенный - проверьте свой домашний экран';
+  String get quickCaptureShortcutRequestedMessage => 'Запрошенный - проверьте свой домашний экран';
 
   @override
-  String get quickCaptureShortcutUnsupportedMessage =>
-      'Ваша пусковая установка не поддерживает точечные ярлыки';
+  String get quickCaptureShortcutUnsupportedMessage => 'Ваша пусковая установка не поддерживает точечные ярлыки';
 
   @override
   String quickCaptureSavedToast(String name, String destination) {
@@ -7990,27 +7433,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get lockAppOnScreenOffTitle => 'Блокировать при выключении экрана';
 
   @override
-  String get lockAppOnScreenOffSubtitle =>
-      'Показывать экран блокировки сразу после выключения экрана';
+  String get lockAppOnScreenOffSubtitle => 'Показывать экран блокировки сразу после выключения экрана';
 
   @override
-  String get settingsHubStorageSubtitle =>
-      'Доступ к хранению, справочная служба и общий лист';
+  String get settingsHubStorageSubtitle => 'Доступ к хранению, справочная служба и общий лист';
 
   @override
-  String get settingsHubFileHandlingSubtitle =>
-      'Автооткрытые, миниатюры и ассоциации файлов';
+  String get settingsHubFileHandlingSubtitle => 'Автооткрытые, миниатюры и ассоциации файлов';
 
   @override
-  String get settingsHubAdvancedSubtitle =>
-      'Резервное копирование, debug logs & logcat';
+  String get settingsHubAdvancedSubtitle => 'Резервное копирование, debug logs & logcat';
 
   @override
   String get toolPasswordInterchangeTitle => 'Импорт / экспорт паролей';
 
   @override
-  String get toolPasswordInterchangeSubtitle =>
-      'Переместить логины и заметки из KeePass, Bitwarden и многое другое';
+  String get toolPasswordInterchangeSubtitle => 'Переместить логины и заметки из KeePass, Bitwarden и многое другое';
 
   @override
   String get toolsSectionPasswordManager => 'Менеджер паролей';
@@ -8161,16 +7599,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get badgeExperimental => 'Экспериментально';
 
   @override
-  String get createCompositeHintPrompt =>
-      'Скрыть хранилище, прикрепив его куски к обычным файлам?';
+  String get createCompositeHintPrompt => 'Скрыть хранилище, прикрепив его куски к обычным файлам?';
 
   @override
-  String get createCompositeHintAction =>
-      'Открыть мастер композитного контейнера';
+  String get createCompositeHintAction => 'Открыть мастер композитного контейнера';
 
   @override
-  String get plainDiskImageNotice =>
-      'Незашифрованное изображение диска — для его установки не нужен пароль.';
+  String get plainDiskImageNotice => 'Незашифрованное изображение диска — для его установки не нужен пароль.';
 
   @override
   String storageLocationUnavailable(String name) {
@@ -8199,16 +7634,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authenticatorScreenTitle => 'Аутентификатор';
 
   @override
-  String get authenticatorEmptyStateTitle =>
-      'Аутентификационных кодов пока нет';
+  String get authenticatorEmptyStateTitle => 'Аутентификационных кодов пока нет';
 
   @override
-  String get authenticatorEmptyStateMessage =>
-      'Добавьте секрет TOTP к элементу пароля или создайте элемент Authenticator в любом разблокированном хранилище, чтобы увидеть здесь живые коды.';
+  String get authenticatorEmptyStateMessage => 'Добавьте секрет TOTP к элементу пароля или создайте элемент Authenticator в любом разблокированном хранилище, чтобы увидеть здесь живые коды.';
 
   @override
-  String get authenticatorNoVaultsUnlockedMessage =>
-      'Разблокируйте хранилище, чтобы увидеть его записи и коды.';
+  String get authenticatorNoVaultsUnlockedMessage => 'Разблокируйте хранилище, чтобы увидеть его записи и коды.';
 
   @override
   String get authenticatorCodeLabel => 'Код';
@@ -8241,15 +7673,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authenticatorEnableTitle => 'Включить защищённые записи';
 
   @override
-  String get authenticatorEnableSubtitle =>
-      'Искать защищённые записи и коды 2FA в разблокированных хранилищах';
+  String get authenticatorEnableSubtitle => 'Искать защищённые записи и коды 2FA в разблокированных хранилищах';
 
   @override
   String get authenticatorShowCodesTitle => 'Показать коды проверки';
 
   @override
-  String get authenticatorShowCodesSubtitle =>
-      'Отображайте цифры открыто, а не маскируйте их для конфиденциальности';
+  String get authenticatorShowCodesSubtitle => 'Отображайте цифры открыто, а не маскируйте их для конфиденциальности';
 
   @override
   String get authenticatorSearchPlacementLabel => 'Положение строки поиска';
@@ -8279,8 +7709,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get invalidQrCodeError => 'Это не QR-код 2FA';
 
   @override
-  String get immediateAutoLockOptionSubtitle =>
-      'Блокируется при выключении экрана или сворачивании приложения';
+  String get immediateAutoLockOptionSubtitle => 'Блокируется при выключении экрана или сворачивании приложения';
 
   @override
   String get autoLockIndicatorLocksImmediately => 'Блокировать сразу';
@@ -8289,22 +7718,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get quickActionLockModeLeaveAsFoundLabel => 'Не менять состояние';
 
   @override
-  String get quickActionLockModeLeaveAsFoundSubtitle =>
-      'Блокировать, только если хранилище было заблокировано до сохранения';
+  String get quickActionLockModeLeaveAsFoundSubtitle => 'Блокировать, только если хранилище было заблокировано до сохранения';
 
   @override
   String get quickActionLockModeAlwaysLockLabel => 'Всегда блокировать';
 
   @override
-  String get quickActionLockModeAlwaysLockSubtitle =>
-      'Заблокировать хранилище сразу после сохранения';
+  String get quickActionLockModeAlwaysLockSubtitle => 'Заблокировать хранилище сразу после сохранения';
 
   @override
   String get quickActionLockModeLeaveOpenLabel => 'Не блокировать';
 
   @override
-  String get quickActionLockModeLeaveOpenSubtitle =>
-      'Оставить разблокированным и следовать таймерам автоблокировки';
+  String get quickActionLockModeLeaveOpenSubtitle => 'Оставить разблокированным и следовать таймерам автоблокировки';
 
   @override
   String get textEditorThemeMenuItem => 'Оформление редактора…';
@@ -8355,8 +7781,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get textEditorRelativeLineNumbersLabel => 'Относительные номера строк';
 
   @override
-  String get textEditorRelativeLineNumbersDescription =>
-      'Показать расстояние каждой строки от курсора вместо его абсолютного числа';
+  String get textEditorRelativeLineNumbersDescription => 'Показать расстояние каждой строки от курсора вместо его абсолютного числа';
 
   @override
   String get textEditorAutoSaveLabel => 'Автосохранение';
@@ -8376,8 +7801,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get textEditorCustomizeKeyBarLabel => 'Настройка символов Shortcut';
 
   @override
-  String get textEditorCustomizeKeyBarDescription =>
-      'Редактировать и переупорядочивать символы, показанные выше клавиатуры';
+  String get textEditorCustomizeKeyBarDescription => 'Редактировать и переупорядочивать символы, показанные выше клавиатуры';
 
   @override
   String get textEditorCustomizeKeyBarTitle => 'Настроить символы';
@@ -8395,8 +7819,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get textEditorSaveAsButton => 'Сохранить как';
 
   @override
-  String get textEditorFileAlreadyExistsError =>
-      'Файл с таким именем уже существует';
+  String get textEditorFileAlreadyExistsError => 'Файл с таким именем уже существует';
 
   @override
   String get textEditorProjectFilesTitle => 'Файлы проекта';
@@ -8420,8 +7843,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get textEditorShowSymbolsBarLabel => 'Показывать строку символов';
 
   @override
-  String get textEditorShowSymbolsBarDescription =>
-      'Показать быструю пунктуацию и ярлыки скобки';
+  String get textEditorShowSymbolsBarDescription => 'Показать быструю пунктуацию и ярлыки скобки';
 
   @override
   String get textEditorShowActionsBarLabel => 'Показывать строку действий';
@@ -8478,16 +7900,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get screenLockOnlyAutoLockOption => 'Только блокировка экрана';
 
   @override
-  String get screenLockOnlyAutoLockOptionSubtitle =>
-      'Блокируется только при выключении экрана, а не при сворачивании приложения';
+  String get screenLockOnlyAutoLockOptionSubtitle => 'Блокируется только при выключении экрана, а не при сворачивании приложения';
 
   @override
-  String get authenticatorScanQrSubtitle =>
-      'Сканирование одного кода или передача QR-кода Google Authenticator';
+  String get authenticatorScanQrSubtitle => 'Сканирование одного кода или передача QR-кода Google Authenticator';
 
   @override
-  String get authenticatorImportBackupsSubtitle =>
-      'Импорт из резервных копий Aegis, 2FAS, Bitwarden, Ente, Proton или и OTP';
+  String get authenticatorImportBackupsSubtitle => 'Импорт из резервных копий Aegis, 2FAS, Bitwarden, Ente, Proton или и OTP';
 
   @override
   String authenticatorGoogleAuthImportSuccess(int count) {
@@ -8498,8 +7917,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authenticatorMultiQrTitle => 'Обнаружены дополнительные QR-коды';
 
   @override
-  String get authenticatorMultiQrMessage =>
-      'Google Authenticator разделил этот экспорт на несколько QR-кодов. Сканировать следующий?';
+  String get authenticatorMultiQrMessage => 'Google Authenticator разделил этот экспорт на несколько QR-кодов. Сканировать следующий?';
 
   @override
   String get authenticatorScanNextQr => 'Сканировать дальше';
@@ -8510,8 +7928,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get passwordInterchangeOptionalPasswordHelper =>
-      'Только если эта резервная копия защищена паролем';
+  String get passwordInterchangeOptionalPasswordHelper => 'Только если эта резервная копия защищена паролем';
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
@@ -8519,12 +7936,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get authenticatorHotpReadOnlyError =>
-      'Хранилище только для чтения - счетчик HOTP не может продвинуться.';
+  String get authenticatorHotpReadOnlyError => 'Хранилище только для чтения - счетчик HOTP не может продвинуться.';
 
   @override
-  String get authenticatorHotpSaveError =>
-      'Не удалось сохранить новый счётчик HOTP.';
+  String get authenticatorHotpSaveError => 'Не удалось сохранить новый счётчик HOTP.';
 
   @override
   String get authenticatorGenerateNextCode => 'Создать следующий код';
@@ -8539,8 +7954,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get textEditorShowCaretScrubberLabel => 'Ползунок курсора';
 
   @override
-  String get textEditorShowCaretScrubberDescription =>
-      'Драг-полоса для точного движения курсора';
+  String get textEditorShowCaretScrubberDescription => 'Драг-полоса для точного движения курсора';
 
   @override
   String get textEditorShowStatusBarLabel => 'Строка состояния';
@@ -8566,8 +7980,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get textEditorRevertDialogTitle => 'Отменить изменения?';
 
   @override
-  String get textEditorRevertDialogMessage =>
-      'Отбросьте несохраненные правки и перезагрузите файл из хранилища?';
+  String get textEditorRevertDialogMessage => 'Отбросьте несохраненные правки и перезагрузите файл из хранилища?';
 
   @override
   String get revertButton => 'Вернуть';
@@ -8631,8 +8044,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get videoEditorModeCutOut => 'Вырезать';
 
   @override
-  String get videoEditorNoSegments =>
-      'Пока нет сегментов. Переместите игровую головку и нажмите Add.';
+  String get videoEditorNoSegments => 'Пока нет сегментов. Переместите игровую головку и нажмите Add.';
 
   @override
   String videoEditorOutputSummary(int count, String duration) {
@@ -8648,8 +8060,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get videoEditorBoundaryInvalid =>
-      'Это оставит сегмент слишком коротким.';
+  String get videoEditorBoundaryInvalid => 'Это оставит сегмент слишком коротким.';
 
   @override
   String get videoEditorNoRoom => 'Здесь нет места для сегмента.';
@@ -8658,8 +8069,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get videoEditorNothingToExport => 'Экспортировать нечего.';
 
   @override
-  String get videoEditorReadOnly =>
-      'Это хранилище только для чтения, поэтому отредактированное видео не может быть сохранено.';
+  String get videoEditorReadOnly => 'Это хранилище только для чтения, поэтому отредактированное видео не может быть сохранено.';
 
   @override
   String videoEditorLoadFailed(String message) {
@@ -8715,8 +8125,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get videoEditorAudioDropped =>
-      'Некоторые звуковые дорожки невозможно скопировать.';
+  String get videoEditorAudioDropped => 'Некоторые звуковые дорожки невозможно скопировать.';
 
   @override
   String videoEditorExportFailed(String message) {
@@ -8749,8 +8158,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get videoEditorExportSeparate => 'Сохранить как отдельные видео';
 
   @override
-  String get videoEditorLosslessNote =>
-      'Порезы без потерь: ничего не перекодируется. Клипы начинаются на клавиатуре перед вашей начальной точкой и заканчиваются на клавиатуре после вашей конечной точки. Бары под графиком показывают, что будет сохранено.';
+  String get videoEditorLosslessNote => 'Порезы без потерь: ничего не перекодируется. Клипы начинаются на клавиатуре перед вашей начальной точкой и заканчиваются на клавиатуре после вашей конечной точки. Бары под графиком показывают, что будет сохранено.';
 
   @override
   String get videoEditorAnalyzing => 'Анализ видео...';
@@ -8759,8 +8167,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get videoEditorDiscardTitle => 'Отменить изменения?';
 
   @override
-  String get videoEditorDiscardMessage =>
-      'Есть несохранённые изменения. Отменить их?';
+  String get videoEditorDiscardMessage => 'Есть несохранённые изменения. Отменить их?';
 
   @override
   String get videoEditorDiscardAction => 'Не сохранять';
@@ -8778,8 +8185,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get videoEditorCustomFileName => 'Имя выходного файла';
 
   @override
-  String get videoEditorSubtitlesWarning =>
-      'Встроенные подзаголовки не могут быть сохранены в экспорте без потерь.';
+  String get videoEditorSubtitlesWarning => 'Встроенные подзаголовки не могут быть сохранены в экспорте без потерь.';
 
   @override
   String get videoEditorRemoveSection => 'Удалить раздел';
@@ -8827,8 +8233,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fileSkinMonospaceLabel => 'Моноширинные имена';
 
   @override
-  String get fileSkinMonospaceDesc =>
-      'Используйте шрифт фиксированной ширины для имен файлов и папок';
+  String get fileSkinMonospaceDesc => 'Используйте шрифт фиксированной ширины для имен файлов и папок';
 
   @override
   String get fileSkinIconFamilyDefault => 'По умолчанию';
@@ -8882,20 +8287,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fileSkinPresetCustom => 'Своя';
 
   @override
-  String get compositeArchiveCarrierBlockingWarning =>
-      'Удалите архив, чтобы продолжить. Архивы не могут быть составными носителями, потому что добавление хранилища может повредить их.';
+  String get compositeArchiveCarrierBlockingWarning => 'Удалите архив, чтобы продолжить. Архивы не могут быть составными носителями, потому что добавление хранилища может повредить их.';
 
   @override
-  String get compositeArchiveCarrierRowWarning =>
-      'Неподдерживаемый архив — удалите его из подборки.';
+  String get compositeArchiveCarrierRowWarning => 'Неподдерживаемый архив — удалите его из подборки.';
 
   @override
-  String get videoEditorKeepModeDescription =>
-      'Экспортируйте выбранные сегменты и откажитесь от всего остального.';
+  String get videoEditorKeepModeDescription => 'Экспортируйте выбранные сегменты и откажитесь от всего остального.';
 
   @override
-  String get videoEditorCutOutModeDescription =>
-      'Удалите выбранные сегменты и экспортируйте оставшиеся кадры.';
+  String get videoEditorCutOutModeDescription => 'Удалите выбранные сегменты и экспортируйте оставшиеся кадры.';
 
   @override
   String get tapEdgesToNavigateTitle => 'Переход касанием краёв';
@@ -8913,19 +8314,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loopPlaylistTitle => 'Повторять плейлист';
 
   @override
-  String get showFileNamesInMediaNotificationTitle =>
-      'Имена файлов в медиауведомлениях';
+  String get showFileNamesInMediaNotificationTitle => 'Имена файлов в медиауведомлениях';
 
   @override
-  String get showFileNamesInMediaNotificationSubtitle =>
-      'Отображает расшифрованные имена файлов в уведомлении, экране блокировки и на подключенных устройствах.';
+  String get showFileNamesInMediaNotificationSubtitle => 'Отображает расшифрованные имена файлов в уведомлении, экране блокировки и на подключенных устройствах.';
 
   @override
   String get textEditorEncodingTooltip => 'Кодировка текста';
 
   @override
-  String get textEditorEncodingEncodeError =>
-      'Некоторые символы не могут быть сохранены с помощью этого кодирования.';
+  String get textEditorEncodingEncodeError => 'Некоторые символы не могут быть сохранены с помощью этого кодирования.';
 
   @override
   String get textEditorShowTabBarLabel => 'Вкладки редактора';
@@ -8934,12 +8332,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get textEditorAutoHideTabBarLabel => 'Скрыть вкладки при прокрутке';
 
   @override
-  String get textEditorAutoHideTabBarDescription =>
-      'Спрячьте панель вкладок при прокрутке вниз; прокрутите вверх, чтобы показать его снова.';
+  String get textEditorAutoHideTabBarDescription => 'Спрячьте панель вкладок при прокрутке вниз; прокрутите вверх, чтобы показать его снова.';
 
   @override
-  String get lockWaitingForOperationsMessage =>
-      'Ожидание завершения операций перед блокировкой…';
+  String get lockWaitingForOperationsMessage => 'Ожидание завершения операций перед блокировкой…';
 
   @override
   String get mirrorSyncActivityLabel => 'Сохранение изменений хранилища';
@@ -8948,12 +8344,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get seekGestureSensitivityTitle => 'Чувствительность перемотки жестом';
 
   @override
-  String get volumeGestureSensitivityTitle =>
-      'Чувствительность жестов громкости';
+  String get volumeGestureSensitivityTitle => 'Чувствительность жестов громкости';
 
   @override
-  String get brightnessGestureSensitivityTitle =>
-      'Чувствительность жеста яркости';
+  String get brightnessGestureSensitivityTitle => 'Чувствительность жеста яркости';
 
   @override
   String get thumbnailSettingsHeader => 'Создание миниатюр';
@@ -9004,49 +8398,40 @@ class AppLocalizationsRu extends AppLocalizations {
   String get decoderFfmpegOption => 'FFmpeg';
 
   @override
-  String get autoSyncLocalRootDeleteWarningTitle =>
-      'Удалить файлы из корня локального хранилища?';
+  String get autoSyncLocalRootDeleteWarningTitle => 'Удалить файлы из корня локального хранилища?';
 
   @override
-  String get autoSyncLocalRootDeleteWarningMessage =>
-      'Эта односторонняя синхронизация сканирует весь корень локального хранилища. При включённом «Удалять исходные файлы после импорта» файлы, скопированные в хранилище и проверенные по SHA-256, удаляются с устройства. Продолжайте, только если хотите удалить оригиналы.';
+  String get autoSyncLocalRootDeleteWarningMessage => 'Эта односторонняя синхронизация сканирует весь корень локального хранилища. При включённом «Удалять исходные файлы после импорта» файлы, скопированные в хранилище и проверенные по SHA-256, удаляются с устройства. Продолжайте, только если хотите удалить оригиналы.';
 
   @override
   String get autoSyncLocalRootDeleteWarningConfirm => 'Я понимаю';
 
   @override
-  String get autoSyncScheduledTitle =>
-      'Запускать ежедневно, пока хранилище заблокировано';
+  String get autoSyncScheduledTitle => 'Запускать ежедневно, пока хранилище заблокировано';
 
   @override
-  String get autoSyncScheduledSubtitle =>
-      'Работает в фоне, когда приложение закрыто. Android может отложить или прервать долгий запуск. По завершении хранилище снова блокируется.';
+  String get autoSyncScheduledSubtitle => 'Работает в фоне, когда приложение закрыто. Android может отложить или прервать долгий запуск. По завершении хранилище снова блокируется.';
 
   @override
-  String get autoSyncScheduledSetupRequired =>
-      'Требуется полный доступ к автоматизации и сохраненный пароль хранилища.';
+  String get autoSyncScheduledSetupRequired => 'Требуется полный доступ к автоматизации и сохраненный пароль хранилища.';
 
   @override
   String get autoSyncScheduledConfigure => 'Настроить фоновый доступ';
 
   @override
-  String get autoSyncScheduleWarningTitle =>
-      'Включить запланированную синхронизацию?';
+  String get autoSyncScheduleWarningTitle => 'Включить запланированную синхронизацию?';
 
   @override
-  String get autoSyncScheduleWarningMessage =>
-      'Приложение раз в день разблокирует это хранилище в фоне и блокирует после синхронизации. Android может откладывать запуски. При удалении после импорта исходный файл удаляется только после записи копии в хранилище и совпадения размера и SHA-256.';
+  String get autoSyncScheduleWarningMessage => 'Приложение раз в день разблокирует это хранилище в фоне и блокирует после синхронизации. Android может откладывать запуски. При удалении после импорта исходный файл удаляется только после записи копии в хранилище и совпадения размера и SHA-256.';
 
   @override
   String get autoSyncScheduleEnable => 'Включить расписание';
 
   @override
-  String get autoSyncScheduleNotificationRequired =>
-      'Разрешите уведомления, чтобы Android мог показывать «Syncing vault...» во время фоновой синхронизации.';
+  String get autoSyncScheduleNotificationRequired => 'Разрешите уведомления, чтобы Android мог показывать «Syncing vault...» во время фоновой синхронизации.';
 
   @override
-  String get autoSyncScheduleFailed =>
-      'Правило сохранено, но запланированная синхронизация не может быть включена.';
+  String get autoSyncScheduleFailed => 'Правило сохранено, но запланированная синхронизация не может быть включена.';
 
   @override
   String get autoSyncSavedScheduled => 'Правила и ежедневный график сохранены.';
@@ -9055,23 +8440,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get autoSyncScheduledTimeTitle => 'Время ежедневного запуска';
 
   @override
-  String get autoSyncScheduledTimeSubtitle =>
-      'Устройство местного времени. Для тестирования выберите время на минуту или две вперед; Android может запустить его позже.';
+  String get autoSyncScheduledTimeSubtitle => 'Устройство местного времени. Для тестирования выберите время на минуту или две вперед; Android может запустить его позже.';
 
   @override
-  String get autoSyncExactAlarmAccessTitle =>
-      'Разрешить точную сигнализацию для ежедневной синхронизации?';
+  String get autoSyncExactAlarmAccessTitle => 'Разрешить точную сигнализацию для ежедневной синхронизации?';
 
   @override
-  String get autoSyncExactAlarmAccessMessage =>
-      'Android требует доступа к сигнализации и напоминаниям, чтобы начать ежедневную синхронизацию, пока приложение закрыто. Разрешите это на следующем экране, вернитесь сюда, а затем снова включите запланированную синхронизацию.';
+  String get autoSyncExactAlarmAccessMessage => 'Android требует доступа к сигнализации и напоминаниям, чтобы начать ежедневную синхронизацию, пока приложение закрыто. Разрешите это на следующем экране, вернитесь сюда, а затем снова включите запланированную синхронизацию.';
 
   @override
   String get autoSyncExactAlarmAccessOpen => 'Открыть настройки';
 
   @override
-  String get autoSyncExactAlarmAccessUnavailable =>
-      'Не удалось открыть настройки будильника Android. Включите сигнализацию и напоминания для Vault Explorer вручную, а затем повторите.';
+  String get autoSyncExactAlarmAccessUnavailable => 'Не удалось открыть настройки будильника Android. Включите сигнализацию и напоминания для Vault Explorer вручную, а затем повторите.';
 
   @override
   String get localStoragePermissionTitle => 'Доступ к локальному хранению';
@@ -9083,8 +8464,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hideStorageLocationsTitle => 'Скрыть расположения?';
 
   @override
-  String get hideStorageLocationsPrompt =>
-      'Доступ ко всем файлам не был предоставлен. Скрыть локальное хранилище и добавить места с боковой панели? Вы можете показать их снова в настройках.';
+  String get hideStorageLocationsPrompt => 'Доступ ко всем файлам не был предоставлен. Скрыть локальное хранилище и добавить места с боковой панели? Вы можете показать их снова в настройках.';
 
   @override
   String get hide => 'Скрыть';
@@ -9153,392 +8533,325 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinActionAccent => 'Акцент на действие';
 
   @override
-  String get skinEmphasisForActionIconsActiveControlsProgressAndLinks =>
-      'Акцент на значки действий, активные элементы управления, прогресс и ссылки.';
+  String get skinEmphasisForActionIconsActiveControlsProgressAndLinks => 'Акцент на значки действий, активные элементы управления, прогресс и ссылки.';
 
   @override
-  String get skinTextAndIconsOnAccentButtons =>
-      'Текст и значки на кнопках акцента';
+  String get skinTextAndIconsOnAccentButtons => 'Текст и значки на кнопках акцента';
 
   @override
-  String get skinForegroundForButtonsFilledWithTheActionAccentColor =>
-      'Передний план для кнопок, заполненных цветом акцента Action.';
+  String get skinForegroundForButtonsFilledWithTheActionAccentColor => 'Передний план для кнопок, заполненных цветом акцента Action.';
 
   @override
   String get skinSelectionAndIconTileBackground => 'Выбор и фон иконки';
 
   @override
-  String get skinSelectedFilesAndVaultFormat076e52 =>
-      'Выбранные файлы и иконки формата хранилища используют этот цвет. Плавающая кнопка заполнения имеет свою собственную настройку.';
+  String get skinSelectedFilesAndVaultFormat076e52 => 'Выбранные файлы и иконки формата хранилища используют этот цвет. Плавающая кнопка заполнения имеет свою собственную настройку.';
 
   @override
-  String get skinTextAndIconsOnSelectionColors =>
-      'Текст и иконки на цветах выбора';
+  String get skinTextAndIconsOnSelectionColors => 'Текст и иконки на цветах выбора';
 
   @override
-  String get skinForegroundForIconTilesAndOtherPrimaryContainerSurfaces =>
-      'Передний план для иконок и других первичных контейнерных поверхностей.';
+  String get skinForegroundForIconTilesAndOtherPrimaryContainerSurfaces => 'Передний план для иконок и других первичных контейнерных поверхностей.';
 
   @override
   String get skinSteadyMainAccent => 'Постоянный основной акцент';
 
   @override
-  String get skinAPrimaryAccentThatStaysTheSameInLightAndDarkSurfaces =>
-      'Основной акцент, который остается неизменным на светлых и темных поверхностях.';
+  String get skinAPrimaryAccentThatStaysTheSameInLightAndDarkSurfaces => 'Основной акцент, который остается неизменным на светлых и темных поверхностях.';
 
   @override
-  String get skinMutedSteadyMainAccent =>
-      'Приглушенный устойчивый основной акцент';
+  String get skinMutedSteadyMainAccent => 'Приглушенный устойчивый основной акцент';
 
   @override
-  String get skinASofterVersionOfTheSteadyPrimaryAccent =>
-      'Мягкая версия постоянного основного акцента.';
+  String get skinASofterVersionOfTheSteadyPrimaryAccent => 'Мягкая версия постоянного основного акцента.';
 
   @override
-  String get skinTextOnSteadyMainAccent =>
-      'Текст с устойчивым основным акцентом';
+  String get skinTextOnSteadyMainAccent => 'Текст с устойчивым основным акцентом';
 
   @override
-  String get skinForegroundForPrimaryFixedColors =>
-      'Передний план для основных фиксированных цветов.';
+  String get skinForegroundForPrimaryFixedColors => 'Передний план для основных фиксированных цветов.';
 
   @override
-  String get skinMutedTextOnSteadyMainAccent =>
-      'Приглушенный текст с постоянным основным акцентом';
+  String get skinMutedTextOnSteadyMainAccent => 'Приглушенный текст с постоянным основным акцентом';
 
   @override
-  String get skinSecondaryForegroundForPrimaryFixedColors =>
-      'Вторичный передний план для основных фиксированных цветов.';
+  String get skinSecondaryForegroundForPrimaryFixedColors => 'Вторичный передний план для основных фиксированных цветов.';
 
   @override
   String get skinSecondaryAccent => 'Вторичный акцент';
 
   @override
-  String get skinSupportingActionsAndLessProminentHighlights =>
-      'Поддержка действий и менее заметные моменты.';
+  String get skinSupportingActionsAndLessProminentHighlights => 'Поддержка действий и менее заметные моменты.';
 
   @override
   String get skinTextOnSecondaryAccent => 'Текст с вторичным акцентом';
 
   @override
-  String get skinLabelsAndIconsOnSecondaryColoredAreas =>
-      'Ярлыки и значки на вторичных цветных участках.';
+  String get skinLabelsAndIconsOnSecondaryColoredAreas => 'Ярлыки и значки на вторичных цветных участках.';
 
   @override
   String get skinSecondaryBackground => 'Вторичный фон';
 
   @override
-  String get skinSoftFillForSupportingContent =>
-      'Мягкое заполнение для поддержки контента.';
+  String get skinSoftFillForSupportingContent => 'Мягкое заполнение для поддержки контента.';
 
   @override
   String get skinTextOnSecondaryBackgrounds => 'Текст на вторичных фонах';
 
   @override
-  String get skinForegroundForSecondaryContainers =>
-      'Передний план для вторичных контейнеров.';
+  String get skinForegroundForSecondaryContainers => 'Передний план для вторичных контейнеров.';
 
   @override
   String get skinSteadySecondaryAccent => 'Постоянный вторичный акцент';
 
   @override
-  String get skinASecondaryAccentThatStaysTheSameAcrossSurfaces =>
-      'Вторичный акцент, который остается неизменным на поверхности.';
+  String get skinASecondaryAccentThatStaysTheSameAcrossSurfaces => 'Вторичный акцент, который остается неизменным на поверхности.';
 
   @override
-  String get skinMutedSteadySecondaryAccent =>
-      'Приглушенный постоянный вторичный акцент';
+  String get skinMutedSteadySecondaryAccent => 'Приглушенный постоянный вторичный акцент';
 
   @override
-  String get skinASofterVersionOfTheSteadySecondaryAccent =>
-      'Мягкая версия постоянного вторичного акцента.';
+  String get skinASofterVersionOfTheSteadySecondaryAccent => 'Мягкая версия постоянного вторичного акцента.';
 
   @override
-  String get skinTextOnSteadySecondaryAccent =>
-      'Текст с постоянным вторичным акцентом';
+  String get skinTextOnSteadySecondaryAccent => 'Текст с постоянным вторичным акцентом';
 
   @override
-  String get skinForegroundForSecondaryFixedColors =>
-      'Передний план для вторичных фиксированных цветов.';
+  String get skinForegroundForSecondaryFixedColors => 'Передний план для вторичных фиксированных цветов.';
 
   @override
-  String get skinMutedTextOnSteadySecondaryAccent =>
-      'Приглушенный текст с постоянным вторичным акцентом';
+  String get skinMutedTextOnSteadySecondaryAccent => 'Приглушенный текст с постоянным вторичным акцентом';
 
   @override
-  String get skinSecondaryForegroundForSecondaryFixedColors =>
-      'Вторичный передний план для вторичных фиксированных цветов.';
+  String get skinSecondaryForegroundForSecondaryFixedColors => 'Вторичный передний план для вторичных фиксированных цветов.';
 
   @override
   String get skinExtraAccentColor => 'Дополнительный акцентный цвет';
 
   @override
-  String get skinDecorativeHighlightsAndContrastingAccents =>
-      'Декоративные акценты и контрастные акценты.';
+  String get skinDecorativeHighlightsAndContrastingAccents => 'Декоративные акценты и контрастные акценты.';
 
   @override
   String get skinTextOnExtraAccent => 'Текст с дополнительным акцентом';
 
   @override
-  String get skinLabelsAndIconsOnTertiaryColoredAreas =>
-      'Ярлыки и иконки на третичных цветных участках.';
+  String get skinLabelsAndIconsOnTertiaryColoredAreas => 'Ярлыки и иконки на третичных цветных участках.';
 
   @override
   String get skinExtraAccentBackground => 'Дополнительный акцентный фон';
 
   @override
-  String get skinSoftFillForTertiaryContent =>
-      'Мягкое заполнение для третичного контента.';
+  String get skinSoftFillForTertiaryContent => 'Мягкое заполнение для третичного контента.';
 
   @override
-  String get skinTextOnExtraAccentBackgrounds =>
-      'Текст на дополнительном акцентном фоне';
+  String get skinTextOnExtraAccentBackgrounds => 'Текст на дополнительном акцентном фоне';
 
   @override
-  String get skinForegroundForTertiaryContainers =>
-      'Передний план для третичных контейнеров.';
+  String get skinForegroundForTertiaryContainers => 'Передний план для третичных контейнеров.';
 
   @override
   String get skinSteadyExtraAccent => 'Постоянный дополнительный акцент';
 
   @override
-  String get skinATertiaryAccentThatStaysTheSameAcrossSurfaces =>
-      'Третичный акцент, который остается неизменным на поверхности.';
+  String get skinATertiaryAccentThatStaysTheSameAcrossSurfaces => 'Третичный акцент, который остается неизменным на поверхности.';
 
   @override
-  String get skinMutedSteadyExtraAccent =>
-      'Приглушенный постоянный дополнительный акцент';
+  String get skinMutedSteadyExtraAccent => 'Приглушенный постоянный дополнительный акцент';
 
   @override
-  String get skinASofterVersionOfTheSteadyTertiaryAccent =>
-      'Мягкая версия устойчивого третичного акцента.';
+  String get skinASofterVersionOfTheSteadyTertiaryAccent => 'Мягкая версия устойчивого третичного акцента.';
 
   @override
-  String get skinTextOnSteadyExtraAccent =>
-      'Текст с постоянным дополнительным акцентом';
+  String get skinTextOnSteadyExtraAccent => 'Текст с постоянным дополнительным акцентом';
 
   @override
-  String get skinForegroundForTertiaryFixedColors =>
-      'Передний план для третичных фиксированных цветов.';
+  String get skinForegroundForTertiaryFixedColors => 'Передний план для третичных фиксированных цветов.';
 
   @override
-  String get skinMutedTextOnSteadyExtraAccent =>
-      'Приглушенный текст с постоянным дополнительным акцентом';
+  String get skinMutedTextOnSteadyExtraAccent => 'Приглушенный текст с постоянным дополнительным акцентом';
 
   @override
-  String get skinSecondaryForegroundForTertiaryFixedColors =>
-      'Вторичный передний план для третичных фиксированных цветов.';
+  String get skinSecondaryForegroundForTertiaryFixedColors => 'Вторичный передний план для третичных фиксированных цветов.';
 
   @override
   String get skinErrorColor => 'Цвет ошибки';
 
   @override
-  String get skinErrorsDestructiveActionsAndInvalidInput =>
-      'Ошибки, деструктивные действия и недействительный вклад.';
+  String get skinErrorsDestructiveActionsAndInvalidInput => 'Ошибки, деструктивные действия и недействительный вклад.';
 
   @override
   String get skinTextOnErrorColor => 'Текст в цвете ошибки';
 
   @override
-  String get skinLabelsAndIconsOnErrorColoredAreas =>
-      'Ярлыки и значки на областях с ошибкой.';
+  String get skinLabelsAndIconsOnErrorColoredAreas => 'Ярлыки и значки на областях с ошибкой.';
 
   @override
   String get skinErrorBackground => 'Фон ошибки';
 
   @override
-  String get skinSoftFillBehindErrorMessages =>
-      'Мягкое заполнение сообщений об ошибках.';
+  String get skinSoftFillBehindErrorMessages => 'Мягкое заполнение сообщений об ошибках.';
 
   @override
   String get skinTextOnErrorBackgrounds => 'Текст об ошибках';
 
   @override
-  String get skinForegroundForErrorContainers =>
-      'Передний план контейнеров ошибок.';
+  String get skinForegroundForErrorContainers => 'Передний план контейнеров ошибок.';
 
   @override
   String get skinPageBackground => 'Фон страницы';
 
   @override
-  String get skinTheMainBackgroundBehindAppContent =>
-      'Основной фон за контентом приложения.';
+  String get skinTheMainBackgroundBehindAppContent => 'Основной фон за контентом приложения.';
 
   @override
   String get skinMainTextAndIcons => 'Основной текст и иконки';
 
   @override
-  String get skinPrimaryContentDrawnOnPageAndCardBackgrounds =>
-      'Основной контент, нарисованный на странице и фонах карт.';
+  String get skinPrimaryContentDrawnOnPageAndCardBackgrounds => 'Основной контент, нарисованный на странице и фонах карт.';
 
   @override
   String get skinDimmedBackground => 'Затуманенный фон';
 
   @override
-  String get skinTheDarkestNeutralSurfaceLayer =>
-      'Самый темный нейтральный поверхностный слой.';
+  String get skinTheDarkestNeutralSurfaceLayer => 'Самый темный нейтральный поверхностный слой.';
 
   @override
   String get skinBrightBackground => 'Яркий фон';
 
   @override
-  String get skinTheLightestNeutralSurfaceLayer =>
-      'Самый легкий нейтральный поверхностный слой.';
+  String get skinTheLightestNeutralSurfaceLayer => 'Самый легкий нейтральный поверхностный слой.';
 
   @override
   String get skinDeepestCardLayer => 'Глубокий слой карт';
 
   @override
-  String get skinTheLowestAndQuietestSurfaceContainer =>
-      'Самый низкий и тихий поверхностный контейнер.';
+  String get skinTheLowestAndQuietestSurfaceContainer => 'Самый низкий и тихий поверхностный контейнер.';
 
   @override
   String get skinLowCardLayer => 'Низкий уровень карт';
 
   @override
-  String get skinSubtleCardsAndRecessedAreas =>
-      'Тонкие карты и утопленные участки.';
+  String get skinSubtleCardsAndRecessedAreas => 'Тонкие карты и утопленные участки.';
 
   @override
   String get skinStandardCardLayer => 'Стандартный слой карт';
 
   @override
-  String get skinCommonCardsAndGroupedContent =>
-      'Общие карты и сгруппированный контент.';
+  String get skinCommonCardsAndGroupedContent => 'Общие карты и сгруппированный контент.';
 
   @override
   String get skinRaisedCardLayer => 'Повышенный слой карт';
 
   @override
-  String get skinRaisedCardsMenusAndAppBars =>
-      'Поднятые карты, меню и панели приложений.';
+  String get skinRaisedCardsMenusAndAppBars => 'Поднятые карты, меню и панели приложений.';
 
   @override
   String get skinTopCardLayer => 'Слой верхней карты';
 
   @override
-  String get skinProminentPanelsAndSelectedSurfaces =>
-      'Выдающиеся панели и выбранные поверхности.';
+  String get skinProminentPanelsAndSelectedSurfaces => 'Выдающиеся панели и выбранные поверхности.';
 
   @override
   String get skinSecondaryTextAndIcons => 'Вторичный текст и иконки';
 
   @override
-  String get skinDetailsHintsAndSupportingLabels =>
-      'Детали, подсказки и поддерживающие этикетки.';
+  String get skinDetailsHintsAndSupportingLabels => 'Детали, подсказки и поддерживающие этикетки.';
 
   @override
   String get skinStrongBorder => 'Заметная граница';
 
   @override
-  String get skinVisibleBordersAndSeparators =>
-      'Видимые границы и разделители.';
+  String get skinVisibleBordersAndSeparators => 'Видимые границы и разделители.';
 
   @override
   String get skinSubtleBorder => 'Тонкая граница';
 
   @override
-  String get skinQuietOutlinesAndLowEmphasisSeparators =>
-      'Тихие очертания и низкий акцент разделителей.';
+  String get skinQuietOutlinesAndLowEmphasisSeparators => 'Тихие очертания и низкий акцент разделителей.';
 
   @override
   String get skinShadowTint => 'Теневой оттенок';
 
   @override
-  String get skinTintUsedByElevatedSurfaces =>
-      'Оттенок, используемый возвышенными поверхностями.';
+  String get skinTintUsedByElevatedSurfaces => 'Оттенок, используемый возвышенными поверхностями.';
 
   @override
   String get skinModalBackdrop => 'Модальный фон';
 
   @override
-  String get skinTintBehindDialogsAndModalSheets =>
-      'Отличается диалогами и модальными листами.';
+  String get skinTintBehindDialogsAndModalSheets => 'Отличается диалогами и модальными листами.';
 
   @override
   String get skinInvertedSurface => 'Инверсная поверхность';
 
   @override
-  String get skinAContrastingSurfaceForInverseElements =>
-      'Контрастная поверхность для обратных элементов.';
+  String get skinAContrastingSurfaceForInverseElements => 'Контрастная поверхность для обратных элементов.';
 
   @override
   String get skinTextOnInvertedSurfaces => 'Текст на перевернутых поверхностях';
 
   @override
-  String get skinForegroundUsedOverInverseSurfaces =>
-      'Передний план используется над обратными поверхностями.';
+  String get skinForegroundUsedOverInverseSurfaces => 'Передний план используется над обратными поверхностями.';
 
   @override
   String get skinInvertedMainAccent => 'Инверсный основной акцент';
 
   @override
-  String get skinPrimaryAccentUsedOnInverseSurfaces =>
-      'Основной акцент используется на обратных поверхностях.';
+  String get skinPrimaryAccentUsedOnInverseSurfaces => 'Основной акцент используется на обратных поверхностях.';
 
   @override
   String get skinElevationTint => 'оттенок высоты';
 
   @override
-  String get skinTintAppliedToElevatedSurfaces =>
-      'Оттенок наносится на возвышенные поверхности.';
+  String get skinTintAppliedToElevatedSurfaces => 'Оттенок наносится на возвышенные поверхности.';
 
   @override
   String get skinSuccessColor => 'Цвет успеха';
 
   @override
-  String get skinCompletedActionsAndPositiveStatus =>
-      'Завершенные действия и положительный статус.';
+  String get skinCompletedActionsAndPositiveStatus => 'Завершенные действия и положительный статус.';
 
   @override
   String get skinTextOnSuccessColor => 'Текст на цвет успеха';
 
   @override
-  String get skinForegroundForSuccessColoredContent =>
-      'Передний план для успешного контента.';
+  String get skinForegroundForSuccessColoredContent => 'Передний план для успешного контента.';
 
   @override
   String get skinSuccessBackground => 'Фон успеха';
 
   @override
-  String get skinSoftFillBehindPositiveStatusMessages =>
-      'Мягкое заполнение за сообщениями о положительном статусе.';
+  String get skinSoftFillBehindPositiveStatusMessages => 'Мягкое заполнение за сообщениями о положительном статусе.';
 
   @override
   String get skinTextOnSuccessBackgrounds => 'Текст об успехах';
 
   @override
-  String get skinForegroundForSuccessContainers =>
-      'Передний план для успешных контейнеров.';
+  String get skinForegroundForSuccessContainers => 'Передний план для успешных контейнеров.';
 
   @override
   String get skinWarningColor => 'Предупреждающий цвет';
 
   @override
-  String get skinCautionAttentionAndPendingStatus =>
-      'Осторожность, внимание и ожидающий статус.';
+  String get skinCautionAttentionAndPendingStatus => 'Осторожность, внимание и ожидающий статус.';
 
   @override
   String get skinTextOnWarningColor => 'Текст на цвете предупреждения';
 
   @override
-  String get skinForegroundForWarningColoredContent =>
-      'Передний план для контента предупреждающего цвета.';
+  String get skinForegroundForWarningColoredContent => 'Передний план для контента предупреждающего цвета.';
 
   @override
   String get skinWarningBackground => 'Предупреждающий фон';
 
   @override
-  String get skinSoftFillBehindWarningMessages =>
-      'Мягкое заполнение за предупреждающими сообщениями.';
+  String get skinSoftFillBehindWarningMessages => 'Мягкое заполнение за предупреждающими сообщениями.';
 
   @override
-  String get skinTextOnWarningBackgrounds =>
-      'Текст на предупредительной основе';
+  String get skinTextOnWarningBackgrounds => 'Текст на предупредительной основе';
 
   @override
-  String get skinForegroundForWarningContainers =>
-      'Передний план для предупреждающих контейнеров.';
+  String get skinForegroundForWarningContainers => 'Передний план для предупреждающих контейнеров.';
 
   @override
   String get skinBookmarkColor => 'Цвет закладки';
@@ -9550,33 +8863,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinMainActions => 'Основные действия';
 
   @override
-  String get skinPrimaryButtonsSelectionsAndFixedPrimaryAccents =>
-      'Основные кнопки, выбор и фиксированные основные акценты.';
+  String get skinPrimaryButtonsSelectionsAndFixedPrimaryAccents => 'Основные кнопки, выбор и фиксированные основные акценты.';
 
   @override
   String get skinSupportingAccents => 'Дополнительные акценты';
 
   @override
-  String get skinSecondaryAndTertiaryHighlightsAndTheirTextColors =>
-      'Вторичные и третичные выделения и их текстовые цвета.';
+  String get skinSecondaryAndTertiaryHighlightsAndTheirTextColors => 'Вторичные и третичные выделения и их текстовые цвета.';
 
   @override
-  String get skinErrorMessagesAndDestructiveOrInvalidStates =>
-      'Ошибочные сообщения и деструктивные или недействительные состояния.';
+  String get skinErrorMessagesAndDestructiveOrInvalidStates => 'Ошибочные сообщения и деструктивные или недействительные состояния.';
 
   @override
   String get skinPagesCardsAndText => 'Страницы, карты и текст';
 
   @override
-  String get skinAppBackgroundsCardsMenusAndForegroundText =>
-      'Фоновые приложения, карты, меню и текст на переднем плане.';
+  String get skinAppBackgroundsCardsMenusAndForegroundText => 'Фоновые приложения, карты, меню и текст на переднем плане.';
 
   @override
   String get skinBordersAndOverlays => 'Границы и наложения';
 
   @override
-  String get skinOutlinesShadowsAndModalBackdrops =>
-      'Очертания, тени и модальные фоны.';
+  String get skinOutlinesShadowsAndModalBackdrops => 'Очертания, тени и модальные фоны.';
 
   @override
   String get skinCustomizeSkin => 'Настроить тему';
@@ -9630,8 +8938,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinStatusAndBookmarkColors => 'Статус и цвета закладок';
 
   @override
-  String get skinTheCustomSkinIsActive971ce3 =>
-      'Своя тема действует сразу, пока файловый менеджер и редактор следуют теме приложения.';
+  String get skinTheCustomSkinIsActive971ce3 => 'Своя тема действует сразу, пока файловый менеджер и редактор следуют теме приложения.';
 
   @override
   String get skinEditorBackground => 'Фон редактора';
@@ -9670,19 +8977,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get textEditorColorsSectionTitle => 'Редактор цветов и шрифтов';
 
   @override
-  String get textEditorSyntaxColorsSectionTitle =>
-      'Синтаксические цвета элементов';
+  String get textEditorSyntaxColorsSectionTitle => 'Синтаксические цвета элементов';
 
   @override
   String get textEditorColorsCustomized => 'Свои цвета включены';
 
   @override
-  String get textEditorFollowAppSkinNotice =>
-      'Цвета редактора следуют за активной кожей приложения.';
+  String get textEditorFollowAppSkinNotice => 'Цвета редактора следуют за активной кожей приложения.';
 
   @override
-  String get textEditorCustomizeColorsIndependently =>
-      'Настройка цветов самостоятельно';
+  String get textEditorCustomizeColorsIndependently => 'Настройка цветов самостоятельно';
 
   @override
   String get textEditorDefaultFromTheme => 'По умолчанию (из темы)';
@@ -9694,8 +8998,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinDetailsTextColor => 'Цвет текста сведений';
 
   @override
-  String get skinUseTheAppSSupportingTextColor =>
-      'Используйте поддерживающий цвет текста приложения';
+  String get skinUseTheAppSSupportingTextColor => 'Используйте поддерживающий цвет текста приложения';
 
   @override
   String get skinCustomColor => 'Пользовательский цвет';
@@ -9710,8 +9013,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinIconColorSource => 'Источник цвета значков';
 
   @override
-  String get skinUseTheAppSMainTextColor =>
-      'Используйте основной цвет текста приложения';
+  String get skinUseTheAppSMainTextColor => 'Используйте основной цвет текста приложения';
 
   @override
   String get skinTextEditor => 'Текстовый редактор';
@@ -9747,23 +9049,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinNoTile => 'Без подложки';
 
   @override
-  String get skinAutomaticFileTypeOrFolderColor =>
-      'Автоматический (тип файла или цвет папки)';
+  String get skinAutomaticFileTypeOrFolderColor => 'Автоматический (тип файла или цвет папки)';
 
   @override
-  String get skinUseTheMainAppAccent =>
-      'Используйте основной акцент приложения';
+  String get skinUseTheMainAppAccent => 'Используйте основной акцент приложения';
 
   @override
-  String get skinUseAMutedNeutralColor =>
-      'Используйте приглушенный нейтральный цвет';
+  String get skinUseAMutedNeutralColor => 'Используйте приглушенный нейтральный цвет';
 
   @override
   String get skinChooseAColorBelow => 'Выберите цвет ниже';
 
   @override
-  String get skinUseTheSyntaxThemeBackground =>
-      'Используйте фон темы синтаксиса';
+  String get skinUseTheSyntaxThemeBackground => 'Используйте фон темы синтаксиса';
 
   @override
   String get skinPureBlack => 'Чисто чёрный';
@@ -9778,8 +9076,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinWarmSepia => 'Тёплая сепия';
 
   @override
-  String get skinAutomaticMatchLightOrDarkMode =>
-      'Автоматический (совпадающий светлый или темный режим)';
+  String get skinAutomaticMatchLightOrDarkMode => 'Автоматический (совпадающий светлый или темный режим)';
 
   @override
   String get skinRemoveSkin => 'Удалить тему?';
@@ -9794,12 +9091,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinExportSkins => 'Экспорт тем';
 
   @override
-  String get skinChooseACoordinatedLookForTheAppFileManagerAndEditor =>
-      'Выберите единое оформление приложения, файлового менеджера и редактора. ';
+  String get skinChooseACoordinatedLookForTheAppFileManagerAndEditor => 'Выберите единое оформление приложения, файлового менеджера и редактора. ';
 
   @override
-  String get skinLightAndDarkSystemThemesUseMatchingPaletteVariants =>
-      'Светлые и темные системные темы используют соответствующие варианты палитры.';
+  String get skinLightAndDarkSystemThemesUseMatchingPaletteVariants => 'Светлые и темные системные темы используют соответствующие варианты палитры.';
 
   @override
   String get skinEditCurrentSkin => 'Изменить текущую тему';
@@ -9811,20 +9106,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinYourSkins => 'Ваши темы';
 
   @override
-  String get skinCustomAppFileManagerAndEditorColors =>
-      'Пользовательское приложение, файловый менеджер и цвета редактора';
+  String get skinCustomAppFileManagerAndEditorColors => 'Пользовательское приложение, файловый менеджер и цвета редактора';
 
   @override
-  String get skinMaterialColorsWithLightAndDarkVariants =>
-      'Материальные цвета со светлыми и темными вариантами';
+  String get skinMaterialColorsWithLightAndDarkVariants => 'Материальные цвета со светлыми и темными вариантами';
 
   @override
-  String get skinTrueBlackEditorAndDarkf97e8f =>
-      'Настоящий черный редактор и темные поверхности приложения с акцентной палитрой OLED';
+  String get skinTrueBlackEditorAndDarkf97e8f => 'Настоящий черный редактор и темные поверхности приложения с акцентной палитрой OLED';
 
   @override
-  String get skinYourEditableAppFileManagerAndEditorColors =>
-      'Ваше редактируемое приложение, файловый менеджер и цвета редактора';
+  String get skinYourEditableAppFileManagerAndEditorColors => 'Ваше редактируемое приложение, файловый менеджер и цвета редактора';
 
   @override
   String get skinSkinActions => 'Действия с темой';
@@ -9839,8 +9130,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinRemoveSkinf09101 => 'Удалить тему';
 
   @override
-  String get skinDragAroundTheRingTo868d62 =>
-      'Перетащите по кольцу, чтобы выбрать оттенок, затем переместите внутрь, чтобы отрегулировать оттенок.';
+  String get skinDragAroundTheRingTo868d62 => 'Перетащите по кольцу, чтобы выбрать оттенок, затем переместите внутрь, чтобы отрегулировать оттенок.';
 
   @override
   String get skinQuickColors => 'Быстрые цвета';
@@ -9914,15 +9204,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinExportSkinsOnly => 'Только темы';
 
   @override
-  String get skinExportSkinsOnlySubtitle =>
-      'Цвета и иконные стили. Безопасно делиться.';
+  String get skinExportSkinsOnlySubtitle => 'Цвета и иконные стили. Безопасно делиться.';
 
   @override
   String get skinExportSkinsAndInterface => 'Темы и интерфейс';
 
   @override
-  String get skinExportSkinsAndInterfaceSubtitle =>
-      'Также сохраняет режим темы, панель инструментов и макет сетки, Внешний вид редактора и макет медиа-зрителя. Для ваших собственных резервных копий.';
+  String get skinExportSkinsAndInterfaceSubtitle => 'Также сохраняет режим темы, панель инструментов и макет сетки, Внешний вид редактора и макет медиа-зрителя. Для ваших собственных резервных копий.';
 
   @override
   String get skinAppearanceExported => 'Скины и интерфейс экспортируются.';
@@ -9931,8 +9219,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinImportInterfaceTitle => 'Применять настройки интерфейса?';
 
   @override
-  String get skinImportInterfaceMessage =>
-      'Этот файл также содержит настройки интерфейса. Применение их заменяет ваш текущий режим темы, панель инструментов и макет сетки, Внешний вид редактора и макет медиа-зрителя.';
+  String get skinImportInterfaceMessage => 'Этот файл также содержит настройки интерфейса. Применение их заменяет ваш текущий режим темы, панель инструментов и макет сетки, Внешний вид редактора и макет медиа-зрителя.';
 
   @override
   String get skinImportInterfaceApply => 'Применить';
@@ -9941,8 +9228,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinInterfaceApplied => 'Применяются настройки интерфейса.';
 
   @override
-  String get automationBatterySettingsOpenFailedMessage =>
-      'Не удалось открыть настройки приложения. Откройте «Настройки» > «Приложения» > VaultExplorer > «Батарея» и выберите «Без ограничений».';
+  String get automationBatterySettingsOpenFailedMessage => 'Не удалось открыть настройки приложения. Откройте «Настройки» > «Приложения» > VaultExplorer > «Батарея» и выберите «Без ограничений».';
 
   @override
   String get apkOpenPackageInstaller => 'Установщик пакетов';
@@ -9965,8 +9251,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get audioEditorReadOnly =>
-      'Это хранилище только для чтения, поэтому отредактированный звук не может быть сохранен.';
+  String get audioEditorReadOnly => 'Это хранилище только для чтения, поэтому отредактированный звук не может быть сохранен.';
 
   @override
   String get audioEditorExporting => 'Экспорт аудио';
@@ -9994,12 +9279,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get audioEditorReplaceOriginal => 'Заменить исходное аудио';
 
   @override
-  String get audioEditorLosslessNote =>
-      'Порезы без потерь: аудио копируется, а не перекодируется. Порезы приземляются на ближайшую аудиорамку, несколько миллисекунд. Теги и обложки не переносятся.';
+  String get audioEditorLosslessNote => 'Порезы без потерь: аудио копируется, а не перекодируется. Порезы приземляются на ближайшую аудиорамку, несколько миллисекунд. Теги и обложки не переносятся.';
 
   @override
-  String get audioEditorCutOutModeDescription =>
-      'Удалите выбранные сегменты и экспортируйте то, что осталось.';
+  String get audioEditorCutOutModeDescription => 'Удалите выбранные сегменты и экспортируйте то, что осталось.';
 
   @override
   String audioEditorUnsupportedFormat(String format) {
@@ -10024,8 +9307,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get audioEditorReencodeNote =>
-      'Этот формат нельзя скопировать как есть, поэтому аудио перекодируется в AAC. Качество остаётся высоким, но не бит-в-бит. Разрезы точно там, где вы их задали. Теги и обложки не переносятся.';
+  String get audioEditorReencodeNote => 'Этот формат нельзя скопировать как есть, поэтому аудио перекодируется в AAC. Качество остаётся высоким, но не бит-в-бит. Разрезы точно там, где вы их задали. Теги и обложки не переносятся.';
 
   @override
   String get mediaViewerActionAbLoop => 'A-B повторение';
@@ -10050,31 +9332,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinFollowAppSkin => 'Как тема приложения';
 
   @override
-  String get fileSkinManagedByAppSkinTitle =>
-      'Файловый менеджер следит за кожей приложения';
+  String get fileSkinManagedByAppSkinTitle => 'Файловый менеджер следит за кожей приложения';
 
   @override
-  String get fileSkinManagedByAppSkinDescription =>
-      'Изменение набора или стиля ниже сохраняет отдельную тему файлового менеджера и отключает «Как тема приложения».';
+  String get fileSkinManagedByAppSkinDescription => 'Изменение набора или стиля ниже сохраняет отдельную тему файлового менеджера и отключает «Как тема приложения».';
 
   @override
-  String get skinFileManagerIndependentTitle =>
-      'У файлового менеджера своя тема';
+  String get skinFileManagerIndependentTitle => 'У файлового менеджера своя тема';
 
   @override
-  String get skinFileManagerIndependentDescription =>
-      'Включите «Как тема приложения», чтобы применить там эту тему.';
+  String get skinFileManagerIndependentDescription => 'Включите «Как тема приложения», чтобы применить там эту тему.';
 
   @override
   String get skinChooseOrCreateSkin => 'Выберите или создайте кожу';
 
   @override
-  String get skinSkinShortcutCustomDescription =>
-      'Редактировать общие цвета приложений и общие токены. Компоненты остаются на этой странице.';
+  String get skinSkinShortcutCustomDescription => 'Редактировать общие цвета приложений и общие токены. Компоненты остаются на этой странице.';
 
   @override
-  String get skinSkinShortcutPresetDescription =>
-      'Выберите встроенную тему или создайте свою из этого вида.';
+  String get skinSkinShortcutPresetDescription => 'Выберите встроенную тему или создайте свою из этого вида.';
 
   @override
   String get fileSkinComponentStyling => 'Стиль компонентов';
@@ -10140,8 +9416,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get equalizerPreventClippingTitle => 'Защита от клиппинга';
 
   @override
-  String get equalizerPreventClippingSubtitle =>
-      'Понижает общий объем достаточно, чтобы держать увеличенные полосы от искажения';
+  String get equalizerPreventClippingSubtitle => 'Понижает общий объем достаточно, чтобы держать увеличенные полосы от искажения';
 
   @override
   String get equalizerPresetFlat => 'Ровный';
@@ -10180,8 +9455,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get audioCapturedEncrypted => 'Аудио сохранено';
 
   @override
-  String get audioMicPermissionRequiredMessage =>
-      'Для записи аудио требуется разрешение микрофона.';
+  String get audioMicPermissionRequiredMessage => 'Для записи аудио требуется разрешение микрофона.';
 
   @override
   String get audioRecordingAllowMicrophone => 'Разрешить микрофон';
@@ -10202,8 +9476,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get audioRecordingDiscardTitle => 'Удалить запись?';
 
   @override
-  String get audioRecordingDiscardMessage =>
-      'Эта несохраненная запись будет навсегда удалена.';
+  String get audioRecordingDiscardMessage => 'Эта несохраненная запись будет навсегда удалена.';
 
   @override
   String get skinAreaDashboard => 'Главный экран';
@@ -10227,8 +9500,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get inPlaceEditTitle => 'Расположение кнопок';
 
   @override
-  String get inPlaceEditHint =>
-      'Перетаскивайте действия между доками или краном для организации';
+  String get inPlaceEditHint => 'Перетаскивайте действия между доками или краном для организации';
 
   @override
   String get inPlaceEditTopDock => 'Верхняя панель';
@@ -10313,22 +9585,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get audioEditorCompressNote =>
-      'Повторно кодирует AAC с более низким битрейтом: меньший файл, более низкое качество. Срезает землю именно там, где вы их устанавливаете. Теги и обложки не переносятся.';
+  String get audioEditorCompressNote => 'Повторно кодирует AAC с более низким битрейтом: меньший файл, более низкое качество. Срезает землю именно там, где вы их устанавливаете. Теги и обложки не переносятся.';
 
   @override
   String get entropyStepTitle => 'Добавить случайности';
 
   @override
-  String get entropyIntro =>
-      'Водите пальцем по полю разными, непредсказуемыми движениями. Они подмешиваются в ключи шифрования и соли вместе с защищённым генератором устройства и никогда его не заменяют.';
+  String get entropyIntro => 'Водите пальцем по полю разными, непредсказуемыми движениями. Они подмешиваются в ключи шифрования и соли вместе с защищённым генератором устройства и никогда его не заменяют.';
 
   @override
   String get entropyPadHint => 'Нарисуй здесь пальцем';
 
   @override
-  String get entropyPadSemantics =>
-      'Прокладка для случайности. Перетащите палец, чтобы собрать случайное движение.';
+  String get entropyPadSemantics => 'Прокладка для случайности. Перетащите палец, чтобы собрать случайное движение.';
 
   @override
   String entropyProgress(int percent) {
@@ -10336,26 +9605,22 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get entropyComplete =>
-      'Собрано достаточно случайности. Продолжайте двигаться, чтобы добавить больше или продолжить.';
+  String get entropyComplete => 'Собрано достаточно случайности. Продолжайте двигаться, чтобы добавить больше или продолжить.';
 
   @override
-  String get entropySkippedStatus =>
-      'Поскользнулся. Используется только безопасный случайный генератор устройства. Нарисуйте на прокладке, чтобы снова добавить случайность.';
+  String get entropySkippedStatus => 'Поскользнулся. Используется только безопасный случайный генератор устройства. Нарисуйте на прокладке, чтобы снова добавить случайность.';
 
   @override
   String get entropyPoolLabel => 'Пул случайности';
 
   @override
-  String get entropySkip =>
-      'Пропустить и использовать только генератор устройства';
+  String get entropySkip => 'Пропустить и использовать только генератор устройства';
 
   @override
   String get entropyReviewLabel => 'Случайность';
 
   @override
-  String get entropyReviewUserAdded =>
-      'Сенсорное движение + генератор устройств';
+  String get entropyReviewUserAdded => 'Сенсорное движение + генератор устройств';
 
   @override
   String get entropyReviewDeviceOnly => 'Только генератор устройства';
@@ -10364,15 +9629,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get automationCaptureSectionHeader => 'Камера и микрофон';
 
   @override
-  String get automationAllowCaptureTitle =>
-      'Разрешить захват камеры и микрофона';
+  String get automationAllowCaptureTitle => 'Разрешить захват камеры и микрофона';
 
   @override
   String get automationPermissionsSectionHeader => 'Разрешения';
 
   @override
-  String get automationPermissionsIntro =>
-      'Это разрешения Android, поэтому они применяются ко всему приложению, а не только к этому хранилище. Только те, которые может использовать установка этого хранилища, перечислены с их статусом.';
+  String get automationPermissionsIntro => 'Это разрешения Android, поэтому они применяются ко всему приложению, а не только к этому хранилище. Только те, которые может использовать установка этого хранилища, перечислены с их статусом.';
 
   @override
   String get automationPermSetupNeededTitle => 'Требуется настройка';
@@ -10384,8 +9647,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get automationPermReadyTitle => 'Готово';
 
   @override
-  String get automationPermReadyMessage =>
-      'Все, что нужно для автоматизации хранилища, на месте.';
+  String get automationPermReadyMessage => 'Все, что нужно для автоматизации хранилища, на месте.';
 
   @override
   String get automationPermGrantButton => 'Разрешить';
@@ -10403,66 +9665,53 @@ class AppLocalizationsRu extends AppLocalizations {
   String get automationPermTagOptional => 'Необязательно';
 
   @override
-  String get automationPermDeniedMessage =>
-      'Разрешение не предоставлено. Если Android не запрашивает снова, включите его в настройках приложения.';
+  String get automationPermDeniedMessage => 'Разрешение не предоставлено. Если Android не запрашивает снова, включите его в настройках приложения.';
 
   @override
-  String get automationPermSettingsOpenFailedMessage =>
-      'Не удалось открыть настройки приложения. Откройте «Настройки» > «Приложения» > VaultExplorer > «Разрешения».';
+  String get automationPermSettingsOpenFailedMessage => 'Не удалось открыть настройки приложения. Откройте «Настройки» > «Приложения» > VaultExplorer > «Разрешения».';
 
   @override
-  String get automationPermBatteryTitle =>
-      'Неограниченное использование батареи';
+  String get automationPermBatteryTitle => 'Неограниченное использование батареи';
 
   @override
-  String get automationPermBatteryDescription =>
-      'Позволяет автоматизации разблокировать это хранилище, когда VaultExplorer полностью закрыт. Без этого Android может заблокировать действие.';
+  String get automationPermBatteryDescription => 'Позволяет автоматизации разблокировать это хранилище, когда VaultExplorer полностью закрыт. Без этого Android может заблокировать действие.';
 
   @override
   String get automationPermNotificationsTitle => 'Уведомления';
 
   @override
-  String get automationPermNotificationsDescription =>
-      'Показан прогресс в импорте, экспорте и синхронизации, а также индикатор во время записи.';
+  String get automationPermNotificationsDescription => 'Показан прогресс в импорте, экспорте и синхронизации, а также индикатор во время записи.';
 
   @override
   String get automationPermAllFilesTitle => 'Доступ ко всем файлам';
 
   @override
-  String get automationPermAllFilesDescription =>
-      'Позволяет импортировать и экспортировать действия с использованием простых файловых путей, таких как /storage/emulated/0/. Не требуется для содержания://ссылки.';
+  String get automationPermAllFilesDescription => 'Позволяет импортировать и экспортировать действия с использованием простых файловых путей, таких как /storage/emulated/0/. Не требуется для содержания://ссылки.';
 
   @override
   String get automationPermCameraTitle => 'Камера';
 
   @override
-  String get automationPermCameraDescription =>
-      'Фотографии и видео, снятые автоматизацией.';
+  String get automationPermCameraDescription => 'Фотографии и видео, снятые автоматизацией.';
 
   @override
   String get automationPermMicrophoneTitle => 'Микрофон';
 
   @override
-  String get automationPermMicrophoneDescription =>
-      'Аудиозаписи и видеозвук. Фото и видео также проверяются на это.';
+  String get automationPermMicrophoneDescription => 'Аудиозаписи и видеозвук. Фото и видео также проверяются на это.';
 
   @override
-  String get automationPermOverlayDescription =>
-      'Это необходимо только в том случае, если ваше приложение автоматизации запускает фото- или видеосъемку с помощью трансляции на Android 14+. Не требуется, когда он нацелен непосредственно на захват.';
+  String get automationPermOverlayDescription => 'Это необходимо только в том случае, если ваше приложение автоматизации запускает фото- или видеосъемку с помощью трансляции на Android 14+. Не требуется, когда он нацелен непосредственно на захват.';
 
   @override
   String automationPermSetupNeededMessage(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Не хватает $count обязательного разрешения. Часть действий автоматизации не будет работать.',
-      many:
-          'Не хватает $count обязательных разрешений. Часть действий автоматизации не будет работать.',
-      few:
-          'Не хватает $count обязательных разрешений. Часть действий автоматизации не будет работать.',
-      one:
-          'Не хватает $count обязательного разрешения. Часть действий автоматизации не будет работать.',
+      other: 'Не хватает $count обязательного разрешения. Часть действий автоматизации не будет работать.',
+      many: 'Не хватает $count обязательных разрешений. Часть действий автоматизации не будет работать.',
+      few: 'Не хватает $count обязательных разрешений. Часть действий автоматизации не будет работать.',
+      one: 'Не хватает $count обязательного разрешения. Часть действий автоматизации не будет работать.',
     );
     return '$_temp0';
   }
@@ -10472,47 +9721,35 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Отключено $count рекомендуемой настройки. Автоматизация работает, но может быть менее надёжной.',
-      many:
-          'Отключено $count рекомендуемых настроек. Автоматизация работает, но может быть менее надёжной.',
-      few:
-          'Отключены $count рекомендуемые настройки. Автоматизация работает, но может быть менее надёжной.',
-      one:
-          'Отключена $count рекомендуемая настройка. Автоматизация работает, но может быть менее надёжной.',
+      other: 'Отключено $count рекомендуемой настройки. Автоматизация работает, но может быть менее надёжной.',
+      many: 'Отключено $count рекомендуемых настроек. Автоматизация работает, но может быть менее надёжной.',
+      few: 'Отключены $count рекомендуемые настройки. Автоматизация работает, но может быть менее надёжной.',
+      one: 'Отключена $count рекомендуемая настройка. Автоматизация работает, но может быть менее надёжной.',
     );
     return '$_temp0';
   }
 
   @override
-  String get resetSizeOnLayoutChangeLabel =>
-      'Размер перезагрузки Layout Change';
+  String get resetSizeOnLayoutChangeLabel => 'Размер перезагрузки Layout Change';
 
   @override
-  String get resetSizeOnLayoutChangeDesc =>
-      'Сбросьте список зум и колонки сетки по умолчанию, когда вы меняете макеты';
+  String get resetSizeOnLayoutChangeDesc => 'Сбросьте список зум и колонки сетки по умолчанию, когда вы меняете макеты';
 
   @override
-  String get resetVaultThumbnailsTitle =>
-      'Перезагрузите все хранилища по умолчанию';
+  String get resetVaultThumbnailsTitle => 'Перезагрузите все хранилища по умолчанию';
 
   @override
-  String get resetVaultThumbnailsSubtitle =>
-      'Делает каждый хранилище следовать миниатюры по умолчанию выше, в том числе хранилища с их собственными настройками.';
+  String get resetVaultThumbnailsSubtitle => 'Делает каждый хранилище следовать миниатюры по умолчанию выше, в том числе хранилища с их собственными настройками.';
 
   @override
   String resetVaultThumbnailsConfirmMessage(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count хранилища имеют свои настройки миниатюр. Применить к ним общие?',
-      many:
-          '$count хранилищ имеют свои настройки миниатюр. Применить к ним общие?',
-      few:
-          '$count хранилища имеют свои настройки миниатюр. Применить к ним общие?',
-      one:
-          '$count хранилище имеет свои настройки миниатюр. Применить к нему общие?',
+      other: '$count хранилища имеют свои настройки миниатюр. Применить к ним общие?',
+      many: '$count хранилищ имеют свои настройки миниатюр. Применить к ним общие?',
+      few: '$count хранилища имеют свои настройки миниатюр. Применить к ним общие?',
+      one: '$count хранилище имеет свои настройки миниатюр. Применить к нему общие?',
     );
     return '$_temp0';
   }
@@ -10555,8 +9792,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scanHintFound => 'Документ обнаружен';
 
   @override
-  String get scanNoDocumentFound =>
-      'Документа не обнаружено. Перетащите углы, чтобы соответствовать странице.';
+  String get scanNoDocumentFound => 'Документа не обнаружено. Перетащите углы, чтобы соответствовать странице.';
 
   @override
   String get scanProcessingFailed => 'Не удалось обработать эту страницу';
@@ -10583,12 +9819,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSearchNoResults => 'Нет подходящих настроек';
 
   @override
-  String get settingsSearchNoResultsHint =>
-      'Попробуйте другое слово или проверьте написание.';
+  String get settingsSearchNoResultsHint => 'Попробуйте другое слово или проверьте написание.';
 
   @override
-  String get settingsSearchUnavailable =>
-      'Эта опция появляется только тогда, когда включена связанная настройка.';
+  String get settingsSearchUnavailable => 'Эта опция появляется только тогда, когда включена связанная настройка.';
 
   @override
   String createArchiveCompressingSubtitle(String count, String size) {
@@ -10640,12 +9874,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get archiveCompressionFastTitle => 'Быстрый (1-3) — быстрый';
 
   @override
-  String get archiveCompressionNormalTitle =>
-      'Нормальный (5) — сбалансированный';
+  String get archiveCompressionNormalTitle => 'Нормальный (5) — сбалансированный';
 
   @override
-  String get archiveCompressionUltraTitle =>
-      'Ультра (9) — самый маленький размер';
+  String get archiveCompressionUltraTitle => 'Ультра (9) — самый маленький размер';
 
   @override
   String get fileAssocDocumentViewer => 'Встроенный просмотрщик документов';
@@ -10657,8 +9889,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get browserTabsEnabledTitle => 'Вкладки в файловом менеджере';
 
   @override
-  String get browserTabsEnabledSubtitle =>
-      'Держите несколько мест открытыми и переключайтесь между ними.';
+  String get browserTabsEnabledSubtitle => 'Держите несколько мест открытыми и переключайтесь между ними.';
 
   @override
   String get browserTabNew => 'Новая вкладка';
@@ -10693,8 +9924,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dualPaneEnabledTitle => 'Две панели';
 
   @override
-  String get dualPaneEnabledSubtitle =>
-      'Покажите две открытые вкладки рядом, когда экран достаточно широк. Требуются вкладки файлового менеджера.';
+  String get dualPaneEnabledSubtitle => 'Покажите две открытые вкладки рядом, когда экран достаточно широк. Требуются вкладки файлового менеджера.';
 
   @override
   String get pressBackAgainToExit => 'Нажмите снова, чтобы выйти';
@@ -10706,12 +9936,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tabSwipeBetweenTabsTitle => 'Прокрутка между вкладками';
 
   @override
-  String get tabSwipeBetweenTabsOnDesc =>
-      'Прокрутите боком папку, чтобы перейти на следующую или предыдущую вкладку.';
+  String get tabSwipeBetweenTabsOnDesc => 'Прокрутите боком папку, чтобы перейти на следующую или предыдущую вкладку.';
 
   @override
-  String get tabSwipeBetweenTabsOffDesc =>
-      'Вкладки меняются только с полоски вкладок. Два жеста ниже работают в любом месте на экране.';
+  String get tabSwipeBetweenTabsOffDesc => 'Вкладки меняются только с полоски вкладок. Два жеста ниже работают в любом месте на экране.';
 
   @override
   String get tabSwipeRightOnFirstTab => 'Свайп вправо на первой вкладке';
@@ -10747,16 +9975,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tabSwipeActionNothing => 'Ничего не делать';
 
   @override
-  String get tabSwipeRightNothingDesc =>
-      'Боковое меню по-прежнему открывается с левого края экрана и кнопки меню.';
+  String get tabSwipeRightNothingDesc => 'Боковое меню по-прежнему открывается с левого края экрана и кнопки меню.';
 
   @override
-  String get tabSwipeRightLoopDesc =>
-      'Боковое меню открывается с левого края экрана или кнопки меню. С помощью одной вкладки этот свайп открывает ее.';
+  String get tabSwipeRightLoopDesc => 'Боковое меню открывается с левого края экрана или кнопки меню. С помощью одной вкладки этот свайп открывает ее.';
 
   @override
-  String get tabSwipeNewTabsFromStripDesc =>
-      'Новые вкладки по-прежнему открываются с полосы вкладок.';
+  String get tabSwipeNewTabsFromStripDesc => 'Новые вкладки по-прежнему открываются с полосы вкладок.';
 
   @override
   String get tabSwipePreviewFirstTab => 'Первая вкладка';
@@ -10768,8 +9993,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appBarAtBottomLabel => 'Панель приложения внизу';
 
   @override
-  String get appBarAtBottomDesc =>
-      'Переместите панель приложения с верхней части экрана вниз, где ваш большой палец может легко добраться до нее.';
+  String get appBarAtBottomDesc => 'Переместите панель приложения с верхней части экрана вниз, где ваш большой палец может легко добраться до нее.';
 
   @override
   String get sectionNavigation => 'Навигация';
@@ -10778,29 +10002,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get predictiveBackAnimationsLabel => 'Предиктивная анимация «Назад»';
 
   @override
-  String get predictiveBackAnimationsDesc =>
-      'Показать интерактивные предварительные просмотры и анимации при навигации назад.';
+  String get predictiveBackAnimationsDesc => 'Показать интерактивные предварительные просмотры и анимации при навигации назад.';
 
   @override
   String get selectByIconLabel => 'Выберите, нажав на иконку';
 
   @override
-  String get selectByIconDesc =>
-      'В представлении списка нажатие значка файла или папки выбирает его. Когда выключается, нажатие на икону ничего не делает.';
+  String get selectByIconDesc => 'В представлении списка нажатие значка файла или папки выбирает его. Когда выключается, нажатие на икону ничего не делает.';
 
   @override
   String get doubleClickToOpenLabel => 'Открывать двойным щелчком';
 
   @override
-  String get doubleClickToOpenDesc =>
-      'Клик выбирает элемент, и двойной клик открывает его, как в настольном файловом менеджере. Когда выключен, один клик или нажатие открывает его.';
+  String get doubleClickToOpenDesc => 'Клик выбирает элемент, и двойной клик открывает его, как в настольном файловом менеджере. Когда выключен, один клик или нажатие открывает его.';
 
   @override
   String get showFileExtensionsLabel => 'Показывать расширения файлов';
 
   @override
-  String get showFileExtensionsDesc =>
-      'Покажите расширение в конце имен файлов. Расширения всегда отображаются при поиске.';
+  String get showFileExtensionsDesc => 'Покажите расширение в конце имен файлов. Расширения всегда отображаются при поиске.';
 
   @override
   String get itemActionsMenuTitle => 'Действия с элементом';
@@ -10818,8 +10038,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get itemActionsMoveToMenuList => 'Переместить в список меню';
 
   @override
-  String get skinEditStarted =>
-      'Редактор темы включён. Выбирайте и меняйте цвета плавающими кнопками на любом экране.';
+  String get skinEditStarted => 'Редактор темы включён. Выбирайте и меняйте цвета плавающими кнопками на любом экране.';
 
   @override
   String get skinEditSaved => 'Тема сохранена';
@@ -10828,15 +10047,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinEditPickTooltip => 'Выберите элемент для перекраски';
 
   @override
-  String get skinEditPickStopTooltip =>
-      'Перестаньте выбирать и используйте приложение обычно';
+  String get skinEditPickStopTooltip => 'Перестаньте выбирать и используйте приложение обычно';
 
   @override
   String get skinEditDoneTooltip => 'Сохранить и закрыть редактор темы';
 
   @override
-  String get skinEditHint =>
-      'Нажмите любой элемент, чтобы изменить его цвет. Снова нажмите на глаз, чтобы использовать приложение нормально.';
+  String get skinEditHint => 'Нажмите любой элемент, чтобы изменить его цвет. Снова нажмите на глаз, чтобы использовать приложение нормально.';
 
   @override
   String get skinEditLayersTitle => 'Цвета в этом месте';
@@ -10845,12 +10062,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinEditAlsoUsedBy => 'Такой же цвет используется';
 
   @override
-  String get skinEditClosest =>
-      'Точного совпадения нет, это ближайший цвет темы.';
+  String get skinEditClosest => 'Точного совпадения нет, это ближайший цвет темы.';
 
   @override
-  String get skinEditNoMatch =>
-      'Здесь цвет темы не используется напрямую. Выберите цвет из списка.';
+  String get skinEditNoMatch => 'Здесь цвет темы не используется напрямую. Выберите цвет из списка.';
 
   @override
   String get skinEditAllColors => 'Все цвета';
@@ -10885,8 +10100,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinEditDockBottom => 'Переместить панель вниз';
 
   @override
-  String get skinEditEditorIndependent =>
-      'Текстовый редактор использует свои собственные цвета, поэтому изменения здесь не будут отображаться в нем, пока он не последует за скином приложения.';
+  String get skinEditEditorIndependent => 'Текстовый редактор использует свои собственные цвета, поэтому изменения здесь не будут отображаться в нем, пока он не последует за скином приложения.';
 
   @override
   String get cameraKeepShootingTooltip => 'Стрельба после каждого захвата';
@@ -10900,22 +10114,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get cameraSegmentLengthTooltip =>
-      'Разделите запись на части, которые сохраняют, когда они идут';
+  String get cameraSegmentLengthTooltip => 'Разделите запись на части, которые сохраняют, когда они идут';
 
   @override
   String get cameraFrameRateAuto => 'Авто';
 
   @override
-  String get cameraSegmentSpaceMessage =>
-      'Недостаточно места в хранилище. Запись прекратилась; часть, которая не могла быть сохранена, хранится для просмотра.';
+  String get cameraSegmentSpaceMessage => 'Недостаточно места в хранилище. Запись прекратилась; часть, которая не могла быть сохранена, хранится для просмотра.';
 
   @override
   String get audioSegmentedStopTitle => 'Остановить запись?';
 
   @override
-  String get audioSegmentedStopMessage =>
-      'Записанные до сих пор части уже сохранены в хранилище. Остановитесь сейчас и спасите остальных?';
+  String get audioSegmentedStopMessage => 'Записанные до сих пор части уже сохранены в хранилище. Остановитесь сейчас и спасите остальных?';
 
   @override
   String get audioSegmentedStopAction => 'Остановить и сохранить';
@@ -10997,8 +10208,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get imageEditorAngle => 'угол';
 
   @override
-  String get imageEditorTextPlaceholder =>
-      'Двойная траектория здесь, чтобы изменить';
+  String get imageEditorTextPlaceholder => 'Двойная траектория здесь, чтобы изменить';
 
   @override
   String imageEditorPhotoLabel(int index) {
@@ -11015,15 +10225,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cameraSnapshotTooltip => 'Сфотографируйтесь во время записи';
 
   @override
-  String get cameraPauseFailedMessage =>
-      'Не удалось приостановить или возобновить запись';
+  String get cameraPauseFailedMessage => 'Не удалось приостановить или возобновить запись';
 
   @override
   String get floatingPlayerTitle => 'Плавающий видеоплеер';
 
   @override
-  String get floatingPlayerSubtitle =>
-      'Закрытие проигрывателя во время воспроизведения видео удерживает его в небольшом окне, где вы можете перемещаться.';
+  String get floatingPlayerSubtitle => 'Закрытие проигрывателя во время воспроизведения видео удерживает его в небольшом окне, где вы можете перемещаться.';
 
   @override
   String get keepScreenOnPlaybackTitle => 'Держите экран во время игры';
@@ -11032,12 +10240,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get keepScreenOnImagesTitle => 'Держите экран на изображениях';
 
   @override
-  String get keepScreenOnImagesIdleTitle =>
-      'Остановитесь после этого долго без прикосновения';
+  String get keepScreenOnImagesIdleTitle => 'Остановитесь после этого долго без прикосновения';
 
   @override
-  String get keepScreenOnImagesIdleNeverSubtitle =>
-      'Экран остается включенным до тех пор, пока изображение открыто, поэтому замок, который ждет выключения экрана, не сработает.';
+  String get keepScreenOnImagesIdleNeverSubtitle => 'Экран остается включенным до тех пор, пока изображение открыто, поэтому замок, который ждет выключения экрана, не сработает.';
 
   @override
   String get floatingPlayerExpandTooltip => 'Развернуть';
@@ -11049,8 +10255,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get masterLockTitle => 'Мастер-блокировка';
 
   @override
-  String get masterLockInactiveSubtitle =>
-      'Требуйте пароль, PIN-код или шаблон для открытия приложения';
+  String get masterLockInactiveSubtitle => 'Требуйте пароль, PIN-код или шаблон для открытия приложения';
 
   @override
   String get masterLockChooseTitle => 'Выберите, как заблокировать приложение';
@@ -11059,8 +10264,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get masterLockBackupTitle => 'Запасной способ разблокировки';
 
   @override
-  String get masterLockBackupMessage =>
-      'Биометрическая разблокировка требует пароля, PIN-кода или шаблона в качестве запасного варианта. Настройте тоже.';
+  String get masterLockBackupMessage => 'Биометрическая разблокировка требует пароля, PIN-кода или шаблона в качестве запасного варианта. Настройте тоже.';
 
   @override
   String get masterCredentialPassword => 'Пароль';
@@ -11075,8 +10279,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get masterCredentialNotSet => 'Не задано';
 
   @override
-  String get duressMasterLockRequired =>
-      'Для настройки входа по коду принуждения сначала включите мастер-блокировку в разделе «Безопасность и конфиденциальность».';
+  String get duressMasterLockRequired => 'Для настройки входа по коду принуждения сначала включите мастер-блокировку в разделе «Безопасность и конфиденциальность».';
 
   @override
   String get skinTokenGroupSurface => 'Поверхности';
@@ -11253,8 +10456,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skinTokenAccentTertiaryContainer => 'Заливка третичного акцента';
 
   @override
-  String get skinTokenAccentOnTertiaryContainer =>
-      'Третичный акцент заполняет текст';
+  String get skinTokenAccentOnTertiaryContainer => 'Третичный акцент заполняет текст';
 
   @override
   String get skinTokenStatusDanger => 'Ошибки и удаление';
@@ -11376,15 +10578,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultSyncExplorerEmptyTitle => 'Нечего показывать';
 
   @override
-  String get vaultSyncExplorerEmptyMessage =>
-      'Никакие элементы не соответствуют этому фильтру в этой папке.';
+  String get vaultSyncExplorerEmptyMessage => 'Никакие элементы не соответствуют этому фильтру в этой папке.';
 
   @override
   String get vaultSyncExplorerLoadFailedTitle => 'Не смог прочитать эту папку';
 
   @override
-  String get vaultSyncExplorerLoadFailedMessage =>
-      'Не удалось получить список файлов одного из хранилищ. Убедитесь, что оба разблокированы и подключены, и повторите.';
+  String get vaultSyncExplorerLoadFailedMessage => 'Не удалось получить список файлов одного из хранилищ. Убедитесь, что оба разблокированы и подключены, и повторите.';
 
   @override
   String get vaultSyncFilterAll => 'Все';
@@ -11402,8 +10602,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultSyncFilterDeletions => 'Удаления';
 
   @override
-  String get vaultSyncFilterNoMatchesMessage =>
-      'Никакие элементы не соответствуют этому фильтру.';
+  String get vaultSyncFilterNoMatchesMessage => 'Никакие элементы не соответствуют этому фильтру.';
 
   @override
   String get vaultSyncSortTooltip => 'Сортировка';
@@ -11453,8 +10652,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncResultsStaleMessage =>
-      'Результаты могут быть устаревшими после удаления. Сравните снова с освежением.';
+  String get vaultSyncResultsStaleMessage => 'Результаты могут быть устаревшими после удаления. Сравните снова с освежением.';
 
   @override
   String vaultSyncSelectedCount(num count) {
@@ -11507,8 +10705,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultSyncCopyDoneMessage => 'Скопировано';
 
   @override
-  String get vaultSyncCopyFailedMessage =>
-      'Некоторые предметы невозможно скопировать. Проверьте список трансферов для деталей.';
+  String get vaultSyncCopyFailedMessage => 'Некоторые предметы невозможно скопировать. Проверьте список трансферов для деталей.';
 
   @override
   String vaultSyncOpenFailedMessage(String name) {
@@ -11545,15 +10742,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultSyncDirectionOneWay => 'Односторонняя копия';
 
   @override
-  String get vaultSyncDirectionOneWaySubtitle =>
-      'Копии новых и обновленных файлов в указанном направлении; источник не изменился.';
+  String get vaultSyncDirectionOneWaySubtitle => 'Копии новых и обновленных файлов в указанном направлении; источник не изменился.';
 
   @override
   String get vaultSyncDirectionMirror => 'Зеркальная синхронизация';
 
   @override
-  String get vaultSyncDirectionMirrorSubtitle =>
-      'Заменяет назначение точной копией; файлы, которые есть только в назначении, удаляются.';
+  String get vaultSyncDirectionMirrorSubtitle => 'Заменяет назначение точной копией; файлы, которые есть только в назначении, удаляются.';
 
   @override
   String vaultSyncActionCopyTo(String storage) {
@@ -11596,8 +10791,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultSyncChooseStorageTitle => 'Выберите хранилище';
 
   @override
-  String get vaultSyncChooseStorageHint =>
-      'Сначала выберите хранилище, а затем папку внутри него для сравнения.';
+  String get vaultSyncChooseStorageHint => 'Сначала выберите хранилище, а затем папку внутри него для сравнения.';
 
   @override
   String get vaultSyncCurrentStorageBadge => 'Текущее';
@@ -11635,8 +10829,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categoryShortcutsEnable => 'Показывать категории';
 
   @override
-  String get categoryShortcutsEnableSubtitle =>
-      'Изображения, видео, аудио и документы со всего хранилища в боковом меню';
+  String get categoryShortcutsEnableSubtitle => 'Изображения, видео, аудио и документы со всего хранилища в боковом меню';
 
   @override
   String get categoryShortcutsRestore => 'Сбросить категории по умолчанию';
@@ -11648,8 +10841,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categorySourceTooltip => 'Выберите источник';
 
   @override
-  String get categoryFolderStructure =>
-      'Отображение оригинальной структуры папки';
+  String get categoryFolderStructure => 'Отображение оригинальной структуры папки';
 
   @override
   String categoryScanning(int count) {
@@ -11671,12 +10863,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categoryNoVaultsUnlocked => 'Ни одно хранилище не разблокировано';
 
   @override
-  String get categoryScanLimitReached =>
-      'Результаты могут быть неполными — сканирование остановилось на пределе.';
+  String get categoryScanLimitReached => 'Результаты могут быть неполными — сканирование остановилось на пределе.';
 
   @override
-  String get categoryShareOneSource =>
-      'Выберите файлы из одного хранилища за раз, чтобы поделиться ими.';
+  String get categoryShareOneSource => 'Выберите файлы из одного хранилища за раз, чтобы поделиться ими.';
 
   @override
   String categoryClipboardReady(int count) {
@@ -11692,19 +10882,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get categoryIndexInVaultsTitle =>
-      'Сохранять индекс категорий в хранилищах';
+  String get categoryIndexInVaultsTitle => 'Сохранять индекс категорий в хранилищах';
 
   @override
-  String get categoryIndexInVaultsSubtitle =>
-      'Сохраняется зашифрованным в каждой папке конфигурации хранилища при открытии категории, поэтому файлы появляются мгновенно в следующий раз. На вашем телефоне ничего не сохраняется.';
+  String get categoryIndexInVaultsSubtitle => 'Сохраняется зашифрованным в каждой папке конфигурации хранилища при открытии категории, поэтому файлы появляются мгновенно в следующий раз. На вашем телефоне ничего не сохраняется.';
 
   @override
   String get categoryIndexClear => 'Очистить индексы категорий';
 
   @override
-  String get categoryIndexClearSubtitle =>
-      'Удаляет индекс из всех разблокированных хранилищ';
+  String get categoryIndexClearSubtitle => 'Удаляет индекс из всех разблокированных хранилищ';
 
   @override
   String get categoryIndexCleared => 'Индексы категорий очищены';
@@ -11741,15 +10928,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultListingSymbolicLinksTitle => 'Ярлыки';
 
   @override
-  String get vaultListingSymbolicLinksNote =>
-      'Короткие пути открывают свои цели при постукивании. Относительные цели остаются внутри этого хранилища; абсолютные или сломанные не могут быть открыты.';
+  String get vaultListingSymbolicLinksNote => 'Короткие пути открывают свои цели при постукивании. Относительные цели остаются внутри этого хранилища; абсолютные или сломанные не могут быть открыты.';
 
   @override
   String get vaultListingHiddenEntriesTitle => 'Записи, которые не показаны';
 
   @override
-  String get vaultListingHiddenEntriesBody =>
-      'Эти записи есть в хранилище, но их не удалось показать. Чаще всего так бывает, когда приложение синхронизации создаёт конфликтные копии (например, «имя (1)») или загрузка не завершена. Cryptomator на компьютере может разрешить конфликтные копии. Здесь ничего не изменено и не удалено.';
+  String get vaultListingHiddenEntriesBody => 'Эти записи есть в хранилище, но их не удалось показать. Чаще всего так бывает, когда приложение синхронизации создаёт конфликтные копии (например, «имя (1)») или загрузка не завершена. Cryptomator на компьютере может разрешить конфликтные копии. Здесь ничего не изменено и не удалено.';
 
   @override
   String get vaultListingTargetUnreadable => '(цель нечитаемая)';
@@ -11779,8 +10964,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get galleryFoldersMenu => 'Галерея папок';
 
   @override
-  String get galleryFoldersHint =>
-      'Выберите, какие папки сканирует галерея (включая папки). При отсутствии выбора все хранилище сканируется.';
+  String get galleryFoldersHint => 'Выберите, какие папки сканирует галерея (включая папки). При отсутствии выбора все хранилище сканируется.';
 
   @override
   String galleryFilterShownOfTotal(int shown, int total) {
@@ -11801,8 +10985,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get galleryFilterSearchHint => 'Поиск тегов, мест, камер, папок...';
 
   @override
-  String get galleryFilterTapHint =>
-      'Нажмите, чтобы показать только, длинный пресс, чтобы скрыть.';
+  String get galleryFilterTapHint => 'Нажмите, чтобы показать только, длинный пресс, чтобы скрыть.';
 
   @override
   String get galleryFilterGroupBy => 'Группировать';
@@ -11913,27 +11096,22 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get cryptomatorBackupKeyFilesTitle =>
-      'Резервное копирование ключевых файлов при разблокировке';
+  String get cryptomatorBackupKeyFilesTitle => 'Резервное копирование ключевых файлов при разблокировке';
 
   @override
-  String get cryptomatorBackupKeyFilesSubtitle =>
-      'Сохраняет копии masterkey.cryptomator и vault.cryptomator рядом с оригиналами, как настольный Cryptomator. Действует со следующей разблокировки. В режиме «только чтение» ничего не записывается.';
+  String get cryptomatorBackupKeyFilesSubtitle => 'Сохраняет копии masterkey.cryptomator и vault.cryptomator рядом с оригиналами, как настольный Cryptomator. Действует со следующей разблокировки. В режиме «только чтение» ничего не записывается.';
 
   @override
   String get cryptomatorUpgradeTitle => 'Обновление формата хранилища';
 
   @override
-  String get cryptomatorUpgradeSubtitle =>
-      'В этом хранилище используется более старый формат 7.';
+  String get cryptomatorUpgradeSubtitle => 'В этом хранилище используется более старый формат 7.';
 
   @override
-  String get cryptomatorUpgradeLockFirst =>
-      'Заблокируйте хранилище, чтобы обновить его';
+  String get cryptomatorUpgradeLockFirst => 'Заблокируйте хранилище, чтобы обновить его';
 
   @override
-  String get cryptomatorUpgradeWarning =>
-      'Модернизация изменяет это хранилище на формат 8. Он не может быть отменен, и версии Cryptomator старше 1,6 больше не смогут открывать хранилище после этого.\n\nКопия текущего ключевого файла хранится как masterkey.cryptomator.<id>.bkup. Если другое приложение синхронизирует это хранилище, пусть оно сначала завершит синхронизацию.';
+  String get cryptomatorUpgradeWarning => 'Модернизация изменяет это хранилище на формат 8. Он не может быть отменен, и версии Cryptomator старше 1,6 больше не смогут открывать хранилище после этого.\n\nКопия текущего ключевого файла хранится как masterkey.cryptomator.<id>.bkup. Если другое приложение синхронизирует это хранилище, пусть оно сначала завершит синхронизацию.';
 
   @override
   String get cryptomatorUpgradeConfirm => 'Я понимаю, что это нельзя отменить.';
@@ -11945,12 +11123,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cryptomatorUpgradedMessage => 'Хранилище обновлено до формата 8';
 
   @override
-  String get cryptomatorUpgradeUnlockedError =>
-      'Сначала заблокируйте хранилище';
+  String get cryptomatorUpgradeUnlockedError => 'Сначала заблокируйте хранилище';
 
   @override
-  String get cryptomatorConfigMissingWarning =>
-      'Файл vault.cryptomator отсутствует. Если это хранилище синхронизирует другое приложение, дождитесь окончания и повторите. Не обновляйте формат.';
+  String get cryptomatorConfigMissingWarning => 'Файл vault.cryptomator отсутствует. Если это хранилище синхронизирует другое приложение, дождитесь окончания и повторите. Не обновляйте формат.';
 
   @override
   String get cryptomatorUpgradeFailedMessage => 'Не удалось обновить хранилище';
@@ -11965,20 +11141,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get symbolicLinkTargetHint => 'Указывает на';
 
   @override
-  String get symbolicLinkTargetHelper =>
-      'Хранится как написано. Относительные цели решаются внутри этого хранилища при открытии; абсолютные цели не выполняются.';
+  String get symbolicLinkTargetHelper => 'Хранится как написано. Относительные цели решаются внутри этого хранилища при открытии; абсолютные цели не выполняются.';
 
   @override
-  String get symbolicLinkTargetTooLong =>
-      'Цель слишком длинная (максимум 32 767 байт)';
+  String get symbolicLinkTargetTooLong => 'Цель слишком длинная (максимум 32 767 байт)';
 
   @override
-  String get symbolicLinkTargetInvalid =>
-      'Цель не может содержать нулевой символ';
+  String get symbolicLinkTargetInvalid => 'Цель не может содержать нулевой символ';
 
   @override
-  String get symbolicLinkNameTaken =>
-      'Файл, папка или ссылка с этим именем уже существуют.';
+  String get symbolicLinkNameTaken => 'Файл, папка или ссылка с этим именем уже существуют.';
 
   @override
   String get deleteSymbolicLinkTitle => 'Удалить символическую ссылку?';
@@ -12010,16 +11182,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get emptyFolder => 'Эта папка пуста.';
 
   @override
-  String get symbolicLinkTargetHelperRelative =>
-      'Используйте относительный путь внутри контейнера. Цель может отсутствовать; переименование или удаление ссылки не меняет ее.';
+  String get symbolicLinkTargetHelperRelative => 'Используйте относительный путь внутри контейнера. Цель может отсутствовать; переименование или удаление ссылки не меняет ее.';
 
   @override
-  String get symbolicLinkTargetOutsideVault =>
-      'Цель должна быть относительным путем, который остается внутри контейнера.';
+  String get symbolicLinkTargetOutsideVault => 'Цель должна быть относительным путем, который остается внутри контейнера.';
 
   @override
-  String get symbolicLinkPickerUnresolvable =>
-      'Не могу построить относительную цель отсюда. Вместо этого введите цель.';
+  String get symbolicLinkPickerUnresolvable => 'Не могу построить относительную цель отсюда. Вместо этого введите цель.';
 
   @override
   String get editMetadataAction => 'Редактировать метаданные';
@@ -12034,8 +11203,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get removeMetadataAction => 'Удалить метаданные';
 
   @override
-  String get metadataFormatsNote =>
-      'Теги, даты и удаление записываются в изображения JPEG, PNG и WebP, а даты в HEIC. Другие файлы получают только новую измененную дату.';
+  String get metadataFormatsNote => 'Теги, даты и удаление записываются в изображения JPEG, PNG и WebP, а даты в HEIC. Другие файлы получают только новую измененную дату.';
 
   @override
   String get metadataReadOnlyMessage => 'Это хранилище только для чтения';
@@ -12100,8 +11268,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stripKeepOrientationLabel => 'Сохранить ориентацию';
 
   @override
-  String get stripKeepOrientationDesc =>
-      'Без него фотографии, сделанные боком, могут показывать повернутые';
+  String get stripKeepOrientationDesc => 'Без него фотографии, сделанные боком, могут показывать повернутые';
 
   @override
   String get stripWarning => 'Это переписывает файлы и не может быть отменено.';
@@ -12141,12 +11308,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get showNoMediaFoldersLabel => 'Показать папки .nomedia';
 
   @override
-  String get showNoMediaFoldersDesc =>
-      'Включите папки, помеченные .nomedia, которые обычно пропускают приложения галереи';
+  String get showNoMediaFoldersDesc => 'Включите папки, помеченные .nomedia, которые обычно пропускают приложения галереи';
 
   @override
-  String get motionPhotoCopyNote =>
-      'Отредактированная копия является неподвижным изображением. Оригинальный файл, его метаданные EXIF и любое встроенное видео остаются неизменными.';
+  String get motionPhotoCopyNote => 'Отредактированная копия является неподвижным изображением. Оригинальный файл, его метаданные EXIF и любое встроенное видео остаются неизменными.';
 
   @override
   String get galleryMetadataIndexStorageLabel => 'Хранение метаданных галереи';
@@ -12158,8 +11323,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get galleryMetadataSectionHeader => 'Индекс метаданных галереи';
 
   @override
-  String get galleryMetadataUseGlobalDefaultTitle =>
-      'Используйте настройку индекса галереи в масштабе приложения';
+  String get galleryMetadataUseGlobalDefaultTitle => 'Используйте настройку индекса галереи в масштабе приложения';
 
   @override
   String get musicIndexSectionHeader => 'Музыкальный индекс';
@@ -12168,8 +11332,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get musicIndexStorageLabel => 'Хранение музыкального индекса';
 
   @override
-  String get musicIndexUseGlobalDefaultTitle =>
-      'Используйте настройку музыкального индекса';
+  String get musicIndexUseGlobalDefaultTitle => 'Используйте настройку музыкального индекса';
 
   @override
   String get musicIndexAppStorageOption => 'Память приложения';
@@ -12181,28 +11344,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get musicIndexHiddenFolderOption => 'Скрытая папка';
 
   @override
-  String get libraryStorageHiddenFolder =>
-      'Индекс сохранен в незашифрованной скрытой папке';
+  String get libraryStorageHiddenFolder => 'Индекс сохранен в незашифрованной скрытой папке';
 
   @override
-  String get libraryStorageDisabled =>
-      'Сохраненный музыкальный индекс отключен; треки каждый раз пересканируются.';
+  String get libraryStorageDisabled => 'Сохраненный музыкальный индекс отключен; треки каждый раз пересканируются.';
 
   @override
-  String get galleryMetadataClearAction =>
-      'Очистить сохранённый индекс галереи';
+  String get galleryMetadataClearAction => 'Очистить сохранённый индекс галереи';
 
   @override
-  String get galleryMetadataClearConfirmTitle =>
-      'Очистить индекс метаданных галереи?';
+  String get galleryMetadataClearConfirmTitle => 'Очистить индекс метаданных галереи?';
 
   @override
-  String get galleryMetadataClearConfirmMessage =>
-      'Удаляет сохранённые сведения о фото. Индекс строится заново при просмотре.';
+  String get galleryMetadataClearConfirmMessage => 'Удаляет сохранённые сведения о фото. Индекс строится заново при просмотре.';
 
   @override
-  String get galleryMetadataIndexClearedMessage =>
-      'Индекс метаданных Галереи очищен.';
+  String get galleryMetadataIndexClearedMessage => 'Индекс метаданных Галереи очищен.';
 
   @override
   String get musicIndexClearAction => 'Удалить индекс музыки';
@@ -12211,8 +11368,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get musicIndexClearConfirmTitle => 'Удалить индекс музыки?';
 
   @override
-  String get musicIndexClearConfirmMessage =>
-      'Удаляет сохранённые сведения о треках. Музыкальный режим построит индекс заново при следующем открытии.';
+  String get musicIndexClearConfirmMessage => 'Удаляет сохранённые сведения о треках. Музыкальный режим построит индекс заново при следующем открытии.';
 
   @override
   String get musicIndexClearedMessage => 'Индекс музыки удалён.';
@@ -12221,20 +11377,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get clearSavedIndexButton => 'Очистить индекс';
 
   @override
-  String get appIndexClearedUnlockMessage =>
-      'Копия хранилища приложений очищена. Откройте хранилище с доступом к записи, чтобы очистить его индексную копию.';
+  String get appIndexClearedUnlockMessage => 'Копия хранилища приложений очищена. Откройте хранилище с доступом к записи, чтобы очистить его индексную копию.';
 
   @override
-  String get savedIndexClearFailedMessage =>
-      'Не удалось очистить все сохраненные индексные данные.';
+  String get savedIndexClearFailedMessage => 'Не удалось очистить все сохраненные индексные данные.';
 
   @override
-  String get libraryStorageReadOnly =>
-      'Хранилище только для чтения; музыкальный индекс не сохраняется.';
+  String get libraryStorageReadOnly => 'Хранилище только для чтения; музыкальный индекс не сохраняется.';
 
   @override
-  String get clearLocalStorageThumbnailCacheMessage =>
-      'Удаляет кэшированные миниатюры для локального хранения. Они регенерируются, когда вы просматриваете СМИ.';
+  String get clearLocalStorageThumbnailCacheMessage => 'Удаляет кэшированные миниатюры для локального хранения. Они регенерируются, когда вы просматриваете СМИ.';
 
   @override
   String vcToolsDetectedFormat(String format) {
@@ -12242,19 +11394,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get vcToolsUnencryptedDetected =>
-      'Выглядит незашифрованным; этот инструмент нуждается в зашифрованном контейнере';
+  String get vcToolsUnencryptedDetected => 'Выглядит незашифрованным; этот инструмент нуждается в зашифрованном контейнере';
 
   @override
-  String get vcToolsAssumingVeraCrypt =>
-      'Не обнаруживается автоматически; предполагается, что VeraCrypt';
+  String get vcToolsAssumingVeraCrypt => 'Не обнаруживается автоматически; предполагается, что VeraCrypt';
 
   @override
   String get vcToolsManualFormat => 'Установить вручную';
 
   @override
-  String get vcToolsExpandInsufficientSpaceForSize =>
-      'Не хватает свободного места на устройстве для такого размера.';
+  String get vcToolsExpandInsufficientSpaceForSize => 'Не хватает свободного места на устройстве для такого размера.';
 
   @override
   String vcToolsNewSizePreview(String size) {
@@ -12278,12 +11427,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get vcToolsSetExactTotalInstead =>
-      'Установите точный общий размер вместо';
+  String get vcToolsSetExactTotalInstead => 'Установите точный общий размер вместо';
 
   @override
-  String get vcToolsBitLockerDiskImageSizeHint =>
-      'Для изображения диска (VHD/VHDX) введите новый общий размер виртуального диска, а не размер файла.';
+  String get vcToolsBitLockerDiskImageSizeHint => 'Для изображения диска (VHD/VHDX) введите новый общий размер виртуального диска, а не размер файла.';
 
   @override
   String get vcToolsNewTotalSize => 'Новый общий размер';
@@ -12300,12 +11447,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vcToolsDoubleSize => 'Удвоить';
 
   @override
-  String get vcToolsSizeMustExceedCurrent =>
-      'Новый размер должен быть больше текущего.';
+  String get vcToolsSizeMustExceedCurrent => 'Новый размер должен быть больше текущего.';
 
   @override
-  String get vcToolsInsufficientFreeSpace =>
-      'Не хватает свободного места на устройстве.';
+  String get vcToolsInsufficientFreeSpace => 'Не хватает свободного места на устройстве.';
 
   @override
   String get vcToolsContainerSectionHeader => 'Контейнер';
@@ -12323,12 +11468,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get indexesAndThumbnailsTitle => 'Индексы и миниатюры';
 
   @override
-  String get resetFileManagerSettingsTitle =>
-      'Сбросить настройки файлового менеджера?';
+  String get resetFileManagerSettingsTitle => 'Сбросить настройки файлового менеджера?';
 
   @override
-  String get resetFileManagerSettingsMessage =>
-      'Сбрасывает все параметры этого экрана, включая вкладки, вид, панель инструментов, сетку, миниатюры, просмотрщик и тему. Файлы, закладки и настройки папок не изменятся.';
+  String get resetFileManagerSettingsMessage => 'Сбрасывает все параметры этого экрана, включая вкладки, вид, панель инструментов, сетку, миниатюры, просмотрщик и тему. Файлы, закладки и настройки папок не изменятся.';
 
   @override
   String get dropImportOverlayLabel => 'Бросьте импорт в эту папку';
@@ -12347,12 +11490,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get dropVaultOverlayLabel =>
-      'Бросьте контейнер или папку хранилища, чтобы добавить его';
+  String get dropVaultOverlayLabel => 'Бросьте контейнер или папку хранилища, чтобы добавить его';
 
   @override
-  String get dropVaultUnsupported =>
-      'Бросьте файлы контейнера или одну папку хранилища.';
+  String get dropVaultUnsupported => 'Бросьте файлы контейнера или одну папку хранилища.';
 
   @override
   String get pathFieldHint => 'Введите путь';
@@ -12384,8 +11525,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storageLocationAppStorage => 'Память приложения';
 
   @override
-  String get appStorageCreateNote =>
-      'Хранится в личной памяти приложения, доступной только ему. Удаление приложения или очистка его данных удалит хранилище, поэтому делайте резервные копии важного.';
+  String get appStorageCreateNote => 'Хранится в личной памяти приложения, доступной только ему. Удаление приложения или очистка его данных удалит хранилище, поэтому делайте резервные копии важного.';
 
   @override
   String get vaultNameLabel => 'Имя хранилища';
@@ -12397,37 +11537,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moveToAppStorageTile => 'Переместить в память приложения';
 
   @override
-  String get moveToAppStorageSubtitle =>
-      'Держите это хранилище внутри частного хранилища приложения';
+  String get moveToAppStorageSubtitle => 'Держите это хранилище внутри частного хранилища приложения';
 
   @override
   String get moveOutOfAppStorageTile => 'Вынести из памяти приложения';
 
   @override
-  String get moveOutOfAppStorageSubtitle =>
-      'Сохраните это хранилище в выбранном вами месте';
+  String get moveOutOfAppStorageSubtitle => 'Сохраните это хранилище в выбранном вами месте';
 
   @override
-  String get relocateSaveChangesFirst =>
-      'Сохраните или отбросьте свои изменения перед перемещением хранилища.';
+  String get relocateSaveChangesFirst => 'Сохраните или отбросьте свои изменения перед перемещением хранилища.';
 
   @override
   String get relocateToAppStorageTitle => 'Переместить в память приложения?';
 
   @override
-  String get relocateToAppStorageBody =>
-      'Хранилище копируется в личное хранилище приложения и сначала проверяется байт на байт. Сохраненный пароль и настройки перемещаются вместе с ним.';
+  String get relocateToAppStorageBody => 'Хранилище копируется в личное хранилище приложения и сначала проверяется байт на байт. Сохраненный пароль и настройки перемещаются вместе с ним.';
 
   @override
   String get relocateFromAppStorageTitle => 'Вынести из памяти приложения?';
 
   @override
-  String get relocateFromAppStorageBody =>
-      'Вы сами выбираете, где сохранить хранилище. Он скопирован и сначала проверяется байт на байт. Сохраненный пароль и настройки перемещаются вместе с ним.';
+  String get relocateFromAppStorageBody => 'Вы сами выбираете, где сохранить хранилище. Он скопирован и сначала проверяется байт на байт. Сохраненный пароль и настройки перемещаются вместе с ним.';
 
   @override
-  String get appStorageRiskNote =>
-      'Хранилища в памяти приложения удаляются, если удалить приложение, очистить его данные или запустить экстренное стирание. Делайте резервные копии важного.';
+  String get appStorageRiskNote => 'Хранилища в памяти приложения удаляются, если удалить приложение, очистить его данные или запустить экстренное стирание. Делайте резервные копии важного.';
 
   @override
   String get relocateDeleteOriginal => 'Удалить оригинал после проверки копии';
@@ -12442,48 +11576,37 @@ class AppLocalizationsRu extends AppLocalizations {
   String get relocatePhaseFinishing => 'Завершение…';
 
   @override
-  String get relocatedToAppStorage =>
-      'Хранилище перемещено в память приложения.';
+  String get relocatedToAppStorage => 'Хранилище перемещено в память приложения.';
 
   @override
-  String get relocatedFromAppStorage =>
-      'Хранилище вынесено из памяти приложения.';
+  String get relocatedFromAppStorage => 'Хранилище вынесено из памяти приложения.';
 
   @override
-  String get relocateNoteBiometricsDropped =>
-      'Не удалось перенести разблокировку по биометрии. Разблокируйте паролем и настройте биометрию заново.';
+  String get relocateNoteBiometricsDropped => 'Не удалось перенести разблокировку по биометрии. Разблокируйте паролем и настройте биометрию заново.';
 
   @override
-  String get relocateNoteAutomationReset =>
-      'Автоматический доступ был сброшен для этого хранилища. Включите его снова в настройках автоматизации.';
+  String get relocateNoteAutomationReset => 'Автоматический доступ был сброшен для этого хранилища. Включите его снова в настройках автоматизации.';
 
   @override
-  String get relocateNoteOriginalLeftBehind =>
-      'Оригинал не может быть удален и все еще находится на своем старом месте. Вы можете удалить его самостоятельно.';
+  String get relocateNoteOriginalLeftBehind => 'Оригинал не может быть удален и все еще находится на своем старом месте. Вы можете удалить его самостоятельно.';
 
   @override
-  String get relocateErrorUnlocked =>
-      'Заблокируйте хранилище перед перемещением.';
+  String get relocateErrorUnlocked => 'Заблокируйте хранилище перед перемещением.';
 
   @override
-  String get relocateErrorUnsupported =>
-      'Этот тип хранилища не может быть перемещен.';
+  String get relocateErrorUnsupported => 'Этот тип хранилища не может быть перемещен.';
 
   @override
-  String get relocateErrorSplit =>
-      'Сплит-контейнеры нельзя перемещать. Присоединяйтесь к частям первыми.';
+  String get relocateErrorSplit => 'Сплит-контейнеры нельзя перемещать. Присоединяйтесь к частям первыми.';
 
   @override
-  String get relocateErrorNotVaultFolder =>
-      'Эта папка не содержит файл конфигурации хранилища.';
+  String get relocateErrorNotVaultFolder => 'Эта папка не содержит файл конфигурации хранилища.';
 
   @override
-  String get relocateErrorVerifyFailed =>
-      'Копия не соответствовала оригиналу и была выброшена. Ничего не изменилось.';
+  String get relocateErrorVerifyFailed => 'Копия не соответствовала оригиналу и была выброшена. Ничего не изменилось.';
 
   @override
-  String get relocateErrorSwitchFailed =>
-      'Копия была сделана, но приложение не могло переключиться на нее, поэтому оно было удалено. Ничего не изменилось.';
+  String get relocateErrorSwitchFailed => 'Копия была сделана, но приложение не могло переключиться на нее, поэтому оно было удалено. Ничего не изменилось.';
 
   @override
   String relocateErrorGeneric(String details) {
@@ -12508,8 +11631,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dateModeToModified => 'Изменён по дате съёмки';
 
   @override
-  String get dateToModifiedNote =>
-      'Устанавливает измененную дату каждого файла на выбранную дату. Файлы без одного пропущены. Сами файлы не меняются.';
+  String get dateToModifiedNote => 'Устанавливает измененную дату каждого файла на выбранную дату. Файлы без одного пропущены. Сами файлы не меняются.';
 
   @override
   String get dashboardColumnFree => 'Свободное пространство';
@@ -12524,22 +11646,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get newTabBehaviorDuplicate => 'Дублировать текущую вкладку';
 
   @override
-  String get newTabBehaviorDuplicateDesc =>
-      'Открывается копия вкладки спереди, в том же месте.';
+  String get newTabBehaviorDuplicateDesc => 'Открывается копия вкладки спереди, в том же месте.';
 
   @override
   String get newTabBehaviorPrompt => 'Спросить, где открыть';
 
   @override
-  String get newTabBehaviorPromptDesc =>
-      'Показывает список доступных мест на выбор.';
+  String get newTabBehaviorPromptDesc => 'Показывает список доступных мест на выбор.';
 
   @override
   String get newTabBehaviorSpecificStorage => 'Открывать заданное расположение';
 
   @override
-  String get newTabBehaviorSpecificStorageDesc =>
-      'Всегда открывается место, выбранное ниже. Если его нельзя открыть, вас спрашивают.';
+  String get newTabBehaviorSpecificStorageDesc => 'Всегда открывается место, выбранное ниже. Если его нельзя открыть, вас спрашивают.';
 
   @override
   String get newTabStorageLabel => 'Расположение для новых вкладок';
@@ -12548,15 +11667,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get newTabStorageUnavailable => 'Место недоступно';
 
   @override
-  String get containerOpenedReadOnlyNoWriteAccess =>
-      'Открыт только для чтения, потому что Android предоставляет доступ к этому файлу только для чтения.';
+  String get containerOpenedReadOnlyNoWriteAccess => 'Открыт только для чтения, потому что Android предоставляет доступ к этому файлу только для чтения.';
 
   @override
   String get mountDriveTitle => 'Подключить диск';
 
   @override
-  String get mountDriveSubtitle =>
-      'Разблокировать BitLocker, VeraCrypt или LUKS диск или раздел';
+  String get mountDriveSubtitle => 'Разблокировать BitLocker, VeraCrypt или LUKS диск или раздел';
 
   @override
   String get unlockDriveTitle => 'Разблокировать диск';
@@ -12570,8 +11687,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noDrivesDetectedTitle => 'Диски не найдены';
 
   @override
-  String get drivesNeedAccessNote =>
-      'Некоторые диски перечислены, но не могут быть открыты. Чтение диска напрямую требует root или «дисковой» группы на Linux, или прав администратора на Windows.';
+  String get drivesNeedAccessNote => 'Некоторые диски перечислены, но не могут быть открыты. Чтение диска напрямую требует root или «дисковой» группы на Linux, или прав администратора на Windows.';
 
   @override
   String get driveInUseLabel => 'Смонтировано системой';
@@ -12585,12 +11701,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String fileOpWinFromTo(
-    String verb,
-    String items,
-    String source,
-    String destination,
-  ) {
+  String fileOpWinFromTo(String verb, String items, String source, String destination) {
     return '$verb: $items из $source в $destination';
   }
 
@@ -12631,8 +11742,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get drawerArrangeRestore => 'Порядок по умолчанию';
 
   @override
-  String get drawerArrangeSettingsSubtitle =>
-      'Выберите порядок хранилищ, закладок, хранения и категории';
+  String get drawerArrangeSettingsSubtitle => 'Выберите порядок хранилищ, закладок, хранения и категории';
 
   @override
   String get backgroundRecordingVideoLabel => 'Запись видео';
@@ -12641,15 +11751,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backgroundRecordingAudioLabel => 'Запись аудио';
 
   @override
-  String get backgroundRecordingMinimizeTooltip =>
-      'Ведите запись в фоновом режиме';
+  String get backgroundRecordingMinimizeTooltip => 'Ведите запись в фоновом режиме';
 
   @override
   String get backgroundRecordingReturnLabel => 'Назад к рекордеру';
 
   @override
-  String get backgroundRecordingBusyMessage =>
-      'Запись уже ведется. Остановите его, прежде чем начать другой.';
+  String get backgroundRecordingBusyMessage => 'Запись уже ведется. Остановите его, прежде чем начать другой.';
 
   @override
   String get homeTitle => 'Главный экран';
@@ -12658,8 +11766,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeArrangeTitle => 'Настроить главный экран';
 
   @override
-  String get homeArrangeSettingsSubtitle =>
-      'Показать, спрятать и переупорядочить разделы домашней страницы';
+  String get homeArrangeSettingsSubtitle => 'Показать, спрятать и переупорядочить разделы домашней страницы';
 
   @override
   String get homeArrangeRestore => 'Восстановить по умолчанию';
@@ -12668,19 +11775,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeAllSectionsHiddenTitle => 'На главном экране пусто';
 
   @override
-  String get homeAllSectionsHiddenMessage =>
-      'Все разделы скрыты. настраивать Домой здесь или Длинный пресс Дом в боковом меню.';
+  String get homeAllSectionsHiddenMessage => 'Все разделы скрыты. настраивать Домой здесь или Длинный пресс Дом в боковом меню.';
 
   @override
   String get homeBookmarksEmptyMessage => 'Закладок пока нет';
 
   @override
-  String get pdfViewerSecureSandboxFailed =>
-      'Не удалось загрузить PDF в защищенную песочницу. Документ не может быть выставлен.';
+  String get pdfViewerSecureSandboxFailed => 'Не удалось загрузить PDF в защищенную песочницу. Документ не может быть выставлен.';
 
   @override
-  String get pdfViewerRendererCrashed =>
-      'Рендер PDF неожиданно остановился при обработке этого документа. Документ был закрыт, чтобы защитить ваше хранилище.';
+  String get pdfViewerRendererCrashed => 'Рендер PDF неожиданно остановился при обработке этого документа. Документ был закрыт, чтобы защитить ваше хранилище.';
 
   @override
   String get quickCaptureSaveTargetTitle => 'Где это нужно спасать?';
@@ -12689,15 +11793,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get quickCaptureSaveTargetVaultTitle => 'Хранилище';
 
   @override
-  String get quickCaptureSaveTargetVaultSubtitle =>
-      'Разблокировать хранилище и сохранить в него.';
+  String get quickCaptureSaveTargetVaultSubtitle => 'Разблокировать хранилище и сохранить в него.';
 
   @override
   String get quickCaptureSaveTargetAppStorageTitle => 'Память приложения';
 
   @override
-  String get quickCaptureSaveTargetAppStorageSubtitle =>
-      'Разблокировка не нужна. Остается зашифрованным внутри приложения, пока вы не переместите его в хранилище.';
+  String get quickCaptureSaveTargetAppStorageSubtitle => 'Разблокировка не нужна. Остается зашифрованным внутри приложения, пока вы не переместите его в хранилище.';
 
   @override
   String get quickCaptureSaveTargetDeviceTitle => 'Папка устройства';
@@ -12708,12 +11810,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get quickCaptureSaveTargetDeviceUnusable =>
-      'Выбранная папка больше не может использоваться. Выберите его снова в настройках быстрого захвата.';
+  String get quickCaptureSaveTargetDeviceUnusable => 'Выбранная папка больше не может использоваться. Выберите его снова в настройках быстрого захвата.';
 
   @override
-  String get quickCaptureSavedToAppStorageToast =>
-      'Экономия на хранилище приложений. Переместите его в хранилище, когда у вас есть время.';
+  String get quickCaptureSavedToAppStorageToast => 'Экономия на хранилище приложений. Переместите его в хранилище, когда у вас есть время.';
 
   @override
   String quickCaptureSavedToDeviceToast(String folder) {
@@ -12721,29 +11821,25 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get quickCaptureSaveWithoutUnlockSection =>
-      'Сохранить без разблокировки';
+  String get quickCaptureSaveWithoutUnlockSection => 'Сохранить без разблокировки';
 
   @override
   String get quickCaptureInboxToggleTitle => 'Предлагать хранилище приложений';
 
   @override
-  String get quickCaptureInboxToggleSubtitle =>
-      'Держите записи зашифрованными внутри приложения, пока у вас не будет времени переместить их в хранилище.';
+  String get quickCaptureInboxToggleSubtitle => 'Держите записи зашифрованными внутри приложения, пока у вас не будет времени переместить их в хранилище.';
 
   @override
   String get quickCaptureDeviceToggleTitle => 'Предлагать папку на устройстве';
 
   @override
-  String get quickCaptureDeviceToggleSubtitle =>
-      'Сохраняет незашифрованные файлы, которые могут видеть другие приложения. Только для снимков, которые допустимо оставить незащищёнными.';
+  String get quickCaptureDeviceToggleSubtitle => 'Сохраняет незашифрованные файлы, которые могут видеть другие приложения. Только для снимков, которые допустимо оставить незащищёнными.';
 
   @override
   String get quickCaptureDeviceFolderNotChosen => 'Папка не выбрана';
 
   @override
-  String get quickCaptureDeviceFolderUnusable =>
-      'Недоступно. Выберите папку еще раз.';
+  String get quickCaptureDeviceFolderUnusable => 'Недоступно. Выберите папку еще раз.';
 
   @override
   String get quickCaptureInboxEntryTitle => 'Неперемещённые снимки';
@@ -12757,8 +11853,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get captureInboxIntro =>
-      'Они сохранены без разблокировки хранилища и остаются зашифрованными внутри приложения, пока вы не переместите их в хранилище.';
+  String get captureInboxIntro => 'Они сохранены без разблокировки хранилища и остаются зашифрованными внутри приложения, пока вы не переместите их в хранилище.';
 
   @override
   String get captureInboxEmpty => 'Нет ожидающих снимков.';
@@ -12776,15 +11871,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get captureInboxUnreadableTitle => 'Не удаётся открыть';
 
   @override
-  String get captureInboxUnreadableHint =>
-      'Ключ утрачен, поэтому это можно только удалить.';
+  String get captureInboxUnreadableHint => 'Ключ утрачен, поэтому это можно только удалить.';
 
   @override
   String get captureInboxDeleteTitle => 'Удалить этот снимок?';
 
   @override
-  String get captureInboxDeleteBody =>
-      'Он будет уничтожен навсегда. Это нельзя отменить.';
+  String get captureInboxDeleteBody => 'Он будет уничтожен навсегда. Это нельзя отменить.';
 
   @override
   String captureInboxMovedToast(String vault) {
@@ -12792,8 +11885,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get captureInboxMoveFailed =>
-      'Не мог переместить каждый захват. Те, что остались, все еще здесь.';
+  String get captureInboxMoveFailed => 'Не мог переместить каждый захват. Те, что остались, все еще здесь.';
 
   @override
   String get animatedThumbnailsLabel => 'Анимированные миниатюры';
@@ -12817,16 +11909,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get quickCaptureDefaultTargetLastTitle => 'Как и в прошлый раз';
 
   @override
-  String get quickCaptureDefaultTargetHint =>
-      'Нажмите и удерживайте кнопку ✓, чтобы выбрать другое место для одного захвата.';
+  String get quickCaptureDefaultTargetHint => 'Нажмите и удерживайте кнопку ✓, чтобы выбрать другое место для одного захвата.';
 
   @override
-  String get quickCaptureStashToggleTitle =>
-      'Сохранять во внутреннее хранилище сразу после каждого снимка';
+  String get quickCaptureStashToggleTitle => 'Сохранять во внутреннее хранилище сразу после каждого снимка';
 
   @override
-  String get quickCaptureStashToggleSubtitle =>
-      'Никакого обзора и никаких вопросов: каждая фотография или готовое видео сразу шифруется во внутреннем хранилище, чтобы вы могли продолжать съёмку. Требуется включить внутреннее хранилище приложения.';
+  String get quickCaptureStashToggleSubtitle => 'Никакого обзора и никаких вопросов: каждая фотография или готовое видео сразу шифруется во внутреннем хранилище, чтобы вы могли продолжать съёмку. Требуется включить внутреннее хранилище приложения.';
 
   @override
   String get quickCaptureStashSavedToast => 'Сохранено в памяти приложения';
@@ -12838,12 +11927,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionAnalyzeDirectory => 'Анализ каталога';
 
   @override
-  String get fileOpDiskFullKept =>
-      'Диск заполнен — файлы, уже скопированные, сохранены. Освободите пространство, затем возобновите.';
+  String get fileOpDiskFullKept => 'Диск заполнен — файлы, уже скопированные, сохранены. Освободите пространство, затем возобновите.';
 
   @override
-  String get fileOpDestinationFailing =>
-      'Пункт назначения продолжает отклонять записи, поэтому трансфер был остановлен. Были сохранены уже скопированные файлы.';
+  String get fileOpDestinationFailing => 'Пункт назначения продолжает отклонять записи, поэтому трансфер был остановлен. Были сохранены уже скопированные файлы.';
 
   @override
   String fileOpUnfinishedName(String name) {
@@ -12859,8 +11946,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transferStopLock => 'Приостановился, когда хранилище было заперто';
 
   @override
-  String get transferStopProcessEnded =>
-      'прерывается, когда приложение закрывается';
+  String get transferStopProcessEnded => 'прерывается, когда приложение закрывается';
 
   @override
   String get transferResumeButton => 'Продолжить';
@@ -12905,8 +11991,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transferReasonCopyFailed => 'Не удалось скопировать';
 
   @override
-  String get transferReasonDestinationWrite =>
-      'Не смог написать в пункт назначения';
+  String get transferReasonDestinationWrite => 'Не смог написать в пункт назначения';
 
   @override
   String get transferReasonDiskFull => 'Недостаточно места';
@@ -12921,27 +12006,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transferReasonMoveFailed => 'Не удалось переместить';
 
   @override
-  String get transferOriginalNotRemoved =>
-      'Копирован, но оригинал не может быть удален.';
+  String get transferOriginalNotRemoved => 'Копирован, но оригинал не может быть удален.';
 
   @override
-  String get transferOriginalsKept =>
-      'Оригиналы хранятся до тех пор, пока каждый файл не будет скопирован.';
+  String get transferOriginalsKept => 'Оригиналы хранятся до тех пор, пока каждый файл не будет скопирован.';
 
   @override
-  String get transferFileIncomplete =>
-      'Неполный файл в пункте назначения, заменяемый при возобновлении';
+  String get transferFileIncomplete => 'Неполный файл в пункте назначения, заменяемый при возобновлении';
 
   @override
   String get transferDiscardTitle => 'Отменить эту передачу?';
 
   @override
-  String get transferDiscardBody =>
-      'Файлы, уже скопированные, остаются там, где они есть. Больше ничего не будет скопировано или удалено.';
+  String get transferDiscardBody => 'Файлы, уже скопированные, остаются там, где они есть. Больше ничего не будет скопировано или удалено.';
 
   @override
-  String get transferDiscardIncompleteBody =>
-      'Файлы, уже скопированные, остаются там, где они есть. Некоторые файлы в пункте назначения являются неполными и не очищаются после того, как вы отбросите это. Больше ничего не будет скопировано или удалено.';
+  String get transferDiscardIncompleteBody => 'Файлы, уже скопированные, остаются там, где они есть. Некоторые файлы в пункте назначения являются неполными и не очищаются после того, как вы отбросите это. Больше ничего не будет скопировано или удалено.';
 
   @override
   String get transferDiscardConfirm => 'Удалить';
@@ -12958,35 +12038,28 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get localTransferRecordsTitle =>
-      'Возобновлять локальное копирование после перезапуска';
+  String get localTransferRecordsTitle => 'Возобновлять локальное копирование после перезапуска';
 
   @override
-  String get localTransferRecordsSubtitle =>
-      'Храните зашифрованную запись незавершенных копий между папками устройства';
+  String get localTransferRecordsSubtitle => 'Храните зашифрованную запись незавершенных копий между папками устройства';
 
   @override
-  String get panicLevel2ShredAppVaultsTitle =>
-      'Уровень 2 также разрушает хранилища приложений';
+  String get panicLevel2ShredAppVaultsTitle => 'Уровень 2 также разрушает хранилища приложений';
 
   @override
-  String get panicLevel2ShredAppVaultsSubtitle =>
-      'Выключено: файлы хранилища остаются на диске, удаляются только из списка. Включено: они также перезаписываются и удаляются. 3-й уровень всегда стирает их безвозвратно.';
+  String get panicLevel2ShredAppVaultsSubtitle => 'Выключено: файлы хранилища остаются на диске, удаляются только из списка. Включено: они также перезаписываются и удаляются. 3-й уровень всегда стирает их безвозвратно.';
 
   @override
-  String get mountAppStorageVaultTitle =>
-      'Добавить хранилище из хранилища приложений';
+  String get mountAppStorageVaultTitle => 'Добавить хранилище из хранилища приложений';
 
   @override
-  String get mountAppStorageVaultSubtitle =>
-      'Найти хранилище в памяти приложения по паролю';
+  String get mountAppStorageVaultSubtitle => 'Найти хранилище в памяти приложения по паролю';
 
   @override
   String get appStorageRecoverTitle => 'Хранилище в памяти приложения';
 
   @override
-  String get appStorageRecoverBody =>
-      'Введите пароль. Каждое хранилище в памяти приложения, которое он открывает, вернётся в список. Если ни одно не открывается, ничего не происходит и не отображается.';
+  String get appStorageRecoverBody => 'Введите пароль. Каждое хранилище в памяти приложения, которое он открывает, вернётся в список. Если ни одно не открывается, ничего не происходит и не отображается.';
 
   @override
   String get appStorageRecoverAction => 'Найти и добавить хранилище';
@@ -12995,35 +12068,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appStorageRecoverSearching => 'Поиск в памяти приложения…';
 
   @override
-  String get lockAppOnSessionLockTitle =>
-      'Блокировать приложение при блокировке компьютера';
+  String get lockAppOnSessionLockTitle => 'Блокировать приложение при блокировке компьютера';
 
   @override
-  String get lockAppOnSessionLockSubtitle =>
-      'Показывать экран блокировки, когда компьютер заблокирован или уходит в сон';
+  String get lockAppOnSessionLockSubtitle => 'Показывать экран блокировки, когда компьютер заблокирован или уходит в сон';
 
   @override
-  String get screenLockOnlyAutoLockOptionSubtitleDesktop =>
-      'Блокируется только при блокировке или сне компьютера, а не при сворачивании приложения';
+  String get screenLockOnlyAutoLockOptionSubtitleDesktop => 'Блокируется только при блокировке или сне компьютера, а не при сворачивании приложения';
 
   @override
   String get transferDiscardDeleteTitle => 'Отменить это удаление?';
 
   @override
-  String get transferDiscardDeleteBody =>
-      'Уже удалённые элементы останутся удалёнными. Больше ничего не будет удалено.';
+  String get transferDiscardDeleteBody => 'Уже удалённые элементы останутся удалёнными. Больше ничего не будет удалено.';
 
   @override
-  String get autoSyncScheduledTitleDesktop =>
-      'Запускать ежедневно, пока хранилище разблокировано';
+  String get autoSyncScheduledTitleDesktop => 'Запускать ежедневно, пока хранилище разблокировано';
 
   @override
-  String get autoSyncScheduledSubtitleDesktop =>
-      'Запускается в указанное время, пока хранилище разблокировано и приложение открыто. Иначе запуск пропускается.';
+  String get autoSyncScheduledSubtitleDesktop => 'Запускается в указанное время, пока хранилище разблокировано и приложение открыто. Иначе запуск пропускается.';
 
   @override
-  String get autoSyncScheduledTimeSubtitleDesktop =>
-      'Ваше компьютерное время. Бег начинается через минуту.';
+  String get autoSyncScheduledTimeSubtitleDesktop => 'Ваше компьютерное время. Бег начинается через минуту.';
 
   @override
   String get transferPickFolderAgain => 'Снова выберите папку';
@@ -13034,57 +12100,46 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get transferFolderNotSame =>
-      'Это не та папка, в которую были скопированы эти файлы.';
+  String get transferFolderNotSame => 'Это не та папка, в которую были скопированы эти файлы.';
 
   @override
   String get autoSyncIncludeLabel => 'Синхронизировать только';
 
   @override
-  String get autoSyncIncludeHelper =>
-      'Оставьте пустой, чтобы синхронизировать все. Один шаблон на строку: *.pdf выбирает эти файлы в любом месте; Фотографии выбирают все в папках с этим именем; Проекты / 2024 выбирает этот путь из корня синхронизации. Список ниже все еще выигрывает.';
+  String get autoSyncIncludeHelper => 'Оставьте пустой, чтобы синхронизировать все. Один шаблон на строку: *.pdf выбирает эти файлы в любом месте; Фотографии выбирают все в папках с этим именем; Проекты / 2024 выбирает этот путь из корня синхронизации. Список ниже все еще выигрывает.';
 
   @override
-  String get autoSyncDeleteSourceAfterExportTitle =>
-      'Удалить файлы хранилища после экспорта';
+  String get autoSyncDeleteSourceAfterExportTitle => 'Удалить файлы хранилища после экспорта';
 
   @override
-  String get autoSyncDeleteSourceAfterExportSubtitle =>
-      'Только хранилище. Файл хранилища удаляется после того, как копия папки выполнена и ее SHA-256 совпадает. Копия папки не зашифрована.';
+  String get autoSyncDeleteSourceAfterExportSubtitle => 'Только хранилище. Файл хранилища удаляется после того, как копия папки выполнена и ее SHA-256 совпадает. Копия папки не зашифрована.';
 
   @override
-  String get autoSyncDeleteAfterExportWarningTitle =>
-      'Удалить файлы из хранилища?';
+  String get autoSyncDeleteAfterExportWarningTitle => 'Удалить файлы из хранилища?';
 
   @override
-  String get autoSyncDeleteAfterExportWarningMessage =>
-      'Каждый файл, который это правило копирует из хранилища, будет удалён из него после проверки копии в папке по SHA-256. Копия в папке останется единственной, и VaultExplorer её не шифрует. Продолжайте, только если хотите удалить копии из хранилища.';
+  String get autoSyncDeleteAfterExportWarningMessage => 'Каждый файл, который это правило копирует из хранилища, будет удалён из него после проверки копии в папке по SHA-256. Копия в папке останется единственной, и VaultExplorer её не шифрует. Продолжайте, только если хотите удалить копии из хранилища.';
 
   @override
-  String get autoSyncDeleteUnavailableWhileMoving =>
-      'Не используется, когда исходные файлы удаляются после копирования.';
+  String get autoSyncDeleteUnavailableWhileMoving => 'Не используется, когда исходные файлы удаляются после копирования.';
 
   @override
-  String get transferImportPickAgain =>
-      'Выберите файлы снова, чтобы импортировать остальное.';
+  String get transferImportPickAgain => 'Выберите файлы снова, чтобы импортировать остальное.';
 
   @override
   String get transferReasonInvalidName => 'Такое имя здесь недопустимо';
 
   @override
-  String get transferArchiveRestart =>
-      'Начинается снова с самого начала. Частичный архив может быть оставлен.';
+  String get transferArchiveRestart => 'Начинается снова с самого начала. Частичный архив может быть оставлен.';
 
   @override
-  String get transferExtractRestart =>
-      'Начинается снова с самого начала. Некоторые файлы уже могут быть извлечены.';
+  String get transferExtractRestart => 'Начинается снова с самого начала. Некоторые файлы уже могут быть извлечены.';
 
   @override
   String get transferArchiveRemovePartial => 'Удалить частичный архив';
 
   @override
-  String get transferArchiveRemoveConfirm =>
-      'Удалить этот архив? Он записывался, когда приложение остановилось, и может быть неполным.';
+  String get transferArchiveRemoveConfirm => 'Удалить этот архив? Он записывался, когда приложение остановилось, и может быть неполным.';
 
   @override
   String get dropImportCannotDropHere => 'Файлы нельзя сбрасывать здесь.';
@@ -13120,22 +12175,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mountLocationAutomaticWindows => 'Бесплатное письмо от Z: вниз';
 
   @override
-  String get mountLocationAutomaticLinux =>
-      'Папка в каталоге данных приложения';
+  String get mountLocationAutomaticLinux => 'Папка в каталоге данных приложения';
 
   @override
   String get mountLocationDriveLetter => 'Буква диска';
 
   @override
-  String get mountLocationDriveLetterHint =>
-      'Первый сейф получает эту букву; следующие берут свободные буквы после нее.';
+  String get mountLocationDriveLetterHint => 'Первый сейф получает эту букву; следующие берут свободные буквы после нее.';
 
   @override
   String get mountLocationFolder => 'папка';
 
   @override
-  String get mountLocationFolderHint =>
-      'Каждое хранилище монтируется как собственная подпапка выбранной вами папки.';
+  String get mountLocationFolderHint => 'Каждое хранилище монтируется как собственная подпапка выбранной вами папки.';
 
   @override
   String get mountFolderTitle => 'Папка монтирования';
@@ -13147,20 +12199,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get desktopExposeVaultLinuxTitle => 'Показывать как папку';
 
   @override
-  String get desktopExposeVaultSubtitle =>
-      'Сделайте расшифрованные файлы доступными в системном файловом менеджере при разблокировке';
+  String get desktopExposeVaultSubtitle => 'Сделайте расшифрованные файлы доступными в системном файловом менеджере при разблокировке';
 
   @override
-  String get desktopDefaultExposeTitle =>
-      'Показывать хранилища после разблокировки';
+  String get desktopDefaultExposeTitle => 'Показывать хранилища после разблокировки';
 
   @override
-  String get desktopDefaultExposeWindowsSubtitle =>
-      'Автоматически монтировать хранилища в виде диска или папки, если не настроены на хранилище';
+  String get desktopDefaultExposeWindowsSubtitle => 'Автоматически монтировать хранилища в виде диска или папки, если не настроены на хранилище';
 
   @override
-  String get desktopDefaultExposeLinuxSubtitle =>
-      'Автоматически монтировать хранилища как папки, если не настроены на хранилище';
+  String get desktopDefaultExposeLinuxSubtitle => 'Автоматически монтировать хранилища как папки, если не настроены на хранилище';
 
   @override
   String get mountLocationUseGlobalDefault => 'Общие настройки';
@@ -13200,8 +12248,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mirrorCacheSettingsSubtitle => 'Временные копии внешних файлов';
 
   @override
-  String get mirrorCacheExplain =>
-      'Файлы из облака и других внешних папок копируются здесь во время использования. Карты SD и USB-накопители считываются напрямую.';
+  String get mirrorCacheExplain => 'Файлы из облака и других внешних папок копируются здесь во время использования. Карты SD и USB-накопители считываются напрямую.';
 
   @override
   String get mirrorCacheInUseTitle => 'Используется';
@@ -13215,8 +12262,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mirrorCacheClearTitle => 'Очистить кэш';
 
   @override
-  String get mirrorCacheClearSubtitle =>
-      'Файлы возвращаются, когда это необходимо';
+  String get mirrorCacheClearSubtitle => 'Файлы возвращаются, когда это необходимо';
 
   @override
   String mirrorCacheClearedMessage(String size) {
@@ -13233,8 +12279,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mirrorCacheLimitAuto => 'Авто';
 
   @override
-  String get mirrorCacheLimitAutoSubtitle =>
-      'Адаптация к свободному пространству';
+  String get mirrorCacheLimitAutoSubtitle => 'Адаптация к свободному пространству';
 
   @override
   String get mirrorCacheLoadFailed => 'Информация о кэше недоступна';
@@ -13252,35 +12297,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get useAmbientBackgroundTitle => 'Фоновое свечение (обложка)';
 
   @override
-  String get useAmbientBackgroundSubtitle =>
-      'Окрашивать фон плеера в цвета обложки альбома.';
+  String get useAmbientBackgroundSubtitle => 'Окрашивать фон плеера в цвета обложки альбома.';
 
   @override
-  String get exposureLockConflictTitle =>
-      'Блокируется раньше, чем другие приложения смогут им воспользоваться';
+  String get exposureLockConflictTitle => 'Блокируется раньше, чем другие приложения смогут им воспользоваться';
 
   @override
-  String get exposureLockConflictMessage =>
-      'Хранилище с «Сразу» блокируется, как только вы покидаете приложение, а другие приложения видят открытое хранилище, только пока это приложение в фоне. «Только блокировка экрана» сохраняет доступ до выключения экрана.';
+  String get exposureLockConflictMessage => 'Хранилище с «Сразу» блокируется, как только вы покидаете приложение, а другие приложения видят открытое хранилище, только пока это приложение в фоне. «Только блокировка экрана» сохраняет доступ до выключения экрана.';
 
   @override
-  String get exposureLockConflictUseScreenLockOnly =>
-      'Только блокировка экрана';
+  String get exposureLockConflictUseScreenLockOnly => 'Только блокировка экрана';
 
   @override
   String get exposureLockConflictKeepImmediately => 'Оставить «Сразу»';
 
   @override
-  String get exposureLockConflictHint =>
-      'С «Сразу» хранилище блокируется, как только вы покидаете приложение, поэтому другие приложения не могут им пользоваться. «Только блокировка экрана» сохраняет доступ до выключения экрана.';
+  String get exposureLockConflictHint => 'С «Сразу» хранилище блокируется, как только вы покидаете приложение, поэтому другие приложения не могут им пользоваться. «Только блокировка экрана» сохраняет доступ до выключения экрана.';
 
   @override
-  String get immediateAutoLockOptionSubtitleDesktop =>
-      'Блокируется при блокировке или сне компьютера, а также при возвращении в приложение';
+  String get immediateAutoLockOptionSubtitleDesktop => 'Блокируется при блокировке или сне компьютера, а также при возвращении в приложение';
 
   @override
-  String get exposureLockConflictHintInherited =>
-      'Это хранилище следует общей настройке «Сразу»: оно блокируется, как только вы покидаете приложение, и другие приложения не могут им пользоваться. «Только блокировка экрана» сохраняет доступ до выключения экрана.';
+  String get exposureLockConflictHintInherited => 'Это хранилище следует общей настройке «Сразу»: оно блокируется, как только вы покидаете приложение, и другие приложения не могут им пользоваться. «Только блокировка экрана» сохраняет доступ до выключения экрана.';
 
   @override
   String get sectionReset => 'Сбросить';
@@ -13289,19 +12327,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get eraseAppDataTitle => 'Удалить все данные приложения';
 
   @override
-  String get eraseAppDataSubtitle =>
-      'Удалить настройки, сохранённые пароли и список хранилищ с этого компьютера. Файлы хранилищ сохранятся.';
+  String get eraseAppDataSubtitle => 'Удалить настройки, сохранённые пароли и список хранилищ с этого компьютера. Файлы хранилищ сохранятся.';
 
   @override
-  String get eraseAppDataConfirmBody =>
-      'Будут удалены настройки, блокировка приложения, сохранённые пароли и список хранилищ этой учётной записи. Файлы хранилищ не удаляются. Сначала закройте все другие запущенные копии VaultExplorer. По завершении приложение закроется. Отменить нельзя.';
+  String get eraseAppDataConfirmBody => 'Будут удалены настройки, блокировка приложения, сохранённые пароли и список хранилищ этой учётной записи. Файлы хранилищ не удаляются. Сначала закройте все другие запущенные копии VaultExplorer. По завершении приложение закроется. Отменить нельзя.';
 
   @override
   String get eraseAppDataConfirmAction => 'Стирать и закрывать';
 
   @override
-  String get eraseAppDataLockFirst =>
-      'Заблокируйте все хранилища перед удалением данных приложения.';
+  String get eraseAppDataLockFirst => 'Заблокируйте все хранилища перед удалением данных приложения.';
 
   @override
   String eraseAppDataFailed(String items) {
@@ -13312,8 +12347,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get defaultFolderSetTitle => 'Сделать папкой назначения по умолчанию';
 
   @override
-  String get defaultFolderSetSubtitle =>
-      'В следующий раз эта папка будет выбрана автоматически. Вы все еще можете выбрать другой для любого одного пробега.';
+  String get defaultFolderSetSubtitle => 'В следующий раз эта папка будет выбрана автоматически. Вы все еще можете выбрать другой для любого одного пробега.';
 
   @override
   String get defaultFolderBadge => 'По умолчанию';
@@ -13330,8 +12364,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get clearDefaultFolderButton => 'Сбросить умолчание';
 
   @override
-  String get defaultFolderUnavailableMessage =>
-      'Папка по умолчанию больше не доступна. Выберите папку еще раз.';
+  String get defaultFolderUnavailableMessage => 'Папка по умолчанию больше не доступна. Выберите папку еще раз.';
 
   @override
   String get defaultFolderSheetTitle => 'Папка назначения';
@@ -13345,8 +12378,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get qrImportDialogTitle => 'Импорт QR-кода';
 
   @override
-  String get qrImportDialogHint =>
-      'Выберите изображение QR-кода или вставьте скриншот с помощью Ctrl+V.';
+  String get qrImportDialogHint => 'Выберите изображение QR-кода или вставьте скриншот с помощью Ctrl+V.';
 
   @override
   String get qrImportChoosePicture => 'Выберите картинку...';
@@ -13358,12 +12390,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get qrImportReading => 'Чтение изображения…';
 
   @override
-  String get qrImportNoCodeFound =>
-      'На этой фотографии не было найдено QR-кода. Попробуйте более острый или более крупный.';
+  String get qrImportNoCodeFound => 'На этой фотографии не было найдено QR-кода. Попробуйте более острый или более крупный.';
 
   @override
-  String get qrImportUnsupportedPicture =>
-      'Такую картину невозможно прочитать. Используйте PNG, JPEG или WebP.';
+  String get qrImportUnsupportedPicture => 'Такую картину невозможно прочитать. Используйте PNG, JPEG или WebP.';
 
   @override
   String get qrImportClipboardEmpty => 'Клипборд не держит картинку.';
@@ -13375,26 +12405,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get qrImportPictureTypes => 'Фотографии';
 
   @override
-  String get authenticatorImportQrSubtitleDesktop =>
-      'Из изображения или буфера обмена: один код или Google Authenticator передает QR-код';
+  String get authenticatorImportQrSubtitleDesktop => 'Из изображения или буфера обмена: один код или Google Authenticator передает QR-код';
 
   @override
   String get maskHideAfterTitle => 'Скрыть хранилище после ухода';
 
   @override
-  String get maskHideAfterConfirmTitle =>
-      'Держите хранилище открытым после отъезда?';
+  String get maskHideAfterConfirmTitle => 'Держите хранилище открытым после отъезда?';
 
   @override
-  String get maskHideAfterConfirmMessage =>
-      'Всё это время любой с вашим разблокированным телефоном сможет открыть хранилище. Выключение экрана или удержание заголовка скроет его.';
+  String get maskHideAfterConfirmMessage => 'Всё это время любой с вашим разблокированным телефоном сможет открыть хранилище. Выключение экрана или удержание заголовка скроет его.';
 
   @override
   String get maskHideAfterConfirmButton => 'Не закрывать';
 
   @override
-  String get maskHideAfterLockConflictTitle =>
-      'Хранилища блокируются, когда вы выходите';
+  String get maskHideAfterLockConflictTitle => 'Хранилища блокируются, когда вы выходите';
 
   @override
   String maskHideAfterLockConflictMessage(String time) {
@@ -13434,8 +12460,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get credentialsKeyboardLettersTitle => 'Буквы на приватной клавиатуре';
 
   @override
-  String get credentialsKeyboardLettersSubtitle =>
-      'Добавляет клавишу ABC для ручного ввода';
+  String get credentialsKeyboardLettersSubtitle => 'Добавляет клавишу ABC для ручного ввода';
 
   @override
   String get credentialsOpenFailed => 'Не удалось открыть настройки';
@@ -13444,8 +12469,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fieldPasskey => 'Ключ доступа';
 
   @override
-  String get credentialsAutoLockHint =>
-      'Автоблокировка «Сразу» закрывает хранилища раньше, чем они смогут заполнить поля.';
+  String get credentialsAutoLockHint => 'Автоблокировка «Сразу» закрывает хранилища раньше, чем они смогут заполнить поля.';
 
   @override
   String get authenticatorTabCodes => 'Коды';
@@ -13466,8 +12490,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get itemsEmptyStateTitle => 'Записей пока нет';
 
   @override
-  String get itemsEmptyStateMessage =>
-      'Здесь появятся логины, заметки, карты и другие защищённые записи из разблокированных хранилищ.';
+  String get itemsEmptyStateMessage => 'Здесь появятся логины, заметки, карты и другие защищённые записи из разблокированных хранилищ.';
 
   @override
   String get secureItemsTitle => 'Защищённые записи';
@@ -13556,8 +12579,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get decryptPromptViewOnly => 'Только просмотр';
 
   @override
-  String get decryptPromptViewOnlyHint =>
-      'Расшифровка в памяти. Файл не создаётся.';
+  String get decryptPromptViewOnlyHint => 'Расшифровка в памяти. Файл не создаётся.';
 
   @override
   String get decryptPromptDecryptHere => 'Расшифровать здесь';
@@ -13566,8 +12588,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get decryptPromptDeleteEncrypted => 'Затем удалить зашифрованный файл';
 
   @override
-  String get decryptPromptTooLarge =>
-      'Слишком большой для просмотра без сохранения. Нажмите «Расшифровать здесь».';
+  String get decryptPromptTooLarge => 'Слишком большой для просмотра без сохранения. Нажмите «Расшифровать здесь».';
 
   @override
   String get decryptPromptFailed => 'Не удалось расшифровать файл';
@@ -13576,8 +12597,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get decryptPromptDone => 'Файл расшифрован';
 
   @override
-  String get otpQrWarning =>
-      'Любой, кто его отсканирует, сможет создавать ваши коды.';
+  String get otpQrWarning => 'Любой, кто его отсканирует, сможет создавать ваши коды.';
 
   @override
   String get otpQrShow => 'Показать';
@@ -13595,8 +12615,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passkeysSectionLabel => 'Ключи доступа';
 
   @override
-  String get passkeyRemovalHint =>
-      'Убранные ключи доступа удаляются при сохранении. Отменить нельзя.';
+  String get passkeyRemovalHint => 'Убранные ключи доступа удаляются при сохранении. Отменить нельзя.';
 
   @override
   String get attachmentsSectionLabel => 'Вложения';
@@ -13638,14 +12657,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count вложенного файла не включены: файлы поддерживает только экспорт KeePass (.kdbx).',
-      many:
-          '$count вложенных файлов не включены: файлы поддерживает только экспорт KeePass (.kdbx).',
-      few:
-          '$count вложенных файла не включены: файлы поддерживает только экспорт KeePass (.kdbx).',
-      one:
-          '$count вложенный файл не включён: файлы поддерживает только экспорт KeePass (.kdbx).',
+      other: '$count вложенного файла не включены: файлы поддерживает только экспорт KeePass (.kdbx).',
+      many: '$count вложенных файлов не включены: файлы поддерживает только экспорт KeePass (.kdbx).',
+      few: '$count вложенных файла не включены: файлы поддерживает только экспорт KeePass (.kdbx).',
+      one: '$count вложенный файл не включён: файлы поддерживает только экспорт KeePass (.kdbx).',
     );
     return '$_temp0';
   }
@@ -13656,8 +12671,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get passwordInterchangeExportPasswordOptional =>
-      'Необязательно. Оставьте поле пустым для экспорта без шифрования.';
+  String get passwordInterchangeExportPasswordOptional => 'Необязательно. Оставьте поле пустым для экспорта без шифрования.';
 
   @override
   String passwordInterchangeCodesLeftOut(int count) {
@@ -13668,12 +12682,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passwordInterchangeShowQrCodes => 'Показать QR-коды';
 
   @override
-  String get passwordInterchangeQrInstructions =>
-      'В Google Authenticator выберите «Перенос аккаунтов», затем «Импорт аккаунтов» и отсканируйте каждый код.';
+  String get passwordInterchangeQrInstructions => 'В Google Authenticator выберите «Перенос аккаунтов», затем «Импорт аккаунтов» и отсканируйте каждый код.';
 
   @override
-  String get passwordInterchangeQrFailed =>
-      'Не удалось отрисовать этот QR-код.';
+  String get passwordInterchangeQrFailed => 'Не удалось отрисовать этот QR-код.';
 
   @override
   String get textEditorEditSource => 'Редактировать исходный код';
@@ -13682,8 +12694,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get keyboardShortcutsTitle => 'Сочетания клавиш';
 
   @override
-  String get keyboardShortcutsSubtitle =>
-      'Просмотр и переназначение сочетаний клавиш';
+  String get keyboardShortcutsSubtitle => 'Просмотр и переназначение сочетаний клавиш';
 
   @override
   String get keyboardShortcutsSearchHint => 'Поиск сочетаний или клавиш';
@@ -13698,12 +12709,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get keyboardShortcutsResetAllTitle => 'Сбросить все сочетания клавиш?';
 
   @override
-  String get keyboardShortcutsResetAllMessage =>
-      'Все сочетания клавиш будут возвращены к значениям по умолчанию.';
+  String get keyboardShortcutsResetAllMessage => 'Все сочетания клавиш будут возвращены к значениям по умолчанию.';
 
   @override
-  String get keyboardShortcutsResetOneTooltip =>
-      'Сбросить к значению по умолчанию';
+  String get keyboardShortcutsResetOneTooltip => 'Сбросить к значению по умолчанию';
 
   @override
   String get keyboardShortcutsModifiedLabel => 'Изменено';
@@ -13722,14 +12731,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Обнаружено $count конфликта сочетаний клавиш. Переназначьте или очистите выделенные клавиши.',
-      many:
-          'Обнаружено $count конфликтов сочетаний клавиш. Переназначьте или очистите выделенные клавиши.',
-      few:
-          'Обнаружено $count конфликта сочетаний клавиш. Переназначьте или очистите выделенные клавиши.',
-      one:
-          'Обнаружен $count конфликт сочетаний клавиш. Переназначьте или очистите выделенную клавишу.',
+      other: 'Обнаружено $count конфликта сочетаний клавиш. Переназначьте или очистите выделенные клавиши.',
+      many: 'Обнаружено $count конфликтов сочетаний клавиш. Переназначьте или очистите выделенные клавиши.',
+      few: 'Обнаружено $count конфликта сочетаний клавиш. Переназначьте или очистите выделенные клавиши.',
+      one: 'Обнаружен $count конфликт сочетаний клавиш. Переназначьте или очистите выделенную клавишу.',
     );
     return '$_temp0';
   }
@@ -13743,8 +12748,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get keyboardShortcutsRebindPrompt => 'Нажмите сочетание клавиш';
 
   @override
-  String get keyboardShortcutsRebindHint =>
-      'Нажмите Esc для отмены или используйте кнопку ниже для очистки или сброса.';
+  String get keyboardShortcutsRebindHint => 'Нажмите Esc для отмены или используйте кнопку ниже для очистки или сброса.';
 
   @override
   String keyboardShortcutsCurrentLabel(String keys) {
@@ -13766,19 +12770,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get keyboardShortcutsReplaceButton => 'Заменить';
 
   @override
-  String keyboardShortcutsAlreadyUsedMessage(
-    String keys,
-    String action,
-    String group,
-  ) {
+  String keyboardShortcutsAlreadyUsedMessage(String keys, String action, String group) {
     return '$keys уже используется для «$action» ($group). Замена снимет назначение там.';
   }
 
   @override
-  String keyboardShortcutsAlreadyUsedMultipleMessage(
-    String keys,
-    String others,
-  ) {
+  String keyboardShortcutsAlreadyUsedMultipleMessage(String keys, String others) {
     return '$keys уже используется для $others. Замена снимет назначение там.';
   }
 
@@ -13882,8 +12879,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shortcutBrowserJumpLast => 'Перейти к последнему элементу';
 
   @override
-  String get shortcutBrowserArrows =>
-      'Переместить выделение (удерживайте Shift для расширения)';
+  String get shortcutBrowserArrows => 'Переместить выделение (удерживайте Shift для расширения)';
 
   @override
   String get shortcutBrowserTypeAhead => 'Перейти к элементу по имени';
@@ -13898,12 +12894,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shortcutMediaSeekBack => 'Назад на 5 с / предыдущее изображение';
 
   @override
-  String get shortcutMediaSeekForward =>
-      'Вперёд на 5 с / следующее изображение';
+  String get shortcutMediaSeekForward => 'Вперёд на 5 с / следующее изображение';
 
   @override
-  String get shortcutMediaSeekHint =>
-      'Удерживайте Shift для перемотки видео на 30 с';
+  String get shortcutMediaSeekHint => 'Удерживайте Shift для перемотки видео на 30 с';
 
   @override
   String get shortcutMediaSeekBack10 => 'Назад на 10 с';
@@ -13990,8 +12984,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shortcutEditorFindNext => 'Найти далее (форматированный текст)';
 
   @override
-  String get shortcutEditorFindPrevious =>
-      'Найти ранее (форматированный текст)';
+  String get shortcutEditorFindPrevious => 'Найти ранее (форматированный текст)';
 
   @override
   String get shortcutEditorGoToLine => 'Перейти к строке';
@@ -14099,8 +13092,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shortcutComicLastPage => 'Последняя страница';
 
   @override
-  String get shortcutComicTurnDirection =>
-      'Перелистнуть страницу (по направлению чтения)';
+  String get shortcutComicTurnDirection => 'Перелистнуть страницу (по направлению чтения)';
 
   @override
   String get shortcutComicClose => 'Закрыть читатель';

@@ -1,4 +1,5 @@
 #include "ext_backend.h"
+#include "ext_repair.h"
 #include "dir_entry_wire.h"
 #include "crypto/os_random.h"
 #include <algorithm>
@@ -10,7 +11,6 @@
 #include <fstream>
 #include <memory>
 #include <strings.h>
-#include <unordered_set>
 #include <unistd.h>
 #include "diskio.h"
 #include "volume_state.h"
@@ -626,33 +626,6 @@ std::string extGetFilesystemLabel(int volumeId) {
     return "ext2";
 }
 
-bool extIsDirty(int volumeId) {
-    if (volumeId < 0 || volumeId >= FF_VOLUMES) return false;
-    VolumeState& volume = volumes[volumeId];
-    if (!volume.extFs || !volume.extFs->super) return false;
-    ext2_super_block* sb = volume.extFs->super;
-    const bool notMarkedValid = (sb->s_state & EXT2_VALID_FS) == 0;
-    const bool hasErrorFlag = (sb->s_state & EXT2_ERROR_FS) != 0;
-    const bool needsJournalRecovery = EXT2_HAS_INCOMPAT_FEATURE(sb, EXT3_FEATURE_INCOMPAT_RECOVER);
-    return notMarkedValid || hasErrorFlag || needsJournalRecovery;
-}
-bool extClearDirtyState(int volumeId) {
-    if (volumeId < 0 || volumeId >= FF_VOLUMES) return false;
-    VolumeState& volume = volumes[volumeId];
-    if (!volume.extFs || !volume.extFs->super || volume.readOnly) return false;
-    ext2_super_block* sb = volume.extFs->super;
-    sb->s_state |= EXT2_VALID_FS;
-    sb->s_state &= ~EXT2_ERROR_FS;
-    sb->s_lastcheck = static_cast<uint32_t>(time(nullptr));
-    ext2fs_mark_super_dirty(volume.extFs);
-    const errcode_t flushError = ext2fs_flush(volume.extFs);
-    if (flushError != 0) {
-        EXT_LOGI("extClearDirtyState: ext2fs_flush failed on volume %d: %s (err=%lu)", volumeId,
-                 error_message(flushError), static_cast<unsigned long>(flushError));
-        return false;
-    }
-    return true;
-}
 bool extFlushForLock(int volumeId) {
     if (volumeId < 0 || volumeId >= FF_VOLUMES) return true;
     VolumeState& v = volumes[volumeId];
@@ -710,287 +683,25 @@ bool extUnmount(int volumeId, bool keepOnFailure) {
     return ok;
 }
 
-namespace {
-struct ExtBlockBitmapRebuild {
-    ext2_filsys fs;
-    ext2fs_block_bitmap map;
-    bool valid = true;
-};
-int extMarkRebuiltBlock(ext2_filsys fs, blk64_t* block, e2_blkcnt_t,
-                         blk64_t, int, void* data) {
-    auto* rebuild = static_cast<ExtBlockBitmapRebuild*>(data);
-    if (*block == 0) return 0;
-    if (*block < fs->super->s_first_data_block || *block >= ext2fs_blocks_count(fs->super)) {
-        rebuild->valid = false;
-        return 0;
-    }
-    ext2fs_mark_block_bitmap2(rebuild->map, *block);
-    return 0;
-}
-bool extBuildAllocatedBlockBitmap(ext2_filsys fs, ext2fs_block_bitmap* outMap) {
-    ext2fs_block_bitmap rebuilt = nullptr;
-    if (ext2fs_allocate_block_bitmap(fs, "VaultExplorer rebuilt block map", &rebuilt) != 0) return false;
-    ext2fs_clear_block_bitmap(rebuilt);
-    const blk64_t totalBlocks = ext2fs_blocks_count(fs->super);
-    for (dgrp_t group = 0; group < fs->group_desc_count; ++group) {
-        ext2fs_reserve_super_and_bgd(fs, group, rebuilt);
-        ext2fs_mark_block_bitmap2(rebuilt, ext2fs_block_bitmap_loc(fs, group));
-        ext2fs_mark_block_bitmap2(rebuilt, ext2fs_inode_bitmap_loc(fs, group));
-        const blk64_t inodeTable = ext2fs_inode_table_loc(fs, group);
-        for (unsigned int index = 0; index < fs->inode_blocks_per_group; ++index) {
-            if (inodeTable + index < totalBlocks) ext2fs_mark_block_bitmap2(rebuilt, inodeTable + index);
-        }
-    }
-    ExtBlockBitmapRebuild context{fs, rebuilt};
-    for (ext2_ino_t ino = 1; ino <= fs->super->s_inodes_count; ++ino) {
-        if (!ext2fs_test_inode_bitmap2(fs->inode_map, ino)) continue;
-        struct ext2_inode inode{};
-        if (ext2fs_read_inode(fs, ino, &inode) != 0) {
-            context.valid = false;
-            break;
-        }
-        const blk64_t aclBlock = ext2fs_file_acl_block(fs, &inode);
-        if (aclBlock) {
-            if (aclBlock < fs->super->s_first_data_block || aclBlock >= totalBlocks) {
-                context.valid = false;
-                break;
-            }
-            ext2fs_mark_block_bitmap2(rebuilt, aclBlock);
-        }
-        const errcode_t iterateError = ext2fs_block_iterate3(fs, ino, BLOCK_FLAG_READ_ONLY, nullptr,
-                                                              extMarkRebuiltBlock, &context);
-        if (iterateError != 0 && iterateError != EXT2_ET_INLINE_DATA_CANT_ITERATE) {
-            context.valid = false;
-            break;
-        }
-    }
-    if (!context.valid) {
-        ext2fs_free_block_bitmap(rebuilt);
-        return false;
-    }
-    *outMap = rebuilt;
-    return true;
-}
-bool extReconcileFreeBlockCounts(int volumeId, bool apply) {
-    if (volumeId < 0 || volumeId >= FF_VOLUMES) return false;
-    VolumeState& volume = volumes[volumeId];
-    if (!volume.extFs || !volume.extFs->super || (apply && volume.readOnly) ||
-        !ensureExtBitmapsLoaded(volumeId) || !volume.extFs->block_map) {
-        return false;
-    }
-    ext2_filsys fs = volume.extFs;
-    ext2fs_block_bitmap rebuilt = nullptr;
-    if (!extBuildAllocatedBlockBitmap(fs, &rebuilt)) return false;
-    const bool bitmapDiffers = ext2fs_compare_block_bitmap(fs->block_map, rebuilt) != 0;
-    blk64_t totalFree = 0;
-    bool differs = false;
-    std::vector<uint32_t> freeCounts(fs->group_desc_count);
-    for (dgrp_t group = 0; group < fs->group_desc_count; ++group) {
-        const blk64_t first = ext2fs_group_first_block2(fs, group);
-        const int count = ext2fs_group_blocks_count(fs, group);
-        uint32_t freeInGroup = 0;
-        for (int index = 0; index < count; ++index) {
-            if (!ext2fs_test_block_bitmap2(rebuilt, first + static_cast<blk64_t>(index))) {
-                ++freeInGroup;
-            }
-        }
-        totalFree += freeInGroup;
-        freeCounts[group] = freeInGroup;
-        if (ext2fs_bg_free_blocks_count(fs, group) != freeInGroup) {
-            differs = true;
-        }
-    }
-    if (ext2fs_free_blocks_count(fs->super) != totalFree) {
-        differs = true;
-    }
-    differs = differs || bitmapDiffers;
-    if (!apply) {
-        ext2fs_free_block_bitmap(rebuilt);
-        return differs;
-    }
-    if (!differs) {
-        ext2fs_free_block_bitmap(rebuilt);
-        return true;
-    }
-    ext2fs_block_bitmap oldMap = fs->block_map;
-    fs->block_map = rebuilt;
-    ext2fs_mark_bb_dirty(fs);
-    if (ext2fs_write_block_bitmap(fs) != 0) {
-        fs->block_map = oldMap;
-        ext2fs_free_block_bitmap(rebuilt);
-        return false;
-    }
-    ext2fs_free_block_bitmap(oldMap);
-    for (dgrp_t group = 0; group < fs->group_desc_count; ++group) {
-        ext2fs_bg_free_blocks_count_set(fs, group, freeCounts[group]);
-        ext2fs_group_desc_csum_set(fs, group);
-    }
-    ext2fs_free_blocks_count_set(fs->super, totalFree);
-    ext2fs_mark_super_dirty(fs);
-    return ext2fs_flush(fs) == 0;
-}
-}
-bool extFreeSpaceAccountingNeedsRepair(int volumeId) {
-    return extReconcileFreeBlockCounts(volumeId, false);
-}
-bool extRepairFreeSpaceAccounting(int volumeId) {
-    return extReconcileFreeBlockCounts(volumeId, true);
-}
 int extReleaseBlockCallback(ext2_filsys fs, blk64_t* blocknr, e2_blkcnt_t,
                              blk64_t, int, void*) {
     ext2fs_block_alloc_stats2(fs, *blocknr, -1);
     return 0;
 }
-namespace {
-struct ExtRefCollectContext {
-    ext2_filsys fs;
-    std::unordered_set<ext2_ino_t>* referenced;
-};
-int extRefCollectCallback(ext2_ino_t, int, struct ext2_dir_entry* entry, int, int, char*, void* data) {
-    if (!entry->inode) return 0;
-    auto* context = static_cast<ExtRefCollectContext*>(data);
-    context->referenced->insert(entry->inode);
-    const unsigned int nameLen = ext2fs_dirent_name_len(entry);
-    const bool isDot = nameLen == 1 && entry->name[0] == '.';
-    const bool isDotDot = nameLen == 2 && entry->name[0] == '.' && entry->name[1] == '.';
-    if (!isDot && !isDotDot) {
-        struct ext2_inode inode{};
-        if (ext2fs_read_inode(context->fs, entry->inode, &inode) == 0 &&
-            LINUX_S_ISDIR(inode.i_mode)) {
-            ext2fs_dir_iterate2(context->fs, entry->inode, 0, nullptr,
-                                extRefCollectCallback, data);
-        }
+FsHealth extCheckVolume(int volumeId, const FsRepairLog& log) {
+    if (volumeId < 0 || volumeId >= FF_VOLUMES || !volumes[volumeId].extFs || !ensureExtBitmapsLoaded(volumeId)) {
+        log("The filesystem's allocation bitmaps cannot be read.");
+        return FsHealth::kNeedsExternalTool;
     }
-    return 0;
+    return extCheckFilesystem(volumes[volumeId].extFs, log);
 }
-bool extCollectReferencedInodes(ext2_filsys fs, std::unordered_set<ext2_ino_t>& outReferenced) {
-    outReferenced.clear();
-    outReferenced.insert(EXT2_ROOT_INO);
-    ExtRefCollectContext context{fs, &outReferenced};
-    const errcode_t err = ext2fs_dir_iterate2(fs, EXT2_ROOT_INO, 0, nullptr,
-                                               extRefCollectCallback, &context);
-    return err == 0;
-}
-bool extScanOrphanedInodes(int volumeId, bool reclaim) {
-    if (volumeId < 0 || volumeId >= FF_VOLUMES) return false;
-    VolumeState& volume = volumes[volumeId];
-    if (!volume.extFs || !volume.extFs->super || (reclaim && volume.readOnly) ||
+FsHealth extRepairVolume(int volumeId, const FsRepairLog& log) {
+    if (volumeId < 0 || volumeId >= FF_VOLUMES || !volumes[volumeId].extFs || volumes[volumeId].readOnly ||
         !ensureExtBitmapsLoaded(volumeId)) {
-        return false;
+        log("Nothing was changed: the volume is read-only or its allocation bitmaps cannot be read.");
+        return FsHealth::kNeedsExternalTool;
     }
-    ext2_filsys fs = volume.extFs;
-    std::unordered_set<ext2_ino_t> referenced;
-    if (!extCollectReferencedInodes(fs, referenced)) return false;
-    const ext2_ino_t firstUserIno = fs->super->s_first_ino;
-    bool foundOrphan = false;
-    for (ext2_ino_t ino = firstUserIno; ino <= fs->super->s_inodes_count; ++ino) {
-        if (!ext2fs_test_inode_bitmap2(fs->inode_map, ino)) continue;
-        if (referenced.count(ino)) continue;
-        foundOrphan = true;
-        if (!reclaim) return true;
-        struct ext2_inode inode{};
-        if (ext2fs_read_inode(fs, ino, &inode) != 0) continue;
-        const bool isDir = LINUX_S_ISDIR(inode.i_mode);
-        EXT_LOGI("extReclaimOrphanedInodes: freeing orphaned inode %u (dir=%d, links=%u, blocks=%u)",
-                 ino, isDir ? 1 : 0, inode.i_links_count, inode.i_blocks);
-        inode.i_links_count = 0;
-        inode.i_dtime = static_cast<__u32>(time(nullptr));
-        ext2fs_write_inode(fs, ino, &inode);
-        if (ext2fs_inode_has_valid_blocks2(fs, &inode)) {
-            ext2fs_block_iterate3(fs, ino, BLOCK_FLAG_READ_ONLY, nullptr,
-                                   extReleaseBlockCallback, nullptr);
-        }
-        ext2fs_inode_alloc_stats2(fs, ino, -1, isDir ? 1 : 0);
-    }
-    if (!reclaim) return foundOrphan;
-    if (!foundOrphan) return true;
-    ext2fs_mark_ib_dirty(fs);
-    ext2fs_mark_bb_dirty(fs);
-    ext2fs_mark_super_dirty(fs);
-    return ext2fs_flush(fs) == 0;
-}
-}
-bool extHasOrphanedInodes(int volumeId) {
-    return extScanOrphanedInodes(volumeId, false);
-}
-bool extReclaimOrphanedInodes(int volumeId) {
-    return extScanOrphanedInodes(volumeId, true);
-}
-namespace {
-struct ExtRepairScan {
-    ext2_filsys fs;
-    uint64_t capacityBytes;
-    uint64_t nowUnix;
-    bool remove = false;
-    bool found = false;
-    bool complete = true;
-    std::unordered_set<ext2_ino_t> visited;
-};
-struct ExtRepairDirectory {
-    ExtRepairScan* scan;
-    std::vector<ext2_ino_t> childDirectories;
-};
-bool extRepairEntryLooksCorrupt(ExtRepairScan* scan, ext2_ino_t ino, struct ext2_inode& inode) {
-    if (ino == 0 || ext2fs_read_inode(scan->fs, ino, &inode) != 0) return true;
-    const uint64_t size = (static_cast<uint64_t>(inode.i_size_high) << 32) | inode.i_size;
-    if (!LINUX_S_ISDIR(inode.i_mode) && size > scan->capacityBytes) return true;
-    constexpr uint64_t kOneYearSeconds = 366ULL * 24 * 3600;
-    return inode.i_mtime > scan->nowUnix + kOneYearSeconds;
-}
-int extRepairDirectoryEntry(ext2_ino_t, int, struct ext2_dir_entry* entry, int, int, char*, void* data) {
-    auto* context = static_cast<ExtRepairDirectory*>(data);
-    if (!entry->inode) return 0;
-    const unsigned int nameLength = ext2fs_dirent_name_len(entry);
-    const bool isDot = nameLength == 1 && entry->name[0] == '.';
-    const bool isDotDot = nameLength == 2 && entry->name[0] == '.' && entry->name[1] == '.';
-    if (isDot || isDotDot) return 0;
-    struct ext2_inode inode{};
-    if (extRepairEntryLooksCorrupt(context->scan, entry->inode, inode)) {
-        context->scan->found = true;
-        if (context->scan->remove) {
-            entry->inode = 0;
-            return DIRENT_CHANGED;
-        }
-        return 0;
-    }
-    if (LINUX_S_ISDIR(inode.i_mode)) context->childDirectories.push_back(entry->inode);
-    return 0;
-}
-void extScanRepairDirectory(ExtRepairScan& scan, ext2_ino_t directory) {
-    if (!scan.visited.insert(directory).second) return;
-    ExtRepairDirectory context{&scan, {}};
-    const errcode_t error = ext2fs_dir_iterate2(scan.fs, directory, 0, nullptr,
-                                                  extRepairDirectoryEntry, &context);
-    if (error != 0) {
-        scan.found = true;
-        scan.complete = false;
-        return;
-    }
-    for (const ext2_ino_t child : context.childDirectories) extScanRepairDirectory(scan, child);
-}
-bool extScanCorruptDirectoryEntries(int volumeId, bool remove) {
-    if (volumeId < 0 || volumeId >= FF_VOLUMES) return false;
-    VolumeState& volume = volumes[volumeId];
-    if (!volume.extFs || !volume.extFs->super || (remove && volume.readOnly)) return false;
-    ExtRepairScan scan{
-        volume.extFs,
-        ext2fs_blocks_count(volume.extFs->super) * static_cast<uint64_t>(volume.extFs->blocksize),
-        static_cast<uint64_t>(time(nullptr)),
-        remove,
-    };
-    extScanRepairDirectory(scan, EXT2_ROOT_INO);
-    if (!remove) return scan.found;
-    if (!scan.complete) return false;
-    if (!scan.found) return true;
-    ext2fs_mark_super_dirty(volume.extFs);
-    return ext2fs_flush(volume.extFs) == 0;
-}
-}
-bool extHasCorruptDirectoryEntries(int volumeId) {
-    return extScanCorruptDirectoryEntries(volumeId, false);
-}
-bool extRemoveCorruptDirectoryEntries(int volumeId) {
-    return extScanCorruptDirectoryEntries(volumeId, true);
+    return extRepairFilesystem(volumes[volumeId].extFs, log);
 }
 int extDotDotFixupCallback(ext2_ino_t, int, struct ext2_dir_entry* dirent,
                             int, int, char*, void* priv) {

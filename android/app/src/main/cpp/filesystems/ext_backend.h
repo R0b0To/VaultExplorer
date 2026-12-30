@@ -10,6 +10,7 @@
 
 #include "copy_progress_callback.h"
 #include "fs_grow.h"
+#include "fs_repair.h"
 
 extern "C" {
 #include <ext2fs/ext2fs.h>
@@ -63,8 +64,6 @@ std::string extGetFilesystemLabel(int volumeId);
 // state (EXT2_VALID_FS / EXT2_ERROR_FS in s_state) -- the same signal a
 // real e2fsck's quick pass consults before deciding whether a full check is
 // even needed. [volumeId]'s ext2_filsys must already be mounted (VolumeState::extFs).
-bool extIsDirty(int volumeId);
-bool extClearDirtyState(int volumeId);
 
 // Locking a volume (jni/session_bridge.cpp lockVolumeLocked, io/virtual_block_device.cpp
 // unmountVolume). Both return true only when every step succeeded, so a filesystem-level failure
@@ -79,25 +78,9 @@ bool extClearDirtyState(int volumeId);
 //    always cleared (the pre-existing behaviour every other caller relies on).
 bool extFlushForLock(int volumeId);
 bool extUnmount(int volumeId, bool keepOnFailure);
-// A conservative directory-entry pass for Check & Repair. It removes only
-// entries whose inode cannot be read or whose metadata is impossible for this
-// volume; it never guesses at inode/block ownership.
-bool extHasCorruptDirectoryEntries(int volumeId);
-bool extRemoveCorruptDirectoryEntries(int volumeId);
-// Validates/repairs the redundant free-block counters from the mounted block
-// bitmap. This fixes volumes that appear full solely because their counters
-// were damaged while the allocation bitmap is still intact.
-bool extFreeSpaceAccountingNeedsRepair(int volumeId);
-bool extRepairFreeSpaceAccounting(int volumeId);
-// Detects/reclaims inodes that are marked allocated in the inode bitmap but
-// are not referenced by any directory entry -- the specific corruption left
-// behind by the old delete path that only called ext2fs_unlink() without
-// freeing the inode's blocks or the inode itself. Reclamation frees the
-// orphan's data blocks and the inode, so a subsequent free-space-accounting
-// rebuild picks up the freed space. Must run *before*
-// extRepairFreeSpaceAccounting to get correct counters.
-bool extHasOrphanedInodes(int volumeId);
-bool extReclaimOrphanedInodes(int volumeId);
+// Check & Repair on the mounted volume (ext_repair.h has the contract).
+FsHealth extCheckVolume(int volumeId, const FsRepairLog& log);
+FsHealth extRepairVolume(int volumeId, const FsRepairLog& log);
 
 // The rest of these back filesystems/fs_ops.h's fsXxx functions for ext --
 // see that header for the exact contract each one implements. Several are

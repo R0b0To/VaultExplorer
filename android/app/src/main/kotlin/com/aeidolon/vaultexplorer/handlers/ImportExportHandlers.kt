@@ -937,6 +937,13 @@ class ImportExportHandlers(
         }
     }
 
+    /** Why a write into the vault just failed, as the code Dart's import recorder reads. */
+    private fun writeFailureCode(volId: Int): String = try {
+        if (ContainerFileSystem.getVaultInfo(volId)?.get("rootDirectoryFull") == true) "rootfull" else "write"
+    } catch (e: Exception) {
+        "write" // the session went away; the failure itself is still reported
+    }
+
     private fun importEntryRecursive(
         src: ImportSource, targetFatPath: String, volId: Int,
         opId: Int, total: Int, doneCounter: java.util.concurrent.atomic.AtomicInteger,
@@ -956,7 +963,7 @@ class ImportExportHandlers(
         if (src.isDirectory) {
             val ok = ContainerFileSystem.createDirectory(volId, targetFatPath)
             if (!ok) {
-                ImportProgressBridge.reportFileFinished(opId, itemIndex, srcRel, itemDest, true, false, "write")
+                ImportProgressBridge.reportFileFinished(opId, itemIndex, srcRel, itemDest, true, false, writeFailureCode(volId))
                 throw java.io.IOException("Failed to create directory: $targetFatPath. Storage might be full or write-protected.")
             }
             var count = 0
@@ -1010,7 +1017,7 @@ class ImportExportHandlers(
         val ok = src.writeLeaf(volId, targetFatPath, opId, total, doneCounter, totalBytes, transferredCounter)
         if (!ok) {
             expectedSha256.fill(0)
-            ImportProgressBridge.reportFileFinished(opId, itemIndex, srcRel, itemDest, false, false, "write")
+            ImportProgressBridge.reportFileFinished(opId, itemIndex, srcRel, itemDest, false, false, writeFailureCode(volId))
             throw java.io.IOException("Failed to write file to container: $targetFatPath. Storage might be full.")
         }
         val lastModified = src.lastModifiedSeconds

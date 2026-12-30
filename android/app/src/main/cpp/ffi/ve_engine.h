@@ -38,7 +38,7 @@ extern "C" {
 #  define VE_API __attribute__((visibility("default")))
 #endif
 
-#define VE_ABI_VERSION 25 /* bump whenever a function/struct is added or changed; the Dart side checks it */
+#define VE_ABI_VERSION 26 /* bump whenever a function/struct is added or changed; the Dart side checks it */
 
 /* ---- result codes ------------------------------------------------------- */
 #define VE_OK 0
@@ -310,6 +310,7 @@ typedef struct ve_vault_info {
     int32_t sector_size;        /* LUKS only, else 0 */
     int32_t has_file_system;
     char file_system[64];       /* e.g. "FAT32", "NTFS", "ext4" */
+    int32_t root_directory_full; /* the last create failed: the FAT12/16 top folder is out of entries */
 } ve_vault_info;
 
 VE_API int32_t ve_get_vault_info(int32_t vol_id, ve_vault_info* out);

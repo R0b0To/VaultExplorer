@@ -317,7 +317,7 @@ CompositeCreateResult createCompositeContainer(
             MKFS_PARM mp{};
             mp.fmt = (useExFat ? FM_EXFAT : (FM_FAT | FM_FAT32)) | FM_SFD;
             mp.n_fat = useExFat ? 1 : 2;
-            mp.n_root = 512;
+            mp.n_root = vc_fat_root_entries(DATA_SIZE);
             mp.au_size = useExFat ? 0 : vc_fat_cluster_size(DATA_SIZE);
             mp.align = 0;
             std::unique_ptr<unsigned char[]> mkfsBuf(new unsigned char[MKFS_WORK_BUF_SIZE]);

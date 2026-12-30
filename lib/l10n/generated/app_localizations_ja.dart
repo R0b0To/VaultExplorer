@@ -13296,4 +13296,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shortcutAuthRefresh => '更新';
+
+  @override
+  String get rootFolderFull =>
+      '空き容量はありますが、最上位フォルダがいっぱいです。ファイルを削除するかサブフォルダに移動してから、もう一度お試しください。';
 }

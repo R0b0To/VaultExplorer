@@ -14103,4 +14103,8 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get shortcutAuthRefresh => 'Оновити';
+
+  @override
+  String get rootFolderFull =>
+      'Коренева папка заповнена, хоча вільне місце є. Видаліть із неї частину файлів або перемістіть їх у вкладену папку та спробуйте ще раз.';
 }

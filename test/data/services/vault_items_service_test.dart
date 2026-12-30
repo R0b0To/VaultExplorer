@@ -18,6 +18,7 @@ import 'package:vaultexplorer/data/services/vault_items_service.dart';
 class _FakeEngineState {
   final Map<String, Uint8List> files;
   bool failWriteFileChunk = false;
+  final Set<String> unwritablePaths = {};
   bool failFinishWrite = false;
   bool failRenameFile = false;
   Object? throwOnDelete;
@@ -74,7 +75,9 @@ class _FakeFileIoApi extends VaultFileIoApi {
     Uint8List data,
   ) async {
     state.calls.add('write:$fileName');
-    if (state.failWriteFileChunk) return false;
+    if (state.failWriteFileChunk || state.unwritablePaths.contains(fileName)) {
+      return false;
+    }
     // offset is always 0 for VaultItemsService's usage (one-shot JSON blob).
     state.files[fileName] = data;
     return true;
@@ -271,6 +274,16 @@ void main() {
     final saved = await _service(state).saveItem(_container(), 'items/new.json', _item());
     expect(saved, isFalse);
     expect(state.files, isEmpty);
+  });
+
+  test('saves through a short temporary name when <path>.tmp cannot be written', () async {
+    // A full FAT12/16 top folder, or a name within four characters of the limit.
+    final state = _FakeEngineState()..unwritablePaths.add('items/bank.json.tmp');
+    final saved = await _service(state).saveItem(_container(), 'items/bank.json', _item());
+    expect(saved, isTrue);
+    expect(state.files.keys, ['items/bank.json']);
+    final tmp = state.calls.lastWhere((c) => c.startsWith('write:')).substring('write:'.length);
+    expect(tmp, matches(RegExp(r'^items/ve[0-9a-f]{6}\.tmp$')));
   });
 
   group('trySaveItem says why a save failed', () {

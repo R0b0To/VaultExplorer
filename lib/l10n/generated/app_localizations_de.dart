@@ -14005,4 +14005,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shortcutAuthRefresh => 'Aktualisieren';
+
+  @override
+  String get rootFolderFull =>
+      'Der oberste Ordner ist voll, obwohl noch Speicherplatz frei ist. Löschen Sie dort Dateien oder verschieben Sie sie in einen Unterordner und versuchen Sie es erneut.';
 }

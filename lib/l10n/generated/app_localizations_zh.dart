@@ -13074,4 +13074,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shortcutAuthRefresh => '刷新';
+
+  @override
+  String get rootFolderFull => '顶层文件夹已满，但仍有可用空间。请删除其中的部分文件或将其移入子文件夹后重试。';
 }

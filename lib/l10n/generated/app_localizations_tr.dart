@@ -13887,4 +13887,8 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get shortcutAuthRefresh => 'Yenile';
+
+  @override
+  String get rootFolderFull =>
+      'Boş alan olmasına rağmen en üst klasör dolu. Buradaki bazı dosyaları silin veya bir alt klasöre taşıyıp tekrar deneyin.';
 }

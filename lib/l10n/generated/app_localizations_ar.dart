@@ -14045,4 +14045,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shortcutAuthRefresh => 'تحديث';
+
+  @override
+  String get rootFolderFull =>
+      'المجلد الرئيسي ممتلئ رغم وجود مساحة خالية. احذف بعض الملفات منه أو انقلها إلى مجلد فرعي، ثم أعد المحاولة.';
 }

@@ -185,6 +185,47 @@ void main() {
       });
     }
 
+    for (final (title, saves) in [('new_title', false), ('Old_Title', true)]) {
+      test('a refused rename to $title ${saves ? 'still saves' : 'fails the save'}', () async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'listDirectory') {
+            return <String>['F|100|1000|old_title.password'];
+          }
+          return call.method == 'renameFile' ? false : null;
+        });
+        final items = _CapturingItemsService();
+        final scope = ProviderContainer(
+          overrides: [
+            vaultEngineEventsProvider.overrideWithValue(VaultEngineEvents()),
+            vaultItemsServiceProvider.overrideWithValue(items),
+          ],
+        );
+        addTearDown(scope.dispose);
+        scope.listen(provider, (_, _) {});
+
+        final savedPath = await scope.read(provider.notifier).save(
+          container: testVault,
+          type: VaultItemType.password,
+          existing: VaultItem(
+            id: '123',
+            type: VaultItemType.password,
+            title: 'old_title',
+            fields: {'username': 'bob'},
+            createdAt: DateTime(2026, 1, 1),
+            updatedAt: DateTime(2026, 1, 1),
+          ),
+          filePath: 'vault_items/old_title.password',
+          currentDirPath: 'vault_items',
+          newTitle: title,
+          fieldMap: {'username': 'bob'},
+        );
+
+        expect(savedPath, saves ? 'vault_items/$title.password' : null);
+        expect(items.saved, saves ? isNotNull : isNull);
+      });
+    }
+
     test('saving replaces the custom fields and keeps the app\'s own keys', () async {
       final items = _CapturingItemsService();
       final scope = ProviderContainer(

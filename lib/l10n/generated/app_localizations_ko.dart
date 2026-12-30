@@ -13292,4 +13292,8 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shortcutAuthRefresh => '새로 고침';
+
+  @override
+  String get rootFolderFull =>
+      '여유 공간이 있지만 최상위 폴더가 가득 찼습니다. 파일을 삭제하거나 하위 폴더로 옮긴 후 다시 시도하세요.';
 }

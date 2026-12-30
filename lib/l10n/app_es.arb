@@ -3872,5 +3872,6 @@
   "shortcutImageEditorSave": "Guardar",
   "shortcutImageEditorClose": "Cancelar herramienta o cerrar",
   "shortcutAuthSearch": "Enfocar búsqueda",
-  "shortcutAuthRefresh": "Actualizar"
+  "shortcutAuthRefresh": "Actualizar",
+  "rootFolderFull": "La carpeta principal está llena, aunque queda espacio libre. Elimina algunos archivos de ella o muévelos a una subcarpeta e inténtalo de nuevo."
 }

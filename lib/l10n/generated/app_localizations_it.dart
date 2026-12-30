@@ -14014,4 +14014,8 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shortcutAuthRefresh => 'Aggiorna';
+
+  @override
+  String get rootFolderFull =>
+      'La cartella principale è piena, anche se c’è ancora spazio libero. Elimina alcuni file o spostali in una sottocartella, quindi riprova.';
 }

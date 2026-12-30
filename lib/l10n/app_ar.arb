@@ -3872,5 +3872,6 @@
   "shortcutImageEditorSave": "حفظ",
   "shortcutImageEditorClose": "إلغاء الأداة أو الإغلاق",
   "shortcutAuthSearch": "التركيز على البحث",
-  "shortcutAuthRefresh": "تحديث"
+  "shortcutAuthRefresh": "تحديث",
+  "rootFolderFull": "المجلد الرئيسي ممتلئ رغم وجود مساحة خالية. احذف بعض الملفات منه أو انقلها إلى مجلد فرعي، ثم أعد المحاولة."
 }

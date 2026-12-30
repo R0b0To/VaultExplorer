@@ -205,6 +205,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_getVaultInfo(
     int hashId;
     uint32_t sectorSize;
     std::string fileSystemLabel;
+    bool rootDirectoryFull;
     {
         std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
         VolumeState& v = volumes[volId];
@@ -215,6 +216,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_getVaultInfo(
         cipherId = v.matchedCipherId;
         hashId = v.matchedHashId;
         sectorSize = v.luksSectorSize;
+        rootDirectoryFull = v.fatRootDirFull;
         if (ensureMounted(volId)) {
             fileSystemLabel = fsGetFilesystemLabel(volId);
         }
@@ -229,6 +231,8 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_getVaultInfo(
     // formats (Cryptomator/gocryptfs/CryFS), which store individual
     // encrypted files directly and have no such thing.
     if (!fileSystemLabel.empty()) result.putString("fileSystem", fileSystemLabel);
+    // Present only when true: the last create failed because the FAT12/16 top folder is out of entries.
+    if (rootDirectoryFull) result.putBool("rootDirectoryFull", true);
 
     switch (format) {
         case ContainerFormat::kVeraCrypt:

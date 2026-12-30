@@ -34,14 +34,18 @@ import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
 /// Both used to surface as the same "check the container is still mounted"
 /// message (or, for the exception, as no message at all, because nothing here
 /// caught it), which sent people to check the wrong thing.
-enum _CreateOutcome { created, readOnly, notMounted, writeFailed }
+enum _CreateOutcome { created, readOnly, notMounted, writeFailed, rootFull }
 
 Future<_CreateOutcome> _attemptCreate(
   String op,
-  Future<bool> Function() create,
-) async {
+  Future<bool> Function() create, {
+  Future<bool> Function()? isRootFull,
+}) async {
   try {
-    return await create() ? _CreateOutcome.created : _CreateOutcome.writeFailed;
+    if (await create()) return _CreateOutcome.created;
+    return await isRootFull?.call() == true
+        ? _CreateOutcome.rootFull
+        : _CreateOutcome.writeFailed;
   } on PlatformException catch (e) {
     switch (e.code) {
       case 'READ_ONLY':
@@ -66,6 +70,8 @@ String _createFailureMessage(
       return l10n.readOnlyContainerWarning;
     case _CreateOutcome.writeFailed:
       return l10n.couldntCreateItemWriteFailed(name);
+    case _CreateOutcome.rootFull:
+      return l10n.rootFolderFull;
     case _CreateOutcome.notMounted:
     case _CreateOutcome.created:
       return l10n.couldntCreateItem(name);
@@ -480,10 +486,13 @@ class _CreateFolderDialogState extends ConsumerState<_CreateFolderDialog>
     if (built is! PathBuildSuccess) return;
     final parentContext = context;
     final opService = ref.read(fileOperationServiceProvider);
+    // Taken now: a disposed State can no longer read providers.
+    final api = _fileIoApi;
     Navigator.pop(context);
     final outcome = await _attemptCreate(
       'createDirectory',
-      () => _fileIoApi.createDirectory(widget.container, built.path),
+      () => api.createDirectory(widget.container, built.path),
+      isRootFull: () => api.isRootDirectoryFull(widget.container),
     );
     if (outcome == _CreateOutcome.created) {
       opService.notifyVolumeContentChanged(widget.container.volId);
@@ -875,10 +884,13 @@ class _CreateFileDialogState extends ConsumerState<_CreateFileDialog>
     if (built is! PathBuildSuccess) return;
     final parentContext = context;
     final opService = ref.read(fileOperationServiceProvider);
+    // Taken now: a disposed State can no longer read providers.
+    final api = _fileIoApi;
     Navigator.pop(context);
     final outcome = await _attemptCreate(
       'createEmptyFile',
-      () => _fileIoApi.createEmptyFile(widget.container, built.path),
+      () => api.createEmptyFile(widget.container, built.path),
+      isRootFull: () => api.isRootDirectoryFull(widget.container),
     );
     if (outcome == _CreateOutcome.created) {
       opService.notifyVolumeContentChanged(widget.container.volId);
@@ -1093,6 +1105,7 @@ class _RenameDialogState extends ConsumerState<_RenameDialog>
       fileBrowserPinsBookmarksProvider(widget.container.volId).notifier,
     );
     final opService = ref.read(fileOperationServiceProvider);
+    final api = _fileIoApi;
     if (_isSingle) {
       if (!isValid) return;
       final oldEntry = widget.oldEntries.first;
@@ -1115,7 +1128,7 @@ class _RenameDialogState extends ConsumerState<_RenameDialog>
       final oldFull = widget.currentDirPath.isEmpty
           ? oldName
           : '${widget.currentDirPath}/$oldName';
-      final ok = await _fileIoApi.renameFile(
+      final ok = await api.renameFile(
         widget.container,
         oldFull,
         built.path,
@@ -1126,12 +1139,17 @@ class _RenameDialogState extends ConsumerState<_RenameDialog>
         unawaited(marks.remapPaths(widget.container, {oldFull: built.path}));
         widget.onSuccess();
         widget.onEntryRenamed?.call(oldFull, built.path);
-      } else if (parentContext.mounted) {
-        showAppSnackBar(
-          parentContext,
-          message: l10n.couldntRenameSingle(oldName),
-          tone: AppBannerTone.error,
-        );
+      } else {
+        final rootFull = await api.isRootDirectoryFull(widget.container);
+        if (parentContext.mounted) {
+          showAppSnackBar(
+            parentContext,
+            message: rootFull
+                ? l10n.rootFolderFull
+                : l10n.couldntRenameSingle(oldName),
+            tone: AppBannerTone.error,
+          );
+        }
       }
       return;
     }

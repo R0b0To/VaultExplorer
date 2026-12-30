@@ -146,6 +146,8 @@ const Map<String, dynamic> enMetadataAndValues = {
   'shortcutImageEditorClose': 'Cancel tool or close',
   'shortcutAuthSearch': 'Focus search',
   'shortcutAuthRefresh': 'Refresh',
+  'rootFolderFull':
+      'The top folder is full, even though there is free space. Delete some files there or move them into a subfolder, then try again.',
 };
 
 /// Add translations for each supported language here.
@@ -291,6 +293,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'shortcutImageEditorClose': 'إلغاء الأداة أو الإغلاق',
     'shortcutAuthSearch': 'التركيز على البحث',
     'shortcutAuthRefresh': 'تحديث',
+    'rootFolderFull':
+        'المجلد الرئيسي ممتلئ رغم وجود مساحة خالية. احذف بعض الملفات منه أو انقلها إلى مجلد فرعي، ثم أعد المحاولة.',
   },
   'de': {
     'keyboardShortcutsTitle': 'Tastenkombinationen',
@@ -432,6 +436,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'shortcutImageEditorClose': 'Werkzeug abbrechen oder schließen',
     'shortcutAuthSearch': 'Suche fokussieren',
     'shortcutAuthRefresh': 'Aktualisieren',
+    'rootFolderFull':
+        'Der oberste Ordner ist voll, obwohl noch Speicherplatz frei ist. Löschen Sie dort Dateien oder verschieben Sie sie in einen Unterordner und versuchen Sie es erneut.',
   },
   'es': {
     'keyboardShortcutsTitle': 'Atajos de teclado',
@@ -573,6 +579,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'shortcutImageEditorClose': 'Cancelar herramienta o cerrar',
     'shortcutAuthSearch': 'Enfocar búsqueda',
     'shortcutAuthRefresh': 'Actualizar',
+    'rootFolderFull':
+        'La carpeta principal está llena, aunque queda espacio libre. Elimina algunos archivos de ella o muévelos a una subcarpeta e inténtalo de nuevo.',
   },
   'fr': {
     'keyboardShortcutsTitle': 'Raccourcis clavier',
@@ -714,6 +722,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'shortcutImageEditorClose': 'Annuler l\'outil ou fermer',
     'shortcutAuthSearch': 'Activer la recherche',
     'shortcutAuthRefresh': 'Actualiser',
+    'rootFolderFull':
+        'Le dossier racine est plein, bien qu’il reste de l’espace libre. Supprimez-y des fichiers ou déplacez-les dans un sous-dossier, puis réessayez.',
   },
   'it': {
     'keyboardShortcutsTitle': 'Scorciatoie da tastiera',
@@ -855,6 +865,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'shortcutImageEditorClose': 'Annulla strumento o chiudi',
     'shortcutAuthSearch': 'Attiva ricerca',
     'shortcutAuthRefresh': 'Aggiorna',
+    'rootFolderFull':
+        'La cartella principale è piena, anche se c’è ancora spazio libero. Elimina alcuni file o spostali in una sottocartella, quindi riprova.',
   },
   'ja': {
     'keyboardShortcutsTitle': 'キーボードショートカット',
@@ -996,6 +1008,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'shortcutImageEditorClose': 'ツールをキャンセルまたは閉じる',
     'shortcutAuthSearch': '検索にフォーカス',
     'shortcutAuthRefresh': '更新',
+    'rootFolderFull':
+        '空き容量はありますが、最上位フォルダがいっぱいです。ファイルを削除するかサブフォルダに移動してから、もう一度お試しください。',
   },
   'ko': {
     'keyboardShortcutsTitle': '키보드 단축키',
@@ -1137,6 +1151,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'shortcutImageEditorClose': '도구 취소 또는 닫기',
     'shortcutAuthSearch': '검색에 포커스',
     'shortcutAuthRefresh': '새로 고침',
+    'rootFolderFull':
+        '여유 공간이 있지만 최상위 폴더가 가득 찼습니다. 파일을 삭제하거나 하위 폴더로 옮긴 후 다시 시도하세요.',
   },
   'pt': {
     'keyboardShortcutsTitle': 'Atalhos de teclado',
@@ -1278,6 +1294,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'shortcutImageEditorClose': 'Cancelar ferramenta ou fechar',
     'shortcutAuthSearch': 'Focar pesquisa',
     'shortcutAuthRefresh': 'Atualizar',
+    'rootFolderFull':
+        'A pasta principal está cheia, embora ainda haja espaço livre. Exclua alguns arquivos dela ou mova-os para uma subpasta e tente novamente.',
   },
   'ru': {
     'keyboardShortcutsTitle': 'Сочетания клавиш',
@@ -1419,6 +1437,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'shortcutImageEditorClose': 'Отменить инструмент или закрыть',
     'shortcutAuthSearch': 'Фокус на поиске',
     'shortcutAuthRefresh': 'Обновить',
+    'rootFolderFull':
+        'Корневая папка заполнена, хотя свободное место есть. Удалите из неё часть файлов или переместите их в подпапку и повторите попытку.',
   },
   'tr': {
     'keyboardShortcutsTitle': 'Klavye kısayolları',
@@ -1560,6 +1580,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'shortcutImageEditorClose': 'Aracı iptal et veya kapat',
     'shortcutAuthSearch': 'Aramaya odaklan',
     'shortcutAuthRefresh': 'Yenile',
+    'rootFolderFull':
+        'Boş alan olmasına rağmen en üst klasör dolu. Buradaki bazı dosyaları silin veya bir alt klasöre taşıyıp tekrar deneyin.',
   },
   'uk': {
     'keyboardShortcutsTitle': 'Комбінації клавіш',
@@ -1701,6 +1723,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'shortcutImageEditorClose': 'Скасувати інструмент або закрити',
     'shortcutAuthSearch': 'Фокус на пошуку',
     'shortcutAuthRefresh': 'Оновити',
+    'rootFolderFull':
+        'Коренева папка заповнена, хоча вільне місце є. Видаліть із неї частину файлів або перемістіть їх у вкладену папку та спробуйте ще раз.',
   },
   'zh': {
     'keyboardShortcutsTitle': '键盘快捷键',
@@ -1840,6 +1864,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'shortcutImageEditorClose': '取消工具或关闭',
     'shortcutAuthSearch': '聚焦搜索',
     'shortcutAuthRefresh': '刷新',
+    'rootFolderFull':
+        '顶层文件夹已满，但仍有可用空间。请删除其中的部分文件或将其移入子文件夹后重试。',
   },
 };
 

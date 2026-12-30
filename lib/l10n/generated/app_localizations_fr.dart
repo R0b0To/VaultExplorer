@@ -14109,4 +14109,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shortcutAuthRefresh => 'Actualiser';
+
+  @override
+  String get rootFolderFull =>
+      'Le dossier racine est plein, bien qu’il reste de l’espace libre. Supprimez-y des fichiers ou déplacez-les dans un sous-dossier, puis réessayez.';
 }

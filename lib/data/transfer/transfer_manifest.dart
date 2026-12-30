@@ -72,6 +72,10 @@ enum TransferFailureReason {
   /// The import engine left the file out because its name cannot be used in
   /// the vault.
   invalidName,
+
+  /// The fixed-size top folder of a FAT12/16 volume is out of entries, though
+  /// the volume has free space.
+  rootFolderFull,
 }
 
 /// Why a transfer stopped before finishing. Persisted by index (append only).

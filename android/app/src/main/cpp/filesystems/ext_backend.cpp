@@ -230,9 +230,14 @@ bool extWriteFromHostFile(ext2_filsys fs, const std::string& path, const char* s
 
     std::unique_ptr<unsigned char[]> buffer(new unsigned char[kIoBufferSize]);
     bool cancelled = false;
+    uint64_t total = 0;
     while (ok && !cancelled) {
-        ssize_t count = read(srcFd, buffer.get(), kIoBufferSize);
-        if (count <= 0) break;
+        const ssize_t count = hostRead(srcFd, buffer.get(), kIoBufferSize);
+        if (count <= 0) {
+            ok = count == 0 && hostReadWasComplete(srcFd, total);
+            break;
+        }
+        total += static_cast<uint64_t>(count);
         unsigned int written = 0;
         ok = ext2fs_file_write(file, buffer.get(), static_cast<unsigned int>(count), &written) == 0 &&
              written == static_cast<unsigned int>(count);
@@ -948,7 +953,8 @@ bool extCopyFile(int srcVolId, const std::string& srcPath, int destVolId, const 
     std::unique_ptr<unsigned char[]> buf(new unsigned char[kBufSize]);
     while (ok) {
         unsigned int got = 0;
-        if (ext2fs_file_read(srcFile, buf.get(), kBufSize, &got) != 0 || got == 0) break;
+        if (ext2fs_file_read(srcFile, buf.get(), kBufSize, &got) != 0) { ok = false; break; }
+        if (got == 0) break;
         unsigned int written = 0;
         if (ext2fs_file_write(destFile, buf.get(), got, &written) != 0 || written != got) {
             ok = false;

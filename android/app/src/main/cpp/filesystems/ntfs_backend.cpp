@@ -1186,7 +1186,9 @@ bool ntfsCopyFile(int srcVolId, const std::string& srcPath, int destVolId, const
         ntfs_inode_close(dest_ni);
         dest_ni = nullptr;
     }
-    if (!dest_ni) {
+    // The same file (any spelling, or a hard link): truncating it below would destroy what is being read.
+    if (!dest_ni || (srcVolId == destVolId && dest_ni->mft_no == src_ni->mft_no)) {
+        if (dest_ni) ntfs_inode_close(dest_ni);
         ntfs_inode_close(src_ni);
         return false;
     }
@@ -1205,7 +1207,11 @@ bool ntfsCopyFile(int srcVolId, const std::string& srcPath, int destVolId, const
         ok = true;
         while (true) {
             s64 br = ntfs_attr_pread(src_na, offset, kBufSize, buf.get());
-            if (br <= 0) break;
+            if (br <= 0) {
+                // A read error, or an end before the source's size, is not a finished copy.
+                ok = br == 0 && offset >= src_na->data_size;
+                break;
+            }
             s64 bw = ntfs_attr_pwrite(dest_na, offset, br, buf.get());
             if (bw != br) { ok = false; break; }
             offset += br;
@@ -1277,9 +1283,13 @@ bool ntfsWriteBackFile(int volumeId, const std::string& targetPath, const std::s
                 s64 offset = 0;
                 bool writeError = false;
                 bool cancelled = false;
+                bool readError = false;
                 while (!writeError && !cancelled) {
-                    ssize_t n = read(srcFd, buf.get(), kIoBufferSize);
-                    if (n <= 0) break;
+                    const ssize_t n = hostRead(srcFd, buf.get(), kIoBufferSize);
+                    if (n <= 0) {
+                        readError = n < 0;
+                        break;
+                    }
                     s64 bw = ntfs_attr_pwrite(na, offset, n, buf.get());
                     if (bw != n) {
                         writeError = true;
@@ -1288,10 +1298,11 @@ bool ntfsWriteBackFile(int volumeId, const std::string& targetPath, const std::s
                         if (onProgress && !onProgress(static_cast<uint64_t>(bw))) cancelled = true;
                     }
                 }
-                close(srcFd);
-                if (!writeError && !cancelled) {
+                if (!writeError && !cancelled && !readError &&
+                    hostReadWasComplete(srcFd, static_cast<uint64_t>(offset))) {
                     success = true;
                 }
+                close(srcFd);
             }
             ntfs_attr_close(na);
         }

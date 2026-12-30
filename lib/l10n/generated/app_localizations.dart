@@ -23364,6 +23364,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh'**
   String get shortcutAuthRefresh;
+
+  /// No description provided for @rootFolderFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The top folder is full, even though there is free space. Delete some files there or move them into a subfolder, then try again.'**
+  String get rootFolderFull;
 }
 
 class _AppLocalizationsDelegate

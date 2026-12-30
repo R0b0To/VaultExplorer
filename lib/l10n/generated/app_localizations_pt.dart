@@ -13997,4 +13997,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shortcutAuthRefresh => 'Atualizar';
+
+  @override
+  String get rootFolderFull =>
+      'A pasta principal está cheia, embora ainda haja espaço livre. Exclua alguns arquivos dela ou mova-os para uma subpasta e tente novamente.';
 }

@@ -174,3 +174,11 @@ uint32_t vc_fat_cluster_size(uint64_t volumeSize) {
     }
     return clusterSize;
 }
+
+uint32_t vc_fat_root_entries(uint64_t volumeSize) {
+    // 32 bytes an entry, so tiny volumes get a smaller table: 128 KiB, 32 KiB or the classic 16 KiB. Each
+    // count is a whole number of sectors for both 512 and 4096 byte sectors, as f_mkfs requires.
+    if (volumeSize >= (16ULL << 20)) return 4096;
+    if (volumeSize >= (4ULL << 20)) return 1024;
+    return 512;
+}

@@ -3866,5 +3866,6 @@
   "shortcutImageEditorSave": "Kaydet",
   "shortcutImageEditorClose": "Aracı iptal et veya kapat",
   "shortcutAuthSearch": "Aramaya odaklan",
-  "shortcutAuthRefresh": "Yenile"
+  "shortcutAuthRefresh": "Yenile",
+  "rootFolderFull": "Boş alan olmasına rağmen en üst klasör dolu. Buradaki bazı dosyaları silin veya bir alt klasöre taşıyıp tekrar deneyin."
 }

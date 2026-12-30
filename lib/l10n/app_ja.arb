@@ -3872,5 +3872,6 @@
   "shortcutImageEditorSave": "保存",
   "shortcutImageEditorClose": "ツールをキャンセルまたは閉じる",
   "shortcutAuthSearch": "検索にフォーカス",
-  "shortcutAuthRefresh": "更新"
+  "shortcutAuthRefresh": "更新",
+  "rootFolderFull": "空き容量はありますが、最上位フォルダがいっぱいです。ファイルを削除するかサブフォルダに移動してから、もう一度お試しください。"
 }

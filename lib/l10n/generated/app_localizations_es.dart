@@ -14031,4 +14031,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shortcutAuthRefresh => 'Actualizar';
+
+  @override
+  String get rootFolderFull =>
+      'La carpeta principal está llena, aunque queda espacio libre. Elimina algunos archivos de ella o muévelos a una subcarpeta e inténtalo de nuevo.';
 }

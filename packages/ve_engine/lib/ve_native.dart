@@ -15,7 +15,7 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
-const int kVeAbiVersion = 25;
+const int kVeAbiVersion = 26;
 
 // Result codes (ve_engine.h)
 const int veOk = 0;
@@ -340,6 +340,8 @@ final class VeVaultInfo extends Struct {
   external int hasFileSystem;
   @Array(64)
   external Array<Uint8> fileSystem;
+  @Int32()
+  external int rootDirectoryFull;
 }
 
 final class VeChangePasswordParams extends Struct {
@@ -1894,6 +1896,7 @@ class VeNative {
         }
         map['fileSystem'] = utf8.decode(chars, allowMalformed: true);
       }
+      if (r.rootDirectoryFull != 0) map['rootDirectoryFull'] = true;
       switch (r.containerFormat) {
         case 0:
           map['cipherId'] = r.cipherId;

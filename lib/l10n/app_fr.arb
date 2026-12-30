@@ -3872,5 +3872,6 @@
   "shortcutImageEditorSave": "Enregistrer",
   "shortcutImageEditorClose": "Annuler l'outil ou fermer",
   "shortcutAuthSearch": "Activer la recherche",
-  "shortcutAuthRefresh": "Actualiser"
+  "shortcutAuthRefresh": "Actualiser",
+  "rootFolderFull": "Le dossier racine est plein, bien qu’il reste de l’espace libre. Supprimez-y des fichiers ou déplacez-les dans un sous-dossier, puis réessayez."
 }

@@ -3872,5 +3872,6 @@
   "shortcutImageEditorSave": "Salva",
   "shortcutImageEditorClose": "Annulla strumento o chiudi",
   "shortcutAuthSearch": "Attiva ricerca",
-  "shortcutAuthRefresh": "Aggiorna"
+  "shortcutAuthRefresh": "Aggiorna",
+  "rootFolderFull": "La cartella principale è piena, anche se c’è ancora spazio libero. Elimina alcuni file o spostali in una sottocartella, quindi riprova."
 }

@@ -197,6 +197,7 @@ class TransferImportRecorder {
     'write' => TransferFailureReason.destinationWriteFailed,
     'space' => TransferFailureReason.diskFull,
     'name' => TransferFailureReason.invalidName,
+    'rootfull' => TransferFailureReason.rootFolderFull,
     _ => TransferFailureReason.copyFailed,
   };
 }

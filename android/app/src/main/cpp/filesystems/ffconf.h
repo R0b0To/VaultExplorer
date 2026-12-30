@@ -26,7 +26,10 @@
 #define FF_USE_LFN      2      /* 2: Enable Long File Names with dynamic heap */
 #define FF_MAX_LFN      255    /* Maximum LFN length */
 #define FF_LFN_UNICODE  2      /* 2: Unicode in UTF-8 (char) - perfect for Android JNI */
-#define FF_LFN_BUF      255
+/* In UTF-8 mode this is the FILINFO.fname size in BYTES, while FF_MAX_LFN counts UTF-16 units: a
+ * name can need 3 bytes a unit. Too small and FatFs reports the 8.3 alias (FAT) or "?" (exFAT)
+ * instead of the name. */
+#define FF_LFN_BUF      (FF_MAX_LFN * 3)
 #define FF_SFN_BUF      12
 
 #define FF_FS_RPATH     0      /* Disable relative pathing */

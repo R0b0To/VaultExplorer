@@ -1999,6 +1999,21 @@ class VaultFileIoApi {
     );
   }
 
+  /// True when the last create or rename in [container] failed because the top
+  /// folder of its FAT12/16 volume is out of entries, although there is free
+  /// space. Ask only after such a failure: it costs a native round trip.
+  Future<bool> isRootDirectoryFull(MountedContainer container) async {
+    if (container.isLocalStorage) return false;
+    try {
+      final info = await getVaultInfo(container.uri);
+      return info?['rootDirectoryFull'] == true;
+    } catch (e) {
+      // Only picks the wording of a failure that is already being reported.
+      VeLog.d('VaultFileIoApi', 'root-full query failed: ${e.runtimeType}');
+      return false;
+    }
+  }
+
   /// Launches the system multi-file picker and reports back any picked
   /// names that already exist in [targetPath] -- nothing is imported yet.
   /// Returns `null` if the user backed out of the picker without

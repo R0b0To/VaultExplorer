@@ -13802,4 +13802,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortcutAuthRefresh => 'Refresh';
+
+  @override
+  String get rootFolderFull =>
+      'The top folder is full, even though there is free space. Delete some files there or move them into a subfolder, then try again.';
 }

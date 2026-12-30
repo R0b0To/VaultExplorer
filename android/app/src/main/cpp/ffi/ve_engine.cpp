@@ -1048,6 +1048,7 @@ extern "C" VE_API int32_t ve_get_vault_info(int32_t vol, ve_vault_info* out) {
         out->cipher_id = static_cast<int32_t>(v.matchedCipherId);
         out->hash_id = static_cast<int32_t>(v.matchedHashId);
         out->sector_size = static_cast<int32_t>(v.luksSectorSize);
+        out->root_directory_full = v.fatRootDirFull ? 1 : 0;
         if (ensureMounted(vol)) label = fsGetFilesystemLabel(vol);
     }
     switch (static_cast<ContainerFormat>(out->container_format)) {

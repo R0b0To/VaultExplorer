@@ -53,6 +53,8 @@ String transferFailureText(AppLocalizations l10n, TransferFailureReason? why) {
       return l10n.fileOpDeleteFailed;
     case TransferFailureReason.invalidName:
       return l10n.transferReasonInvalidName;
+    case TransferFailureReason.rootFolderFull:
+      return l10n.rootFolderFull;
     case TransferFailureReason.unexpected:
     case null:
       return l10n.transferReasonUnexpected;

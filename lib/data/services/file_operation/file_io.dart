@@ -446,7 +446,11 @@ extension _FileIo on FileOperationService {
     if (streak >= FileOperationService._maxWriteFailureStreak) {
       return const TransferDestinationFailingException();
     }
-    return const TransferException(TransferFailureReason.destinationWriteFailed);
+    return TransferException(
+      await _fileIoApi.isRootDirectoryFull(dest)
+          ? TransferFailureReason.rootFolderFull
+          : TransferFailureReason.destinationWriteFailed,
+    );
   }
 
   /// Commits a buffered write. A vault keeps what it was given in memory until

@@ -3872,5 +3872,6 @@
   "shortcutImageEditorSave": "Зберегти",
   "shortcutImageEditorClose": "Скасувати інструмент або закрити",
   "shortcutAuthSearch": "Фокус на пошуку",
-  "shortcutAuthRefresh": "Оновити"
+  "shortcutAuthRefresh": "Оновити",
+  "rootFolderFull": "Коренева папка заповнена, хоча вільне місце є. Видаліть із неї частину файлів або перемістіть їх у вкладену папку та спробуйте ще раз."
 }

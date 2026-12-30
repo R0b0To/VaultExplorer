@@ -3866,5 +3866,6 @@
   "shortcutImageEditorSave": "Сохранить",
   "shortcutImageEditorClose": "Отменить инструмент или закрыть",
   "shortcutAuthSearch": "Фокус на поиске",
-  "shortcutAuthRefresh": "Обновить"
+  "shortcutAuthRefresh": "Обновить",
+  "rootFolderFull": "Корневая папка заполнена, хотя свободное место есть. Удалите из неё часть файлов или переместите их в подпапку и повторите попытку."
 }

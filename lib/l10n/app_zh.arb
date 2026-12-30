@@ -3872,5 +3872,6 @@
   "shortcutImageEditorSave": "保存",
   "shortcutImageEditorClose": "取消工具或关闭",
   "shortcutAuthSearch": "聚焦搜索",
-  "shortcutAuthRefresh": "刷新"
+  "shortcutAuthRefresh": "刷新",
+  "rootFolderFull": "顶层文件夹已满，但仍有可用空间。请删除其中的部分文件或将其移入子文件夹后重试。"
 }

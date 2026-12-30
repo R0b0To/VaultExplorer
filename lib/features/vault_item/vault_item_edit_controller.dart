@@ -158,7 +158,13 @@ class VaultItemEdit extends _$VaultItemEdit {
             ? uniqueName
             : '$destDirPath/$uniqueName';
 
-        await fileIoApi.renameFile(container, oldPath, newPath);
+        final renamed = await fileIoApi.renameFile(container, oldPath, newPath);
+        // Saving on would leave the old item beside a second one under the new
+        // name. A change of case only is different: where names ignore case the
+        // rename can be refused, and writing the new name replaces the same file.
+        if (!renamed && oldName.toLowerCase() != uniqueName.toLowerCase()) {
+          return null;
+        }
         finalPath = newPath;
         renamedFrom = oldPath;
       }

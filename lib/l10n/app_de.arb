@@ -3872,5 +3872,6 @@
   "shortcutImageEditorSave": "Speichern",
   "shortcutImageEditorClose": "Werkzeug abbrechen oder schließen",
   "shortcutAuthSearch": "Suche fokussieren",
-  "shortcutAuthRefresh": "Aktualisieren"
+  "shortcutAuthRefresh": "Aktualisieren",
+  "rootFolderFull": "Der oberste Ordner ist voll, obwohl noch Speicherplatz frei ist. Löschen Sie dort Dateien oder verschieben Sie sie in einen Unterordner und versuchen Sie es erneut."
 }

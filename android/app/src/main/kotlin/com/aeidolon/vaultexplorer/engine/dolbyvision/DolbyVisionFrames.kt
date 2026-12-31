@@ -150,13 +150,16 @@ class DolbyVisionFrames {
         }
 
         /**
-         * Turns an 8-bit limited-range 4:2:0 frame of a backwards-compatible HEVC
-         * Dolby Vision track (e.g. profile 8 `dvhe.08.05`) decoded by [FfmpegStillDecoder]
-         * into a bitmap, sampled down to roughly [maxEdge] on its long side.
+         * Turns an 8-bit 4:2:0 frame of a backwards-compatible HEVC Dolby Vision
+         * track (e.g. profile 8.1 PQ or profile 8.4 HLG) decoded by
+         * [FfmpegStillDecoder] into an SDR BT.709 bitmap, sampled down to roughly
+         * [maxEdge] on its long side.
          */
         fun yuvPictureToBitmap(
             picture: FfmpegStillDecoder.Picture,
             maxEdge: Int,
+            colorTransfer: Int = 0,
+            limitedRange: Boolean = true,
         ): Bitmap {
             val yBuf = picture.planes[0]
             val cbBuf = picture.planes[1]
@@ -170,11 +173,16 @@ class DolbyVisionFrames {
             return renderPicture(0, 0, picture.width, picture.height, maxEdge) { x, y ->
                 val cx = x / 2
                 val cy = y / 2
-                limitedBt709Argb(
-                    yBuf.get(yStart + y * yStride + x).toInt() and 0xFF,
-                    cbBuf.get(cbStart + cy * cbStride + cx).toInt() and 0xFF,
-                    crBuf.get(crStart + cy * crStride + cx).toInt() and 0xFF,
-                )
+                val luma = yBuf.get(yStart + y * yStride + x).toInt() and 0xFF
+                val cb = cbBuf.get(cbStart + cy * cbStride + cx).toInt() and 0xFF
+                val cr = crBuf.get(crStart + cy * crStride + cx).toInt() and 0xFF
+                when (colorTransfer) {
+                    MediaFormat.COLOR_TRANSFER_ST2084 ->
+                        DolbyVisionColor.pqToSdrArgb(luma, cb, cr, limitedRange)
+                    MediaFormat.COLOR_TRANSFER_HLG ->
+                        DolbyVisionColor.hlgToSdrArgb(luma, cb, cr, limitedRange)
+                    else -> limitedBt709Argb(luma, cb, cr)
+                }
             }
         }
 

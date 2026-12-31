@@ -223,9 +223,13 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
     private val previewRequestSeq = AtomicLong(0)
     private var previewExtractor: MediaExtractor? = null
     private var previewCodec: MediaCodec? = null
-    // Software FFmpeg path for Dolby Vision profile 5 scrub previews so we
-    // never open a second hardware 10-bit HEVC decoder while playback runs.
+    // Software FFmpeg path for Dolby Vision (profile 4/5/7/8) and HDR10/HLG HEVC
+    // scrub previews so we never open a second hardware 10-bit HEVC decoder while
+    // playback runs and previews are tone-mapped to SDR.
     private var previewFfmpeg: FfmpegStillDecoder? = null
+    private var previewFfmpegIsProfile5: Boolean = false
+    private var previewFfmpegColorTransfer: Int = 0
+    private var previewFfmpegLimitedRange: Boolean = true
     private var previewSampleBuffer: GrowableSampleBuffer? = null
     private var previewLastKeyframeUs: Long = SoftwareDecodeCursor.NONE
     private var previewLastMaxSize: Int = 0
@@ -1040,7 +1044,10 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
     ): ByteArray? {
         extractor.seekTo(targetUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         val keyframeUs = extractor.sampleTime
-        if (keyframeUs < 0L) return null
+        if (keyframeUs < 0L) {
+            VeLog.d(TAG) { "Scrub preview FFmpeg seek returned no sample at ${targetUs}us" }
+            return null
+        }
         if (keyframeUs == previewLastKeyframeUs &&
             maxSize == previewLastMaxSize &&
             quality == previewLastQuality
@@ -1048,10 +1055,24 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
             return previewLastKeyframeBytes
         }
         val size = samples.readSample { extractor.readSampleData(it, 0) }
-        if (size <= 0) return null
+        if (size <= 0) {
+            VeLog.d(TAG) { "Scrub preview FFmpeg read returned size=$size at ${keyframeUs}us" }
+            return null
+        }
+        val isProfile5 = previewFfmpegIsProfile5
+        val colorTransfer = previewFfmpegColorTransfer
+        val limitedRange = previewFfmpegLimitedRange
         val frame = ffmpeg.decodeKeyframe(samples.buffer, size) { picture ->
-            DolbyVisionFrames.toBitmap(picture, samples.buffer, size, maxSize)
-        } ?: return null
+            if (isProfile5) {
+                DolbyVisionFrames.toBitmap(picture, samples.buffer, size, maxSize)
+            } else {
+                DolbyVisionFrames.yuvPictureToBitmap(picture, maxSize, colorTransfer, limitedRange)
+            }
+        }
+        if (frame == null) {
+            VeLog.w(TAG) { "Scrub preview FFmpeg decoded no frame (size=$size, keyframeUs=$keyframeUs, p5=$isProfile5)" }
+            return null
+        }
         val bytes = encodeScrubFrame(frame, rotation, maxSize, quality)
         previewLastKeyframeUs = keyframeUs
         previewLastMaxSize = maxSize
@@ -1153,15 +1174,44 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
             if (videoTrackIndex < 0 || format == null || mimeType == null) {
                 return false
             }
-            if (DolbyVisionFrames.isProfile5(format)) {
+            val colorTransfer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                format.containsKey(MediaFormat.KEY_COLOR_TRANSFER)
+            ) {
+                format.getInteger(MediaFormat.KEY_COLOR_TRANSFER)
+            } else 0
+            val limitedRange = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                format.containsKey(MediaFormat.KEY_COLOR_RANGE)
+            ) {
+                format.getInteger(MediaFormat.KEY_COLOR_RANGE) != MediaFormat.COLOR_RANGE_FULL
+            } else true
+            val isHevcDv = DolbyVisionFrames.isHevcDolbyVision(format)
+            val isHdrHevc = mimeType.equals(MediaFormat.MIMETYPE_VIDEO_HEVC, ignoreCase = true) &&
+                (colorTransfer == MediaFormat.COLOR_TRANSFER_ST2084 ||
+                    colorTransfer == MediaFormat.COLOR_TRANSFER_HLG)
+            val swCodecName = if (isHevcDv || isHdrHevc) {
+                null
+            } else {
+                VideoThumbnailCoordinator.findSoftwareDecoderName(mimeType)
+            }
+            if (isHevcDv || isHdrHevc ||
+                (swCodecName == null && mimeType.equals(MediaFormat.MIMETYPE_VIDEO_HEVC, ignoreCase = true))
+            ) {
                 // Never fall back to a hardware 10-bit HEVC decoder while playing:
                 // devices with a single HW decoder terminate playback if a second opens.
                 val stillDecoder = DolbyVisionFrames.openStillDecoder(format)
-                    ?: return false
+                if (stillDecoder == null) {
+                    VeLog.w(TAG) {
+                        "Scrub preview FFmpeg HEVC unavailable (mime=$mimeType, dvProfile=${DolbyVisionFrames.dvProfile(format)}, transfer=$colorTransfer)"
+                    }
+                    return false
+                }
                 ffmpeg = stillDecoder
                 ext.selectTrack(videoTrackIndex)
 
                 previewFfmpeg = stillDecoder
+                previewFfmpegIsProfile5 = DolbyVisionFrames.isProfile5(format)
+                previewFfmpegColorTransfer = colorTransfer
+                previewFfmpegLimitedRange = limitedRange
                 previewSampleBuffer = DolbyVisionFrames.sampleBuffer(format)
                 previewExtractor = ext
                 previewScratchSource = scratchSource
@@ -1182,8 +1232,10 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
                 return true
             }
 
-            val swCodecName = VideoThumbnailCoordinator.findSoftwareDecoderName(mimeType)
-                ?: return false
+            if (swCodecName == null) {
+                VeLog.d(TAG) { "Scrub preview unavailable: no software decoder for mime=$mimeType" }
+                return false
+            }
             ext.selectTrack(videoTrackIndex)
 
             val dec = MediaCodec.createByCodecName(swCodecName)
@@ -1222,6 +1274,9 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
     private fun closePreviewSessionOnPreviewThread() {
         runCatching { previewFfmpeg?.close() }
         previewFfmpeg = null
+        previewFfmpegIsProfile5 = false
+        previewFfmpegColorTransfer = 0
+        previewFfmpegLimitedRange = true
         previewSampleBuffer = null
         previewLastKeyframeUs = SoftwareDecodeCursor.NONE
         previewLastMaxSize = 0

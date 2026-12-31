@@ -46,11 +46,19 @@ internal class DolbyVisionSurfaceBridge {
     /** Metadata of released frames, keyed by the release time the frame will carry. */
     private val metadata = ConcurrentSkipListMap<Long, DolbyVisionRpu>()
     private val pendingFrames = AtomicInteger()
+    @Volatile
+    private var config = InputConfig(MODE_DV_P5, limitedRange = false, peakPq = DolbyVisionRpu.DEFAULT.peakPq)
     private var current = DolbyVisionRpu.DEFAULT
     private var frameTimeNs = 0L
     private var hasFrame = false
     @Volatile
     private var released = false
+
+    private data class InputConfig(
+        val mode: Int,
+        val limitedRange: Boolean,
+        val peakPq: Float,
+    )
 
     /** Where the decoder must render to. */
     val inputSurface: Surface
@@ -62,6 +70,11 @@ internal class DolbyVisionSurfaceBridge {
             thread.quit()
             throw e
         }
+    }
+
+    /** Selects the transfer/range conversion for subsequent frames. */
+    fun configure(mode: Int, limitedRange: Boolean, peakPq: Float) {
+        config = InputConfig(mode, limitedRange, peakPq)
     }
 
     /** Must be called before the decoder releases the frame to [inputSurface]. */
@@ -164,10 +177,14 @@ internal class DolbyVisionSurfaceBridge {
             surfaceTexture.getTransformMatrix(textureMatrix)
             frameTimeNs = surfaceTexture.timestamp
             // The tolerance allows for a driver that rounds to microseconds.
-            val match = metadata.floorEntry(frameTimeNs + 1_000)
-            if (match != null) {
-                current = match.value
-                metadata.headMap(match.key, true).clear()
+            if (config.mode == MODE_DV_P5) {
+                val match = metadata.floorEntry(frameTimeNs + 1_000)
+                if (match != null) {
+                    current = match.value
+                    metadata.headMap(match.key, true).clear()
+                }
+            } else {
+                metadata.clear()
             }
             hasFrame = true
             if (output != EGL14.EGL_NO_SURFACE) draw()
@@ -186,20 +203,27 @@ internal class DolbyVisionSurfaceBridge {
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
         GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, texture)
 
-        val rpu = current
+        val cfg = config
         fun at(name: String) = uniforms.getValue(name)
         GLES30.glUniform1i(at("uTexture"), 0)
         GLES30.glUniformMatrix4fv(at("uTexMatrix"), 1, false, textureMatrix, 0)
-        GLES30.glUniform3fv(at("uLo"), 1, rpu.pivotLo, 0)
-        GLES30.glUniform3fv(at("uHi"), 1, rpu.pivotHi, 0)
-        GLES30.glUniform4fv(at("uPivots"), 6, rpu.pivots, 0)
-        GLES30.glUniform4fv(at("uCoeffs"), 24, rpu.coeffs, 0)
-        GLES30.glUniform4fv(at("uMmr"), 144, rpu.mmr, 0)
-        // The matrices are stored row-major, hence transpose = true.
-        GLES30.glUniformMatrix3fv(at("uYccToRgb"), 1, true, rpu.yccToRgb, 0)
-        GLES30.glUniform3fv(at("uYccOffset"), 1, rpu.yccOffset, 0)
-        GLES30.glUniformMatrix3fv(at("uLmsToRgb"), 1, true, rpu.lmsToRgb, 0)
-        GLES30.glUniform1f(at("uPeakPq"), rpu.peakPq)
+        GLES30.glUniform1i(at("uMode"), cfg.mode)
+        GLES30.glUniform1f(at("uLimitedRange"), if (cfg.limitedRange) 1f else 0f)
+        if (cfg.mode == MODE_DV_P5) {
+            val rpu = current
+            GLES30.glUniform3fv(at("uLo"), 1, rpu.pivotLo, 0)
+            GLES30.glUniform3fv(at("uHi"), 1, rpu.pivotHi, 0)
+            GLES30.glUniform4fv(at("uPivots"), 6, rpu.pivots, 0)
+            GLES30.glUniform4fv(at("uCoeffs"), 24, rpu.coeffs, 0)
+            GLES30.glUniform4fv(at("uMmr"), 144, rpu.mmr, 0)
+            // The matrices are stored row-major, hence transpose = true.
+            GLES30.glUniformMatrix3fv(at("uYccToRgb"), 1, true, rpu.yccToRgb, 0)
+            GLES30.glUniform3fv(at("uYccOffset"), 1, rpu.yccOffset, 0)
+            GLES30.glUniformMatrix3fv(at("uLmsToRgb"), 1, true, rpu.lmsToRgb, 0)
+            GLES30.glUniform1f(at("uPeakPq"), rpu.peakPq)
+        } else {
+            GLES30.glUniform1f(at("uPeakPq"), cfg.peakPq)
+        }
 
         GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4)
         EGLExt.eglPresentationTimeANDROID(egl.display, output, frameTimeNs)
@@ -285,6 +309,10 @@ internal class DolbyVisionSurfaceBridge {
     }
 
     companion object {
+        const val MODE_DV_P5 = 0
+        const val MODE_PQ = 1
+        const val MODE_HLG = 2
+
         /**
          * Whether the GPU can read a decoded frame's raw YUV values, which the
          * conversion depends on. Checked once, on a throwaway thread so no
@@ -304,12 +332,13 @@ internal class DolbyVisionSurfaceBridge {
             }
             probe.start()
             probe.join()
-            if (!supported) VeLog.w(TAG) { "No GL_EXT_YUV_target; profile 5 cannot be converted" }
+            if (!supported) VeLog.w(TAG) { "No GL_EXT_YUV_target; HDR/Dolby Vision cannot be converted" }
             supported
         }
 
         private val UNIFORMS = arrayOf(
-            "uTexture", "uTexMatrix", "uLo", "uHi", "uPivots", "uCoeffs", "uMmr",
+            "uTexture", "uTexMatrix", "uMode", "uLimitedRange",
+            "uLo", "uHi", "uPivots", "uCoeffs", "uMmr",
             "uYccToRgb", "uYccOffset", "uLmsToRgb", "uPeakPq",
         )
 
@@ -324,7 +353,8 @@ internal class DolbyVisionSurfaceBridge {
             }
         """.trimIndent()
 
-        // Reshape -> IPT to PQ LMS -> linear BT.2020 -> tone map (BT.2390) -> BT.709.
+        // DV P5 (IPT-PQ-c2 reshape), HDR10/PQ (incl. DV P8.1), or HLG (incl. DV P8.4)
+        // -> linear BT.2020 -> tone map (BT.2390) -> BT.709 SDR.
         private val FRAGMENT_SHADER = """
             #version 300 es
             #extension GL_EXT_YUV_target : require
@@ -332,6 +362,8 @@ internal class DolbyVisionSurfaceBridge {
             precision highp int;
 
             uniform highp __samplerExternal2DY2YEXT uTexture;
+            uniform int uMode;
+            uniform float uLimitedRange;
             uniform vec3 uLo;
             uniform vec3 uHi;
             uniform vec4 uPivots[6];
@@ -365,6 +397,21 @@ internal class DolbyVisionSurfaceBridge {
                 return pow((C1 + C2 * p) / (1.0 + C3 * p), M2);
             }
 
+            float hlgToSceneChannel(float e) {
+                float c = clamp(e, 0.0, 1.0);
+                if (c <= 0.5) return (c * c) / 3.0;
+                return (exp((c - 0.55991073) / 0.17883277) + 0.28466892) / 12.0;
+            }
+
+            vec3 hlgToLinear(vec3 e) {
+                vec3 s = vec3(
+                    hlgToSceneChannel(e.r),
+                    hlgToSceneChannel(e.g),
+                    hlgToSceneChannel(e.b));
+                float ys = dot(s, vec3(0.2627, 0.6780, 0.0593));
+                return max(s * pow(max(ys, 1e-7), 0.2) * (1000.0 / 10000.0), 0.0);
+            }
+
             float reshape(int c, vec3 sig) {
                 float s = sig[c];
                 int piece = 0;
@@ -389,10 +436,37 @@ internal class DolbyVisionSurfaceBridge {
             }
 
             void main() {
-                vec3 sig = clamp(texture(uTexture, vTexCoord).rgb, uLo, uHi);
-                vec3 shaped = vec3(reshape(0, sig), reshape(1, sig), reshape(2, sig));
-                vec3 lms = pqToLinear(uYccToRgb * (shaped - uYccOffset));
-                vec3 rgb = max(uLmsToRgb * lms, 0.0); // 1.0 = 10000 nits
+                vec3 raw = texture(uTexture, vTexCoord).rgb;
+                vec3 rgb;
+                if (uMode == 0) {
+                    vec3 sig = clamp(raw, uLo, uHi);
+                    vec3 shaped = vec3(reshape(0, sig), reshape(1, sig), reshape(2, sig));
+                    vec3 lms = pqToLinear(uYccToRgb * (shaped - uYccOffset));
+                    rgb = max(uLmsToRgb * lms, 0.0); // 1.0 = 10000 nits
+                } else {
+                    float y;
+                    float cb;
+                    float cr;
+                    if (uLimitedRange > 0.5) {
+                        y = clamp((raw.r - 16.0 / 255.0) * (255.0 / 219.0), 0.0, 1.0);
+                        cb = (raw.g - 128.0 / 255.0) * (255.0 / 224.0);
+                        cr = (raw.b - 128.0 / 255.0) * (255.0 / 224.0);
+                    } else {
+                        y = clamp(raw.r, 0.0, 1.0);
+                        cb = raw.g - 0.5;
+                        cr = raw.b - 0.5;
+                    }
+                    // BT.2020 NCL YCbCr -> non-linear R'G'B'.
+                    vec3 rgbPrime = clamp(vec3(
+                        y + 1.4746 * cr,
+                        y - 0.1645531268 * cb - 0.5713531268 * cr,
+                        y + 1.8814 * cb), 0.0, 1.0);
+                    if (uMode == 1) {
+                        rgb = pqToLinear(rgbPrime);
+                    } else {
+                        rgb = hlgToLinear(rgbPrime);
+                    }
+                }
 
                 // Compress highlights on the largest channel, which keeps the hue.
                 float peak = max(max(rgb.r, rgb.g), rgb.b);

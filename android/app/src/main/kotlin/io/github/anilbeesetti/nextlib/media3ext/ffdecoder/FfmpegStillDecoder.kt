@@ -35,8 +35,10 @@ class FfmpegStillDecoder private constructor(
      */
     fun <T> decodeKeyframe(data: ByteBuffer, size: Int, use: (Picture) -> T): T? {
         if (size <= 0) return null
+        val deadline = System.nanoTime() + TIMEOUT_NS
         decoder.flush()
-        val input = decoder.dequeueInputBuffer() ?: return null
+        val input = awaitInputBuffer(deadline) ?: return null
+        input.clear()
         input.ensureSpaceForWrite(size)
         val source = data.duplicate()
         source.position(0)
@@ -45,12 +47,12 @@ class FfmpegStillDecoder private constructor(
         input.flip()
         decoder.queueInputBuffer(input)
         // Ending the stream makes the decoder give up the picture it would otherwise hold back.
-        val end = decoder.dequeueInputBuffer() ?: return null
+        val end = awaitInputBuffer(deadline) ?: return null
+        end.clear()
         end.addFlag(C.BUFFER_FLAG_END_OF_STREAM)
         decoder.queueInputBuffer(end)
 
         var result: T? = null
-        val deadline = System.nanoTime() + TIMEOUT_NS
         while (System.nanoTime() < deadline) {
             val output = decoder.dequeueOutputBuffer()
             if (output == null) {
@@ -79,6 +81,14 @@ class FfmpegStillDecoder private constructor(
             }
         }
         return result
+    }
+
+    private fun awaitInputBuffer(deadlineNs: Long): androidx.media3.decoder.DecoderInputBuffer? {
+        while (System.nanoTime() < deadlineNs) {
+            decoder.dequeueInputBuffer()?.let { return it }
+            Thread.sleep(2)
+        }
+        return null
     }
 
     override fun close() = decoder.release()

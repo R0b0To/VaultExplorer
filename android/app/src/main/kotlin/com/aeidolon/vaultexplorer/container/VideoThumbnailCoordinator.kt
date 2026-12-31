@@ -689,6 +689,16 @@ object VideoThumbnailCoordinator {
             val fmtH = if (format.containsKey(MediaFormat.KEY_HEIGHT)) format.getInteger(MediaFormat.KEY_HEIGHT) else 0
             val srcWidth = if (rotation == 90 || rotation == 270) fmtH else fmtW
             val srcHeight = if (rotation == 90 || rotation == 270) fmtW else fmtH
+            val colorTransfer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                format.containsKey(MediaFormat.KEY_COLOR_TRANSFER)
+            ) {
+                format.getInteger(MediaFormat.KEY_COLOR_TRANSFER)
+            } else 0
+            val limitedRange = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                format.containsKey(MediaFormat.KEY_COLOR_RANGE)
+            ) {
+                format.getInteger(MediaFormat.KEY_COLOR_RANGE) != MediaFormat.COLOR_RANGE_FULL
+            } else true
             val samples = DolbyVisionFrames.sampleBuffer(format)
 
             fun decodeAt(timeUs: Long): Bitmap? {
@@ -700,7 +710,7 @@ object VideoThumbnailCoordinator {
                     if (isProfile5) {
                         DolbyVisionFrames.toBitmap(picture, samples.buffer, size, targetSize)
                     } else {
-                        DolbyVisionFrames.yuvPictureToBitmap(picture, targetSize)
+                        DolbyVisionFrames.yuvPictureToBitmap(picture, targetSize, colorTransfer, limitedRange)
                     }
                 }
             }

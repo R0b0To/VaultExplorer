@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.MediaFormat
 import android.os.Handler
 import android.view.Surface
+import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.decoder.DecoderInputBuffer
@@ -20,14 +21,15 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * A [MediaCodecVideoRenderer] that also plays Dolby Vision profile 5.
+ * A [MediaCodecVideoRenderer] that also converts Dolby Vision profile 5,
+ * HDR10/PQ (including Dolby Vision profile 8.1), and HLG (including profile 8.4)
+ * into SDR BT.709 for Flutter's `SurfaceTexture` output.
  *
  * Media3 falls back to a plain HEVC decoder only for the Dolby Vision profiles
- * whose base layer is ordinary video. Profile 5's is not, so on a device with
- * no Dolby Vision decoder the track is dropped and only the audio plays. Here
- * it is decoded as HEVC and colour-converted by [DolbyVisionSurfaceBridge]
- * using the metadata carried with every frame. All other formats pass straight
- * through. Everything here runs on the playback thread.
+ * whose base layer is ordinary video. Profile 5's is not, and Flutter's
+ * `SurfaceTexture` treats PQ/HLG buffers as unconverted SDR (washed out / grey).
+ * Here all three are routed through [DolbyVisionSurfaceBridge] when
+ * `GL_EXT_YUV_target` is available. Everything here runs on the playback thread.
  *
  * @param sizeOutput asked to size an output surface's buffers before frames are
  *   drawn into it, for surfaces that have no size of their own.
@@ -54,18 +56,30 @@ internal open class DolbyVisionVideoRenderer(
     /** The surface the player asked for; the decoder sees the bridge's instead. */
     private var output: Surface? = null
     private var bridge: DolbyVisionSurfaceBridge? = null
+    private var activeMode: Int = -1
     private var width = 0
     private var height = 0
 
     /** Metadata of queued frames by buffer timestamp, until they are released. */
     private val metadata = TreeMap<Long, DolbyVisionRpu>()
 
-    private fun needsConversion(format: Format): Boolean =
-        isProfile5(format) && DolbyVisionSurfaceBridge.isSupported
+    private fun conversionMode(format: Format): Int? {
+        if (!DolbyVisionSurfaceBridge.isSupported) return null
+        if (isProfile5(format)) return DolbyVisionSurfaceBridge.MODE_DV_P5
+        return when (format.colorInfo?.colorTransfer) {
+            C.COLOR_TRANSFER_ST2084 -> DolbyVisionSurfaceBridge.MODE_PQ
+            C.COLOR_TRANSFER_HLG -> DolbyVisionSurfaceBridge.MODE_HLG
+            else -> null
+        }
+    }
 
-    /** What the decoder is told about [format]: an HEVC Main 10 stream of unstated colour. */
+    /**
+     * What the decoder is told about [format]: HEVC-based Dolby Vision streams
+     * being converted by the bridge are opened as HEVC Main 10 so a vendor DV
+     * decoder cannot alter the signal before the shader tone-maps it.
+     */
     private fun decodable(format: Format): Format =
-        if (!needsConversion(format)) {
+        if (conversionMode(format) == null || !isHevcDolbyVision(format)) {
             format
         } else {
             format.buildUpon()
@@ -105,7 +119,8 @@ internal open class DolbyVisionVideoRenderer(
     override fun onInputFormatChanged(formatHolder: FormatHolder): DecoderReuseEvaluation? {
         // Before super, which may create the decoder with whatever surface is set.
         formatHolder.format?.let { format ->
-            if (needsConversion(format)) startConversion(format) else stopConversion()
+            val mode = conversionMode(format)
+            if (mode != null) startConversion(format, mode) else stopConversion()
         }
         return super.onInputFormatChanged(formatHolder)
     }
@@ -119,7 +134,7 @@ internal open class DolbyVisionVideoRenderer(
         if (bridge == null) super.handleMessage(messageType, message) else connectOutput()
     }
 
-    private fun startConversion(format: Format) {
+    private fun startConversion(format: Format, mode: Int) {
         // Frames are converted per output pixel, so 4K input is drawn at most
         // MAX_LONG_SIDE wide to keep up with 60 fps on a phone GPU.
         val turned = format.rotationDegrees == 90 || format.rotationDegrees == 270
@@ -128,7 +143,17 @@ internal open class DolbyVisionVideoRenderer(
         val scale = (MAX_LONG_SIDE.toFloat() / max(w, h)).coerceAtMost(1f)
         width = ((if (turned) h else w) * scale).roundToInt()
         height = ((if (turned) w else h) * scale).roundToInt()
-        if (bridge == null) bridge = DolbyVisionSurfaceBridge()
+        val limitedRange = format.colorInfo?.colorRange != C.COLOR_RANGE_FULL
+        val peakPq = when (mode) {
+            DolbyVisionSurfaceBridge.MODE_PQ ->
+                DolbyVisionColor.peakPqFromHdrStaticInfo(format.colorInfo?.hdrStaticInfo)
+            DolbyVisionSurfaceBridge.MODE_HLG -> DolbyVisionColor.PQ_1000_NITS
+            else -> DolbyVisionRpu.DEFAULT.peakPq
+        }
+        activeMode = mode
+        if (mode != DolbyVisionSurfaceBridge.MODE_DV_P5) metadata.clear()
+        val activeBridge = bridge ?: DolbyVisionSurfaceBridge().also { bridge = it }
+        activeBridge.configure(mode, limitedRange, peakPq)
         connectOutput()
     }
 
@@ -148,6 +173,7 @@ internal open class DolbyVisionVideoRenderer(
     private fun stopConversion() {
         val old = bridge ?: return
         bridge = null
+        activeMode = -1
         metadata.clear()
         try {
             old.setOutput(null)
@@ -158,7 +184,7 @@ internal open class DolbyVisionVideoRenderer(
     }
 
     override fun onQueueInputBuffer(buffer: DecoderInputBuffer) {
-        if (bridge != null) {
+        if (bridge != null && activeMode == DolbyVisionSurfaceBridge.MODE_DV_P5) {
             val data = buffer.data
             if (data != null) {
                 DolbyVisionRpu.fromAccessUnit(data)?.let {
@@ -176,10 +202,12 @@ internal open class DolbyVisionVideoRenderer(
         presentationTimeUs: Long,
         releaseTimeNs: Long,
     ) {
-        bridge?.let { bridge ->
-            val queuedTimeUs = presentationTimeUs + getOutputStreamOffsetUs()
-            metadata.floorEntry(queuedTimeUs)?.let { bridge.expectFrame(releaseTimeNs, it.value) }
-            metadata.headMap(queuedTimeUs).clear()
+        if (activeMode == DolbyVisionSurfaceBridge.MODE_DV_P5) {
+            bridge?.let { bridge ->
+                val queuedTimeUs = presentationTimeUs + getOutputStreamOffsetUs()
+                metadata.floorEntry(queuedTimeUs)?.let { bridge.expectFrame(releaseTimeNs, it.value) }
+                metadata.headMap(queuedTimeUs).clear()
+            }
         }
         super.renderOutputBufferV21(codec, index, presentationTimeUs, releaseTimeNs)
     }
@@ -201,6 +229,15 @@ internal open class DolbyVisionVideoRenderer(
             if (format.sampleMimeType != MimeTypes.VIDEO_DOLBY_VISION) return false
             val codecs = format.codecs ?: return false
             return codecs.startsWith("dvhe.05") || codecs.startsWith("dvh1.05")
+        }
+
+        private fun isHevcDolbyVision(format: Format): Boolean {
+            if (format.sampleMimeType != MimeTypes.VIDEO_DOLBY_VISION) return false
+            val codecs = format.codecs ?: return false
+            return codecs.startsWith("dvhe.04") || codecs.startsWith("dvh1.04") ||
+                codecs.startsWith("dvhe.05") || codecs.startsWith("dvh1.05") ||
+                codecs.startsWith("dvhe.07") || codecs.startsWith("dvh1.07") ||
+                codecs.startsWith("dvhe.08") || codecs.startsWith("dvh1.08")
         }
     }
 }

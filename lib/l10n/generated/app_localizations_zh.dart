@@ -13203,27 +13203,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rootFolderFull => '顶层文件夹已满，但仍有可用空间。请删除其中的部分文件或将其移入子文件夹后重试。';
 
   @override
-  String get externalReadCompatTitle => 'External app compatibility mode';
+  String get externalReadCompatTitle => '外部应用兼容模式';
 
   @override
   String get externalReadCompatSubtitle =>
-      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+      '修复在流式读取失败的设备上使用外部应用时出现的黑屏或播放故障。打开速度会变慢：会先完整解密文件，需要至少“文件大小 + 256 MB”的可用空间，并将已解除链接的临时副本写入应用私有存储（保险库锁定时清除）。';
 
   @override
-  String get externalReadCompatUpdateErrorMessage =>
-      'Couldn\'t update external app compatibility mode';
+  String get externalReadCompatUpdateErrorMessage => '无法更新外部应用兼容模式';
 
   @override
-  String get externalReadPrepareTitle => 'Preparing file…';
+  String get externalReadPrepareTitle => '正在准备文件…';
 
   @override
-  String get externalReadPrepareStarting => 'Preparing…';
+  String get externalReadPrepareStarting => '正在准备…';
 
   @override
   String externalReadPrepareProgress(String done, String total) {
-    return '$done of $total';
+    return '$done / $total';
   }
 
   @override
-  String get externalReadPrepareCancelling => 'Cancelling…';
+  String get externalReadPrepareCancelling => '正在取消…';
+
+  @override
+  String get externalReadCacheTitle => '临时副本';
+
+  @override
+  String get externalReadCacheSubtitle =>
+      '即使保险库保持解锁状态也会清除已缓存的副本。正在读取副本的外部应用会立即停止，需要重新打开该文件。';
+
+  @override
+  String get externalReadCacheClearButton => '清除';
+
+  @override
+  String get externalReadCacheLoadFailed => '无法获取占用空间';
 }

@@ -14263,27 +14263,41 @@ class AppLocalizationsRu extends AppLocalizations {
       'Корневая папка заполнена, хотя свободное место есть. Удалите из неё часть файлов или переместите их в подпапку и повторите попытку.';
 
   @override
-  String get externalReadCompatTitle => 'External app compatibility mode';
+  String get externalReadCompatTitle =>
+      'Режим совместимости с внешними приложениями';
 
   @override
   String get externalReadCompatSubtitle =>
-      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+      'Устраняет чёрный экран и сбои воспроизведения во внешних приложениях на устройствах с проблемами потоковой передачи. Открывается медленнее: сначала полностью расшифровывает файл, требует свободного места в размере файла + 256 МБ и записывает отвязанную временную копию во внутреннее хранилище приложения (удаляется при блокировке хранилища).';
 
   @override
   String get externalReadCompatUpdateErrorMessage =>
-      'Couldn\'t update external app compatibility mode';
+      'Не удалось обновить режим совместимости с внешними приложениями';
 
   @override
-  String get externalReadPrepareTitle => 'Preparing file…';
+  String get externalReadPrepareTitle => 'Подготовка файла…';
 
   @override
-  String get externalReadPrepareStarting => 'Preparing…';
+  String get externalReadPrepareStarting => 'Подготовка…';
 
   @override
   String externalReadPrepareProgress(String done, String total) {
-    return '$done of $total';
+    return '$done из $total';
   }
 
   @override
-  String get externalReadPrepareCancelling => 'Cancelling…';
+  String get externalReadPrepareCancelling => 'Отмена…';
+
+  @override
+  String get externalReadCacheTitle => 'Временные копии';
+
+  @override
+  String get externalReadCacheSubtitle =>
+      'Очищает кэшированные копии, даже пока хранилища разблокированы. Внешние приложения, читающие такую копию, остановятся и должны будут открыть файл заново.';
+
+  @override
+  String get externalReadCacheClearButton => 'Очистить';
+
+  @override
+  String get externalReadCacheLoadFailed => 'Данные недоступны';
 }

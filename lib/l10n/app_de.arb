@@ -3905,5 +3905,16 @@
   "shortcutImageEditorClose": "Werkzeug abbrechen oder schließen",
   "shortcutAuthSearch": "Suche fokussieren",
   "shortcutAuthRefresh": "Aktualisieren",
-  "rootFolderFull": "Der oberste Ordner ist voll, obwohl noch Speicherplatz frei ist. Löschen Sie dort Dateien oder verschieben Sie sie in einen Unterordner und versuchen Sie es erneut."
+  "rootFolderFull": "Der oberste Ordner ist voll, obwohl noch Speicherplatz frei ist. Löschen Sie dort Dateien oder verschieben Sie sie in einen Unterordner und versuchen Sie es erneut.",
+  "externalReadCompatTitle": "Kompatibilitätsmodus für externe Apps",
+  "externalReadCompatSubtitle": "Behebt schwarze Bildschirme oder Wiedergabefehler in externen Apps auf Geräten, bei denen das Streaming fehlschlägt. Langsamer beim Öffnen: Entschlüsselt zuerst die gesamte Datei, benötigt freien Speicherplatz in Höhe der Dateigröße + 256 MB und schreibt eine entkoppelte temporäre Kopie in den privaten App-Speicher (wird beim Sperren des Tresors gelöscht).",
+  "externalReadCompatUpdateErrorMessage": "Kompatibilitätsmodus für externe Apps konnte nicht aktualisiert werden",
+  "externalReadPrepareTitle": "Datei wird vorbereitet…",
+  "externalReadPrepareStarting": "Wird vorbereitet…",
+  "externalReadPrepareProgress": "{done} von {total}",
+  "externalReadPrepareCancelling": "Wird abgebrochen…",
+  "externalReadCacheTitle": "Temporäre Kopien",
+  "externalReadCacheSubtitle": "Löscht zwischengespeicherte Kopien, auch während Tresore entsperrt bleiben. Externe Apps, die gerade eine Kopie lesen, stoppen und müssen sie erneut öffnen.",
+  "externalReadCacheClearButton": "Leeren",
+  "externalReadCacheLoadFailed": "Belegung nicht verfügbar"
 }

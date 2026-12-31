@@ -488,6 +488,40 @@ class VaultLifecycleApi {
     );
   }
 
+  /// Current usage of compatibility mode's unlinked decrypted copy cache, or
+  /// null if unavailable.
+  Future<({int usedBytes, int budgetBytes, int count})?>
+  getExternalReadCopyCacheInfo() async {
+    try {
+      final raw = await _channel.invokeMapMethod<String, Object?>(
+        ChannelMethods.getExternalReadCopyCacheInfo,
+      );
+      if (raw == null) return null;
+      return (
+        usedBytes: (raw['usedBytes'] as num?)?.toInt() ?? 0,
+        budgetBytes: (raw['budgetBytes'] as num?)?.toInt() ?? 0,
+        count: (raw['count'] as num?)?.toInt() ?? 0,
+      );
+    } catch (e) {
+      logSwallowed('getExternalReadCopyCacheInfo', e);
+      return null;
+    }
+  }
+
+  /// Truncates and closes all cached compatibility-mode copies immediately.
+  /// Returns bytes freed, or null if clearing failed.
+  Future<int?> clearExternalReadCopyCache() async {
+    try {
+      return await _channel.invokeMethod<int>(
+            ChannelMethods.clearExternalReadCopyCache,
+          ) ??
+          0;
+    } catch (e) {
+      logSwallowed('clearExternalReadCopyCache', e);
+      return null;
+    }
+  }
+
   /// Android API level (`Build.VERSION.SDK_INT`) of the running device.
   ///
   /// Used to hide settings that don't apply on older Android versions

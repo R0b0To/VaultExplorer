@@ -513,6 +513,22 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     available: () => PlatformFeatures.storageIntegrationSettings,
   ),
   _e(
+    'storage.external_read_cache',
+    SettingsDestination.storage,
+    (l) => l.externalReadCacheTitle,
+    section: (l) => l.externalReadCompatTitle,
+    fallback: (l) => l.externalReadCompatTitle,
+    details: [(l) => l.externalReadCacheSubtitle],
+    keywords: [
+      'temporary copies',
+      'clear cache',
+      'external app',
+      'compatibility',
+      'free space',
+    ],
+    available: () => PlatformFeatures.storageIntegrationSettings,
+  ),
+  _e(
     'storage.share_sheet',
     SettingsDestination.storage,
     (l) => l.shareSheetIntegrationTitle,

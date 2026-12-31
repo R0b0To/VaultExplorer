@@ -38,6 +38,8 @@ class FolderDocumentProviderHandlers(
         router.route("setExternalReadCompatEnabled", ::handleSetExternalReadCompatEnabled)
         router.route("prepareExternalReadCopy", ::handlePrepareExternalReadCopy)
         router.route("cancelExternalReadCopy", ::handleCancelExternalReadCopy)
+        router.route("getExternalReadCopyCacheInfo", ::handleGetExternalReadCopyCacheInfo)
+        router.route("clearExternalReadCopyCache", ::handleClearExternalReadCopyCache)
     }
 
     companion object {
@@ -170,5 +172,29 @@ class FolderDocumentProviderHandlers(
         val opId = (call.argument<Number>("opId"))?.toInt() ?: 0
         if (opId > 0) prepareSignals[opId]?.cancel()
         result.success(null)
+    }
+
+    /** `{usedBytes, budgetBytes, count}`; returns zeros while the mode is off without initializing [ExternalReadCopy]. */
+    fun handleGetExternalReadCopyCacheInfo(call: MethodCall, result: MethodChannel.Result) {
+        val usage = if (ExternalReadCopySettings.isEnabled(activity)) {
+            ExternalReadCopy.cacheUsage()
+        } else {
+            ExternalReadCopy.CacheUsage(usedBytes = 0L, count = 0)
+        }
+        result.success(
+            mapOf(
+                "usedBytes" to usage.usedBytes,
+                "budgetBytes" to ExternalReadCopy.MAX_KEPT_BYTES,
+                "count" to usage.count,
+            ),
+        )
+    }
+
+    /** Truncates and closes every kept copy immediately; replies with the bytes released. */
+    fun handleClearExternalReadCopyCache(call: MethodCall, result: MethodChannel.Result) {
+        ioExecutor.execute {
+            val freed = ExternalReadCopy.wipeAll(reason = "cleared by user")
+            activity.runOnUiThread { result.success(freed) }
+        }
     }
 }

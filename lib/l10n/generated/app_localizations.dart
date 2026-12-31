@@ -23604,6 +23604,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancelling…'**
   String get externalReadPrepareCancelling;
+
+  /// Row title under external app compatibility mode showing cached unlinked copy usage
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary copies'**
+  String get externalReadCacheTitle;
+
+  /// Subtitle explaining that clearing compatibility-mode copies immediately interrupts active external readers
+  ///
+  /// In en, this message translates to:
+  /// **'Clears cached copies even while vaults stay unlocked. External apps currently reading one will stop and need to reopen it.'**
+  String get externalReadCacheSubtitle;
+
+  /// Button label that immediately clears compatibility-mode cached copies
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get externalReadCacheClearButton;
+
+  /// Shown when compatibility-mode temporary copy usage could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Usage unavailable'**
+  String get externalReadCacheLoadFailed;
 }
 
 class _AppLocalizationsDelegate

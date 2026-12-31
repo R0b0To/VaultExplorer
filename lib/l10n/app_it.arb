@@ -3905,5 +3905,16 @@
   "shortcutImageEditorClose": "Annulla strumento o chiudi",
   "shortcutAuthSearch": "Attiva ricerca",
   "shortcutAuthRefresh": "Aggiorna",
-  "rootFolderFull": "La cartella principale è piena, anche se c’è ancora spazio libero. Elimina alcuni file o spostali in una sottocartella, quindi riprova."
+  "rootFolderFull": "La cartella principale è piena, anche se c’è ancora spazio libero. Elimina alcuni file o spostali in una sottocartella, quindi riprova.",
+  "externalReadCompatTitle": "Modalità compatibilità app esterne",
+  "externalReadCompatSubtitle": "Risolve schermate nere o errori di riproduzione nelle app esterne sui dispositivi in cui lo streaming non funziona. Apertura più lenta: decifra prima l’intero file, richiede spazio libero pari alla dimensione del file + 256 MB e scrive una copia temporanea scollegata nell’archiviazione privata dell’app (eliminata al blocco del vault).",
+  "externalReadCompatUpdateErrorMessage": "Impossibile aggiornare la modalità compatibilità app esterne",
+  "externalReadPrepareTitle": "Preparazione del file…",
+  "externalReadPrepareStarting": "Preparazione…",
+  "externalReadPrepareProgress": "{done} di {total}",
+  "externalReadPrepareCancelling": "Annullamento…",
+  "externalReadCacheTitle": "Copie temporanee",
+  "externalReadCacheSubtitle": "Cancella le copie nella cache anche mentre i vault restano sbloccati. Le app esterne che ne stanno leggendo una si interromperanno e dovranno riaprirla.",
+  "externalReadCacheClearButton": "Cancella",
+  "externalReadCacheLoadFailed": "Utilizzo non disponibile"
 }

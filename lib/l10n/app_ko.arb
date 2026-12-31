@@ -3905,5 +3905,16 @@
   "shortcutImageEditorClose": "도구 취소 또는 닫기",
   "shortcutAuthSearch": "검색에 포커스",
   "shortcutAuthRefresh": "새로 고침",
-  "rootFolderFull": "여유 공간이 있지만 최상위 폴더가 가득 찼습니다. 파일을 삭제하거나 하위 폴더로 옮긴 후 다시 시도하세요."
+  "rootFolderFull": "여유 공간이 있지만 최상위 폴더가 가득 찼습니다. 파일을 삭제하거나 하위 폴더로 옮긴 후 다시 시도하세요.",
+  "externalReadCompatTitle": "외부 앱 호환 모드",
+  "externalReadCompatSubtitle": "스트리밍에 실패하는 기기에서 외부 앱의 검은 화면이나 재생 오류를 해결합니다. 여는 속도가 느려집니다: 먼저 파일 전체를 복호화하며, 파일 크기 + 256 MB의 여유 공간이 필요하고, 연결 해제된 임시 사본을 앱 전용 저장소에 저장합니다(금고를 잠그면 삭제됨).",
+  "externalReadCompatUpdateErrorMessage": "외부 앱 호환 모드를 업데이트할 수 없습니다",
+  "externalReadPrepareTitle": "파일 준비 중…",
+  "externalReadPrepareStarting": "준비 중…",
+  "externalReadPrepareProgress": "{done} / {total}",
+  "externalReadPrepareCancelling": "취소 중…",
+  "externalReadCacheTitle": "임시 사본",
+  "externalReadCacheSubtitle": "금고 잠금이 해제된 상태에서도 캐시된 사본을 지웁니다. 현재 읽고 있는 외부 앱은 중단되며 다시 열어야 합니다.",
+  "externalReadCacheClearButton": "지우기",
+  "externalReadCacheLoadFailed": "사용량을 불러올 수 없음"
 }

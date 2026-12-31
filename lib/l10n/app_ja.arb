@@ -3905,5 +3905,16 @@
   "shortcutImageEditorClose": "ツールをキャンセルまたは閉じる",
   "shortcutAuthSearch": "検索にフォーカス",
   "shortcutAuthRefresh": "更新",
-  "rootFolderFull": "空き容量はありますが、最上位フォルダがいっぱいです。ファイルを削除するかサブフォルダに移動してから、もう一度お試しください。"
+  "rootFolderFull": "空き容量はありますが、最上位フォルダがいっぱいです。ファイルを削除するかサブフォルダに移動してから、もう一度お試しください。",
+  "externalReadCompatTitle": "外部アプリ互換モード",
+  "externalReadCompatSubtitle": "ストリーミングに失敗する端末で、外部アプリの黒い画面や再生エラーを修正します。開くのに時間がかかります：まずファイル全体を復号し、ファイルサイズ + 256 MB の空き容量が必要で、リンク解除された一時コピーをアプリ専用ストレージに書き込みます（保管庫のロック時に消去）。",
+  "externalReadCompatUpdateErrorMessage": "外部アプリ互換モードを更新できませんでした",
+  "externalReadPrepareTitle": "ファイルを準備中…",
+  "externalReadPrepareStarting": "準備中…",
+  "externalReadPrepareProgress": "{done} / {total}",
+  "externalReadPrepareCancelling": "キャンセル中…",
+  "externalReadCacheTitle": "一時コピー",
+  "externalReadCacheSubtitle": "保管庫のロックを解除したままでもキャッシュ済みのコピーを消去します。現在読み込んでいる外部アプリは停止し、再度開く必要があります。",
+  "externalReadCacheClearButton": "消去",
+  "externalReadCacheLoadFailed": "使用量を取得できません"
 }

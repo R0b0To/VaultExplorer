@@ -13429,27 +13429,39 @@ class AppLocalizationsJa extends AppLocalizations {
       '空き容量はありますが、最上位フォルダがいっぱいです。ファイルを削除するかサブフォルダに移動してから、もう一度お試しください。';
 
   @override
-  String get externalReadCompatTitle => 'External app compatibility mode';
+  String get externalReadCompatTitle => '外部アプリ互換モード';
 
   @override
   String get externalReadCompatSubtitle =>
-      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+      'ストリーミングに失敗する端末で、外部アプリの黒い画面や再生エラーを修正します。開くのに時間がかかります：まずファイル全体を復号し、ファイルサイズ + 256 MB の空き容量が必要で、リンク解除された一時コピーをアプリ専用ストレージに書き込みます（保管庫のロック時に消去）。';
 
   @override
-  String get externalReadCompatUpdateErrorMessage =>
-      'Couldn\'t update external app compatibility mode';
+  String get externalReadCompatUpdateErrorMessage => '外部アプリ互換モードを更新できませんでした';
 
   @override
-  String get externalReadPrepareTitle => 'Preparing file…';
+  String get externalReadPrepareTitle => 'ファイルを準備中…';
 
   @override
-  String get externalReadPrepareStarting => 'Preparing…';
+  String get externalReadPrepareStarting => '準備中…';
 
   @override
   String externalReadPrepareProgress(String done, String total) {
-    return '$done of $total';
+    return '$done / $total';
   }
 
   @override
-  String get externalReadPrepareCancelling => 'Cancelling…';
+  String get externalReadPrepareCancelling => 'キャンセル中…';
+
+  @override
+  String get externalReadCacheTitle => '一時コピー';
+
+  @override
+  String get externalReadCacheSubtitle =>
+      '保管庫のロックを解除したままでもキャッシュ済みのコピーを消去します。現在読み込んでいる外部アプリは停止し、再度開く必要があります。';
+
+  @override
+  String get externalReadCacheClearButton => '消去';
+
+  @override
+  String get externalReadCacheLoadFailed => '使用量を取得できません';
 }

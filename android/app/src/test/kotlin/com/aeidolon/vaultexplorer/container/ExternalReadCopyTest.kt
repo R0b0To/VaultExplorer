@@ -42,7 +42,8 @@ class ExternalReadCopyTest {
 
     @Test
     fun `wipeAll succeeds cleanly when no copies are kept`() {
-        ExternalReadCopy.wipeAll()
+        assertEquals(0L, ExternalReadCopy.wipeAll())
+        assertEquals(ExternalReadCopy.CacheUsage(usedBytes = 0L, count = 0), ExternalReadCopy.cacheUsage())
     }
 
     @Test

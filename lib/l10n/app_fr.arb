@@ -3905,5 +3905,16 @@
   "shortcutImageEditorClose": "Annuler l'outil ou fermer",
   "shortcutAuthSearch": "Activer la recherche",
   "shortcutAuthRefresh": "Actualiser",
-  "rootFolderFull": "Le dossier racine est plein, bien qu’il reste de l’espace libre. Supprimez-y des fichiers ou déplacez-les dans un sous-dossier, puis réessayez."
+  "rootFolderFull": "Le dossier racine est plein, bien qu’il reste de l’espace libre. Supprimez-y des fichiers ou déplacez-les dans un sous-dossier, puis réessayez.",
+  "externalReadCompatTitle": "Mode de compatibilité avec les apps externes",
+  "externalReadCompatSubtitle": "Corrige les écrans noirs ou les échecs de lecture dans les apps externes sur les appareils où la diffusion échoue. Ouverture plus lente : déchiffre d’abord tout le fichier, nécessite un espace libre égal à la taille du fichier + 256 Mo et écrit une copie temporaire déliée dans le stockage privé de l’app (effacée au verrouillage du coffre).",
+  "externalReadCompatUpdateErrorMessage": "Impossible de mettre à jour le mode de compatibilité avec les apps externes",
+  "externalReadPrepareTitle": "Préparation du fichier…",
+  "externalReadPrepareStarting": "Préparation…",
+  "externalReadPrepareProgress": "{done} sur {total}",
+  "externalReadPrepareCancelling": "Annulation…",
+  "externalReadCacheTitle": "Copies temporaires",
+  "externalReadCacheSubtitle": "Efface les copies en cache même lorsque les coffres restent déverrouillés. Les apps externes qui en lisent une s’arrêteront et devront la rouvrir.",
+  "externalReadCacheClearButton": "Effacer",
+  "externalReadCacheLoadFailed": "Utilisation indisponible"
 }

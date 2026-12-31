@@ -14144,27 +14144,40 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der oberste Ordner ist voll, obwohl noch Speicherplatz frei ist. Löschen Sie dort Dateien oder verschieben Sie sie in einen Unterordner und versuchen Sie es erneut.';
 
   @override
-  String get externalReadCompatTitle => 'External app compatibility mode';
+  String get externalReadCompatTitle => 'Kompatibilitätsmodus für externe Apps';
 
   @override
   String get externalReadCompatSubtitle =>
-      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+      'Behebt schwarze Bildschirme oder Wiedergabefehler in externen Apps auf Geräten, bei denen das Streaming fehlschlägt. Langsamer beim Öffnen: Entschlüsselt zuerst die gesamte Datei, benötigt freien Speicherplatz in Höhe der Dateigröße + 256 MB und schreibt eine entkoppelte temporäre Kopie in den privaten App-Speicher (wird beim Sperren des Tresors gelöscht).';
 
   @override
   String get externalReadCompatUpdateErrorMessage =>
-      'Couldn\'t update external app compatibility mode';
+      'Kompatibilitätsmodus für externe Apps konnte nicht aktualisiert werden';
 
   @override
-  String get externalReadPrepareTitle => 'Preparing file…';
+  String get externalReadPrepareTitle => 'Datei wird vorbereitet…';
 
   @override
-  String get externalReadPrepareStarting => 'Preparing…';
+  String get externalReadPrepareStarting => 'Wird vorbereitet…';
 
   @override
   String externalReadPrepareProgress(String done, String total) {
-    return '$done of $total';
+    return '$done von $total';
   }
 
   @override
-  String get externalReadPrepareCancelling => 'Cancelling…';
+  String get externalReadPrepareCancelling => 'Wird abgebrochen…';
+
+  @override
+  String get externalReadCacheTitle => 'Temporäre Kopien';
+
+  @override
+  String get externalReadCacheSubtitle =>
+      'Löscht zwischengespeicherte Kopien, auch während Tresore entsperrt bleiben. Externe Apps, die gerade eine Kopie lesen, stoppen und müssen sie erneut öffnen.';
+
+  @override
+  String get externalReadCacheClearButton => 'Leeren';
+
+  @override
+  String get externalReadCacheLoadFailed => 'Belegung nicht verfügbar';
 }

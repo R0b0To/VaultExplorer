@@ -3905,5 +3905,16 @@
   "shortcutImageEditorClose": "إلغاء الأداة أو الإغلاق",
   "shortcutAuthSearch": "التركيز على البحث",
   "shortcutAuthRefresh": "تحديث",
-  "rootFolderFull": "المجلد الرئيسي ممتلئ رغم وجود مساحة خالية. احذف بعض الملفات منه أو انقلها إلى مجلد فرعي، ثم أعد المحاولة."
+  "rootFolderFull": "المجلد الرئيسي ممتلئ رغم وجود مساحة خالية. احذف بعض الملفات منه أو انقلها إلى مجلد فرعي، ثم أعد المحاولة.",
+  "externalReadCompatTitle": "وضع التوافق مع التطبيقات الخارجية",
+  "externalReadCompatSubtitle": "يعالج الشاشة السوداء أو فشل التشغيل في التطبيقات الخارجية على الأجهزة التي يفشل فيها البث. أبطأ عند الفتح: يفك تشفير الملف بالكامل أولاً، ويحتاج إلى مساحة خالية تساوي حجم الملف + 256 ميغابايت، ويكتب نسخة مؤقتة غير مرتبطة في مساحة تخزين التطبيق الخاصة (تُمسح عند قفل الخزنة).",
+  "externalReadCompatUpdateErrorMessage": "تعذّر تحديث وضع التوافق مع التطبيقات الخارجية",
+  "externalReadPrepareTitle": "جارٍ تحضير الملف…",
+  "externalReadPrepareStarting": "جارٍ التحضير…",
+  "externalReadPrepareProgress": "{done} من {total}",
+  "externalReadPrepareCancelling": "جارٍ الإلغاء…",
+  "externalReadCacheTitle": "النسخ المؤقتة",
+  "externalReadCacheSubtitle": "يمسح النسخ المخزنة مؤقتاً حتى مع بقاء الخزائن مفتوحة. التطبيقات الخارجية التي تقرأ إحدى هذه النسخ حالياً ستتوقف وستحتاج إلى إعادة فتحها.",
+  "externalReadCacheClearButton": "مسح",
+  "externalReadCacheLoadFailed": "تعذّر عرض الاستخدام"
 }

@@ -13963,4 +13963,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get externalReadPrepareCancelling => 'Cancelling…';
+
+  @override
+  String get externalReadCacheTitle => 'Temporary copies';
+
+  @override
+  String get externalReadCacheSubtitle =>
+      'Clears cached copies even while vaults stay unlocked. External apps currently reading one will stop and need to reopen it.';
+
+  @override
+  String get externalReadCacheClearButton => 'Clear';
+
+  @override
+  String get externalReadCacheLoadFailed => 'Usage unavailable';
 }

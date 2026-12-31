@@ -3905,5 +3905,16 @@
   "shortcutImageEditorClose": "Cancelar ferramenta ou fechar",
   "shortcutAuthSearch": "Focar pesquisa",
   "shortcutAuthRefresh": "Atualizar",
-  "rootFolderFull": "A pasta principal está cheia, embora ainda haja espaço livre. Exclua alguns arquivos dela ou mova-os para uma subpasta e tente novamente."
+  "rootFolderFull": "A pasta principal está cheia, embora ainda haja espaço livre. Exclua alguns arquivos dela ou mova-os para uma subpasta e tente novamente.",
+  "externalReadCompatTitle": "Modo de compatibilidade com apps externos",
+  "externalReadCompatSubtitle": "Corrige telas pretas ou falhas de reprodução em apps externos em dispositivos nos quais o streaming falha. Abertura mais lenta: descriptografa o arquivo inteiro primeiro, exige espaço livre igual ao tamanho do arquivo + 256 MB e grava uma cópia temporária desvinculada no armazenamento privado do app (apagada ao bloquear o cofre).",
+  "externalReadCompatUpdateErrorMessage": "Não foi possível atualizar o modo de compatibilidade com apps externos",
+  "externalReadPrepareTitle": "Preparando arquivo…",
+  "externalReadPrepareStarting": "Preparando…",
+  "externalReadPrepareProgress": "{done} de {total}",
+  "externalReadPrepareCancelling": "Cancelando…",
+  "externalReadCacheTitle": "Cópias temporárias",
+  "externalReadCacheSubtitle": "Apaga as cópias em cache mesmo com os cofres desbloqueados. Apps externos que estiverem lendo uma cópia vão parar e precisarão abri-la novamente.",
+  "externalReadCacheClearButton": "Limpar",
+  "externalReadCacheLoadFailed": "Uso indisponível"
 }

@@ -13426,27 +13426,39 @@ class AppLocalizationsKo extends AppLocalizations {
       '여유 공간이 있지만 최상위 폴더가 가득 찼습니다. 파일을 삭제하거나 하위 폴더로 옮긴 후 다시 시도하세요.';
 
   @override
-  String get externalReadCompatTitle => 'External app compatibility mode';
+  String get externalReadCompatTitle => '외부 앱 호환 모드';
 
   @override
   String get externalReadCompatSubtitle =>
-      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+      '스트리밍에 실패하는 기기에서 외부 앱의 검은 화면이나 재생 오류를 해결합니다. 여는 속도가 느려집니다: 먼저 파일 전체를 복호화하며, 파일 크기 + 256 MB의 여유 공간이 필요하고, 연결 해제된 임시 사본을 앱 전용 저장소에 저장합니다(금고를 잠그면 삭제됨).';
 
   @override
-  String get externalReadCompatUpdateErrorMessage =>
-      'Couldn\'t update external app compatibility mode';
+  String get externalReadCompatUpdateErrorMessage => '외부 앱 호환 모드를 업데이트할 수 없습니다';
 
   @override
-  String get externalReadPrepareTitle => 'Preparing file…';
+  String get externalReadPrepareTitle => '파일 준비 중…';
 
   @override
-  String get externalReadPrepareStarting => 'Preparing…';
+  String get externalReadPrepareStarting => '준비 중…';
 
   @override
   String externalReadPrepareProgress(String done, String total) {
-    return '$done of $total';
+    return '$done / $total';
   }
 
   @override
-  String get externalReadPrepareCancelling => 'Cancelling…';
+  String get externalReadPrepareCancelling => '취소 중…';
+
+  @override
+  String get externalReadCacheTitle => '임시 사본';
+
+  @override
+  String get externalReadCacheSubtitle =>
+      '금고 잠금이 해제된 상태에서도 캐시된 사본을 지웁니다. 현재 읽고 있는 외부 앱은 중단되며 다시 열어야 합니다.';
+
+  @override
+  String get externalReadCacheClearButton => '지우기';
+
+  @override
+  String get externalReadCacheLoadFailed => '사용량을 불러올 수 없음';
 }

@@ -3899,5 +3899,16 @@
   "shortcutImageEditorClose": "Aracı iptal et veya kapat",
   "shortcutAuthSearch": "Aramaya odaklan",
   "shortcutAuthRefresh": "Yenile",
-  "rootFolderFull": "Boş alan olmasına rağmen en üst klasör dolu. Buradaki bazı dosyaları silin veya bir alt klasöre taşıyıp tekrar deneyin."
+  "rootFolderFull": "Boş alan olmasına rağmen en üst klasör dolu. Buradaki bazı dosyaları silin veya bir alt klasöre taşıyıp tekrar deneyin.",
+  "externalReadCompatTitle": "Harici uygulama uyumluluk modu",
+  "externalReadCompatSubtitle": "Akışın başarısız olduğu cihazlarda harici uygulamalardaki siyah ekran veya oynatma hatalarını giderir. Daha yavaş açılır: önce tüm dosyanın şifresini çözer, dosya boyutu + 256 MB boş alan gerektirir ve uygulama içi özel depolamaya bağlantısı kesilmiş geçici bir kopya yazar (kasa kilitlendiğinde silinir).",
+  "externalReadCompatUpdateErrorMessage": "Harici uygulama uyumluluk modu güncellenemedi",
+  "externalReadPrepareTitle": "Dosya hazırlanıyor…",
+  "externalReadPrepareStarting": "Hazırlanıyor…",
+  "externalReadPrepareProgress": "{done} / {total}",
+  "externalReadPrepareCancelling": "İptal ediliyor…",
+  "externalReadCacheTitle": "Geçici kopyalar",
+  "externalReadCacheSubtitle": "Kasalar açıkken bile önbellekteki kopyaları temizler. O anda bir kopyayı okuyan harici uygulamalar durur ve dosyayı yeniden açmaları gerekir.",
+  "externalReadCacheClearButton": "Temizle",
+  "externalReadCacheLoadFailed": "Kullanım bilgisi yok"
 }

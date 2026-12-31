@@ -16778,5 +16778,21 @@
   "externalReadPrepareCancelling": "Cancelling…",
   "@externalReadPrepareCancelling": {
     "description": "Disabled cancel button label after the user cancels preparing a file for an external app"
+  },
+  "externalReadCacheTitle": "Temporary copies",
+  "@externalReadCacheTitle": {
+    "description": "Row title under external app compatibility mode showing cached unlinked copy usage"
+  },
+  "externalReadCacheSubtitle": "Clears cached copies even while vaults stay unlocked. External apps currently reading one will stop and need to reopen it.",
+  "@externalReadCacheSubtitle": {
+    "description": "Subtitle explaining that clearing compatibility-mode copies immediately interrupts active external readers"
+  },
+  "externalReadCacheClearButton": "Clear",
+  "@externalReadCacheClearButton": {
+    "description": "Button label that immediately clears compatibility-mode cached copies"
+  },
+  "externalReadCacheLoadFailed": "Usage unavailable",
+  "@externalReadCacheLoadFailed": {
+    "description": "Shown when compatibility-mode temporary copy usage could not be read"
   }
 }

@@ -14247,27 +14247,41 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le dossier racine est plein, bien qu’il reste de l’espace libre. Supprimez-y des fichiers ou déplacez-les dans un sous-dossier, puis réessayez.';
 
   @override
-  String get externalReadCompatTitle => 'External app compatibility mode';
+  String get externalReadCompatTitle =>
+      'Mode de compatibilité avec les apps externes';
 
   @override
   String get externalReadCompatSubtitle =>
-      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+      'Corrige les écrans noirs ou les échecs de lecture dans les apps externes sur les appareils où la diffusion échoue. Ouverture plus lente : déchiffre d’abord tout le fichier, nécessite un espace libre égal à la taille du fichier + 256 Mo et écrit une copie temporaire déliée dans le stockage privé de l’app (effacée au verrouillage du coffre).';
 
   @override
   String get externalReadCompatUpdateErrorMessage =>
-      'Couldn\'t update external app compatibility mode';
+      'Impossible de mettre à jour le mode de compatibilité avec les apps externes';
 
   @override
-  String get externalReadPrepareTitle => 'Preparing file…';
+  String get externalReadPrepareTitle => 'Préparation du fichier…';
 
   @override
-  String get externalReadPrepareStarting => 'Preparing…';
+  String get externalReadPrepareStarting => 'Préparation…';
 
   @override
   String externalReadPrepareProgress(String done, String total) {
-    return '$done of $total';
+    return '$done sur $total';
   }
 
   @override
-  String get externalReadPrepareCancelling => 'Cancelling…';
+  String get externalReadPrepareCancelling => 'Annulation…';
+
+  @override
+  String get externalReadCacheTitle => 'Copies temporaires';
+
+  @override
+  String get externalReadCacheSubtitle =>
+      'Efface les copies en cache même lorsque les coffres restent déverrouillés. Les apps externes qui en lisent une s’arrêteront et devront la rouvrir.';
+
+  @override
+  String get externalReadCacheClearButton => 'Effacer';
+
+  @override
+  String get externalReadCacheLoadFailed => 'Utilisation indisponible';
 }

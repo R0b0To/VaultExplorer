@@ -14152,27 +14152,40 @@ class AppLocalizationsIt extends AppLocalizations {
       'La cartella principale è piena, anche se c’è ancora spazio libero. Elimina alcuni file o spostali in una sottocartella, quindi riprova.';
 
   @override
-  String get externalReadCompatTitle => 'External app compatibility mode';
+  String get externalReadCompatTitle => 'Modalità compatibilità app esterne';
 
   @override
   String get externalReadCompatSubtitle =>
-      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+      'Risolve schermate nere o errori di riproduzione nelle app esterne sui dispositivi in cui lo streaming non funziona. Apertura più lenta: decifra prima l’intero file, richiede spazio libero pari alla dimensione del file + 256 MB e scrive una copia temporanea scollegata nell’archiviazione privata dell’app (eliminata al blocco del vault).';
 
   @override
   String get externalReadCompatUpdateErrorMessage =>
-      'Couldn\'t update external app compatibility mode';
+      'Impossibile aggiornare la modalità compatibilità app esterne';
 
   @override
-  String get externalReadPrepareTitle => 'Preparing file…';
+  String get externalReadPrepareTitle => 'Preparazione del file…';
 
   @override
-  String get externalReadPrepareStarting => 'Preparing…';
+  String get externalReadPrepareStarting => 'Preparazione…';
 
   @override
   String externalReadPrepareProgress(String done, String total) {
-    return '$done of $total';
+    return '$done di $total';
   }
 
   @override
-  String get externalReadPrepareCancelling => 'Cancelling…';
+  String get externalReadPrepareCancelling => 'Annullamento…';
+
+  @override
+  String get externalReadCacheTitle => 'Copie temporanee';
+
+  @override
+  String get externalReadCacheSubtitle =>
+      'Cancella le copie nella cache anche mentre i vault restano sbloccati. Le app esterne che ne stanno leggendo una si interromperanno e dovranno riaprirla.';
+
+  @override
+  String get externalReadCacheClearButton => 'Cancella';
+
+  @override
+  String get externalReadCacheLoadFailed => 'Utilizzo non disponibile';
 }

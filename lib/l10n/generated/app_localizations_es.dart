@@ -14169,27 +14169,41 @@ class AppLocalizationsEs extends AppLocalizations {
       'La carpeta principal está llena, aunque queda espacio libre. Elimina algunos archivos de ella o muévelos a una subcarpeta e inténtalo de nuevo.';
 
   @override
-  String get externalReadCompatTitle => 'External app compatibility mode';
+  String get externalReadCompatTitle =>
+      'Modo de compatibilidad con apps externas';
 
   @override
   String get externalReadCompatSubtitle =>
-      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+      'Corrige pantallas negras o fallos de reproducción en apps externas en dispositivos donde falla la transmisión. Abre más lento: descifra primero todo el archivo, requiere espacio libre igual al tamaño del archivo + 256 MB y escribe una copia temporal desenlazada en el almacenamiento privado de la app (se borra al bloquear la bóveda).';
 
   @override
   String get externalReadCompatUpdateErrorMessage =>
-      'Couldn\'t update external app compatibility mode';
+      'No se pudo actualizar el modo de compatibilidad con apps externas';
 
   @override
-  String get externalReadPrepareTitle => 'Preparing file…';
+  String get externalReadPrepareTitle => 'Preparando archivo…';
 
   @override
-  String get externalReadPrepareStarting => 'Preparing…';
+  String get externalReadPrepareStarting => 'Preparando…';
 
   @override
   String externalReadPrepareProgress(String done, String total) {
-    return '$done of $total';
+    return '$done de $total';
   }
 
   @override
-  String get externalReadPrepareCancelling => 'Cancelling…';
+  String get externalReadPrepareCancelling => 'Cancelando…';
+
+  @override
+  String get externalReadCacheTitle => 'Copias temporales';
+
+  @override
+  String get externalReadCacheSubtitle =>
+      'Borra las copias en caché incluso con las bóvedas desbloqueadas. Las apps externas que estén leyendo una se detendrán y deberán volver a abrirla.';
+
+  @override
+  String get externalReadCacheClearButton => 'Borrar';
+
+  @override
+  String get externalReadCacheLoadFailed => 'Uso no disponible';
 }

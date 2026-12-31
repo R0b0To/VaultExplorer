@@ -36,11 +36,13 @@ import java.io.IOException
  */
 internal object ExternalReadCopy {
     private const val TAG = "ExternalReadCopy"
+    const val MAX_KEPT_BYTES = 2L * 1024 * 1024 * 1024
     private const val MAX_KEPT_COPIES = 8
-    private const val MAX_KEPT_BYTES = 2L * 1024 * 1024 * 1024
     private const val FREE_SPACE_MARGIN = 256L * 1024 * 1024
     private const val CHUNK_BYTES = 1024 * 1024
     private const val PROGRESS_INTERVAL_MS = 50L
+
+    data class CacheUsage(val usedBytes: Long, val count: Int)
 
     enum class PrepareResult(val wire: String) {
         SKIPPED("skipped"),
@@ -234,19 +236,27 @@ internal object ExternalReadCopy {
         }
     }
 
-    /** Truncates and closes every kept copy immediately (e.g. when the setting is turned off). */
-    fun wipeAll() {
+    /** Bytes and copy count currently tracked in [kept]. */
+    fun cacheUsage(): CacheUsage = synchronized(kept) {
+        CacheUsage(usedBytes = kept.keys.sumOf { it.size }, count = kept.size)
+    }
+
+    /** Truncates and closes every kept copy immediately; returns the bytes freed. */
+    fun wipeAll(reason: String = "setting disabled"): Long {
+        var freedBytes = 0L
         val wiped = synchronized(kept) {
             val count = kept.size
             val entries = kept.entries.iterator()
             while (entries.hasNext()) {
-                val copy = entries.next().value
+                val entry = entries.next()
+                freedBytes += entry.key.size
                 entries.remove()
-                truncateAndClose(copy)
+                truncateAndClose(entry.value)
             }
             count
         }
-        if (wiped > 0) VeLog.diag(TAG) { "Wiped $wiped copy/copies (setting disabled)" }
+        if (wiped > 0) VeLog.diag(TAG) { "Wiped $wiped copy/copies ($reason)" }
+        return freedBytes
     }
 
     private fun decrypt(

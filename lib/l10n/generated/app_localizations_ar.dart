@@ -14192,27 +14192,40 @@ class AppLocalizationsAr extends AppLocalizations {
       'المجلد الرئيسي ممتلئ رغم وجود مساحة خالية. احذف بعض الملفات منه أو انقلها إلى مجلد فرعي، ثم أعد المحاولة.';
 
   @override
-  String get externalReadCompatTitle => 'External app compatibility mode';
+  String get externalReadCompatTitle => 'وضع التوافق مع التطبيقات الخارجية';
 
   @override
   String get externalReadCompatSubtitle =>
-      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+      'يعالج الشاشة السوداء أو فشل التشغيل في التطبيقات الخارجية على الأجهزة التي يفشل فيها البث. أبطأ عند الفتح: يفك تشفير الملف بالكامل أولاً، ويحتاج إلى مساحة خالية تساوي حجم الملف + 256 ميغابايت، ويكتب نسخة مؤقتة غير مرتبطة في مساحة تخزين التطبيق الخاصة (تُمسح عند قفل الخزنة).';
 
   @override
   String get externalReadCompatUpdateErrorMessage =>
-      'Couldn\'t update external app compatibility mode';
+      'تعذّر تحديث وضع التوافق مع التطبيقات الخارجية';
 
   @override
-  String get externalReadPrepareTitle => 'Preparing file…';
+  String get externalReadPrepareTitle => 'جارٍ تحضير الملف…';
 
   @override
-  String get externalReadPrepareStarting => 'Preparing…';
+  String get externalReadPrepareStarting => 'جارٍ التحضير…';
 
   @override
   String externalReadPrepareProgress(String done, String total) {
-    return '$done of $total';
+    return '$done من $total';
   }
 
   @override
-  String get externalReadPrepareCancelling => 'Cancelling…';
+  String get externalReadPrepareCancelling => 'جارٍ الإلغاء…';
+
+  @override
+  String get externalReadCacheTitle => 'النسخ المؤقتة';
+
+  @override
+  String get externalReadCacheSubtitle =>
+      'يمسح النسخ المخزنة مؤقتاً حتى مع بقاء الخزائن مفتوحة. التطبيقات الخارجية التي تقرأ إحدى هذه النسخ حالياً ستتوقف وستحتاج إلى إعادة فتحها.';
+
+  @override
+  String get externalReadCacheClearButton => 'مسح';
+
+  @override
+  String get externalReadCacheLoadFailed => 'تعذّر عرض الاستخدام';
 }

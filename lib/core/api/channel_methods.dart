@@ -365,5 +365,8 @@ abstract final class ChannelMethods {
   static const String setExternalReadCompatEnabled = 'setExternalReadCompatEnabled';
   static const String prepareExternalReadCopy = 'prepareExternalReadCopy';
   static const String cancelExternalReadCopy = 'cancelExternalReadCopy';
+  static const String getExternalReadCopyCacheInfo =
+      'getExternalReadCopyCacheInfo';
+  static const String clearExternalReadCopyCache = 'clearExternalReadCopyCache';
   static const String exportLogFile = 'exportLogFile';
 }

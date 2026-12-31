@@ -14247,27 +14247,41 @@ class AppLocalizationsUk extends AppLocalizations {
       'Коренева папка заповнена, хоча вільне місце є. Видаліть із неї частину файлів або перемістіть їх у вкладену папку та спробуйте ще раз.';
 
   @override
-  String get externalReadCompatTitle => 'External app compatibility mode';
+  String get externalReadCompatTitle =>
+      'Режим сумісності із зовнішніми програмами';
 
   @override
   String get externalReadCompatSubtitle =>
-      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+      'Усуває чорний екран і збої відтворення в зовнішніх програмах на пристроях із проблемами потокової передачі. Відкривається повільніше: спочатку повністю розшифровує файл, потребує вільного місця в розмірі файлу + 256 МБ і записує відв’язану тимчасову копію в приватне сховище програми (стирається під час блокування сховища).';
 
   @override
   String get externalReadCompatUpdateErrorMessage =>
-      'Couldn\'t update external app compatibility mode';
+      'Не вдалося оновити режим сумісності із зовнішніми програмами';
 
   @override
-  String get externalReadPrepareTitle => 'Preparing file…';
+  String get externalReadPrepareTitle => 'Підготовка файлу…';
 
   @override
-  String get externalReadPrepareStarting => 'Preparing…';
+  String get externalReadPrepareStarting => 'Підготовка…';
 
   @override
   String externalReadPrepareProgress(String done, String total) {
-    return '$done of $total';
+    return '$done із $total';
   }
 
   @override
-  String get externalReadPrepareCancelling => 'Cancelling…';
+  String get externalReadPrepareCancelling => 'Скасування…';
+
+  @override
+  String get externalReadCacheTitle => 'Тимчасові копії';
+
+  @override
+  String get externalReadCacheSubtitle =>
+      'Очищає кешовані копії, навіть коли сховища розблоковано. Зовнішні програми, які зараз читають таку копію, зупиняться й муситимуть відкрити файл знову.';
+
+  @override
+  String get externalReadCacheClearButton => 'Очистити';
+
+  @override
+  String get externalReadCacheLoadFailed => 'Дані недоступні';
 }

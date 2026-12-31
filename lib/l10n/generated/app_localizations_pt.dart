@@ -14135,27 +14135,41 @@ class AppLocalizationsPt extends AppLocalizations {
       'A pasta principal está cheia, embora ainda haja espaço livre. Exclua alguns arquivos dela ou mova-os para uma subpasta e tente novamente.';
 
   @override
-  String get externalReadCompatTitle => 'External app compatibility mode';
+  String get externalReadCompatTitle =>
+      'Modo de compatibilidade com apps externos';
 
   @override
   String get externalReadCompatSubtitle =>
-      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+      'Corrige telas pretas ou falhas de reprodução em apps externos em dispositivos nos quais o streaming falha. Abertura mais lenta: descriptografa o arquivo inteiro primeiro, exige espaço livre igual ao tamanho do arquivo + 256 MB e grava uma cópia temporária desvinculada no armazenamento privado do app (apagada ao bloquear o cofre).';
 
   @override
   String get externalReadCompatUpdateErrorMessage =>
-      'Couldn\'t update external app compatibility mode';
+      'Não foi possível atualizar o modo de compatibilidade com apps externos';
 
   @override
-  String get externalReadPrepareTitle => 'Preparing file…';
+  String get externalReadPrepareTitle => 'Preparando arquivo…';
 
   @override
-  String get externalReadPrepareStarting => 'Preparing…';
+  String get externalReadPrepareStarting => 'Preparando…';
 
   @override
   String externalReadPrepareProgress(String done, String total) {
-    return '$done of $total';
+    return '$done de $total';
   }
 
   @override
-  String get externalReadPrepareCancelling => 'Cancelling…';
+  String get externalReadPrepareCancelling => 'Cancelando…';
+
+  @override
+  String get externalReadCacheTitle => 'Cópias temporárias';
+
+  @override
+  String get externalReadCacheSubtitle =>
+      'Apaga as cópias em cache mesmo com os cofres desbloqueados. Apps externos que estiverem lendo uma cópia vão parar e precisarão abri-la novamente.';
+
+  @override
+  String get externalReadCacheClearButton => 'Limpar';
+
+  @override
+  String get externalReadCacheLoadFailed => 'Uso indisponível';
 }

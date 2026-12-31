@@ -3905,5 +3905,16 @@
   "shortcutImageEditorClose": "Cancelar herramienta o cerrar",
   "shortcutAuthSearch": "Enfocar búsqueda",
   "shortcutAuthRefresh": "Actualizar",
-  "rootFolderFull": "La carpeta principal está llena, aunque queda espacio libre. Elimina algunos archivos de ella o muévelos a una subcarpeta e inténtalo de nuevo."
+  "rootFolderFull": "La carpeta principal está llena, aunque queda espacio libre. Elimina algunos archivos de ella o muévelos a una subcarpeta e inténtalo de nuevo.",
+  "externalReadCompatTitle": "Modo de compatibilidad con apps externas",
+  "externalReadCompatSubtitle": "Corrige pantallas negras o fallos de reproducción en apps externas en dispositivos donde falla la transmisión. Abre más lento: descifra primero todo el archivo, requiere espacio libre igual al tamaño del archivo + 256 MB y escribe una copia temporal desenlazada en el almacenamiento privado de la app (se borra al bloquear la bóveda).",
+  "externalReadCompatUpdateErrorMessage": "No se pudo actualizar el modo de compatibilidad con apps externas",
+  "externalReadPrepareTitle": "Preparando archivo…",
+  "externalReadPrepareStarting": "Preparando…",
+  "externalReadPrepareProgress": "{done} de {total}",
+  "externalReadPrepareCancelling": "Cancelando…",
+  "externalReadCacheTitle": "Copias temporales",
+  "externalReadCacheSubtitle": "Borra las copias en caché incluso con las bóvedas desbloqueadas. Las apps externas que estén leyendo una se detendrán y deberán volver a abrirla.",
+  "externalReadCacheClearButton": "Borrar",
+  "externalReadCacheLoadFailed": "Uso no disponible"
 }

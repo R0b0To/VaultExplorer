@@ -365,6 +365,8 @@ class DesktopEngineHost {
     'setExternalReadCompatEnabled': null,
     'prepareExternalReadCopy': 'skipped',
     'cancelExternalReadCopy': null,
+    'getExternalReadCopyCacheInfo': null,
+    'clearExternalReadCopyCache': 0,
     'getAndroidSdkInt': 0,
     'setPlaybackActive': null,
     'finishWrite': true,

@@ -14025,27 +14025,40 @@ class AppLocalizationsTr extends AppLocalizations {
       'Boş alan olmasına rağmen en üst klasör dolu. Buradaki bazı dosyaları silin veya bir alt klasöre taşıyıp tekrar deneyin.';
 
   @override
-  String get externalReadCompatTitle => 'External app compatibility mode';
+  String get externalReadCompatTitle => 'Harici uygulama uyumluluk modu';
 
   @override
   String get externalReadCompatSubtitle =>
-      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+      'Akışın başarısız olduğu cihazlarda harici uygulamalardaki siyah ekran veya oynatma hatalarını giderir. Daha yavaş açılır: önce tüm dosyanın şifresini çözer, dosya boyutu + 256 MB boş alan gerektirir ve uygulama içi özel depolamaya bağlantısı kesilmiş geçici bir kopya yazar (kasa kilitlendiğinde silinir).';
 
   @override
   String get externalReadCompatUpdateErrorMessage =>
-      'Couldn\'t update external app compatibility mode';
+      'Harici uygulama uyumluluk modu güncellenemedi';
 
   @override
-  String get externalReadPrepareTitle => 'Preparing file…';
+  String get externalReadPrepareTitle => 'Dosya hazırlanıyor…';
 
   @override
-  String get externalReadPrepareStarting => 'Preparing…';
+  String get externalReadPrepareStarting => 'Hazırlanıyor…';
 
   @override
   String externalReadPrepareProgress(String done, String total) {
-    return '$done of $total';
+    return '$done / $total';
   }
 
   @override
-  String get externalReadPrepareCancelling => 'Cancelling…';
+  String get externalReadPrepareCancelling => 'İptal ediliyor…';
+
+  @override
+  String get externalReadCacheTitle => 'Geçici kopyalar';
+
+  @override
+  String get externalReadCacheSubtitle =>
+      'Kasalar açıkken bile önbellekteki kopyaları temizler. O anda bir kopyayı okuyan harici uygulamalar durur ve dosyayı yeniden açmaları gerekir.';
+
+  @override
+  String get externalReadCacheClearButton => 'Temizle';
+
+  @override
+  String get externalReadCacheLoadFailed => 'Kullanım bilgisi yok';
 }

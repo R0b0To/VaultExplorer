@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/mask_reveal_window.dart';
 import 'package:vaultexplorer/core/utils/session_lock_wording.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
@@ -2496,6 +2497,9 @@ class StorageServicesSettingsScreen extends ConsumerWidget {
                     }
                   },
                 ),
+              if (PlatformFeatures.storageIntegrationSettings &&
+                  state.externalReadCompatEnabled)
+                const _ExternalReadCopyCacheRow(),
               CompactSwitchListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                 title: Text(
@@ -2561,6 +2565,98 @@ class StorageServicesSettingsScreen extends ConsumerWidget {
         ),
       ),
       body: body,
+    );
+  }
+}
+
+class _ExternalReadCopyCacheRow extends ConsumerStatefulWidget {
+  const _ExternalReadCopyCacheRow();
+
+  @override
+  ConsumerState<_ExternalReadCopyCacheRow> createState() =>
+      _ExternalReadCopyCacheRowState();
+}
+
+class _ExternalReadCopyCacheRowState
+    extends ConsumerState<_ExternalReadCopyCacheRow> {
+  ({int usedBytes, int budgetBytes, int count})? _info;
+  bool _loading = true;
+  bool _clearing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final info = await ref
+        .read(vaultLifecycleApiProvider)
+        .getExternalReadCopyCacheInfo();
+    if (!mounted) return;
+    setState(() {
+      _info = info;
+      _loading = false;
+    });
+  }
+
+  Future<void> _clear() async {
+    if (_clearing) return;
+    setState(() => _clearing = true);
+    final freed = await ref
+        .read(vaultLifecycleApiProvider)
+        .clearExternalReadCopyCache();
+    if (!mounted) return;
+    setState(() => _clearing = false);
+    showAppSnackBar(
+      context,
+      message: freed == null
+          ? context.l10n.mirrorCacheClearFailedMessage
+          : context.l10n.mirrorCacheClearedMessage(formatBytes(freed)),
+      tone: freed == null ? AppBannerTone.error : AppBannerTone.success,
+    );
+    if (freed != null) await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final info = _info;
+    final hasCopies = info != null && (info.usedBytes > 0 || info.count > 0);
+    final usageLabel = _loading
+        ? null
+        : info == null
+        ? l10n.externalReadCacheLoadFailed
+        : l10n.mirrorCacheInUseValue(
+            formatBytes(info.usedBytes),
+            formatBytes(info.budgetBytes),
+          );
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      leading: Icon(Icons.delete_sweep_outlined, color: cs.primary),
+      title: Text(
+        usageLabel == null
+            ? l10n.externalReadCacheTitle
+            : '${l10n.externalReadCacheTitle} · $usageLabel',
+        style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(
+        l10n.externalReadCacheSubtitle,
+        style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+      ),
+      trailing: _clearing
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : TextButton(
+              onPressed: hasCopies ? _clear : null,
+              child: Text(l10n.externalReadCacheClearButton),
+            ),
     );
   }
 }

@@ -465,6 +465,29 @@ class VaultLifecycleApi {
     );
   }
 
+  /// Android-only compatibility mode for devices whose AppFuse implementation
+  /// drops 128 KB read replies with `ENOBUFS`. When enabled, external reads
+  /// through the documents and share providers decrypt into an unlinked
+  /// app-private file instead of streaming through AppFuse. Default: off.
+  Future<bool> isExternalReadCompatEnabled() async {
+    try {
+      final result = await _channel.invokeMethod<bool>(
+        ChannelMethods.isExternalReadCompatEnabled,
+      );
+      return result ?? false;
+    } catch (e) {
+      logSwallowed('isExternalReadCompatEnabled', e);
+      return false;
+    }
+  }
+
+  Future<void> setExternalReadCompatEnabled(bool enabled) async {
+    await _channel.invokeMethod<void>(
+      ChannelMethods.setExternalReadCompatEnabled,
+      {'enabled': enabled},
+    );
+  }
+
   /// Android API level (`Build.VERSION.SDK_INT`) of the running device.
   ///
   /// Used to hide settings that don't apply on older Android versions

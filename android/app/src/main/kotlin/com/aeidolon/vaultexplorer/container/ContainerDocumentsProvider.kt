@@ -608,6 +608,15 @@ class ContainerDocumentsProvider : DocumentsProvider() {
             throw FileNotFoundException("Container is mounted read-only")
         }
 
+        val isStrictReadOnly = mode == null || runCatching {
+            ParcelFileDescriptor.parseMode(mode) == ParcelFileDescriptor.MODE_READ_ONLY
+        }.getOrDefault(false)
+        if (isStrictReadOnly && ExternalReadCopy.isForeignCaller()) {
+            context?.takeIf { ExternalReadCopySettings.isEnabled(it) }
+                ?.let { ExternalReadCopy.open(it, volId, fatPath, signal) }
+                ?.let { return it }
+        }
+
         val storageManager = context?.getSystemService(Context.STORAGE_SERVICE) as? StorageManager
             ?: throw FileNotFoundException("Could not obtain StorageManager")
 
@@ -632,7 +641,7 @@ class ContainerDocumentsProvider : DocumentsProvider() {
         return try {
             val callback = ContainerProxyCallback(context, volId, fatPath, isWrite, handlerThread, ioLease)
             val parcelMode = ParcelFileDescriptor.parseMode(mode ?: "r")
-            ProxyFdReadahead.disable(storageManager.openProxyFileDescriptor(parcelMode, callback, handler))
+            storageManager.openProxyFileDescriptor(parcelMode, callback, handler)
         } catch (e: Exception) {
             VeLog.e(TAG, e) { "openProxyFileDescriptor failed for $fatPath: ${e.message}" }
             ioLease.close()

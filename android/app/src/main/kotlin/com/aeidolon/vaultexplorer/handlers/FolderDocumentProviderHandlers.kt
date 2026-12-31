@@ -1,31 +1,50 @@
 package com.aeidolon.vaultexplorer.handlers
 
-import com.aeidolon.vaultexplorer.ChannelRouter
+import android.os.CancellationSignal
 import android.provider.DocumentsContract
+import com.aeidolon.vaultexplorer.ChannelRouter
+import com.aeidolon.vaultexplorer.MainActivity
+import com.aeidolon.vaultexplorer.bridge.DartEvents
+import com.aeidolon.vaultexplorer.bridge.EngineChannels
+import com.aeidolon.vaultexplorer.container.ContainerSession
+import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
+import com.aeidolon.vaultexplorer.container.ExternalReadCopy
+import com.aeidolon.vaultexplorer.container.ExternalReadCopySettings
+import com.aeidolon.vaultexplorer.container.SubFolderMount
+import com.aeidolon.vaultexplorer.invalidArgs
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
-import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
-import com.aeidolon.vaultexplorer.container.ContainerSession
-import com.aeidolon.vaultexplorer.container.SubFolderMount
-import com.aeidolon.vaultexplorer.MainActivity
-import com.aeidolon.vaultexplorer.invalidArgs
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutorService
 
 /**
  * Mounts/unmounts a single folder inside an already-unlocked container as
  * its own DocumentsProvider root — independent of the whole-container
  * [ContainerSession.documentProvider] toggle handled in [VaultUnlockHandlers].
+ * Also serves the persisted opt-in [ExternalReadCopySettings] compatibility
+ * toggle and pre-decrypt preparation shared by [ContainerDocumentsProvider]
+ * and [ContainerShareProvider].
  */
-class FolderDocumentProviderHandlers(private val activity: MainActivity) {
+class FolderDocumentProviderHandlers(
+    private val activity: MainActivity,
+    private val ioExecutor: ExecutorService,
+) {
     /** The channel methods this group serves; see [ChannelRouter]. */
     fun registerRoutes(router: ChannelRouter) {
         router.route("mountContainerFolder", ::handleMountContainerFolder)
         router.route("unmountContainerFolder", ::handleUnmountContainerFolder)
         router.route("getMountedContainerFolders", ::handleGetMountedContainerFolders)
+        router.route("isExternalReadCompatEnabled", ::handleIsExternalReadCompatEnabled)
+        router.route("setExternalReadCompatEnabled", ::handleSetExternalReadCompatEnabled)
+        router.route("prepareExternalReadCopy", ::handlePrepareExternalReadCopy)
+        router.route("cancelExternalReadCopy", ::handleCancelExternalReadCopy)
     }
 
     companion object {
         private const val AUTHORITY = "com.aeidolon.vaultexplorer.documents"
     }
+
+    private val prepareSignals = ConcurrentHashMap<Int, CancellationSignal>()
 
     private fun notifyRootsChanged() {
         activity.contentResolver.notifyChange(DocumentsContract.buildRootsUri(AUTHORITY), null)
@@ -77,5 +96,79 @@ class FolderDocumentProviderHandlers(private val activity: MainActivity) {
         val volId = ContainerSessionRegistry.getVolumeIdByUri(uriString)
         val session = volId?.let { ContainerSessionRegistry.activeSessions[it] }
         result.success(session?.subFolderMounts?.keys?.toList() ?: emptyList<String>())
+    }
+
+    fun handleIsExternalReadCompatEnabled(call: MethodCall, result: MethodChannel.Result) {
+        result.success(ExternalReadCopySettings.isEnabled(activity))
+    }
+
+    fun handleSetExternalReadCompatEnabled(call: MethodCall, result: MethodChannel.Result) {
+        val enabled = call.argument<Boolean>("enabled")
+        if (enabled == null) {
+            result.invalidArgs("enabled is required")
+            return
+        }
+        ExternalReadCopySettings.setEnabled(activity, enabled)
+        if (!enabled) {
+            ioExecutor.execute {
+                ExternalReadCopy.wipeAll()
+                activity.runOnUiThread { result.success(null) }
+            }
+            return
+        }
+        result.success(null)
+    }
+
+    /**
+     * Decrypts [fileName] into [ExternalReadCopy] before the app picker opens,
+     * emitting throttled `onExternalReadCopyProgress` events for [opId].
+     * Replies with [ExternalReadCopy.PrepareResult.wire].
+     */
+    fun handlePrepareExternalReadCopy(call: MethodCall, result: MethodChannel.Result) {
+        val uriString = call.argument<String>("filePath")
+        val fileName = call.argument<String>("fileName")
+        val opId = (call.argument<Number>("opId"))?.toInt() ?: 0
+        if (uriString == null || fileName.isNullOrEmpty()) {
+            result.invalidArgs("filePath and fileName are required")
+            return
+        }
+        if (!ExternalReadCopySettings.isEnabled(activity)) {
+            result.success(ExternalReadCopy.PrepareResult.SKIPPED.wire)
+            return
+        }
+        val volId = ContainerSessionRegistry.getVolumeIdByUri(uriString)
+        if (volId == null) {
+            result.success(ExternalReadCopy.PrepareResult.NOT_MOUNTED.wire)
+            return
+        }
+        // Register before hopping threads so an early cancel hits the signal.
+        val signal = if (opId > 0) CancellationSignal().also { prepareSignals[opId] = it } else null
+        val onProgress: ((Long, Long) -> Unit)? = if (opId > 0) {
+            { bytesDone, bytesTotal ->
+                DartEvents.post(EngineChannels.forOperation(opId), "onExternalReadCopyProgress") {
+                    mapOf(
+                        "opId" to opId,
+                        "bytesDone" to bytesDone,
+                        "bytesTotal" to bytesTotal,
+                    )
+                }
+            }
+        } else {
+            null
+        }
+        ioExecutor.execute {
+            val outcome = try {
+                ExternalReadCopy.prepare(activity, volId, fileName, signal, onProgress)
+            } finally {
+                if (opId > 0 && signal != null) prepareSignals.remove(opId, signal)
+            }
+            activity.runOnUiThread { result.success(outcome.wire) }
+        }
+    }
+
+    fun handleCancelExternalReadCopy(call: MethodCall, result: MethodChannel.Result) {
+        val opId = (call.argument<Number>("opId"))?.toInt() ?: 0
+        if (opId > 0) prepareSignals[opId]?.cancel()
+        result.success(null)
     }
 }

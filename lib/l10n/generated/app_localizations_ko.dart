@@ -13424,4 +13424,29 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get rootFolderFull =>
       '여유 공간이 있지만 최상위 폴더가 가득 찼습니다. 파일을 삭제하거나 하위 폴더로 옮긴 후 다시 시도하세요.';
+
+  @override
+  String get externalReadCompatTitle => 'External app compatibility mode';
+
+  @override
+  String get externalReadCompatSubtitle =>
+      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+
+  @override
+  String get externalReadCompatUpdateErrorMessage =>
+      'Couldn\'t update external app compatibility mode';
+
+  @override
+  String get externalReadPrepareTitle => 'Preparing file…';
+
+  @override
+  String get externalReadPrepareStarting => 'Preparing…';
+
+  @override
+  String externalReadPrepareProgress(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get externalReadPrepareCancelling => 'Cancelling…';
 }

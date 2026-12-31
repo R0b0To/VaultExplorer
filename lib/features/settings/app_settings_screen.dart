@@ -2466,6 +2466,36 @@ class StorageServicesSettingsScreen extends ConsumerWidget {
                       (s) => s.copyWith(defaultDocumentProvider: v),
                     ),
               ),
+              if (PlatformFeatures.storageIntegrationSettings)
+                CompactSwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  title: Text(
+                    context.l10n.externalReadCompatTitle,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    context.l10n.externalReadCompatSubtitle,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  value: state.externalReadCompatEnabled,
+                  onChanged: (v) async {
+                    final ok = await ref
+                        .read(appSettingsControllerProvider.notifier)
+                        .setExternalReadCompatEnabled(v);
+                    if (!ok && context.mounted) {
+                      showAppSnackBar(
+                        context,
+                        message:
+                            context.l10n.externalReadCompatUpdateErrorMessage,
+                        tone: AppBannerTone.warning,
+                      );
+                    }
+                  },
+                ),
               CompactSwitchListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                 title: Text(

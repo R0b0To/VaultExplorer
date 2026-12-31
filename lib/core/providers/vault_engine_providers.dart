@@ -62,6 +62,7 @@ VaultCryptoApi vaultCryptoApi(Ref ref) =>
 @Riverpod(keepAlive: true)
 VaultFileIoApi vaultFileIoApi(Ref ref) => VaultFileIoApi(
   ref.watch(vaultEngineChannelProvider),
+  events: ref.watch(vaultEngineEventsProvider),
   onExternalHandoff: (event) =>
       ref.read(sessionLockHooksProvider)?.reportExternalHandoff(event),
 );

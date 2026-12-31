@@ -29,6 +29,7 @@ class AppSettingsViewState {
   final bool importBusy;
   final bool shareTargetEnabled;
   final bool usbAttachPromptEnabled;
+  final bool externalReadCompatEnabled;
 
   bool get backupBusy => exportBusy || importBusy;
 
@@ -46,6 +47,7 @@ class AppSettingsViewState {
     this.importBusy = false,
     this.shareTargetEnabled = false,
     this.usbAttachPromptEnabled = true,
+    this.externalReadCompatEnabled = false,
   });
 
   AppSettingsViewState _copy({
@@ -63,6 +65,7 @@ class AppSettingsViewState {
     bool? importBusy,
     bool? shareTargetEnabled,
     bool? usbAttachPromptEnabled,
+    bool? externalReadCompatEnabled,
   }) => AppSettingsViewState(
     settings: settings ?? this.settings,
     loading: loading ?? this.loading,
@@ -78,6 +81,8 @@ class AppSettingsViewState {
     shareTargetEnabled: shareTargetEnabled ?? this.shareTargetEnabled,
     usbAttachPromptEnabled:
         usbAttachPromptEnabled ?? this.usbAttachPromptEnabled,
+    externalReadCompatEnabled:
+        externalReadCompatEnabled ?? this.externalReadCompatEnabled,
   );
 }
 
@@ -173,6 +178,18 @@ class AppSettingsController extends _$AppSettingsController {
     }
     if (!ref.mounted) return;
 
+    bool externalReadCompatEnabled = false;
+    try {
+      externalReadCompatEnabled = await lifecycle.isExternalReadCompatEnabled();
+    } catch (e) {
+      VeLog.w(
+        'AppSettingsController',
+        'External read compatibility mode lookup failed',
+        e,
+      );
+    }
+    if (!ref.mounted) return;
+
     state = state._copy(
       settings: s,
       biometricAvailable: bioAvail,
@@ -181,6 +198,7 @@ class AppSettingsController extends _$AppSettingsController {
       disguiseMode: disguiseMode,
       shareTargetEnabled: shareTargetEnabled,
       usbAttachPromptEnabled: usbAttachPromptEnabled,
+      externalReadCompatEnabled: externalReadCompatEnabled,
       loading: false,
     );
   }
@@ -485,6 +503,20 @@ class AppSettingsController extends _$AppSettingsController {
       final actual = await lifecycle.isUsbAttachPromptEnabled();
       if (!ref.mounted) return false;
       state = state._copy(usbAttachPromptEnabled: actual);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> setExternalReadCompatEnabled(bool enable) async {
+    try {
+      final lifecycle = ref.read(vaultLifecycleApiProvider);
+      await lifecycle.setExternalReadCompatEnabled(enable);
+      if (!ref.mounted) return false;
+      final actual = await lifecycle.isExternalReadCompatEnabled();
+      if (!ref.mounted) return false;
+      state = state._copy(externalReadCompatEnabled: actual);
       return true;
     } catch (_) {
       return false;

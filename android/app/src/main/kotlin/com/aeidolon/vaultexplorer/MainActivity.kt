@@ -146,7 +146,7 @@ open class MainActivity : FlutterFragmentActivity() {
         ScheduledSyncHandlers(applicationContext)
     }
     private val cameraRecordingServiceHandlers = CameraRecordingServiceHandlers(this)
-    private val folderDocumentProviderHandlers = FolderDocumentProviderHandlers(this)
+    private val folderDocumentProviderHandlers = FolderDocumentProviderHandlers(this, ioExecutor)
     private val disguiseModeHandlers = DisguiseModeHandlers(this)
     private val secureStorageHandlers = SecureStorageHandlers(this)
     private val automationSettingsHandlers = AutomationSettingsHandlers(this)

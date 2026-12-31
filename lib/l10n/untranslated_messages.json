@@ -1,1 +1,121 @@
-{}
+{
+  "ar": [
+    "externalReadCompatTitle",
+    "externalReadCompatSubtitle",
+    "externalReadCompatUpdateErrorMessage",
+    "externalReadPrepareTitle",
+    "externalReadPrepareStarting",
+    "externalReadPrepareProgress",
+    "externalReadPrepareCancelling"
+  ],
+
+  "de": [
+    "externalReadCompatTitle",
+    "externalReadCompatSubtitle",
+    "externalReadCompatUpdateErrorMessage",
+    "externalReadPrepareTitle",
+    "externalReadPrepareStarting",
+    "externalReadPrepareProgress",
+    "externalReadPrepareCancelling"
+  ],
+
+  "es": [
+    "externalReadCompatTitle",
+    "externalReadCompatSubtitle",
+    "externalReadCompatUpdateErrorMessage",
+    "externalReadPrepareTitle",
+    "externalReadPrepareStarting",
+    "externalReadPrepareProgress",
+    "externalReadPrepareCancelling"
+  ],
+
+  "fr": [
+    "externalReadCompatTitle",
+    "externalReadCompatSubtitle",
+    "externalReadCompatUpdateErrorMessage",
+    "externalReadPrepareTitle",
+    "externalReadPrepareStarting",
+    "externalReadPrepareProgress",
+    "externalReadPrepareCancelling"
+  ],
+
+  "it": [
+    "externalReadCompatTitle",
+    "externalReadCompatSubtitle",
+    "externalReadCompatUpdateErrorMessage",
+    "externalReadPrepareTitle",
+    "externalReadPrepareStarting",
+    "externalReadPrepareProgress",
+    "externalReadPrepareCancelling"
+  ],
+
+  "ja": [
+    "externalReadCompatTitle",
+    "externalReadCompatSubtitle",
+    "externalReadCompatUpdateErrorMessage",
+    "externalReadPrepareTitle",
+    "externalReadPrepareStarting",
+    "externalReadPrepareProgress",
+    "externalReadPrepareCancelling"
+  ],
+
+  "ko": [
+    "externalReadCompatTitle",
+    "externalReadCompatSubtitle",
+    "externalReadCompatUpdateErrorMessage",
+    "externalReadPrepareTitle",
+    "externalReadPrepareStarting",
+    "externalReadPrepareProgress",
+    "externalReadPrepareCancelling"
+  ],
+
+  "pt": [
+    "externalReadCompatTitle",
+    "externalReadCompatSubtitle",
+    "externalReadCompatUpdateErrorMessage",
+    "externalReadPrepareTitle",
+    "externalReadPrepareStarting",
+    "externalReadPrepareProgress",
+    "externalReadPrepareCancelling"
+  ],
+
+  "ru": [
+    "externalReadCompatTitle",
+    "externalReadCompatSubtitle",
+    "externalReadCompatUpdateErrorMessage",
+    "externalReadPrepareTitle",
+    "externalReadPrepareStarting",
+    "externalReadPrepareProgress",
+    "externalReadPrepareCancelling"
+  ],
+
+  "tr": [
+    "externalReadCompatTitle",
+    "externalReadCompatSubtitle",
+    "externalReadCompatUpdateErrorMessage",
+    "externalReadPrepareTitle",
+    "externalReadPrepareStarting",
+    "externalReadPrepareProgress",
+    "externalReadPrepareCancelling"
+  ],
+
+  "uk": [
+    "externalReadCompatTitle",
+    "externalReadCompatSubtitle",
+    "externalReadCompatUpdateErrorMessage",
+    "externalReadPrepareTitle",
+    "externalReadPrepareStarting",
+    "externalReadPrepareProgress",
+    "externalReadPrepareCancelling"
+  ],
+
+  "zh": [
+    "externalReadCompatTitle",
+    "externalReadCompatSubtitle",
+    "externalReadCompatUpdateErrorMessage",
+    "externalReadPrepareTitle",
+    "externalReadPrepareStarting",
+    "externalReadPrepareProgress",
+    "externalReadPrepareCancelling"
+  ]
+}

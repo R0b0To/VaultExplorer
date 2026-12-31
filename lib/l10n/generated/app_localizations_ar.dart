@@ -14190,4 +14190,29 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get rootFolderFull =>
       'المجلد الرئيسي ممتلئ رغم وجود مساحة خالية. احذف بعض الملفات منه أو انقلها إلى مجلد فرعي، ثم أعد المحاولة.';
+
+  @override
+  String get externalReadCompatTitle => 'External app compatibility mode';
+
+  @override
+  String get externalReadCompatSubtitle =>
+      'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).';
+
+  @override
+  String get externalReadCompatUpdateErrorMessage =>
+      'Couldn\'t update external app compatibility mode';
+
+  @override
+  String get externalReadPrepareTitle => 'Preparing file…';
+
+  @override
+  String get externalReadPrepareStarting => 'Preparing…';
+
+  @override
+  String externalReadPrepareProgress(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get externalReadPrepareCancelling => 'Cancelling…';
 }

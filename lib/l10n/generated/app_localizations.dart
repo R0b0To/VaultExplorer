@@ -23562,6 +23562,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The top folder is full, even though there is free space. Delete some files there or move them into a subfolder, then try again.'**
   String get rootFolderFull;
+
+  /// Settings switch title for Android workaround that serves external apps an unlinked decrypted copy instead of streaming through AppFuse
+  ///
+  /// In en, this message translates to:
+  /// **'External app compatibility mode'**
+  String get externalReadCompatTitle;
+
+  /// Settings switch subtitle explaining what external app compatibility mode fixes and its speed, storage, and privacy trade-offs
+  ///
+  /// In en, this message translates to:
+  /// **'Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).'**
+  String get externalReadCompatSubtitle;
+
+  /// Warning snackbar when toggling external app compatibility mode fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update external app compatibility mode'**
+  String get externalReadCompatUpdateErrorMessage;
+
+  /// Progress dialog title shown while decrypting a file ahead of opening it in an external app in compatibility mode
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing file…'**
+  String get externalReadPrepareTitle;
+
+  /// Status line shown in the compatibility mode preparation dialog before the first progress update arrives
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get externalReadPrepareStarting;
+
+  /// Bytes decrypted out of total file size while preparing a file for an external app
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String externalReadPrepareProgress(String done, String total);
+
+  /// Disabled cancel button label after the user cancels preparing a file for an external app
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get externalReadPrepareCancelling;
 }
 
 class _AppLocalizationsDelegate

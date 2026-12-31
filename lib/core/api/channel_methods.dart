@@ -361,5 +361,9 @@ abstract final class ChannelMethods {
   static const String getMirrorCacheInfo = 'getMirrorCacheInfo';
   static const String setMirrorCacheLimit = 'setMirrorCacheLimit';
   static const String clearMirrorCache = 'clearMirrorCache';
+  static const String isExternalReadCompatEnabled = 'isExternalReadCompatEnabled';
+  static const String setExternalReadCompatEnabled = 'setExternalReadCompatEnabled';
+  static const String prepareExternalReadCopy = 'prepareExternalReadCopy';
+  static const String cancelExternalReadCopy = 'cancelExternalReadCopy';
   static const String exportLogFile = 'exportLogFile';
 }

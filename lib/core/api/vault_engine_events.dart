@@ -315,6 +315,16 @@ class VaultEngineEvents {
     void Function(SplitJoinProgress progress) listener,
   ) => _splitJoinProgressRegistry.remove(listener);
 
+  final ListenerRegistry<ExternalReadCopyProgress>
+      _externalReadCopyProgressRegistry =
+      ListenerRegistry<ExternalReadCopyProgress>();
+  void addExternalReadCopyProgressListener(
+    void Function(ExternalReadCopyProgress progress) listener,
+  ) => _externalReadCopyProgressRegistry.add(listener);
+  void removeExternalReadCopyProgressListener(
+    void Function(ExternalReadCopyProgress progress) listener,
+  ) => _externalReadCopyProgressRegistry.remove(listener);
+
   final ListenerRegistry<VideoEditProgress> _videoEditProgressRegistry =
       ListenerRegistry<VideoEditProgress>();
   void addVideoEditProgressListener(
@@ -694,6 +704,18 @@ class VaultEngineEvents {
         final bytesTotal = (args['bytesTotal'] as num?)?.toInt();
         if (opId != null && bytesDone != null && bytesTotal != null) {
           _splitJoinProgressRegistry.notify((
+            opId: opId,
+            bytesDone: bytesDone,
+            bytesTotal: bytesTotal,
+          ));
+        }
+      } else if (call.method == 'onExternalReadCopyProgress') {
+        final args = call.arguments as Map<Object?, Object?>;
+        final opId = (args['opId'] as num?)?.toInt();
+        final bytesDone = (args['bytesDone'] as num?)?.toInt();
+        final bytesTotal = (args['bytesTotal'] as num?)?.toInt();
+        if (opId != null && bytesDone != null && bytesTotal != null) {
+          _externalReadCopyProgressRegistry.notify((
             opId: opId,
             bytesDone: bytesDone,
             bytesTotal: bytesTotal,

@@ -16742,5 +16742,41 @@
   "@shortcutAuthRefresh": {
     "description": "Keyboard shortcut action label"
   },
-  "rootFolderFull": "The top folder is full, even though there is free space. Delete some files there or move them into a subfolder, then try again."
+  "rootFolderFull": "The top folder is full, even though there is free space. Delete some files there or move them into a subfolder, then try again.",
+  "externalReadCompatTitle": "External app compatibility mode",
+  "@externalReadCompatTitle": {
+    "description": "Settings switch title for Android workaround that serves external apps an unlinked decrypted copy instead of streaming through AppFuse"
+  },
+  "externalReadCompatSubtitle": "Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).",
+  "@externalReadCompatSubtitle": {
+    "description": "Settings switch subtitle explaining what external app compatibility mode fixes and its speed, storage, and privacy trade-offs"
+  },
+  "externalReadCompatUpdateErrorMessage": "Couldn't update external app compatibility mode",
+  "@externalReadCompatUpdateErrorMessage": {
+    "description": "Warning snackbar when toggling external app compatibility mode fails"
+  },
+  "externalReadPrepareTitle": "Preparing file…",
+  "@externalReadPrepareTitle": {
+    "description": "Progress dialog title shown while decrypting a file ahead of opening it in an external app in compatibility mode"
+  },
+  "externalReadPrepareStarting": "Preparing…",
+  "@externalReadPrepareStarting": {
+    "description": "Status line shown in the compatibility mode preparation dialog before the first progress update arrives"
+  },
+  "externalReadPrepareProgress": "{done} of {total}",
+  "@externalReadPrepareProgress": {
+    "description": "Bytes decrypted out of total file size while preparing a file for an external app",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "externalReadPrepareCancelling": "Cancelling…",
+  "@externalReadPrepareCancelling": {
+    "description": "Disabled cancel button label after the user cancels preparing a file for an external app"
+  }
 }

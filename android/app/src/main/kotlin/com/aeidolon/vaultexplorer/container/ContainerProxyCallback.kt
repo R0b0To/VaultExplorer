@@ -43,7 +43,6 @@ class ContainerProxyCallback(
     }
 
     private var hasChanges = false
-    private var largeReadLogged = false
     // Only touched on [handlerThread] once the constructor has returned.
     private var sessionClosed = false
     private var fileSizeCached: Long = -1L
@@ -106,7 +105,6 @@ class ContainerProxyCallback(
 
     override fun onRead(offset: Long, size: Int, data: ByteArray): Int {
         requireOpen("onRead")
-        if (!largeReadLogged) largeReadLogged = ProxyFdReadahead.logIfLarge(TAG, size)
         if (offset >= fileSizeCached || streamPtr == 0L) return 0
         val readSize = minOf(size.toLong(), fileSizeCached - offset).toInt()
         if (readSize <= 0) return 0

@@ -91,6 +91,17 @@ for c in CIPHERS:
                 check(run(H, "dec", path("tampered"), path("dec_t"), pw) != 0, f"cipher {c} size {n}: flipped byte {pos} rejected")
     print(f"   cipher {c:2d} done")
 
+print("== encrypt from memory (typed text: no plaintext file)")
+for c in CIPHERS:
+    for n in [0, 1, 700, 65537] if c >= 100 else [0, 1, 16, 511, 513, 65536, 65537, 200003]:
+        data = bytes(rnd.getrandbits(8) for _ in range(min(n, 4096))) * (n // 4096 + 1)
+        data = data[:n]
+        src = write("plain", data)
+        enc = path("enc_mem")
+        check(run(H, "encmem", str(c), src, enc, pw) == 0, f"cipher {c} size {n}: encrypt from memory")
+        check(run(H, "dec", enc, path("dec"), pw) == 0 and read("dec") == data, f"cipher {c} size {n}: memory round trip")
+    print(f"   cipher {c:2d} done")
+
 print("== AES Crypt interop with pyAesCrypt")
 try:
     import pyAesCrypt
@@ -145,6 +156,12 @@ if pyrage:
         if fits:
             check(len(read("age_qr")) <= 2953, "age QR output fits the largest code")
             check(pyrage.passphrase.decrypt(read("age_qr"), pwtxt) == b"q" * n, "age QR: rage decrypts it")
+    # The same limit holds when the text comes from memory.
+    for n, fits in ((1948, True), (1949, False)):
+        src = write("plain", b"q" * n)
+        check((run(H, "encmem", "102", src, path("age_qr_mem"), pw) == 0) == fits, f"age QR limit from memory at {n} bytes")
+        if fits:
+            check(pyrage.passphrase.decrypt(read("age_qr_mem"), pwtxt) == b"q" * n, "age QR from memory: rage decrypts it")
     # Java's modified UTF-8 (what the Android bridge can pass) must derive the same key as real UTF-8.
     emoji = "key \U0001F511 nul-free"
     cesu = emoji.encode("utf-16-le", "surrogatepass")

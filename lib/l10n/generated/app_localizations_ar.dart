@@ -5011,10 +5011,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'عامل العمل لكلمة المرور في ملف age هذا أعلى مما يدعمه هذا التطبيق.';
 
   @override
-  String get qrBackupButton => 'عرض كرمز QR';
+  String get qrBackupButton => 'نسخة ورقية (QR / PDF)';
 
   @override
-  String get qrBackupTitle => 'نسخة احتياطية برمز QR';
+  String get qrBackupTitle => 'نسخة ورقية';
 
   @override
   String get qrBackupHint =>
@@ -5026,6 +5026,147 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get qrNotAgeError => 'رمز QR هذا لا يحتوي على ملف age.';
+
+  @override
+  String get cryptoAddTextButton => 'إضافة نص';
+
+  @override
+  String get cryptoPasteTextButton => 'لصق نص';
+
+  @override
+  String get cryptoTextFieldLabel => 'النص المراد تشفيره';
+
+  @override
+  String get cryptoPasteFieldLabel => 'النص المشفَّر';
+
+  @override
+  String get cryptoTextNameLabel => 'الاسم';
+
+  @override
+  String get cryptoRemoveTextTooltip => 'إزالة النص';
+
+  @override
+  String get cryptoTextMemoryNote =>
+      'يبقى في الذاكرة. لا تُحفظ إلا النتيجة المشفَّرة.';
+
+  @override
+  String cryptoItemsSelectedCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تحديد $count عنصر',
+      many: 'تم تحديد $count عنصرًا',
+      few: 'تم تحديد $count عناصر',
+      two: 'تم تحديد عنصرين',
+      one: 'تم تحديد عنصر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoEncryptTextButton => 'تشفير النص';
+
+  @override
+  String get cryptoDecryptTextButton => 'فك تشفير النص';
+
+  @override
+  String cryptoEncryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تشفير $count عنصر',
+      many: 'تشفير $count عنصرًا',
+      few: 'تشفير $count عناصر',
+      two: 'تشفير عنصرين',
+      one: 'تشفير عنصر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cryptoDecryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فك تشفير $count عنصر',
+      many: 'فك تشفير $count عنصرًا',
+      few: 'فك تشفير $count عناصر',
+      two: 'فك تشفير عنصرين',
+      one: 'فك تشفير عنصر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoShowOnScreenLabel => 'العرض على الشاشة دون حفظ';
+
+  @override
+  String get cryptoDecryptAndShowButton => 'فك التشفير والعرض';
+
+  @override
+  String get cryptoEmptyTextError => 'اكتب نصًا أو الصقه أولًا.';
+
+  @override
+  String get cryptoNotArmoredError =>
+      'هذه ليست كتلة نص age كاملة. أدرج سطرَي BEGIN و END معًا.';
+
+  @override
+  String get cryptoViewTooLargeError =>
+      'أكبر من أن يُعرض على الشاشة. أوقف «العرض على الشاشة» لحفظه كملف.';
+
+  @override
+  String get cryptoCopiedMessage => 'تم النسخ';
+
+  @override
+  String cryptoPaperSizeFits(Object size, Object max) {
+    return '$size من $max بايت: يتسع في نسخة ورقية';
+  }
+
+  @override
+  String cryptoPaperSizeOver(Object size, Object max) {
+    return '$size من $max بايت: أطول مما تتسع له نسخة ورقية';
+  }
+
+  @override
+  String get cryptoCipherNoteVxenc =>
+      'يُفتح في VaultExplorer فقط. يمكن استخدام ملفات المفاتيح.';
+
+  @override
+  String get cryptoCipherNoteAesCrypt =>
+      'تنسيق AES Crypt ‏(.aes). يمكن لتطبيقات AES Crypt الأخرى فتحه إذا لم تستخدم ملفات مفاتيح.';
+
+  @override
+  String get cryptoCipherNoteAge =>
+      'تنسيق age القياسي: يُفتح أيضًا بأدوات age و rage وغيرها. يمكن طباعته كنسخة ورقية.';
+
+  @override
+  String get paperBackupTitleLabel => 'العنوان';
+
+  @override
+  String get paperBackupNotesLabel => 'ملاحظات';
+
+  @override
+  String get paperBackupClearTextWarning =>
+      'يُطبع العنوان والملاحظات دون تشفير. لا تكتب فيهما السر أو عبارة المرور.';
+
+  @override
+  String get paperBackupDefaultTitle => 'نسخة احتياطية لنص مشفَّر';
+
+  @override
+  String get paperBackupCopyText => 'نسخ النص';
+
+  @override
+  String get paperBackupSaveImage => 'حفظ PNG';
+
+  @override
+  String get paperBackupSavePdf => 'حفظ PDF';
+
+  @override
+  String get paperBackupPdfSaved => 'تم حفظ ملف PDF';
+
+  @override
+  String get paperBackupInstructions =>
+      'للاستعادة: امسح الرمز باستخدام VaultExplorer (فك التشفير ثم مسح رمز الاستجابة السريعة)، أو اكتب الكتلة أدناه في ملف نصي كما طُبعت تمامًا. افتحه بعبارة المرور في VaultExplorer أو بأداة age:‏ age -d backup.age';
 
   @override
   String singleFileCryptoEncryptButton(num count) {

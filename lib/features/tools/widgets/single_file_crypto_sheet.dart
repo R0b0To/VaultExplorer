@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/providers/plaintext_viewer.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/age_armor.dart';
+import 'package:vaultexplorer/core/utils/crypto_text_name.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/qr_code.dart';
@@ -49,7 +53,67 @@ class SingleFileCryptoSheet extends ConsumerStatefulWidget {
 
 class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
   final _passwordCtrl = TextEditingController();
+  final _confirmCtrl = TextEditingController();
+  final _confirmFocus = FocusNode();
   bool _obscure = true;
+
+  // Typed plaintext and pasted ciphertext are kept apart, so that switching
+  // direction never shows one as the other. Neither leaves this widget except
+  // to be encrypted or decrypted.
+  final _textCtrl = TextEditingController();
+  final _textNameCtrl = TextEditingController();
+  final _pasteCtrl = TextEditingController();
+  bool _textOpen = false;
+  bool _pasteOpen = false;
+
+  SingleFileCryptoProvider get _provider =>
+      singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection);
+
+  bool _boxOpen(SingleFileCryptoState state) =>
+      state.direction == CryptoDirection.encrypt ? _textOpen : _pasteOpen;
+
+  /// Files, plus the text box when it is open.
+  int _itemCount(SingleFileCryptoState state) => state.sources.length + (_boxOpen(state) ? 1 : 0);
+
+  bool _showsOnScreen(SingleFileCryptoState state) =>
+      state.direction == CryptoDirection.decrypt && state.viewOnScreen && _itemCount(state) <= 1;
+
+  /// What the open text box holds, as an item to process. Null when it is closed.
+  CryptoSourceItem? _textSource(SingleFileCryptoState state) {
+    if (!_boxOpen(state)) return null;
+    final encrypting = state.direction == CryptoDirection.encrypt;
+    return CryptoSourceItem.text(
+      displayName: encrypting ? textFileName(_textNameCtrl.text) : 'pasted-text.txt.age',
+      textBytes: utf8.encode((encrypting ? _textCtrl : _pasteCtrl).text),
+    );
+  }
+
+  /// The repeated passphrase, when there is one to check against.
+  String? _confirmation(SingleFileCryptoState state) =>
+      state.direction == CryptoDirection.encrypt && _obscure ? _confirmCtrl.text : null;
+
+  void _openTextBox(SingleFileCryptoState state) {
+    final encrypting = state.direction == CryptoDirection.encrypt;
+    setState(() => encrypting ? _textOpen = true : _pasteOpen = true);
+    // What is pasted back is usually a short secret, to read rather than save.
+    if (!encrypting && state.sources.isEmpty) _notifier.setViewOnScreen(true);
+  }
+
+  void _closeTextBox(SingleFileCryptoState state) {
+    setState(() {
+      if (state.direction == CryptoDirection.encrypt) {
+        _textOpen = false;
+        _textCtrl.clear();
+        _textNameCtrl.clear();
+      } else {
+        _pasteOpen = false;
+        _pasteCtrl.clear();
+      }
+    });
+    if (state.direction == CryptoDirection.decrypt && state.sources.isEmpty) {
+      _notifier.setViewOnScreen(false);
+    }
+  }
 
   Future<T> _suppressLock<T>(Future<T> Function() action) =>
       ref.read(sessionLockControllerProvider).withLockSuppression(action);
@@ -68,6 +132,11 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
   @override
   void dispose() {
     _passwordCtrl.dispose();
+    _confirmCtrl.dispose();
+    _confirmFocus.dispose();
+    _textCtrl.dispose();
+    _textNameCtrl.dispose();
+    _pasteCtrl.dispose();
     super.dispose();
   }
 
@@ -189,15 +258,40 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
     );
   }
 
-  Future<void> _showQrCode(CryptoSourceItem source) async {
-    final text = await _notifier.makeQrCodeText(passphrase: _passwordCtrl.text, l10n: context.l10n);
-    if (!mounted || text == null) return;
+  Future<void> _showQrCode() async {
+    final l10n = context.l10n;
+    final state = ref.read(_provider);
+    final text = _textSource(state);
+    final typed = text != null && text.textBytes!.isNotEmpty;
+    final sourceName = typed ? text.displayName : state.sources.firstOrNull?.displayName;
+    final defaultTitle = !typed
+        ? sourceName
+        : _textNameCtrl.text.trim().isEmpty
+            ? l10n.paperBackupDefaultTitle
+            : _textNameCtrl.text.trim();
+    final String? armored;
+    try {
+      armored = await _notifier.makeQrCodeText(
+        passphrase: _passwordCtrl.text,
+        l10n: l10n,
+        confirmation: _confirmation(state),
+        text: text,
+      );
+    } finally {
+      text?.textBytes!.fillRange(0, text.textBytes!.length, 0);
+    }
+    if (!mounted || armored == null) return;
     // Armored age is ASCII, and the engine's size limit keeps it within a code.
-    final code = QrCode.encode(text.codeUnits);
+    final code = QrCode.encode(armored.codeUnits);
     if (code == null) return;
     await showDialog<void>(
       context: context,
-      builder: (_) => QrBackupDialog(code: code, sourceName: source.displayName),
+      builder: (_) => QrBackupDialog(
+        code: code,
+        armored: armored!,
+        sourceName: sourceName!,
+        defaultTitle: defaultTitle!,
+      ),
     );
   }
 
@@ -210,14 +304,37 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
 
   Future<void> _run() async {
     final l10n = context.l10n;
-    final result = await ref
-        .read(singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection).notifier)
-        .runCrypto(
-          passphrase: _passwordCtrl.text,
-          l10n: l10n,
-        );
+    final state = ref.read(_provider);
+    final text = _textSource(state);
+    final SingleFileCryptoResult? result;
+    try {
+      result = await _notifier.runCrypto(
+        passphrase: _passwordCtrl.text,
+        l10n: l10n,
+        confirmation: _confirmation(state),
+        text: text,
+      );
+    } finally {
+      text?.textBytes!.fillRange(0, text.textBytes!.length, 0);
+    }
 
-    if (!mounted || result == null) return;
+    final plaintext = result?.plaintext;
+    if (!mounted) {
+      plaintext?.fillRange(0, plaintext.length, 0);
+      return;
+    }
+    if (result == null) return;
+    if (plaintext != null) {
+      final viewer = ref.read(plaintextViewerProvider);
+      if (viewer == null) {
+        plaintext.fillRange(0, plaintext.length, 0);
+        return;
+      }
+      // The viewer owns the bytes now and clears them when it closes.
+      final name = result.plaintextName!;
+      await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => viewer(plaintext, name)));
+      return;
+    }
 
     final toolTab = ToolTabScope.maybeOf(context);
     // The files were encrypted, but an original that was meant to go is still there.
@@ -257,6 +374,145 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
     }
   }
 
+  String _actionLabel(SingleFileCryptoState state) {
+    final l10n = context.l10n;
+    final encrypting = state.direction == CryptoDirection.encrypt;
+    if (_showsOnScreen(state)) return l10n.cryptoDecryptAndShowButton;
+    final count = _itemCount(state);
+    if (!_boxOpen(state)) {
+      return encrypting
+          ? l10n.singleFileCryptoEncryptButton(count)
+          : l10n.singleFileCryptoDecryptButton(count);
+    }
+    if (state.sources.isEmpty) {
+      return encrypting ? l10n.cryptoEncryptTextButton : l10n.cryptoDecryptTextButton;
+    }
+    return encrypting ? l10n.cryptoEncryptItemsButton(count) : l10n.cryptoDecryptItemsButton(count);
+  }
+
+  // ── INPUT: ACTIONS AND TEXT BOX ────────────────────────────────────────────
+
+  Widget _buildInputActions(SingleFileCryptoState state) {
+    final l10n = context.l10n;
+    final encrypting = state.direction == CryptoDirection.encrypt;
+    Widget action(IconData icon, String label, VoidCallback onPressed) => TextButton.icon(
+          style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+          icon: Icon(icon, size: 18),
+          label: Text(label),
+          onPressed: state.busy ? null : onPressed,
+        );
+    return Wrap(
+      spacing: 4,
+      children: [
+        action(Icons.add_rounded, l10n.singleFileCryptoAddFilesButton, _addSources),
+        if (!_boxOpen(state))
+          action(
+            encrypting ? Icons.edit_note_rounded : Icons.content_paste_rounded,
+            encrypting ? l10n.cryptoAddTextButton : l10n.cryptoPasteTextButton,
+            () => _openTextBox(state),
+          ),
+        if (!encrypting) action(Icons.qr_code_scanner_rounded, l10n.scanQrCodeTooltip, _scanBackup),
+      ],
+    );
+  }
+
+  Widget _buildTextBox(SingleFileCryptoState state) {
+    final cs = context.colors;
+    final textTheme = context.typography;
+    final l10n = context.l10n;
+    final encrypting = state.direction == CryptoDirection.encrypt;
+    final hint = textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                encrypting ? l10n.cryptoTextFieldLabel : l10n.cryptoPasteFieldLabel,
+                style: textTheme.labelLarge,
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.close_rounded, size: 18),
+              tooltip: l10n.cryptoRemoveTextTooltip,
+              visualDensity: VisualDensity.compact,
+              onPressed: state.busy ? null : () => _closeTextBox(state),
+            ),
+          ],
+        ),
+        if (encrypting) ...[
+          TextField(
+            key: const Key('cryptoTextName'),
+            controller: _textNameCtrl,
+            enabled: !state.busy,
+            autocorrect: false,
+            enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
+            decoration: InputDecoration(
+              isDense: true,
+              labelText: l10n.cryptoTextNameLabel,
+              hintText: 'note',
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+              suffixText: '.txt',
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        TextField(
+          key: Key(encrypting ? 'cryptoPlainText' : 'cryptoPastedText'),
+          controller: encrypting ? _textCtrl : _pasteCtrl,
+          enabled: !state.busy,
+          autofocus: true,
+          minLines: 4,
+          maxLines: 10,
+          keyboardType: TextInputType.multiline,
+          // A secret must not end up in the keyboard's learned words.
+          autocorrect: false,
+          enableSuggestions: false,
+          enableIMEPersonalizedLearning: false,
+          style: encrypting ? null : const TextStyle(fontFamily: 'monospace', fontSize: 12),
+          decoration: InputDecoration(
+            hintText: encrypting ? null : kAgeArmorBegin,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        if (encrypting) ...[
+          const SizedBox(height: 4),
+          Text(l10n.cryptoTextMemoryNote, style: hint),
+          // Only age makes a paper backup, and only of this much.
+          if (state.cipher.isAge)
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _textCtrl,
+              builder: (context, value, _) {
+                final size = utf8.encode(value.text).length;
+                final fits = size <= ageQrMaxBytes;
+                return Text(
+                  fits
+                      ? l10n.cryptoPaperSizeFits(size, ageQrMaxBytes)
+                      : l10n.cryptoPaperSizeOver(size, ageQrMaxBytes),
+                  style: fits ? hint : textTheme.bodySmall?.copyWith(color: cs.error),
+                );
+              },
+            ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildShowOnScreenSwitch(SingleFileCryptoState state) {
+    if (state.direction != CryptoDirection.decrypt || _itemCount(state) > 1) {
+      return const SizedBox.shrink();
+    }
+    return SwitchListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      value: state.viewOnScreen,
+      onChanged: state.busy ? null : (v) => _notifier.setViewOnScreen(v),
+      title: Text(context.l10n.cryptoShowOnScreenLabel),
+      subtitle: Text(context.l10n.decryptPromptViewOnlyHint),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection));
@@ -266,8 +522,8 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
 
     final title = directionLocked
         ? (isEncrypt
-            ? context.l10n.singleFileCryptoEncryptButton(state.sources.length)
-            : context.l10n.singleFileCryptoDecryptButton(state.sources.length))
+            ? context.l10n.singleFileCryptoEncryptButton(_itemCount(state))
+            : context.l10n.singleFileCryptoDecryptButton(_itemCount(state)))
         : context.l10n.toolSingleFileCryptoTitle;
 
     return CaptionScaffold(
@@ -353,10 +609,10 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
     );
 
     String? batchNote;
-    if (state.busy && state.sources.length > 1) {
+    if (state.busy && _itemCount(state) > 1) {
       batchNote = l10n.singleFileCryptoBatchProgressLabel(
         state.currentIndex,
-        state.sources.length,
+        _itemCount(state),
       );
     }
 
@@ -388,7 +644,8 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
             children: [
               _buildDesktopFilesPanel(state, cs, textTheme),
               const SizedBox(height: 12),
-              ToolPickerTile(
+              _buildShowOnScreenSwitch(state),
+              if (!_showsOnScreen(state)) ToolPickerTile(
                 icon: state.destination?.isVault == true
                     ? Icons.lock_rounded
                     : Icons.folder_outlined,
@@ -407,7 +664,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
                     ? null
                     : _pickDestination,
               ),
-              if (widget.allowEditingSelection) ...[
+              if (widget.allowEditingSelection && !_showsOnScreen(state)) ...[
                 const SizedBox(height: 8),
                 _buildDefaultFolderOption(state, isCompact: false),
               ],
@@ -427,9 +684,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
         ),
         const SizedBox(height: 28),
         ToolActionBar(
-          label: isEncrypt
-              ? l10n.singleFileCryptoEncryptButton(state.sources.length)
-              : l10n.singleFileCryptoDecryptButton(state.sources.length),
+          label: _actionLabel(state),
           icon: isEncrypt
               ? Icons.lock_outline_rounded
               : Icons.lock_open_rounded,
@@ -464,18 +719,15 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
     return ToolPanel(
       icon: Icons.description_outlined,
       title: l10n.singleFileCryptoInputFileLabel,
-      trailing: editable
-          ? TextButton.icon(
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(l10n.singleFileCryptoAddFilesButton),
-              onPressed: state.busy ? null : _addSources,
-            )
-          : null,
       children: [
         Text(
-          l10n.singleFileCryptoFilesQueuedCount(state.sources.length),
+          _countLabel(state),
           style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
+        if (editable) ...[
+          const SizedBox(height: 4),
+          _buildInputActions(state),
+        ],
         if (state.sources.isNotEmpty) ...[
           const SizedBox(height: 10),
           ConstrainedBox(
@@ -550,9 +802,17 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
               ),
             ),
         ],
+        if (editable && _boxOpen(state)) ...[
+          const SizedBox(height: 8),
+          _buildTextBox(state),
+        ],
       ],
     );
   }
+
+  String _countLabel(SingleFileCryptoState state) => _boxOpen(state)
+      ? context.l10n.cryptoItemsSelectedCount(_itemCount(state))
+      : context.l10n.singleFileCryptoFilesQueuedCount(state.sources.length);
 
   // ── PORTRAIT SINGLE-COLUMN LAYOUT ──────────────────────────────────────────
 
@@ -576,10 +836,13 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
           ],
           _buildInputFilesCard(state, cs, textTheme, isCompact: false),
           const SizedBox(height: AppSpacing.sm),
-          _buildDestinationFolderCard(state, cs, textTheme, isCompact: false),
-          if (widget.allowEditingSelection) ...[
-            const SizedBox(height: AppSpacing.xs),
-            _buildDefaultFolderOption(state, isCompact: true),
+          _buildShowOnScreenSwitch(state),
+          if (!_showsOnScreen(state)) ...[
+            _buildDestinationFolderCard(state, cs, textTheme, isCompact: false),
+            if (widget.allowEditingSelection) ...[
+              const SizedBox(height: AppSpacing.xs),
+              _buildDefaultFolderOption(state, isCompact: true),
+            ],
           ],
           const SizedBox(height: AppSpacing.md),
           _buildCryptoParams(state, cs, textTheme, isEncrypt, isCompact: false),
@@ -620,7 +883,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
                       style: textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                     Text(
-                      context.l10n.singleFileCryptoFilesQueuedCount(state.sources.length),
+                      _countLabel(state),
                       style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -628,28 +891,9 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
                   ],
                 ),
               ),
-              if (widget.allowEditingSelection) ...[
-                const SizedBox(width: 6),
-                Flexible(
-                  child: TextButton.icon(
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    icon: const Icon(Icons.add_rounded, size: 16),
-                    label: Text(
-                      context.l10n.singleFileCryptoAddFilesButton,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
-                    ),
-                    onPressed: state.busy ? null : _addSources,
-                  ),
-                ),
-              ],
             ],
           ),
+          if (widget.allowEditingSelection) _buildInputActions(state),
           if (state.sources.isNotEmpty) ...[
             const SizedBox(height: 6),
             Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.25)),
@@ -724,6 +968,10 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
                   ),
                 ),
               ),
+          ],
+          if (widget.allowEditingSelection && _boxOpen(state)) ...[
+            const SizedBox(height: 8),
+            _buildTextBox(state),
           ],
         ],
       ),
@@ -819,14 +1067,6 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!isEncrypt && widget.allowEditingSelection) ...[
-          OutlinedButton.icon(
-            onPressed: state.busy ? null : _scanBackup,
-            icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
-            label: Text(context.l10n.scanQrCodeTooltip),
-          ),
-          const SizedBox(height: 8),
-        ],
         AutofillGroup(
           onDisposeAction: AutofillContextAction.cancel,
           child: TextField(
@@ -835,8 +1075,8 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
             enabled: !state.busy,
             // Encrypting means choosing a new passphrase, not entering a saved one.
             autofillHints: isEncrypt ? null : const <String>[AutofillHints.password],
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _run(),
+            textInputAction: isEncrypt && _obscure ? TextInputAction.next : TextInputAction.done,
+            onSubmitted: (_) => isEncrypt && _obscure ? _confirmFocus.requestFocus() : _run(),
             decoration: InputDecoration(
               isDense: isCompact,
               labelText: context.l10n.passwordFieldLabel,
@@ -848,6 +1088,25 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
             ),
           ),
         ),
+        // A mistyped passphrase cannot be recovered from, so a hidden one is typed twice.
+        if (isEncrypt && _obscure) ...[
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('cryptoConfirmPassword'),
+            controller: _confirmCtrl,
+            focusNode: _confirmFocus,
+            obscureText: true,
+            obscuringCharacter: '*',
+            enabled: !state.busy,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _run(),
+            decoration: InputDecoration(
+              isDense: isCompact,
+              labelText: context.l10n.confirmPasswordFieldLabelTitleCase,
+              prefixIcon: Icon(Icons.key_rounded, size: 20, color: cs.primary),
+            ),
+          ),
+        ],
         const SizedBox(height: 8),
         // age has no keyfiles, so a note takes the picker's place.
         if (isEncrypt && state.cipher.isAge)
@@ -885,23 +1144,36 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
                     .read(singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection).notifier)
                     .setCipher(val),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            dense: isCompact,
-            value: state.deleteOriginal,
-            onChanged: state.busy
-                ? null
-                : (v) => ref
-                    .read(singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection).notifier)
-                    .setDeleteOriginal(v),
-            title: Text(
-              context.l10n.singleFileCryptoDeleteOriginalLabel,
-              style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              state.cipher == StandaloneCipher.aesCrypt
+                  ? context.l10n.cryptoCipherNoteAesCrypt
+                  : state.cipher.isAge
+                      ? context.l10n.cryptoCipherNoteAge
+                      : context.l10n.cryptoCipherNoteVxenc,
+              style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
-          if (state.cipher.isAge && state.sources.length == 1)
+          // Typed text has no original to delete.
+          if (state.sources.isNotEmpty || !_boxOpen(state))
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: isCompact,
+              value: state.deleteOriginal,
+              onChanged: state.busy
+                  ? null
+                  : (v) => ref
+                      .read(singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection).notifier)
+                      .setDeleteOriginal(v),
+              title: Text(
+                context.l10n.singleFileCryptoDeleteOriginalLabel,
+                style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+              ),
+            ),
+          if (state.cipher.isAge && _itemCount(state) == 1)
             OutlinedButton.icon(
-              onPressed: state.busy ? null : () => _showQrCode(state.sources.single),
+              onPressed: state.busy ? null : _showQrCode,
               icon: const Icon(Icons.qr_code_2_rounded, size: 18),
               label: Text(context.l10n.qrBackupButton),
             ),
@@ -921,10 +1193,10 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (state.busy && state.sources.length > 1) ...[
+        if (state.busy && _itemCount(state) > 1) ...[
           const SizedBox(height: 4),
           Text(
-            context.l10n.singleFileCryptoBatchProgressLabel(state.currentIndex, state.sources.length),
+            context.l10n.singleFileCryptoBatchProgressLabel(state.currentIndex, _itemCount(state)),
             style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
         ],
@@ -964,9 +1236,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
                   ),
                 )
               : Text(
-                  isEncrypt
-                      ? context.l10n.singleFileCryptoEncryptButton(state.sources.length)
-                      : context.l10n.singleFileCryptoDecryptButton(state.sources.length),
+                  _actionLabel(state),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
         ),

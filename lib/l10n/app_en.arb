@@ -6165,11 +6165,11 @@
   "@ageWorkFactorError": {
     "description": "Error when an age file to decrypt has a scrypt work factor above the supported maximum"
   },
-  "qrBackupButton": "Show as QR code",
+  "qrBackupButton": "Paper backup (QR / PDF)",
   "@qrBackupButton": {
     "description": "Button that shows an age-encrypted file as a QR code"
   },
-  "qrBackupTitle": "QR backup",
+  "qrBackupTitle": "Paper backup",
   "@qrBackupTitle": {
     "description": "Title of the dialog showing the QR code"
   },
@@ -6184,6 +6184,151 @@
   "qrNotAgeError": "That QR code doesn’t hold an age file.",
   "@qrNotAgeError": {
     "description": "Error when a scanned QR code is not an age file"
+  },
+  "cryptoAddTextButton": "Add Text",
+  "@cryptoAddTextButton": {
+    "description": "Button that opens a text box for text to encrypt"
+  },
+  "cryptoPasteTextButton": "Paste Text",
+  "@cryptoPasteTextButton": {
+    "description": "Button that opens a text box for pasting encrypted text to decrypt"
+  },
+  "cryptoTextFieldLabel": "Text to encrypt",
+  "@cryptoTextFieldLabel": {
+    "description": "Heading of the text box for text to encrypt"
+  },
+  "cryptoPasteFieldLabel": "Encrypted text",
+  "@cryptoPasteFieldLabel": {
+    "description": "Heading of the text box for pasted encrypted text"
+  },
+  "cryptoTextNameLabel": "Name",
+  "@cryptoTextNameLabel": {
+    "description": "Label of the file name field for typed text"
+  },
+  "cryptoRemoveTextTooltip": "Remove text",
+  "@cryptoRemoveTextTooltip": {
+    "description": "Button that closes the text box and discards its text"
+  },
+  "cryptoTextMemoryNote": "Kept in memory. Only the encrypted result is saved.",
+  "@cryptoTextMemoryNote": {
+    "description": "Note under the text box for text to encrypt"
+  },
+  "cryptoItemsSelectedCount": "{count, plural, =1{1 item selected} other{{count} items selected}}",
+  "@cryptoItemsSelectedCount": {
+    "description": "Count readout when typed text is among the inputs",
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "cryptoEncryptTextButton": "Encrypt Text",
+  "@cryptoEncryptTextButton": {
+    "description": "Primary button when only typed text will be encrypted"
+  },
+  "cryptoDecryptTextButton": "Decrypt Text",
+  "@cryptoDecryptTextButton": {
+    "description": "Primary button when only pasted text will be decrypted"
+  },
+  "cryptoEncryptItemsButton": "{count, plural, =1{Encrypt 1 Item} other{Encrypt {count} Items}}",
+  "@cryptoEncryptItemsButton": {
+    "description": "Primary button when encrypting typed text together with files",
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "cryptoDecryptItemsButton": "{count, plural, =1{Decrypt 1 Item} other{Decrypt {count} Items}}",
+  "@cryptoDecryptItemsButton": {
+    "description": "Primary button when decrypting pasted text together with files",
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "cryptoShowOnScreenLabel": "Show on screen, don’t save",
+  "@cryptoShowOnScreenLabel": {
+    "description": "Switch to show the decrypted content instead of saving it"
+  },
+  "cryptoDecryptAndShowButton": "Decrypt and Show",
+  "@cryptoDecryptAndShowButton": {
+    "description": "Primary button when the result will be shown on screen"
+  },
+  "cryptoEmptyTextError": "Type or paste some text first.",
+  "@cryptoEmptyTextError": {
+    "description": "Error when the text box is empty and there are no files"
+  },
+  "cryptoNotArmoredError": "That isn’t a whole age text block. Include both the BEGIN and END lines.",
+  "@cryptoNotArmoredError": {
+    "description": "Error when pasted text holds no complete armored age block"
+  },
+  "cryptoViewTooLargeError": "Too large to show on screen. Turn off “Show on screen” to save it as a file.",
+  "@cryptoViewTooLargeError": {
+    "description": "Error when the decrypted content is too large to show"
+  },
+  "cryptoCopiedMessage": "Copied",
+  "@cryptoCopiedMessage": {
+    "description": "Confirmation after copying to the clipboard"
+  },
+  "cryptoPaperSizeFits": "{size} of {max} bytes: fits a paper backup",
+  "@cryptoPaperSizeFits": {
+    "description": "Size of typed text against the paper backup limit, when it fits",
+    "placeholders": {
+      "size": {},
+      "max": {}
+    }
+  },
+  "cryptoPaperSizeOver": "{size} of {max} bytes: too long for a paper backup",
+  "@cryptoPaperSizeOver": {
+    "description": "Size of typed text against the paper backup limit, when too long",
+    "placeholders": {
+      "size": {},
+      "max": {}
+    }
+  },
+  "cryptoCipherNoteVxenc": "Opens in VaultExplorer only. Keyfiles can be used.",
+  "@cryptoCipherNoteVxenc": {
+    "description": "What a file in the app own format can be opened with"
+  },
+  "cryptoCipherNoteAesCrypt": "AES Crypt format (.aes). Other AES Crypt apps can open it if you use no keyfiles.",
+  "@cryptoCipherNoteAesCrypt": {
+    "description": "What an AES Crypt file can be opened with"
+  },
+  "cryptoCipherNoteAge": "Standard age format: also opens with age, rage and other age tools. Can be printed as a paper backup.",
+  "@cryptoCipherNoteAge": {
+    "description": "What an age file can be opened with"
+  },
+  "paperBackupTitleLabel": "Title",
+  "@paperBackupTitleLabel": {
+    "description": "Label of the printed title field"
+  },
+  "paperBackupNotesLabel": "Notes",
+  "@paperBackupNotesLabel": {
+    "description": "Label of the printed notes field"
+  },
+  "paperBackupClearTextWarning": "Title and notes are printed unencrypted. Don’t put the secret or the passphrase there.",
+  "@paperBackupClearTextWarning": {
+    "description": "Warning that the title and notes are not encrypted"
+  },
+  "paperBackupDefaultTitle": "Encrypted text backup",
+  "@paperBackupDefaultTitle": {
+    "description": "Printed heading when typed text has no name"
+  },
+  "paperBackupCopyText": "Copy Text",
+  "@paperBackupCopyText": {
+    "description": "Button that copies the armored encrypted text"
+  },
+  "paperBackupSaveImage": "Save PNG",
+  "@paperBackupSaveImage": {
+    "description": "Button that saves the QR code as a PNG"
+  },
+  "paperBackupSavePdf": "Save PDF",
+  "@paperBackupSavePdf": {
+    "description": "Button that saves the printable PDF"
+  },
+  "paperBackupPdfSaved": "PDF saved",
+  "@paperBackupPdfSaved": {
+    "description": "Confirmation after saving the PDF"
+  },
+  "paperBackupInstructions": "To recover: scan the code with VaultExplorer (Decrypt, then Scan QR code), or type the block below into a text file exactly as printed. Open it with your passphrase in VaultExplorer, or with the age tool: age -d backup.age",
+  "@paperBackupInstructions": {
+    "description": "Recovery instructions printed on the PDF; keep the command as is"
   },
   "singleFileCryptoEncryptButton": "{count, plural, =1{Encrypt File} other{Encrypt {count} Files}}",
   "@singleFileCryptoEncryptButton": {

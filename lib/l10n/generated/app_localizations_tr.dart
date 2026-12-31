@@ -4893,10 +4893,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu age dosyasının parola iş faktörü, bu uygulamanın desteklediğinden yüksek.';
 
   @override
-  String get qrBackupButton => 'QR kodu olarak göster';
+  String get qrBackupButton => 'Kâğıt yedek (QR / PDF)';
 
   @override
-  String get qrBackupTitle => 'QR yedeği';
+  String get qrBackupTitle => 'Kâğıt yedek';
 
   @override
   String get qrBackupHint =>
@@ -4908,6 +4908,138 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get qrNotAgeError => 'Bu QR kodunda bir age dosyası yok.';
+
+  @override
+  String get cryptoAddTextButton => 'Metin ekle';
+
+  @override
+  String get cryptoPasteTextButton => 'Metin yapıştır';
+
+  @override
+  String get cryptoTextFieldLabel => 'Şifrelenecek metin';
+
+  @override
+  String get cryptoPasteFieldLabel => 'Şifreli metin';
+
+  @override
+  String get cryptoTextNameLabel => 'Ad';
+
+  @override
+  String get cryptoRemoveTextTooltip => 'Metni kaldır';
+
+  @override
+  String get cryptoTextMemoryNote =>
+      'Bellekte tutulur. Yalnızca şifreli sonuç kaydedilir.';
+
+  @override
+  String cryptoItemsSelectedCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe seçildi',
+      one: '1 öğe seçildi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoEncryptTextButton => 'Metni şifrele';
+
+  @override
+  String get cryptoDecryptTextButton => 'Metnin şifresini çöz';
+
+  @override
+  String cryptoEncryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Şifrele: $count öğe',
+      one: '1 öğeyi şifrele',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cryptoDecryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Şifresini çöz: $count öğe',
+      one: '1 öğenin şifresini çöz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoShowOnScreenLabel => 'Kaydetmeden ekranda göster';
+
+  @override
+  String get cryptoDecryptAndShowButton => 'Şifresini çöz ve göster';
+
+  @override
+  String get cryptoEmptyTextError => 'Önce bir metin yazın veya yapıştırın.';
+
+  @override
+  String get cryptoNotArmoredError =>
+      'Bu tam bir age metin bloğu değil. BEGIN ve END satırlarının ikisini de ekleyin.';
+
+  @override
+  String get cryptoViewTooLargeError =>
+      'Ekranda gösterilemeyecek kadar büyük. Dosya olarak kaydetmek için “ekranda göster” seçeneğini kapatın.';
+
+  @override
+  String get cryptoCopiedMessage => 'Kopyalandı';
+
+  @override
+  String cryptoPaperSizeFits(Object size, Object max) {
+    return '$size / $max bayt: kâğıt yedeğe sığar';
+  }
+
+  @override
+  String cryptoPaperSizeOver(Object size, Object max) {
+    return '$size / $max bayt: kâğıt yedek için fazla uzun';
+  }
+
+  @override
+  String get cryptoCipherNoteVxenc =>
+      'Yalnızca VaultExplorer’da açılır. Anahtar dosyaları kullanılabilir.';
+
+  @override
+  String get cryptoCipherNoteAesCrypt =>
+      'AES Crypt biçimi (.aes). Anahtar dosyası kullanmazsanız diğer AES Crypt uygulamaları açabilir.';
+
+  @override
+  String get cryptoCipherNoteAge =>
+      'Standart age biçimi: age, rage ve diğer age araçlarıyla da açılır. Kâğıt yedek olarak yazdırılabilir.';
+
+  @override
+  String get paperBackupTitleLabel => 'Başlık';
+
+  @override
+  String get paperBackupNotesLabel => 'Notlar';
+
+  @override
+  String get paperBackupClearTextWarning =>
+      'Başlık ve notlar şifrelenmeden yazdırılır. Buraya sırrı veya parolayı yazmayın.';
+
+  @override
+  String get paperBackupDefaultTitle => 'Şifreli metin yedeği';
+
+  @override
+  String get paperBackupCopyText => 'Metni kopyala';
+
+  @override
+  String get paperBackupSaveImage => 'PNG kaydet';
+
+  @override
+  String get paperBackupSavePdf => 'PDF kaydet';
+
+  @override
+  String get paperBackupPdfSaved => 'PDF kaydedildi';
+
+  @override
+  String get paperBackupInstructions =>
+      'Kurtarmak için: kodu VaultExplorer ile tarayın (Şifresini çöz, ardından QR kodu tara) ya da aşağıdaki bloğu basıldığı gibi bir metin dosyasına yazın. Dosyayı parolanızla VaultExplorer’da veya age aracıyla açın: age -d backup.age';
 
   @override
   String singleFileCryptoEncryptButton(num count) {

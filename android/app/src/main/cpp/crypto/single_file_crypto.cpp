@@ -80,7 +80,7 @@ static void aesCryptDeriveKey(const unsigned char* iv1, const std::vector<unsign
 }
 
 static bool encryptAesCryptFile(
-    int srcFd,
+    veplain::PlainSource& src,
     int destFd,
     const unsigned char* password,
     size_t passwordLen,
@@ -88,11 +88,9 @@ static bool encryptAesCryptFile(
     std::function<bool()> cancelCheck,
     std::function<void(uint64_t bytesDone, uint64_t bytesTotal)> progressCallback
 ) {
-    if (srcFd < 0 || destFd < 0) return false;
+    if (destFd < 0) return false;
 
-    struct stat st{};
-    if (fstat(srcFd, &st) != 0) return false;
-    uint64_t originalFileSize = static_cast<uint64_t>(st.st_size);
+    const uint64_t originalFileSize = src.size();
 
     unsigned char iv0[16];
     unsigned char intKey[32];
@@ -151,7 +149,9 @@ static bool encryptAesCryptFile(
     std::memcpy(iv0Copy, iv0, 16);
 
     std::vector<unsigned char> clearBuf(CLEAR_CHUNK_SIZE);
+    ScopeZeroize clearBufGuard(clearBuf.data(), clearBuf.size());
     std::vector<unsigned char> encBuf(CLEAR_CHUNK_SIZE);
+    ScopeZeroize encBufGuard(encBuf.data(), encBuf.size());
 
     uint64_t bytesReadTotal = 0;
     uint64_t bytesWrittenTotal = 103;
@@ -165,11 +165,11 @@ static bool encryptAesCryptFile(
         }
 
         size_t wantRead = static_cast<size_t>(std::min<uint64_t>(CLEAR_CHUNK_SIZE, originalFileSize - bytesReadTotal));
-        ssize_t nRead = pread(srcFd, clearBuf.data(), wantRead, static_cast<off_t>(bytesReadTotal));
-        if (nRead != static_cast<ssize_t>(wantRead)) {
+        if (!src.readAt(bytesReadTotal, clearBuf.data(), wantRead)) {
             vecrypto::zeroize(intKey, sizeof(intKey));
             return false;
         }
+        const size_t nRead = wantRead;
 
         bytesReadTotal += nRead;
         bool isFinal = (bytesReadTotal == originalFileSize);
@@ -417,17 +417,40 @@ bool encryptSingleFile(
 ) {
     if (srcFd < 0 || destFd < 0) return false;
 
+    veplain::FdSource src(srcFd);
+    if (!src.ok()) {
+        closeUnusedKeyfileFds(keyfileFds, keyfileCount);
+        return false;
+    }
+    return encryptSingleFileFrom(src, destFd, cipherIndex, password, passwordLen, keyfileFds, keyfileCount, opId,
+                                 std::move(cancelCheck), std::move(progressCallback));
+}
+
+bool encryptSingleFileFrom(
+    veplain::PlainSource& src,
+    int destFd,
+    int cipherIndex,
+    const unsigned char* password,
+    size_t passwordLen,
+    const int* keyfileFds,
+    int keyfileCount,
+    int opId,
+    std::function<bool()> cancelCheck,
+    std::function<void(uint64_t bytesDone, uint64_t bytesTotal)> progressCallback
+) {
+    if (destFd < 0) {
+        closeUnusedKeyfileFds(keyfileFds, keyfileCount);
+        return false;
+    }
+
     if (cipherIndex == kSingleFileCipherAge || cipherIndex == kSingleFileCipherAgeArmored ||
         cipherIndex == kSingleFileCipherAgeQr) {
         // Refuse keyfiles rather than quietly write a file they do not protect.
         const bool hasKeyfiles = keyfileCount > 0 && keyfileFds != nullptr;
         closeUnusedKeyfileFds(keyfileFds, keyfileCount);
         if (hasKeyfiles) return false;
-        if (cipherIndex == kSingleFileCipherAgeQr) {
-            struct stat st{};
-            if (fstat(srcFd, &st) != 0 || static_cast<uint64_t>(st.st_size) > kAgeQrMaxPlaintext) return false;
-        }
-        return veage::encrypt(srcFd, destFd, password, passwordLen, cipherIndex != kSingleFileCipherAge,
+        if (cipherIndex == kSingleFileCipherAgeQr && src.size() > kAgeQrMaxPlaintext) return false;
+        return veage::encrypt(src, destFd, password, passwordLen, cipherIndex != kSingleFileCipherAge,
                               cancelCheck, progressCallback);
     }
 
@@ -441,7 +464,7 @@ bool encryptSingleFile(
                 return false;
             }
         }
-        return encryptAesCryptFile(srcFd, destFd, mixedPassword, mixedPasswordLen, opId, cancelCheck, progressCallback);
+        return encryptAesCryptFile(src, destFd, mixedPassword, mixedPasswordLen, opId, cancelCheck, progressCallback);
     }
 
     unsigned char mixedPassword[128] = {0};
@@ -458,9 +481,7 @@ bool encryptSingleFile(
     const bool ok = osRandomBytes(salt, 32) && osRandomBytes(fileId, 16);
     if (!ok) return false;
 
-    struct stat st{};
-    if (fstat(srcFd, &st) != 0) return false;
-    uint64_t originalFileSize = static_cast<uint64_t>(st.st_size);
+    const uint64_t originalFileSize = src.size();
 
     unsigned char derivedKeyBuf[256] = {0};
     ScopeZeroize derivedKeyGuard(derivedKeyBuf, sizeof(derivedKeyBuf));
@@ -512,6 +533,7 @@ bool encryptSingleFile(
     }
 
     std::vector<unsigned char> clearBuf(CLEAR_CHUNK_SIZE);
+    ScopeZeroize clearBufGuard(clearBuf.data(), clearBuf.size());
     std::vector<unsigned char> encBuf(CLEAR_CHUNK_SIZE + 64);
 
     uint64_t bytesReadTotal = 0;
@@ -523,8 +545,8 @@ bool encryptSingleFile(
     while (bytesReadTotal < originalFileSize) {
         if (cancelCheck && cancelCheck()) return false;
         size_t wantRead = static_cast<size_t>(std::min<uint64_t>(CLEAR_CHUNK_SIZE, originalFileSize - bytesReadTotal));
-        ssize_t nRead = pread(srcFd, clearBuf.data(), wantRead, static_cast<off_t>(bytesReadTotal));
-        if (nRead != static_cast<ssize_t>(wantRead)) return false;
+        if (!src.readAt(bytesReadTotal, clearBuf.data(), wantRead)) return false;
+        const size_t nRead = wantRead;
 
         size_t encChunkLen = 0;
         if (cipherIndex == 0) {

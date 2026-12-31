@@ -15,7 +15,7 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
-const int kVeAbiVersion = 26;
+const int kVeAbiVersion = 27;
 
 // Result codes (ve_engine.h)
 const int veOk = 0;
@@ -576,6 +576,7 @@ class VeNative {
     _xchachaOpen = _lib.lookupFunction<Int32 Function(Pointer<Uint8>, Size, Pointer<Uint8>, Size, Pointer<Uint8>, Size, Pointer<Uint8>, Size, Pointer<VeBuffer>), int Function(Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<VeBuffer>)>('ve_xchacha20poly1305_open');
     _changePassword = _lib.lookupFunction<Int32 Function(Pointer<VeChangePasswordParams>), int Function(Pointer<VeChangePasswordParams>)>('ve_change_password');
     _singleFile = _lib.lookupFunction<Int32 Function(Pointer<VeSingleFileParams>), int Function(Pointer<VeSingleFileParams>)>('ve_single_file_crypt');
+    _singleFileFromBuffer = _lib.lookupFunction<Int32 Function(Pointer<VeSingleFileParams>, Pointer<Uint8>, Size), int Function(Pointer<VeSingleFileParams>, Pointer<Uint8>, int)>('ve_single_file_encrypt_buffer');
     _singleFileToBuffer = _lib.lookupFunction<Int32 Function(Pointer<VeSingleFileParams>, Pointer<Uint8>, Size, Pointer<Size>), int Function(Pointer<VeSingleFileParams>, Pointer<Uint8>, int, Pointer<Size>)>('ve_single_file_decrypt_buffer');
     _hashBegin = _lib.lookupFunction<Int64 Function(Uint32), int Function(int)>('ve_hash_begin');
     _hashUpdate = _lib.lookupFunction<Int32 Function(Int64, Pointer<Uint8>, Size), int Function(int, Pointer<Uint8>, int)>('ve_hash_update');
@@ -918,6 +919,7 @@ class VeNative {
   late final int Function(Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<VeBuffer>) _xchachaOpen;
   late final int Function(Pointer<VeChangePasswordParams>) _changePassword;
   late final int Function(Pointer<VeSingleFileParams>) _singleFile;
+  late final int Function(Pointer<VeSingleFileParams>, Pointer<Uint8>, int) _singleFileFromBuffer;
   late final int Function(Pointer<VeSingleFileParams>, Pointer<Uint8>, int, Pointer<Size>) _singleFileToBuffer;
   late final int Function(int) _hashBegin;
   late final int Function(int, Pointer<Uint8>, int) _hashUpdate;
@@ -1433,6 +1435,59 @@ class VeNative {
       r.opId = opId;
       return _singleFile(params);
     } finally {
+      pin.release();
+      if (kfPtr != nullptr) calloc.free(kfPtr);
+      calloc.free(params);
+    }
+  }
+
+  /// Encrypts [data] into a NEW file at [destPath]; the plaintext is never written anywhere. Results are those
+  /// of [singleFileCrypt]. The native copy of [data] is wiped here, [data] itself by the caller.
+  int singleFileEncryptBytes({
+    required Uint8List data,
+    required String destPath,
+    required Uint8List password,
+    int cipherIndex = 0,
+    List<String> keyfilePaths = const [],
+    int opId = 0,
+  }) {
+    final kf = <int>[];
+    for (final k in keyfilePaths) {
+      final f = openFile(k);
+      if (f < 0) {
+        kf.forEach(closeFd);
+        return -1;
+      }
+      kf.add(f);
+    }
+    final dest = createFile(destPath);
+    if (dest < 0) {
+      kf.forEach(closeFd);
+      return -1;
+    }
+
+    final plain = _Pin(data);
+    final pin = _Pin(password);
+    final params = calloc<VeSingleFileParams>();
+    final kfPtr = kf.isEmpty ? nullptr : calloc<Int32>(kf.length);
+    for (var i = 0; i < kf.length; i++) {
+      kfPtr[i] = kf[i];
+    }
+    try {
+      final r = params.ref;
+      r.structSize = sizeOf<VeSingleFileParams>();
+      r.srcFd = -1;
+      r.destFd = dest;
+      r.encrypt = 1;
+      r.cipherIndex = cipherIndex;
+      r.password = pin.ptr;
+      r.passwordLen = pin.len;
+      r.keyfileFds = kfPtr;
+      r.keyfileCount = kf.length;
+      r.opId = opId;
+      return _singleFileFromBuffer(params, plain.ptr, plain.len);
+    } finally {
+      plain.release();
       pin.release();
       if (kfPtr != nullptr) calloc.free(kfPtr);
       calloc.free(params);

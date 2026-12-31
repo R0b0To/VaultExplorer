@@ -2,6 +2,7 @@
 //   sfc_cli enc <cipherIndex> <src> <dst> <passwordFile>
 //   sfc_cli dec <src> <dst> <passwordFile>
 //   sfc_cli mem <src> <dst> <passwordFile> <capacity>   decrypt into a buffer; dst is written only on success
+//   sfc_cli encmem <cipherIndex> <src> <dst> <passwordFile>   read src first, then encrypt from memory
 // Exit status 0 = success, 1 = the operation failed (wrong password, tampered file, ...), 2 = usage / I/O error,
 // 3 = mem: the plaintext does not fit, 4 = mem: a byte past the buffer was written.
 #include <fcntl.h>
@@ -46,8 +47,22 @@ static int decryptToMemory(char** argv) {
     return std::fclose(f) == 0 && wrote ? 0 : 2;
 }
 
+// The plaintext is already in memory, as typed text is in the app.
+static int encryptFromMemory(char** argv) {
+    std::vector<unsigned char> plain, pw;
+    if (!readAll(argv[3], plain) || !readAll(argv[5], pw)) return 2;
+    const int dst = ::open(argv[4], O_RDWR | O_CREAT | O_TRUNC, 0600);
+    if (dst < 0) return 2;
+    veplain::BufferSource source(plain.data(), plain.size());
+    const bool ok = encryptSingleFileFrom(source, dst, std::atoi(argv[2]), pw.data(), pw.size(), nullptr, 0, 0,
+                                          nullptr, nullptr);
+    ::close(dst);
+    return ok ? 0 : 1;
+}
+
 int main(int argc, char** argv) {
     if (argc == 6 && std::strcmp(argv[1], "mem") == 0) return decryptToMemory(argv);
+    if (argc == 6 && std::strcmp(argv[1], "encmem") == 0) return encryptFromMemory(argv);
     if (argc < 5) {
         std::fprintf(stderr, "usage: %s enc <cipher> <src> <dst> <pwfile> | dec <src> <dst> <pwfile>\n", argv[0]);
         return 2;

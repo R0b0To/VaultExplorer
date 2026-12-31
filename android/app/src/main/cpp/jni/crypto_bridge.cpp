@@ -167,6 +167,46 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_encryptSingleFileNative(
     JNI_CATCH_RETURN(JNI_FALSE)
 }
 
+// encryptSingleFileNative for typed text: the plaintext comes from memory, never from a file.
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_aeidolon_vaultexplorer_NativeEngine_encryptSingleFileFromBufferNative(
+        JNIEnv* env, jobject,
+        jbyteArray data, jint destFd, jint cipherIndex,
+        jstring password, jintArray keyfileFds, jint opId) {
+    JNI_TRY
+    std::vector<uint8_t> plain(data ? static_cast<size_t>(env->GetArrayLength(data)) : 0);
+    struct Wipe {
+        std::vector<uint8_t>& v;
+        ~Wipe() { vecrypto::zeroize(v.data(), v.size()); }
+    } wipe{plain};
+    if (!plain.empty()) {
+        env->GetByteArrayRegion(data, 0, static_cast<jsize>(plain.size()), reinterpret_cast<jbyte*>(plain.data()));
+    }
+    veplain::BufferSource source(plain.data(), plain.size());
+
+    std::vector<int> kfFds = extractKeyfileFds(env, keyfileFds);
+    const char* nativePass = env->GetStringUTFChars(password, nullptr);
+    const size_t passLen = nativePass ? strlen(nativePass) : 0;
+
+    auto cancelCheck = [opId]() -> bool {
+        return isSplitJoinCancelled(opId);
+    };
+    auto progressCb = [opId](uint64_t done, uint64_t total) {
+        reportSplitJoinProgress(opId, done, total);
+    };
+
+    const bool ok = encryptSingleFileFrom(
+        source, destFd, cipherIndex,
+        reinterpret_cast<const unsigned char*>(nativePass), passLen,
+        kfFds.empty() ? nullptr : kfFds.data(), static_cast<int>(kfFds.size()),
+        opId, cancelCheck, progressCb
+    );
+
+    if (nativePass) env->ReleaseStringUTFChars(password, nativePass);
+    return ok ? JNI_TRUE : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
 // 0 = done, 1 = failed (wrong password or keyfiles, damaged file, cancelled), and for age files only:
 // 2 = encrypted to a public key rather than a passphrase, 3 = scrypt work factor above the supported maximum.
 extern "C" JNIEXPORT jint JNICALL

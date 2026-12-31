@@ -68,6 +68,65 @@ class _FakeVaultLifecycleApi extends VaultLifecycleApi {
       true;
 }
 
+/// Records what reaches the engine for typed and pasted text.
+class _TextRecordingService extends DefaultContainerToolService {
+  final List<String> encryptedFromMemory = [];
+  final List<String> readFromFiles = [];
+  String? readPath;
+
+  @override
+  Future<void> encryptBytes({
+    required Uint8List data,
+    required String fileName,
+    required StandaloneCipher cipher,
+    required String passphrase,
+    List<String> keyfilePaths = const [],
+    required String destinationPath,
+    String? destinationTreeUri,
+    void Function(int bytesDone, int bytesTotal)? onProgress,
+  }) async {
+    encryptedFromMemory.add('$fileName:${String.fromCharCodes(data)}>$destinationPath');
+  }
+
+  @override
+  Future<bool> encryptFile({
+    required String sourceUri,
+    required StandaloneCipher cipher,
+    required String passphrase,
+    List<String> keyfilePaths = const [],
+    bool deleteOriginalAfter = false,
+    String? destinationPath,
+    String? destinationTreeUri,
+    void Function(int bytesDone, int bytesTotal)? onProgress,
+  }) => throw StateError('typed text must not be read from a file');
+
+  void _read(String sourceUri) {
+    readPath = Uri.parse(sourceUri).toFilePath();
+    readFromFiles.add(File(readPath!).readAsStringSync());
+  }
+
+  @override
+  Future<void> decryptFile({
+    required String sourceUri,
+    required String passphrase,
+    List<String> keyfilePaths = const [],
+    String? destinationPath,
+    String? destinationTreeUri,
+    void Function(int bytesDone, int bytesTotal)? onProgress,
+  }) async => _read(sourceUri);
+
+  @override
+  Future<Uint8List> decryptUriToMemory({
+    required String sourceUri,
+    required String passphrase,
+    required List<String> keyfilePaths,
+    required int maxBytes,
+  }) async {
+    _read(sourceUri);
+    return Uint8List.fromList([4, 2]);
+  }
+}
+
 class _TestContainerToolService extends DefaultContainerToolService {
   _TestContainerToolService({
     super.fileIoApi,
@@ -470,6 +529,53 @@ void main() {
 
       expect(result.succeeded, equals(1));
       expect(result.originalsNotDeleted, isEmpty);
+    });
+  });
+
+  group('typed and pasted text', () {
+    const destination = CryptoDestination.external(displayName: 'out', externalPath: '/out');
+    CryptoSourceItem text(String value) => CryptoSourceItem.text(
+      displayName: 'note.txt',
+      textBytes: Uint8List.fromList(value.codeUnits),
+    );
+
+    Future<BatchCryptoBatchResult> run(_TextRecordingService service, CryptoDirection direction, String value) =>
+        service.runBatchFileCrypto(
+          direction: direction,
+          sources: [text(value)],
+          destination: destination,
+          cipher: StandaloneCipher.age,
+          passphrase: 'pw',
+          keyfilePaths: const [],
+          deleteOriginal: true,
+        );
+
+    test('is encrypted from memory, never through a file', () async {
+      final service = _TextRecordingService();
+      final result = await run(service, CryptoDirection.encrypt, 'secret');
+      expect(result.succeeded, 1);
+      expect(service.encryptedFromMemory, ['note.txt:secret>/out']);
+      expect(service.readFromFiles, isEmpty);
+    });
+
+    test('pasted ciphertext is decrypted from a scratch file that is then removed', () async {
+      final service = _TextRecordingService();
+      final result = await run(service, CryptoDirection.decrypt, 'ciphertext');
+      expect(result.succeeded, 1);
+      expect(service.readFromFiles, ['ciphertext']);
+      expect(File(service.readPath!).existsSync(), isFalse);
+    });
+
+    test('decrypts to memory and removes the scratch file', () async {
+      final service = _TextRecordingService();
+      final bytes = await service.decryptSourceToMemory(
+        source: text('ciphertext'),
+        passphrase: 'pw',
+        keyfilePaths: const [],
+        maxBytes: 100,
+      );
+      expect(bytes, [4, 2]);
+      expect(File(service.readPath!).existsSync(), isFalse);
     });
   });
 }

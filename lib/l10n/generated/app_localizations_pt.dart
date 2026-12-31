@@ -4934,10 +4934,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O fator de trabalho da senha deste arquivo age é maior do que este aplicativo suporta.';
 
   @override
-  String get qrBackupButton => 'Mostrar como código QR';
+  String get qrBackupButton => 'Backup em papel (QR / PDF)';
 
   @override
-  String get qrBackupTitle => 'Backup em QR';
+  String get qrBackupTitle => 'Backup em papel';
 
   @override
   String get qrBackupHint =>
@@ -4949,6 +4949,138 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get qrNotAgeError => 'Esse código QR não contém um arquivo age.';
+
+  @override
+  String get cryptoAddTextButton => 'Adicionar Texto';
+
+  @override
+  String get cryptoPasteTextButton => 'Colar Texto';
+
+  @override
+  String get cryptoTextFieldLabel => 'Texto para criptografar';
+
+  @override
+  String get cryptoPasteFieldLabel => 'Texto criptografado';
+
+  @override
+  String get cryptoTextNameLabel => 'Nome';
+
+  @override
+  String get cryptoRemoveTextTooltip => 'Remover texto';
+
+  @override
+  String get cryptoTextMemoryNote =>
+      'Fica na memória. Apenas o resultado criptografado é salvo.';
+
+  @override
+  String cryptoItemsSelectedCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens selecionados',
+      one: '1 item selecionado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoEncryptTextButton => 'Criptografar Texto';
+
+  @override
+  String get cryptoDecryptTextButton => 'Descriptografar Texto';
+
+  @override
+  String cryptoEncryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Criptografar $count Itens',
+      one: 'Criptografar 1 Item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cryptoDecryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Descriptografar $count Itens',
+      one: 'Descriptografar 1 Item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoShowOnScreenLabel => 'Mostrar na tela sem salvar';
+
+  @override
+  String get cryptoDecryptAndShowButton => 'Descriptografar e Mostrar';
+
+  @override
+  String get cryptoEmptyTextError => 'Primeiro digite ou cole um texto.';
+
+  @override
+  String get cryptoNotArmoredError =>
+      'Este não é um bloco de texto age completo. Inclua as linhas BEGIN e END.';
+
+  @override
+  String get cryptoViewTooLargeError =>
+      'Grande demais para mostrar. Desative “Mostrar na tela” para salvar como arquivo.';
+
+  @override
+  String get cryptoCopiedMessage => 'Copiado';
+
+  @override
+  String cryptoPaperSizeFits(Object size, Object max) {
+    return '$size de $max bytes: cabe em um backup em papel';
+  }
+
+  @override
+  String cryptoPaperSizeOver(Object size, Object max) {
+    return '$size de $max bytes: longo demais para um backup em papel';
+  }
+
+  @override
+  String get cryptoCipherNoteVxenc =>
+      'Abre apenas no VaultExplorer. Aceita arquivos-chave.';
+
+  @override
+  String get cryptoCipherNoteAesCrypt =>
+      'Formato AES Crypt (.aes). Outros apps AES Crypt podem abri-lo se você não usar arquivos-chave.';
+
+  @override
+  String get cryptoCipherNoteAge =>
+      'Formato padrão age: também abre com age, rage e outras ferramentas age. Pode ser impresso como backup em papel.';
+
+  @override
+  String get paperBackupTitleLabel => 'Título';
+
+  @override
+  String get paperBackupNotesLabel => 'Observações';
+
+  @override
+  String get paperBackupClearTextWarning =>
+      'O título e as observações são impressos sem criptografia. Não escreva neles o segredo nem a frase secreta.';
+
+  @override
+  String get paperBackupDefaultTitle => 'Backup de texto criptografado';
+
+  @override
+  String get paperBackupCopyText => 'Copiar Texto';
+
+  @override
+  String get paperBackupSaveImage => 'Salvar PNG';
+
+  @override
+  String get paperBackupSavePdf => 'Salvar PDF';
+
+  @override
+  String get paperBackupPdfSaved => 'PDF salvo';
+
+  @override
+  String get paperBackupInstructions =>
+      'Para recuperar: escaneie o código com o VaultExplorer (Descriptografar e depois Escanear código QR) ou digite o bloco abaixo em um arquivo de texto exatamente como impresso. Abra-o com sua frase secreta no VaultExplorer ou com a ferramenta age: age -d backup.age';
 
   @override
   String singleFileCryptoEncryptButton(num count) {

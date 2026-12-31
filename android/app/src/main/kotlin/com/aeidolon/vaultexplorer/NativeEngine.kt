@@ -15,6 +15,13 @@ internal object NativeEngine {
         password: String, keyfileFds: IntArray?, opId: Int
     ): Boolean
 
+    /** [encryptSingleFileNative] with the plaintext in [data], for typed text that must never become a file. */
+    @JvmStatic
+    external fun encryptSingleFileFromBufferNative(
+        data: ByteArray, destFd: Int, cipherIndex: Int,
+        password: String, keyfileFds: IntArray?, opId: Int
+    ): Boolean
+
     /** [decryptSingleFileNative]: done. Any other value not listed below is an ordinary failure. */
     const val DECRYPT_OK = 0
     /** [decryptSingleFileNative]: an age file encrypted to a public key rather than a passphrase. */

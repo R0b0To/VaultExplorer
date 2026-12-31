@@ -4860,10 +4860,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This age file’s password work factor is higher than this app supports.';
 
   @override
-  String get qrBackupButton => 'Show as QR code';
+  String get qrBackupButton => 'Paper backup (QR / PDF)';
 
   @override
-  String get qrBackupTitle => 'QR backup';
+  String get qrBackupTitle => 'Paper backup';
 
   @override
   String get qrBackupHint =>
@@ -4875,6 +4875,138 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrNotAgeError => 'That QR code doesn’t hold an age file.';
+
+  @override
+  String get cryptoAddTextButton => 'Add Text';
+
+  @override
+  String get cryptoPasteTextButton => 'Paste Text';
+
+  @override
+  String get cryptoTextFieldLabel => 'Text to encrypt';
+
+  @override
+  String get cryptoPasteFieldLabel => 'Encrypted text';
+
+  @override
+  String get cryptoTextNameLabel => 'Name';
+
+  @override
+  String get cryptoRemoveTextTooltip => 'Remove text';
+
+  @override
+  String get cryptoTextMemoryNote =>
+      'Kept in memory. Only the encrypted result is saved.';
+
+  @override
+  String cryptoItemsSelectedCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items selected',
+      one: '1 item selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoEncryptTextButton => 'Encrypt Text';
+
+  @override
+  String get cryptoDecryptTextButton => 'Decrypt Text';
+
+  @override
+  String cryptoEncryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Encrypt $count Items',
+      one: 'Encrypt 1 Item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cryptoDecryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Decrypt $count Items',
+      one: 'Decrypt 1 Item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoShowOnScreenLabel => 'Show on screen, don’t save';
+
+  @override
+  String get cryptoDecryptAndShowButton => 'Decrypt and Show';
+
+  @override
+  String get cryptoEmptyTextError => 'Type or paste some text first.';
+
+  @override
+  String get cryptoNotArmoredError =>
+      'That isn’t a whole age text block. Include both the BEGIN and END lines.';
+
+  @override
+  String get cryptoViewTooLargeError =>
+      'Too large to show on screen. Turn off “Show on screen” to save it as a file.';
+
+  @override
+  String get cryptoCopiedMessage => 'Copied';
+
+  @override
+  String cryptoPaperSizeFits(Object size, Object max) {
+    return '$size of $max bytes: fits a paper backup';
+  }
+
+  @override
+  String cryptoPaperSizeOver(Object size, Object max) {
+    return '$size of $max bytes: too long for a paper backup';
+  }
+
+  @override
+  String get cryptoCipherNoteVxenc =>
+      'Opens in VaultExplorer only. Keyfiles can be used.';
+
+  @override
+  String get cryptoCipherNoteAesCrypt =>
+      'AES Crypt format (.aes). Other AES Crypt apps can open it if you use no keyfiles.';
+
+  @override
+  String get cryptoCipherNoteAge =>
+      'Standard age format: also opens with age, rage and other age tools. Can be printed as a paper backup.';
+
+  @override
+  String get paperBackupTitleLabel => 'Title';
+
+  @override
+  String get paperBackupNotesLabel => 'Notes';
+
+  @override
+  String get paperBackupClearTextWarning =>
+      'Title and notes are printed unencrypted. Don’t put the secret or the passphrase there.';
+
+  @override
+  String get paperBackupDefaultTitle => 'Encrypted text backup';
+
+  @override
+  String get paperBackupCopyText => 'Copy Text';
+
+  @override
+  String get paperBackupSaveImage => 'Save PNG';
+
+  @override
+  String get paperBackupSavePdf => 'Save PDF';
+
+  @override
+  String get paperBackupPdfSaved => 'PDF saved';
+
+  @override
+  String get paperBackupInstructions =>
+      'To recover: scan the code with VaultExplorer (Decrypt, then Scan QR code), or type the block below into a text file exactly as printed. Open it with your passphrase in VaultExplorer, or with the age tool: age -d backup.age';
 
   @override
   String singleFileCryptoEncryptButton(num count) {

@@ -525,7 +525,8 @@ class BatchCryptoBatchResult {
 
   bool get aborted => abortReason != null;
 }
-/// external device storage or from a currently-mounted vault.
+/// external device storage or from a currently-mounted vault, or text typed or
+/// pasted into the tool.
 class CryptoSourceItem {
   final String displayName;
   final String? externalUri;
@@ -533,10 +534,24 @@ class CryptoSourceItem {
   final String? relativePath;
   final bool isFromVault;
 
+  /// Text held in memory, as UTF-8: the plaintext to encrypt, or a pasted
+  /// armored age block to decrypt. Null for a file.
+  final Uint8List? textBytes;
+
   const CryptoSourceItem.external({
     required this.displayName,
     required this.externalUri,
   })  : container = null,
+        relativePath = null,
+        textBytes = null,
+        isFromVault = false;
+
+  /// [displayName] is the file name the text stands in for.
+  const CryptoSourceItem.text({
+    required this.displayName,
+    required Uint8List this.textBytes,
+  })  : externalUri = null,
+        container = null,
         relativePath = null,
         isFromVault = false;
 
@@ -545,11 +560,16 @@ class CryptoSourceItem {
     required this.container,
     required this.relativePath,
   })  : externalUri = null,
+        textBytes = null,
         isFromVault = true;
+
+  bool get isText => textBytes != null;
 
   String get id => isFromVault
       ? 'vault:${container!.volId}:$relativePath'
-      : 'ext:$externalUri';
+      : isText
+          ? 'text:$displayName'
+          : 'ext:$externalUri';
 }
 
 /// Where the Single File Crypto tool should write its output: either

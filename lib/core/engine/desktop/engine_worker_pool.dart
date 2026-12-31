@@ -577,6 +577,24 @@ Object? veExecute(VeNative n, String op, List<Object?> a) {
           opId: m['opId'] as int,
         );
       }
+    case 'singleFileFromMemory':
+      {
+        final m = Map<String, Object?>.from(a[0] as Map);
+        final data = m['data'] as Uint8List;
+        try {
+          return n.singleFileEncryptBytes(
+            data: data,
+            destPath: m['dest'] as String,
+            password: m['password'] as Uint8List,
+            cipherIndex: m['cipher'] as int,
+            keyfilePaths: (m['keyfilePaths'] as List<Object?>).cast<String>(),
+            opId: m['opId'] as int,
+          );
+        } finally {
+          // This isolate's copy of the plaintext.
+          data.fillRange(0, data.length, 0);
+        }
+      }
     case 'singleFileToMemory':
       {
         final m = Map<String, Object?>.from(a[0] as Map);

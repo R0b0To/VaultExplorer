@@ -64,6 +64,30 @@ class VaultSplitJoinApi {
     return originalGone ?? true;
   }
 
+  /// Encrypts [data] to a new file named after [fileName] in the destination folder. The plaintext is handed to
+  /// the engine in memory and is never written anywhere.
+  Future<void> encryptSingleFileFromMemory({
+    required Uint8List data,
+    required String fileName,
+    required int cipherIndex,
+    required String passphrase,
+    List<String> keyfilePaths = const [],
+    required String destinationPath,
+    String? destinationTreeUri,
+    required int opId,
+  }) async {
+    await _channel.invokeMethod(ChannelMethods.encryptSingleFileFromMemory, {
+      'data': data,
+      'fileName': fileName,
+      'cipherIndex': cipherIndex,
+      'passphrase': passphrase,
+      'keyfilePaths': keyfilePaths,
+      'destinationPath': destinationPath,
+      'destinationTreeUri': destinationTreeUri,
+      'opId': opId,
+    });
+  }
+
   Future<void> decryptSingleFile({
     required String sourceUri,
     required String passphrase,

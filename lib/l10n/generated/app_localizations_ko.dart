@@ -4672,10 +4672,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ageWorkFactorError => '이 age 파일의 비밀번호 작업 계수가 이 앱이 지원하는 값보다 높습니다.';
 
   @override
-  String get qrBackupButton => 'QR 코드로 표시';
+  String get qrBackupButton => '종이 백업 (QR / PDF)';
 
   @override
-  String get qrBackupTitle => 'QR 백업';
+  String get qrBackupTitle => '종이 백업';
 
   @override
   String get qrBackupHint =>
@@ -4687,6 +4687,134 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get qrNotAgeError => '이 QR 코드에는 age 파일이 없습니다.';
+
+  @override
+  String get cryptoAddTextButton => '텍스트 추가';
+
+  @override
+  String get cryptoPasteTextButton => '텍스트 붙여넣기';
+
+  @override
+  String get cryptoTextFieldLabel => '암호화할 텍스트';
+
+  @override
+  String get cryptoPasteFieldLabel => '암호화된 텍스트';
+
+  @override
+  String get cryptoTextNameLabel => '이름';
+
+  @override
+  String get cryptoRemoveTextTooltip => '텍스트 제거';
+
+  @override
+  String get cryptoTextMemoryNote => '메모리에만 보관됩니다. 암호화된 결과만 저장됩니다.';
+
+  @override
+  String cryptoItemsSelectedCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '항목 $count개 선택됨',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoEncryptTextButton => '텍스트 암호화';
+
+  @override
+  String get cryptoDecryptTextButton => '텍스트 복호화';
+
+  @override
+  String cryptoEncryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '항목 $count개 암호화',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cryptoDecryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '항목 $count개 복호화',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoShowOnScreenLabel => '저장하지 않고 화면에 표시';
+
+  @override
+  String get cryptoDecryptAndShowButton => '복호화하여 표시';
+
+  @override
+  String get cryptoEmptyTextError => '먼저 텍스트를 입력하거나 붙여넣으세요.';
+
+  @override
+  String get cryptoNotArmoredError =>
+      '완전한 age 텍스트 블록이 아닙니다. BEGIN 줄과 END 줄을 모두 포함하세요.';
+
+  @override
+  String get cryptoViewTooLargeError =>
+      '화면에 표시하기에는 너무 큽니다. 파일로 저장하려면 ‘화면에 표시’를 끄세요.';
+
+  @override
+  String get cryptoCopiedMessage => '복사됨';
+
+  @override
+  String cryptoPaperSizeFits(Object size, Object max) {
+    return '$size / $max바이트: 종이 백업에 들어갑니다';
+  }
+
+  @override
+  String cryptoPaperSizeOver(Object size, Object max) {
+    return '$size / $max바이트: 종이 백업에는 너무 깁니다';
+  }
+
+  @override
+  String get cryptoCipherNoteVxenc =>
+      'VaultExplorer에서만 열립니다. 키 파일을 사용할 수 있습니다.';
+
+  @override
+  String get cryptoCipherNoteAesCrypt =>
+      'AES Crypt 형식(.aes). 키 파일을 사용하지 않으면 다른 AES Crypt 앱에서도 열 수 있습니다.';
+
+  @override
+  String get cryptoCipherNoteAge =>
+      '표준 age 형식: age, rage 등 age 도구로도 열 수 있습니다. 종이 백업으로 인쇄할 수 있습니다.';
+
+  @override
+  String get paperBackupTitleLabel => '제목';
+
+  @override
+  String get paperBackupNotesLabel => '메모';
+
+  @override
+  String get paperBackupClearTextWarning =>
+      '제목과 메모는 암호화되지 않은 채 인쇄됩니다. 비밀 내용이나 암호문구를 적지 마세요.';
+
+  @override
+  String get paperBackupDefaultTitle => '암호화된 텍스트 백업';
+
+  @override
+  String get paperBackupCopyText => '텍스트 복사';
+
+  @override
+  String get paperBackupSaveImage => 'PNG 저장';
+
+  @override
+  String get paperBackupSavePdf => 'PDF 저장';
+
+  @override
+  String get paperBackupPdfSaved => 'PDF를 저장했습니다';
+
+  @override
+  String get paperBackupInstructions =>
+      '복구 방법: VaultExplorer로 코드를 스캔하거나(복호화 → QR 코드 스캔), 아래 블록을 인쇄된 그대로 텍스트 파일에 입력하세요. VaultExplorer에서 암호문구로 열거나 age 도구를 사용하세요: age -d backup.age';
 
   @override
   String singleFileCryptoEncryptButton(num count) {

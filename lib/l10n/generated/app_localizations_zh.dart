@@ -4604,10 +4604,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ageWorkFactorError => '此 age 文件的密码工作因子超出了本应用支持的范围。';
 
   @override
-  String get qrBackupButton => '显示为二维码';
+  String get qrBackupButton => '纸质备份（QR / PDF）';
 
   @override
-  String get qrBackupTitle => '二维码备份';
+  String get qrBackupTitle => '纸质备份';
 
   @override
   String get qrBackupHint => '此二维码只包含加密后的文件，不包含密码短语。请保存或打印，并将密码短语另行保管。';
@@ -4617,6 +4617,130 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get qrNotAgeError => '该二维码不包含 age 文件。';
+
+  @override
+  String get cryptoAddTextButton => '添加文本';
+
+  @override
+  String get cryptoPasteTextButton => '粘贴文本';
+
+  @override
+  String get cryptoTextFieldLabel => '要加密的文本';
+
+  @override
+  String get cryptoPasteFieldLabel => '已加密的文本';
+
+  @override
+  String get cryptoTextNameLabel => '名称';
+
+  @override
+  String get cryptoRemoveTextTooltip => '移除文本';
+
+  @override
+  String get cryptoTextMemoryNote => '仅保留在内存中，只保存加密后的结果。';
+
+  @override
+  String cryptoItemsSelectedCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已选择$count项',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoEncryptTextButton => '加密文本';
+
+  @override
+  String get cryptoDecryptTextButton => '解密文本';
+
+  @override
+  String cryptoEncryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '加密$count项',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cryptoDecryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '解密$count项',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoShowOnScreenLabel => '仅在屏幕上显示，不保存';
+
+  @override
+  String get cryptoDecryptAndShowButton => '解密并显示';
+
+  @override
+  String get cryptoEmptyTextError => '请先输入或粘贴文本。';
+
+  @override
+  String get cryptoNotArmoredError => '这不是完整的 age 文本块。请包含 BEGIN 行和 END 行。';
+
+  @override
+  String get cryptoViewTooLargeError => '内容过大，无法在屏幕上显示。请关闭“仅在屏幕上显示”以保存为文件。';
+
+  @override
+  String get cryptoCopiedMessage => '已复制';
+
+  @override
+  String cryptoPaperSizeFits(Object size, Object max) {
+    return '$size / $max 字节：可制作纸质备份';
+  }
+
+  @override
+  String cryptoPaperSizeOver(Object size, Object max) {
+    return '$size / $max 字节：超出纸质备份的长度';
+  }
+
+  @override
+  String get cryptoCipherNoteVxenc => '只能用 VaultExplorer 打开，可使用密钥文件。';
+
+  @override
+  String get cryptoCipherNoteAesCrypt =>
+      'AES Crypt 格式（.aes）。未使用密钥文件时，其他 AES Crypt 应用也能打开。';
+
+  @override
+  String get cryptoCipherNoteAge =>
+      '标准 age 格式：也可用 age、rage 等 age 工具打开，并可打印为纸质备份。';
+
+  @override
+  String get paperBackupTitleLabel => '标题';
+
+  @override
+  String get paperBackupNotesLabel => '备注';
+
+  @override
+  String get paperBackupClearTextWarning => '标题和备注以明文打印。请勿在其中填写秘密内容或密码短语。';
+
+  @override
+  String get paperBackupDefaultTitle => '加密文本备份';
+
+  @override
+  String get paperBackupCopyText => '复制文本';
+
+  @override
+  String get paperBackupSaveImage => '保存 PNG';
+
+  @override
+  String get paperBackupSavePdf => '保存 PDF';
+
+  @override
+  String get paperBackupPdfSaved => 'PDF 已保存';
+
+  @override
+  String get paperBackupInstructions =>
+      '恢复方法：用 VaultExplorer 扫描二维码（解密 → 扫描二维码），或将下面的文本块按打印内容原样输入到文本文件中。在 VaultExplorer 中用密码短语打开，或使用 age 工具：age -d backup.age';
 
   @override
   String singleFileCryptoEncryptButton(num count) {

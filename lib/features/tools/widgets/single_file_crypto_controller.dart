@@ -1,11 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/models/tool_models.dart';
+import 'package:vaultexplorer/core/utils/age_armor.dart';
+import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/data/services/container_tool_service.dart';
 import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
@@ -20,6 +25,11 @@ class SingleFileCryptoResult {
   /// Encrypted files whose original could not be overwritten and removed.
   final int originalsNotDeletedCount;
 
+  /// Set instead of a written file when the result was decrypted to the screen.
+  /// Whoever receives it clears it.
+  final Uint8List? plaintext;
+  final String? plaintextName;
+
   bool get isFullSuccess => failedCount == 0;
 
   const SingleFileCryptoResult({
@@ -27,6 +37,8 @@ class SingleFileCryptoResult {
     required this.totalFiles,
     required this.failedCount,
     this.originalsNotDeletedCount = 0,
+    this.plaintext,
+    this.plaintextName,
   });
 }
 
@@ -38,6 +50,9 @@ class SingleFileCryptoState {
   final List<KeyfileRef> keyfiles;
   final bool pickingKeyfiles;
   final bool deleteOriginal;
+
+  /// Decrypting one item shows it instead of saving it. Ignored for a batch.
+  final bool viewOnScreen;
   final bool busy;
   final String? error;
   final int currentIndex;
@@ -66,6 +81,7 @@ class SingleFileCryptoState {
     this.keyfiles = const [],
     this.pickingKeyfiles = false,
     this.deleteOriginal = false,
+    this.viewOnScreen = false,
     this.busy = false,
     this.error,
     this.currentIndex = 0,
@@ -84,6 +100,7 @@ class SingleFileCryptoState {
     List<KeyfileRef>? keyfiles,
     bool? pickingKeyfiles,
     bool? deleteOriginal,
+    bool? viewOnScreen,
     bool? busy,
     String? error,
     bool clearError = false,
@@ -102,6 +119,7 @@ class SingleFileCryptoState {
     keyfiles: keyfiles ?? this.keyfiles,
     pickingKeyfiles: pickingKeyfiles ?? this.pickingKeyfiles,
     deleteOriginal: deleteOriginal ?? this.deleteOriginal,
+    viewOnScreen: viewOnScreen ?? this.viewOnScreen,
     busy: busy ?? this.busy,
     error: clearError ? null : (error ?? this.error),
     currentIndex: currentIndex ?? this.currentIndex,
@@ -153,6 +171,9 @@ class SingleFileCrypto extends _$SingleFileCrypto {
   void setDeleteOriginal(bool val) =>
       state = state._copy(deleteOriginal: val);
 
+  void setViewOnScreen(bool val) =>
+      state = state._copy(viewOnScreen: val, clearError: true);
+
   Future<void> addExternalSources() async {
     final picked = await ref.read(vaultLifecycleApiProvider).pickCryptoFiles();
     if (picked.isEmpty || !ref.mounted) return;
@@ -187,7 +208,8 @@ class SingleFileCrypto extends _$SingleFileCrypto {
   }
 
   void clearSources() {
-    state = state._copy(sources: const []);
+    // "Show on screen" was chosen for what is being cleared.
+    state = state._copy(sources: const [], viewOnScreen: false);
   }
 
   Future<void> pickExternalDestination() async {
@@ -306,29 +328,59 @@ class SingleFileCrypto extends _$SingleFileCrypto {
     state = state._copy(keyfiles: newKeyfiles);
   }
 
+  /// [text] is what the text box holds, if it is open. [confirmation] is the
+  /// repeated passphrase when encrypting with the passphrase hidden, else null.
   Future<SingleFileCryptoResult?> runCrypto({
     required String passphrase,
     required AppLocalizations l10n,
+    String? confirmation,
+    CryptoSourceItem? text,
   }) async {
-    if (state.sources.isEmpty) {
+    if (state.busy) return null;
+    final decrypting = state.direction == CryptoDirection.decrypt;
+    var textSource = text;
+    if (textSource != null && textSource.textBytes!.isEmpty) {
+      if (state.sources.isEmpty) {
+        state = state._copy(error: l10n.cryptoEmptyTextError);
+        return null;
+      }
+      textSource = null;
+    }
+    if (textSource != null && decrypting) {
+      final armored = normalizeAgeArmor(utf8.decode(textSource.textBytes!, allowMalformed: true));
+      if (armored == null) {
+        state = state._copy(error: l10n.cryptoNotArmoredError);
+        return null;
+      }
+      textSource = CryptoSourceItem.text(
+        displayName: textSource.displayName,
+        textBytes: utf8.encode(armored),
+      );
+    }
+    final sources = [...state.sources, ?textSource];
+    if (sources.isEmpty) {
       state = state._copy(error: l10n.noFileSelectedLabel);
       return null;
     }
+    final show = decrypting && state.viewOnScreen && sources.length == 1;
     final dest = state.destination;
-    if (dest == null) {
+    if (!show && dest == null) {
       state = state._copy(error: l10n.noFolderSelectedLabel);
       return null;
     }
     // age has no keyfiles. Any picked for another format stay selected but are
     // not passed on.
-    final ageEncrypt =
-        state.direction == CryptoDirection.encrypt && state.cipher.isAge;
+    final ageEncrypt = !decrypting && state.cipher.isAge;
     if (ageEncrypt && passphrase.isEmpty) {
       state = state._copy(error: l10n.agePassphraseOnly);
       return null;
     }
     if (passphrase.isEmpty && state.keyfiles.isEmpty) {
       state = state._copy(error: l10n.passwordOrKeyfilesRequired);
+      return null;
+    }
+    if (!decrypting && confirmation != null && confirmation != passphrase) {
+      state = state._copy(error: l10n.passwordsDoNotMatch);
       return null;
     }
 
@@ -344,10 +396,13 @@ class SingleFileCrypto extends _$SingleFileCrypto {
     final keyfilePaths = ageEncrypt
         ? const <String>[]
         : state.keyfiles.map((k) => k.uri).toList();
+    if (show) {
+      return _decryptToScreen(sources.single, passphrase, keyfilePaths, l10n);
+    }
     final result = await ref.read(containerToolServiceProvider).runBatchFileCrypto(
       direction: state.direction,
-      sources: state.sources,
-      destination: dest,
+      sources: sources,
+      destination: dest!,
       cipher: state.cipher,
       passphrase: passphrase,
       keyfilePaths: keyfilePaths,
@@ -412,17 +467,73 @@ class SingleFileCrypto extends _$SingleFileCrypto {
     );
   }
 
-  /// Encrypts the one selected file to armored age text, for a QR code. Only
-  /// that ciphertext passes through a temporary file: nothing is written to the
-  /// destination and the original is kept. Null on failure, with
+  Future<SingleFileCryptoResult?> _decryptToScreen(
+    CryptoSourceItem source,
+    String passphrase,
+    List<String> keyfilePaths,
+    AppLocalizations l10n,
+  ) async {
+    final name = decryptedFileName(source.displayName);
+    try {
+      final bytes = await ref.read(containerToolServiceProvider).decryptSourceToMemory(
+        source: source,
+        passphrase: passphrase,
+        keyfilePaths: keyfilePaths,
+        maxBytes: inMemoryViewLimit(name),
+      );
+      if (!ref.mounted) {
+        bytes.fillRange(0, bytes.length, 0);
+        return null;
+      }
+      state = state._copy(busy: false);
+      return SingleFileCryptoResult(
+        succeeded: 1,
+        totalFiles: 1,
+        failedCount: 0,
+        plaintext: bytes,
+        plaintextName: name,
+      );
+    } catch (e) {
+      if (!ref.mounted) return null;
+      state = state._copy(
+        busy: false,
+        error: switch (e is PlatformException ? e.code : null) {
+          'AUTH_FAIL' => l10n.incorrectPassword,
+          'AGE_NOT_PASSPHRASE' => l10n.ageNotPassphraseError,
+          'AGE_WORK_FACTOR' => l10n.ageWorkFactorError,
+          'TOO_LARGE' => l10n.cryptoViewTooLargeError,
+          _ => l10n.decryptPromptFailed,
+        },
+      );
+      return null;
+    }
+  }
+
+  /// Encrypts the one selected file or the typed [text] to armored age text, for
+  /// a QR code. Only that ciphertext passes through a temporary file: nothing is
+  /// written to the destination and the original is kept. Null on failure, with
   /// [SingleFileCryptoState.error] saying why.
   Future<String?> makeQrCodeText({
     required String passphrase,
     required AppLocalizations l10n,
+    String? confirmation,
+    CryptoSourceItem? text,
   }) async {
-    if (state.busy || state.sources.length != 1) return null;
+    if (state.busy) return null;
+    final sources = [
+      ...state.sources,
+      if (text != null && text.textBytes!.isNotEmpty) text,
+    ];
+    if (sources.length != 1) {
+      if (sources.isEmpty) state = state._copy(error: l10n.cryptoEmptyTextError);
+      return null;
+    }
     if (passphrase.isEmpty) {
       state = state._copy(error: l10n.agePassphraseOnly);
+      return null;
+    }
+    if (confirmation != null && confirmation != passphrase) {
+      state = state._copy(error: l10n.passwordsDoNotMatch);
       return null;
     }
     state = state._copy(
@@ -434,15 +545,17 @@ class SingleFileCrypto extends _$SingleFileCrypto {
       progressTotal: null,
     );
     Directory? directory;
-    String? text;
+    String? armored;
     String? failure;
     var tooLarge = false;
     try {
       // Spares extracting a large vault file only for the engine to refuse it.
-      final source = state.sources.single;
-      tooLarge =
-          source.isFromVault &&
-          await ref.read(vaultFileIoApiProvider).getFileSize(source.container!, source.relativePath!) > ageQrMaxBytes;
+      final source = sources.single;
+      tooLarge = source.isText
+          ? source.textBytes!.length > ageQrMaxBytes
+          : source.isFromVault &&
+              await ref.read(vaultFileIoApiProvider).getFileSize(source.container!, source.relativePath!) >
+                  ageQrMaxBytes;
       if (!tooLarge) {
         directory = await Directory.systemTemp.createTemp('vx_age_qr_');
         final result = await ref.read(containerToolServiceProvider).runBatchFileCrypto(
@@ -456,7 +569,7 @@ class SingleFileCrypto extends _$SingleFileCrypto {
         );
         if (result.succeeded == 1) {
           final output = await directory.list().where((e) => e is File).cast<File>().first;
-          text = await output.readAsString();
+          armored = await output.readAsString();
         } else {
           tooLarge = result.failureCode == 'QR_TOO_LARGE';
           failure = result.failureMessage;
@@ -470,13 +583,13 @@ class SingleFileCrypto extends _$SingleFileCrypto {
     if (!ref.mounted) return null;
     state = state._copy(
       busy: false,
-      error: text != null
+      error: armored != null
           ? null
           : tooLarge
           ? l10n.qrBackupFailedError
           : l10n.saveFailedWithError(failure ?? ''),
     );
-    return text;
+    return armored;
   }
 
   /// Adds the age file a scanned QR code carried as a file to decrypt. It is
@@ -493,5 +606,7 @@ class SingleFileCrypto extends _$SingleFileCrypto {
     addSources([
       CryptoSourceItem.external(displayName: 'paper-backup.age', externalUri: Uri.file(file.path).toString()),
     ]);
+    // What a paper backup holds is usually a short secret, to read rather than save.
+    state = state._copy(viewOnScreen: true);
   }
 }

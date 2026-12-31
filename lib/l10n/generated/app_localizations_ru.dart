@@ -5000,10 +5000,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сложность подбора (work factor) пароля этого файла age выше, чем поддерживает приложение.';
 
   @override
-  String get qrBackupButton => 'Показать QR-кодом';
+  String get qrBackupButton => 'Бумажная копия (QR / PDF)';
 
   @override
-  String get qrBackupTitle => 'Резервная копия в QR';
+  String get qrBackupTitle => 'Бумажная копия';
 
   @override
   String get qrBackupHint =>
@@ -5015,6 +5015,144 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get qrNotAgeError => 'В этом QR-коде нет файла age.';
+
+  @override
+  String get cryptoAddTextButton => 'Добавить текст';
+
+  @override
+  String get cryptoPasteTextButton => 'Вставить текст';
+
+  @override
+  String get cryptoTextFieldLabel => 'Текст для шифрования';
+
+  @override
+  String get cryptoPasteFieldLabel => 'Зашифрованный текст';
+
+  @override
+  String get cryptoTextNameLabel => 'Название';
+
+  @override
+  String get cryptoRemoveTextTooltip => 'Убрать текст';
+
+  @override
+  String get cryptoTextMemoryNote =>
+      'Остаётся в памяти. Сохраняется только зашифрованный результат.';
+
+  @override
+  String cryptoItemsSelectedCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Выбрано $count объекта',
+      many: 'Выбрано $count объектов',
+      few: 'Выбрано $count объекта',
+      one: 'Выбран $count объект',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoEncryptTextButton => 'Зашифровать текст';
+
+  @override
+  String get cryptoDecryptTextButton => 'Расшифровать текст';
+
+  @override
+  String cryptoEncryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Зашифровать $count объекта',
+      many: 'Зашифровать $count объектов',
+      few: 'Зашифровать $count объекта',
+      one: 'Зашифровать $count объект',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cryptoDecryptItemsButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Расшифровать $count объекта',
+      many: 'Расшифровать $count объектов',
+      few: 'Расшифровать $count объекта',
+      one: 'Расшифровать $count объект',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cryptoShowOnScreenLabel => 'Показать на экране, не сохраняя';
+
+  @override
+  String get cryptoDecryptAndShowButton => 'Расшифровать и показать';
+
+  @override
+  String get cryptoEmptyTextError => 'Сначала введите или вставьте текст.';
+
+  @override
+  String get cryptoNotArmoredError =>
+      'Это неполный текстовый блок age. Нужны обе строки: BEGIN и END.';
+
+  @override
+  String get cryptoViewTooLargeError =>
+      'Слишком большой объём для показа. Отключите «Показать на экране», чтобы сохранить файл.';
+
+  @override
+  String get cryptoCopiedMessage => 'Скопировано';
+
+  @override
+  String cryptoPaperSizeFits(Object size, Object max) {
+    return '$size из $max байт: помещается в бумажную копию';
+  }
+
+  @override
+  String cryptoPaperSizeOver(Object size, Object max) {
+    return '$size из $max байт: слишком длинно для бумажной копии';
+  }
+
+  @override
+  String get cryptoCipherNoteVxenc =>
+      'Открывается только в VaultExplorer. Можно использовать ключевые файлы.';
+
+  @override
+  String get cryptoCipherNoteAesCrypt =>
+      'Формат AES Crypt (.aes). Другие приложения AES Crypt откроют его, если не использовать ключевые файлы.';
+
+  @override
+  String get cryptoCipherNoteAge =>
+      'Стандартный формат age: открывается также в age, rage и других инструментах age. Можно напечатать как бумажную копию.';
+
+  @override
+  String get paperBackupTitleLabel => 'Заголовок';
+
+  @override
+  String get paperBackupNotesLabel => 'Заметки';
+
+  @override
+  String get paperBackupClearTextWarning =>
+      'Заголовок и заметки печатаются без шифрования. Не пишите в них секрет или парольную фразу.';
+
+  @override
+  String get paperBackupDefaultTitle => 'Зашифрованная копия текста';
+
+  @override
+  String get paperBackupCopyText => 'Копировать текст';
+
+  @override
+  String get paperBackupSaveImage => 'Сохранить PNG';
+
+  @override
+  String get paperBackupSavePdf => 'Сохранить PDF';
+
+  @override
+  String get paperBackupPdfSaved => 'PDF сохранён';
+
+  @override
+  String get paperBackupInstructions =>
+      'Для восстановления: отсканируйте код в VaultExplorer (Расшифровать, затем Сканировать QR-код) или перепечатайте блок ниже в текстовый файл точно как напечатано. Откройте его с парольной фразой в VaultExplorer или программой age: age -d backup.age';
 
   @override
   String singleFileCryptoEncryptButton(num count) {

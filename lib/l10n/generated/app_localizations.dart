@@ -8074,13 +8074,13 @@ abstract class AppLocalizations {
   /// Button that shows an age-encrypted file as a QR code
   ///
   /// In en, this message translates to:
-  /// **'Show as QR code'**
+  /// **'Paper backup (QR / PDF)'**
   String get qrBackupButton;
 
   /// Title of the dialog showing the QR code
   ///
   /// In en, this message translates to:
-  /// **'QR backup'**
+  /// **'Paper backup'**
   String get qrBackupTitle;
 
   /// Explanation under the QR code
@@ -8100,6 +8100,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That QR code doesn’t hold an age file.'**
   String get qrNotAgeError;
+
+  /// Button that opens a text box for text to encrypt
+  ///
+  /// In en, this message translates to:
+  /// **'Add Text'**
+  String get cryptoAddTextButton;
+
+  /// Button that opens a text box for pasting encrypted text to decrypt
+  ///
+  /// In en, this message translates to:
+  /// **'Paste Text'**
+  String get cryptoPasteTextButton;
+
+  /// Heading of the text box for text to encrypt
+  ///
+  /// In en, this message translates to:
+  /// **'Text to encrypt'**
+  String get cryptoTextFieldLabel;
+
+  /// Heading of the text box for pasted encrypted text
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted text'**
+  String get cryptoPasteFieldLabel;
+
+  /// Label of the file name field for typed text
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get cryptoTextNameLabel;
+
+  /// Button that closes the text box and discards its text
+  ///
+  /// In en, this message translates to:
+  /// **'Remove text'**
+  String get cryptoRemoveTextTooltip;
+
+  /// Note under the text box for text to encrypt
+  ///
+  /// In en, this message translates to:
+  /// **'Kept in memory. Only the encrypted result is saved.'**
+  String get cryptoTextMemoryNote;
+
+  /// Count readout when typed text is among the inputs
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item selected} other{{count} items selected}}'**
+  String cryptoItemsSelectedCount(num count);
+
+  /// Primary button when only typed text will be encrypted
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypt Text'**
+  String get cryptoEncryptTextButton;
+
+  /// Primary button when only pasted text will be decrypted
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypt Text'**
+  String get cryptoDecryptTextButton;
+
+  /// Primary button when encrypting typed text together with files
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Encrypt 1 Item} other{Encrypt {count} Items}}'**
+  String cryptoEncryptItemsButton(num count);
+
+  /// Primary button when decrypting pasted text together with files
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Decrypt 1 Item} other{Decrypt {count} Items}}'**
+  String cryptoDecryptItemsButton(num count);
+
+  /// Switch to show the decrypted content instead of saving it
+  ///
+  /// In en, this message translates to:
+  /// **'Show on screen, don’t save'**
+  String get cryptoShowOnScreenLabel;
+
+  /// Primary button when the result will be shown on screen
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypt and Show'**
+  String get cryptoDecryptAndShowButton;
+
+  /// Error when the text box is empty and there are no files
+  ///
+  /// In en, this message translates to:
+  /// **'Type or paste some text first.'**
+  String get cryptoEmptyTextError;
+
+  /// Error when pasted text holds no complete armored age block
+  ///
+  /// In en, this message translates to:
+  /// **'That isn’t a whole age text block. Include both the BEGIN and END lines.'**
+  String get cryptoNotArmoredError;
+
+  /// Error when the decrypted content is too large to show
+  ///
+  /// In en, this message translates to:
+  /// **'Too large to show on screen. Turn off “Show on screen” to save it as a file.'**
+  String get cryptoViewTooLargeError;
+
+  /// Confirmation after copying to the clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get cryptoCopiedMessage;
+
+  /// Size of typed text against the paper backup limit, when it fits
+  ///
+  /// In en, this message translates to:
+  /// **'{size} of {max} bytes: fits a paper backup'**
+  String cryptoPaperSizeFits(Object size, Object max);
+
+  /// Size of typed text against the paper backup limit, when too long
+  ///
+  /// In en, this message translates to:
+  /// **'{size} of {max} bytes: too long for a paper backup'**
+  String cryptoPaperSizeOver(Object size, Object max);
+
+  /// What a file in the app own format can be opened with
+  ///
+  /// In en, this message translates to:
+  /// **'Opens in VaultExplorer only. Keyfiles can be used.'**
+  String get cryptoCipherNoteVxenc;
+
+  /// What an AES Crypt file can be opened with
+  ///
+  /// In en, this message translates to:
+  /// **'AES Crypt format (.aes). Other AES Crypt apps can open it if you use no keyfiles.'**
+  String get cryptoCipherNoteAesCrypt;
+
+  /// What an age file can be opened with
+  ///
+  /// In en, this message translates to:
+  /// **'Standard age format: also opens with age, rage and other age tools. Can be printed as a paper backup.'**
+  String get cryptoCipherNoteAge;
+
+  /// Label of the printed title field
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get paperBackupTitleLabel;
+
+  /// Label of the printed notes field
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get paperBackupNotesLabel;
+
+  /// Warning that the title and notes are not encrypted
+  ///
+  /// In en, this message translates to:
+  /// **'Title and notes are printed unencrypted. Don’t put the secret or the passphrase there.'**
+  String get paperBackupClearTextWarning;
+
+  /// Printed heading when typed text has no name
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted text backup'**
+  String get paperBackupDefaultTitle;
+
+  /// Button that copies the armored encrypted text
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Text'**
+  String get paperBackupCopyText;
+
+  /// Button that saves the QR code as a PNG
+  ///
+  /// In en, this message translates to:
+  /// **'Save PNG'**
+  String get paperBackupSaveImage;
+
+  /// Button that saves the printable PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Save PDF'**
+  String get paperBackupSavePdf;
+
+  /// Confirmation after saving the PDF
+  ///
+  /// In en, this message translates to:
+  /// **'PDF saved'**
+  String get paperBackupPdfSaved;
+
+  /// Recovery instructions printed on the PDF; keep the command as is
+  ///
+  /// In en, this message translates to:
+  /// **'To recover: scan the code with VaultExplorer (Decrypt, then Scan QR code), or type the block below into a text file exactly as printed. Open it with your passphrase in VaultExplorer, or with the age tool: age -d backup.age'**
+  String get paperBackupInstructions;
 
   /// Primary action button label when encrypting, given how many files are queued
   ///

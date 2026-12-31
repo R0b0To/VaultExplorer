@@ -127,6 +127,7 @@ abstract final class ChannelMethods {
   static const cancelAudioEdit = 'cancelAudioEdit';
   static const unlockSplitContainer = 'unlockSplitContainer';
   static const encryptSingleFile = 'encryptSingleFile';
+  static const encryptSingleFileFromMemory = 'encryptSingleFileFromMemory';
   static const decryptSingleFile = 'decryptSingleFile';
   static const decryptSingleFileToMemory = 'decryptSingleFileToMemory';
   static const computeExternalFileHash = 'computeExternalFileHash';

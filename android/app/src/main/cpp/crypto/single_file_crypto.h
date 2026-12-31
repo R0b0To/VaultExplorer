@@ -4,6 +4,7 @@
 #include <functional>
 
 #include "crypto/age_file.h"
+#include "crypto/plain_source.h"
 
 // cipherIndex values that select the age format (crypto/age_file.h). The others pick a cipher for this tool's own
 // .vxenc format (2 is AES Crypt) and are stored in those files' headers, so these are kept well apart from them.
@@ -16,6 +17,22 @@ constexpr uint64_t kAgeQrMaxPlaintext = 1948;
 
 bool encryptSingleFile(
     int srcFd,
+    int destFd,
+    int cipherIndex,
+    const unsigned char* password,
+    size_t passwordLen,
+    const int* keyfileFds,
+    int keyfileCount,
+    int opId,
+    std::function<bool()> cancelCheck,
+    std::function<void(uint64_t bytesDone, uint64_t bytesTotal)> progressCallback
+);
+
+// encryptSingleFile with the plaintext taken from [src]: typed text is encrypted from memory, so that it is never
+// written anywhere in the clear. The output is the same as for a file holding those bytes. Keyfile descriptors are
+// consumed; [destFd] is not closed.
+bool encryptSingleFileFrom(
+    veplain::PlainSource& src,
     int destFd,
     int cipherIndex,
     const unsigned char* password,

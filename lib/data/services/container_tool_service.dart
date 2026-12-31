@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:path/path.dart' as p;
@@ -64,6 +65,28 @@ abstract class ContainerToolService {
     String? destinationPath,
     String? destinationTreeUri,
     void Function(int bytesDone, int bytesTotal)? onProgress,
+  });
+
+  /// Encrypts [data] to a new file named after [fileName] in the destination
+  /// folder. The plaintext is never written anywhere.
+  Future<void> encryptBytes({
+    required Uint8List data,
+    required String fileName,
+    required StandaloneCipher cipher,
+    required String passphrase,
+    List<String> keyfilePaths = const [],
+    required String destinationPath,
+    String? destinationTreeUri,
+    void Function(int bytesDone, int bytesTotal)? onProgress,
+  });
+
+  /// Decrypts [source] into memory; no decrypted file is created. Fails with a
+  /// TOO_LARGE platform error when the content is longer than [maxBytes].
+  Future<Uint8List> decryptSourceToMemory({
+    required CryptoSourceItem source,
+    required String passphrase,
+    required List<String> keyfilePaths,
+    required int maxBytes,
   });
 
   Future<RepairDiagnosis> diagnoseTarget(
@@ -298,6 +321,69 @@ class DefaultContainerToolService implements ContainerToolService {
   }) => throw UnimplementedError('saveHeaderBackupFile is not implemented yet.');
 
   @override
+  Future<void> encryptBytes({
+    required Uint8List data,
+    required String fileName,
+    required StandaloneCipher cipher,
+    required String passphrase,
+    List<String> keyfilePaths = const [],
+    required String destinationPath,
+    String? destinationTreeUri,
+    void Function(int bytesDone, int bytesTotal)? onProgress,
+  }) => throw UnimplementedError('encryptBytes is not implemented yet.');
+
+  /// The engine's decrypt into memory, for a file it can read.
+  Future<Uint8List> decryptUriToMemory({
+    required String sourceUri,
+    required String passphrase,
+    required List<String> keyfilePaths,
+    required int maxBytes,
+  }) => throw UnimplementedError('decryptUriToMemory is not implemented yet.');
+
+  @override
+  Future<Uint8List> decryptSourceToMemory({
+    required CryptoSourceItem source,
+    required String passphrase,
+    required List<String> keyfilePaths,
+    required int maxBytes,
+  }) async {
+    final (uri, scratch) = await _stageEncrypted(source);
+    try {
+      return await decryptUriToMemory(
+        sourceUri: uri,
+        passphrase: passphrase,
+        keyfilePaths: keyfilePaths,
+        maxBytes: maxBytes,
+      );
+    } finally {
+      await scratch?.dispose();
+    }
+  }
+
+  /// A file URI the engine can read for [source]. A vault file is extracted and
+  /// pasted text is written out, into a scratch folder the caller disposes.
+  /// Text to be encrypted never comes through here.
+  Future<(String, CryptoScratch?)> _stageEncrypted(CryptoSourceItem source) async {
+    if (!source.isFromVault && !source.isText) return (source.externalUri!, null);
+    final scratch = await CryptoScratch.create();
+    try {
+      final file = File(p.join(scratch.directory.path, source.displayName));
+      if (source.isText) {
+        await file.writeAsBytes(source.textBytes!);
+      } else {
+        final extracted = await _fileIo.decryptFile(source.container!, source.relativePath!, file.path);
+        if (!extracted || !file.existsSync()) {
+          throw Exception('Failed to extract file from source vault');
+        }
+      }
+      return (Uri.file(file.path).toString(), scratch);
+    } catch (_) {
+      await scratch.dispose();
+      rethrow;
+    }
+  }
+
+  @override
   Future<BatchCryptoBatchResult> runBatchFileCrypto({
     required CryptoDirection direction,
     required List<CryptoSourceItem> sources,
@@ -323,22 +409,11 @@ class DefaultContainerToolService implements ContainerToolService {
       CryptoScratch? scratchOut;
 
       try {
-        String effectiveSourceUri;
-
-        if (source.isFromVault) {
-          scratchIn = await CryptoScratch.create();
-          final tempInFile = File(p.join(scratchIn.directory.path, source.displayName));
-          final extracted = await _fileIo.decryptFile(
-            source.container!,
-            source.relativePath!,
-            tempInFile.path,
-          );
-          if (!extracted || !tempInFile.existsSync()) {
-            throw Exception('Failed to extract file from source vault');
-          }
-          effectiveSourceUri = Uri.file(tempInFile.path).toString();
-        } else {
-          effectiveSourceUri = source.externalUri!;
+        // Text being encrypted goes to the engine from memory: it has no URI.
+        final fromMemory = source.isText && direction == CryptoDirection.encrypt;
+        var effectiveSourceUri = '';
+        if (!fromMemory) {
+          (effectiveSourceUri, scratchIn) = await _stageEncrypted(source);
         }
 
         String? effectiveDestPath;
@@ -354,7 +429,18 @@ class DefaultContainerToolService implements ContainerToolService {
           effectiveTreeUri = destination.externalTreeUri;
         }
 
-        if (direction == CryptoDirection.encrypt) {
+        if (fromMemory) {
+          await encryptBytes(
+            data: source.textBytes!,
+            fileName: source.displayName,
+            cipher: cipher,
+            passphrase: passphrase,
+            keyfilePaths: keyfilePaths,
+            destinationPath: effectiveDestPath ?? '',
+            destinationTreeUri: effectiveTreeUri,
+            onProgress: onFileProgress,
+          );
+        } else if (direction == CryptoDirection.encrypt) {
           final originalRemoved = await encryptFile(
             sourceUri: effectiveSourceUri,
             cipher: cipher,
@@ -589,6 +675,45 @@ class NativeContainerToolService extends DefaultContainerToolService {
       );
     });
   }
+
+  @override
+  Future<void> encryptBytes({
+    required Uint8List data,
+    required String fileName,
+    required StandaloneCipher cipher,
+    required String passphrase,
+    List<String> keyfilePaths = const [],
+    required String destinationPath,
+    String? destinationTreeUri,
+    void Function(int bytesDone, int bytesTotal)? onProgress,
+  }) {
+    final opId = _nextOpId();
+    return _withProgressListener(onProgress, opId, () {
+      return _splitJoinApi.encryptSingleFileFromMemory(
+        data: data,
+        fileName: fileName,
+        cipherIndex: cipher.engineId,
+        passphrase: passphrase,
+        keyfilePaths: keyfilePaths,
+        destinationPath: destinationPath,
+        destinationTreeUri: destinationTreeUri,
+        opId: opId,
+      );
+    });
+  }
+
+  @override
+  Future<Uint8List> decryptUriToMemory({
+    required String sourceUri,
+    required String passphrase,
+    required List<String> keyfilePaths,
+    required int maxBytes,
+  }) => _splitJoinApi.decryptSingleFileToMemory(
+    sourceUri: sourceUri,
+    passphrase: passphrase,
+    keyfilePaths: keyfilePaths,
+    maxBytes: maxBytes,
+  );
 
   @override
   Future<void> decryptFile({

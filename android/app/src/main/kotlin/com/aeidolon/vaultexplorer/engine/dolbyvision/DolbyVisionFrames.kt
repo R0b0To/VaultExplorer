@@ -1,0 +1,238 @@
+package com.aeidolon.vaultexplorer.engine.dolbyvision
+
+import android.graphics.Bitmap
+import android.graphics.ImageFormat
+import android.media.Image
+import android.media.MediaCodecInfo.CodecCapabilities
+import android.media.MediaCodecInfo.CodecProfileLevel
+import android.media.MediaCodecList
+import android.media.MediaFormat
+import com.aeidolon.vaultexplorer.util.GrowableSampleBuffer
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegStillDecoder
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.TreeMap
+import kotlin.math.max
+
+/**
+ * Makes bitmaps from the frames of a Dolby Vision profile 5 track decoded with
+ * MediaCodec: give it every sample fed to the decoder, then every image wanted
+ * out of it. Not thread safe.
+ */
+class DolbyVisionFrames {
+    /** Metadata by presentation time, for frames still inside the decoder. */
+    private val metadata = TreeMap<Long, DolbyVisionRpu>()
+
+    fun onSample(buffer: ByteBuffer, size: Int, ptsUs: Long) {
+        if (size <= 0) return
+        val sample = buffer.duplicate()
+        sample.position(0)
+        sample.limit(size)
+        val rpu = DolbyVisionRpu.fromAccessUnit(sample) ?: return
+        metadata[ptsUs] = rpu
+        if (metadata.size > 256) metadata.pollFirstEntry() // frames never converted
+    }
+
+    /** Call when the decoder is flushed. */
+    fun reset() = metadata.clear()
+
+    /** [image] as a bitmap, sampled down to roughly [maxEdge] on its long side. */
+    fun toBitmap(image: Image, ptsUs: Long, maxEdge: Int): Bitmap {
+        val color = DolbyVisionColor(metadata[ptsUs] ?: DolbyVisionRpu.DEFAULT)
+        metadata.headMap(ptsUs, true).clear()
+
+        // Decoders hand back 10-bit video either cut to 8 bits or as P010,
+        // which keeps each sample in the top bits of 16.
+        val wide = image.format == ImageFormat.YCBCR_P010
+        val (luma, cb, cr) = image.planes.map { plane ->
+            val buffer = plane.buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
+            Plane(buffer, plane.rowStride, plane.pixelStride, wide)
+        }
+
+        val crop = image.cropRect
+        return render(
+            color, crop.left, crop.top, crop.width(), crop.height(), maxEdge,
+            lumaAt = { x, y -> luma.at(x, y) },
+            cbAt = { x, y -> cb.at(x, y) },
+            crAt = { x, y -> cr.at(x, y) },
+        )
+    }
+
+    private class Plane(
+        private val buffer: ByteBuffer,
+        private val rowStride: Int,
+        private val pixelStride: Int,
+        private val wide: Boolean,
+    ) {
+        private val start = buffer.position()
+
+        /** The sample at ([x], [y]), 0..1. */
+        fun at(x: Int, y: Int): Float {
+            val index = start + y * rowStride + x * pixelStride
+            return if (wide) {
+                ((buffer.getShort(index).toInt() and 0xFFFF) ushr 6) / 1023f
+            } else {
+                (buffer.get(index).toInt() and 0xFF) / 255f
+            }
+        }
+    }
+
+    companion object {
+        private const val DEFAULT_SAMPLE_BUFFER = 1 shl 20
+        private const val MIN_SAMPLE_BUFFER = 64 * 1024
+        private const val MAX_SAMPLE_BUFFER = 16 * 1024 * 1024
+
+        /**
+         * Opens a software FFmpeg HEVC decoder for a Dolby Vision profile 5 track's [format],
+         * or null when nextlib's native library or HEVC decoder is not usable.
+         */
+        fun openStillDecoder(format: MediaFormat): FfmpegStillDecoder? {
+            val width = if (format.containsKey(MediaFormat.KEY_WIDTH)) {
+                format.getInteger(MediaFormat.KEY_WIDTH)
+            } else 0
+            val height = if (format.containsKey(MediaFormat.KEY_HEIGHT)) {
+                format.getInteger(MediaFormat.KEY_HEIGHT)
+            } else 0
+            val csd0 = format.getByteBuffer("csd-0")
+            val parameterSets = if (csd0 != null && csd0.remaining() > 0) {
+                val dup = csd0.duplicate()
+                ByteArray(dup.remaining()).also { dup.get(it) }
+            } else {
+                ByteArray(0)
+            }
+            return FfmpegStillDecoder.hevc(width, height, parameterSets)
+        }
+
+        /** Allocates a reusable sample buffer sized from [format]'s max input size hint. */
+        fun sampleBuffer(format: MediaFormat): GrowableSampleBuffer {
+            val initial = if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
+                format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE)
+            } else {
+                DEFAULT_SAMPLE_BUFFER
+            }.coerceIn(MIN_SAMPLE_BUFFER, MAX_SAMPLE_BUFFER)
+            return GrowableSampleBuffer(initial, MAX_SAMPLE_BUFFER)
+        }
+
+        /**
+         * Turns an 8-bit limited-range 4:2:0 frame decoded by [FfmpegStillDecoder] from
+         * [sample]`[0, size)` into a bitmap, sampled down to roughly [maxEdge] on its long side.
+         */
+        fun toBitmap(
+            picture: FfmpegStillDecoder.Picture,
+            sample: ByteBuffer,
+            size: Int,
+            maxEdge: Int,
+        ): Bitmap {
+            val rpu = if (size > 0) {
+                val view = sample.duplicate()
+                view.position(0)
+                view.limit(size)
+                DolbyVisionRpu.fromAccessUnit(view)
+            } else null
+            val color = DolbyVisionColor(rpu ?: DolbyVisionRpu.DEFAULT)
+            val yBuf = picture.planes[0]
+            val cbBuf = picture.planes[1]
+            val crBuf = picture.planes[2]
+            val yStart = yBuf.position()
+            val cbStart = cbBuf.position()
+            val crStart = crBuf.position()
+            val yStride = picture.strides[0]
+            val cbStride = picture.strides[1]
+            val crStride = picture.strides[2]
+            return render(
+                color, 0, 0, picture.width, picture.height, maxEdge,
+                lumaAt = { x, y -> limitedLuma(yBuf.get(yStart + y * yStride + x).toInt() and 0xFF) },
+                cbAt = { x, y -> limitedChroma(cbBuf.get(cbStart + y * cbStride + x).toInt() and 0xFF) },
+                crAt = { x, y -> limitedChroma(crBuf.get(crStart + y * crStride + x).toInt() and 0xFF) },
+            )
+        }
+
+        // nextlib converts decoded video to MPEG limited range (Y: 16..235, Cb/Cr: 16..240).
+        // Undo that before DolbyVisionColor reshapes the IPT-PQ-c2 signal.
+        internal fun limitedLuma(sample: Int): Float = (sample - 16) / 219f
+
+        internal fun limitedChroma(sample: Int): Float = (sample - 16) / 224f
+
+        private inline fun render(
+            color: DolbyVisionColor,
+            left: Int,
+            top: Int,
+            sourceWidth: Int,
+            sourceHeight: Int,
+            maxEdge: Int,
+            lumaAt: (Int, Int) -> Float,
+            cbAt: (Int, Int) -> Float,
+            crAt: (Int, Int) -> Float,
+        ): Bitmap {
+            val limit = if (maxEdge > 0) maxEdge else 1920
+            val step = max(1, max(sourceWidth, sourceHeight) / limit)
+            val width = max(1, sourceWidth / step)
+            val height = max(1, sourceHeight / step)
+            val pixels = IntArray(width * height)
+            var at = 0
+            for (row in 0 until height) {
+                val y = top + row * step
+                val cy = y / 2
+                for (column in 0 until width) {
+                    val x = left + column * step
+                    val cx = x / 2
+                    pixels[at++] = color.argb(lumaAt(x, y), cbAt(cx, cy), crAt(cx, cy))
+                }
+            }
+            return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
+        }
+
+        /** Whether a track, as MediaExtractor describes it, is Dolby Vision profile 5. */
+        fun isProfile5(format: MediaFormat): Boolean {
+            if (format.getString(MediaFormat.KEY_MIME) != "video/dolby-vision") return false
+            // Android passes the container's dvcC box through as csd-2.
+            val config = format.getByteBuffer("csd-2")
+            if (config != null && config.remaining() > 2) {
+                return (config.get(config.position() + 2).toInt() and 0xFF) ushr 1 == 5
+            }
+            return format.containsKey(MediaFormat.KEY_PROFILE) &&
+                format.getInteger(MediaFormat.KEY_PROFILE) == CodecProfileLevel.DolbyVisionProfileDvheStn
+        }
+
+        /** The same track described as the HEVC stream it is. */
+        fun hevcFormat(track: MediaFormat): MediaFormat {
+            val hevc = MediaFormat.createVideoFormat(
+                MediaFormat.MIMETYPE_VIDEO_HEVC,
+                track.getInteger(MediaFormat.KEY_WIDTH),
+                track.getInteger(MediaFormat.KEY_HEIGHT),
+            )
+            track.getByteBuffer("csd-0")?.let { hevc.setByteBuffer("csd-0", it.duplicate()) }
+            if (track.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
+                hevc.setInteger(
+                    MediaFormat.KEY_MAX_INPUT_SIZE,
+                    track.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE),
+                )
+            }
+            hevc.setInteger(
+                MediaFormat.KEY_COLOR_FORMAT,
+                CodecCapabilities.COLOR_FormatYUV420Flexible,
+            )
+            return hevc
+        }
+
+        /**
+         * A decoder for 10-bit HEVC, hardware first. Android's own software
+         * HEVC decoder usually handles only 8 bits.
+         */
+        fun decoderName(): String? {
+            val candidates = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { info ->
+                if (info.isEncoder) return@filter false
+                val type = info.supportedTypes.firstOrNull {
+                    it.equals(MediaFormat.MIMETYPE_VIDEO_HEVC, ignoreCase = true)
+                } ?: return@filter false
+                info.getCapabilitiesForType(type).profileLevels.any {
+                    it.profile == CodecProfileLevel.HEVCProfileMain10 ||
+                        it.profile == CodecProfileLevel.HEVCProfileMain10HDR10
+                }
+            }.map { it.name }
+            return candidates.firstOrNull {
+                !it.startsWith("c2.android.", true) && !it.startsWith("OMX.google.", true)
+            } ?: candidates.firstOrNull()
+        }
+    }
+}

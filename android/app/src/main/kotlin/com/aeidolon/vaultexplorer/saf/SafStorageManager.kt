@@ -1290,7 +1290,13 @@ class SafStorageManager(private val context: Context) {
                         retriever.setDataSource(pfd.fileDescriptor)
                         val durationStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
                         val durationMs = durationStr?.toLongOrNull() ?: 0L
-                        var frame = tryExtractVideoFrame(retriever, durationMs, targetSize, strategy, framePosition, explicitTimeUs) ?: return null
+                        var frame = tryExtractVideoFrame(retriever, durationMs, targetSize, strategy, framePosition, explicitTimeUs)
+                            ?: VideoThumbnailCoordinator.dolbyVisionFrame(
+                                explicitTimeUs
+                                    ?: (durationMs * 1000L * framePosition.coerceIn(0.05, 0.90)).toLong(),
+                                targetSize,
+                            ) { it.setDataSource(pfd.fileDescriptor) }
+                            ?: return null
                         if (explicitTimeUs == null && strategy == "hybrid" && VideoThumbnailCoordinator.isLikelyBlankFrame(frame) && durationMs > 0L) {
                             val alternateUs = (durationMs * 1000L * framePosition.coerceIn(0.05, 0.90)).toLong()
                             val alternate = runCatching {

@@ -34,7 +34,10 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import com.aeidolon.vaultexplorer.engine.dolbyvision.DolbyVisionFrames
 import com.aeidolon.vaultexplorer.engine.dolbyvision.DolbyVisionVideoRenderer
+import com.aeidolon.vaultexplorer.util.GrowableSampleBuffer
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegStillDecoder
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
@@ -216,6 +219,14 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
     private val previewRequestSeq = AtomicLong(0)
     private var previewExtractor: MediaExtractor? = null
     private var previewCodec: MediaCodec? = null
+    // Software FFmpeg path for Dolby Vision profile 5 scrub previews so we
+    // never open a second hardware 10-bit HEVC decoder while playback runs.
+    private var previewFfmpeg: FfmpegStillDecoder? = null
+    private var previewSampleBuffer: GrowableSampleBuffer? = null
+    private var previewLastKeyframeUs: Long = SoftwareDecodeCursor.NONE
+    private var previewLastMaxSize: Int = 0
+    private var previewLastQuality: Int = 0
+    private var previewLastKeyframeBytes: ByteArray? = null
     // Data source behind previewExtractor when the video is an encrypted scratchpad;
     // closed with the session so its file handle never outlives it.
     private var previewScratchSource: ScratchpadMediaDataSource? = null
@@ -238,8 +249,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         factory.setConstantBitrateSeekingEnabled(true)
         if (lenient) {
             factory.setMp4ExtractorFlags(
-                Mp4Extractor.FLAG_WORKAROUND_IGNORE_EDIT_LISTS or
-                Mp4Extractor.FLAG_READ_WITHIN_GOP_SAMPLE_DEPENDENCIES
+                Mp4Extractor.FLAG_WORKAROUND_IGNORE_EDIT_LISTS
             )
             factory.setMatroskaExtractorFlags(
                 MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES
@@ -967,7 +977,9 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
             if (myId != previewRequestSeq.get()) return@execute
             val extractor = previewExtractor
             val codec = previewCodec
-            if (extractor == null || codec == null) {
+            val ffmpeg = previewFfmpeg
+            val samples = previewSampleBuffer
+            if (extractor == null || (codec == null && (ffmpeg == null || samples == null))) {
                 mainHandler.post { callback(null) }
                 return@execute
             }
@@ -977,35 +989,30 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
                 positionMs.coerceAtLeast(0L)
             }
             val rotation = previewRotationDegrees
-            val toleranceUs = scrubToleranceUs(previewDurationUs)
             val bytes = try {
-                val frame = VideoThumbnailCoordinator.decodeSoftwareFrameNear(
-                    extractor,
-                    codec,
-                    clampedMs * 1000L,
-                    toleranceUs,
-                    previewCursor,
-                    SCRUB_DECODE_BUDGET_MS,
-                )
-                if (frame != null) {
-                    val scaled = VideoThumbnailCoordinator.scaledToFit(frame, maxSize)
-                    // Rotate *after* scaling: same result, but the bitmap being
-                    // copied is at most maxSize on its long edge instead of
-                    // the full decoded frame.
-                    val upright = rotatedBy(scaled, rotation)
-                    val stream = ByteArrayOutputStream()
-                    upright.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(1, 100), stream)
-                    if (upright !== scaled) upright.recycle()
-                    if (scaled !== frame) scaled.recycle()
-                    frame.recycle()
-                    stream.toByteArray()
+                if (ffmpeg != null && samples != null) {
+                    decodeFfmpegKeyframe(
+                        extractor, ffmpeg, samples, clampedMs * 1000L, rotation, maxSize, quality,
+                    )
                 } else {
-                    null
+                    val toleranceUs = scrubToleranceUs(previewDurationUs)
+                    val frame = VideoThumbnailCoordinator.decodeSoftwareFrameNear(
+                        extractor,
+                        codec!!,
+                        clampedMs * 1000L,
+                        toleranceUs,
+                        previewCursor,
+                        SCRUB_DECODE_BUDGET_MS,
+                        maxEdge = maxSize,
+                    )
+                    frame?.let { encodeScrubFrame(it, rotation, maxSize, quality) }
                 }
             } catch (e: Exception) {
                 // The codec may be part-way through a stream now; forget where
                 // we thought it was so the next request re-seeks from scratch.
                 previewCursor.reset()
+                previewLastKeyframeUs = SoftwareDecodeCursor.NONE
+                previewLastKeyframeBytes = null
                 VeLog.w(TAG) { "Scrub preview frame decode failed: ${e.message}" }
                 null
             }
@@ -1013,6 +1020,52 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
                 mainHandler.post { callback(bytes) }
             }
         }
+    }
+
+    /** Must only be called on previewFrameExecutor's thread. */
+    private fun decodeFfmpegKeyframe(
+        extractor: MediaExtractor,
+        ffmpeg: FfmpegStillDecoder,
+        samples: GrowableSampleBuffer,
+        targetUs: Long,
+        rotation: Int,
+        maxSize: Int,
+        quality: Int,
+    ): ByteArray? {
+        extractor.seekTo(targetUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+        val keyframeUs = extractor.sampleTime
+        if (keyframeUs < 0L) return null
+        if (keyframeUs == previewLastKeyframeUs &&
+            maxSize == previewLastMaxSize &&
+            quality == previewLastQuality
+        ) {
+            return previewLastKeyframeBytes
+        }
+        val size = samples.readSample { extractor.readSampleData(it, 0) }
+        if (size <= 0) return null
+        val frame = ffmpeg.decodeKeyframe(samples.buffer, size) { picture ->
+            DolbyVisionFrames.toBitmap(picture, samples.buffer, size, maxSize)
+        } ?: return null
+        val bytes = encodeScrubFrame(frame, rotation, maxSize, quality)
+        previewLastKeyframeUs = keyframeUs
+        previewLastMaxSize = maxSize
+        previewLastQuality = quality
+        previewLastKeyframeBytes = bytes
+        return bytes
+    }
+
+    private fun encodeScrubFrame(frame: Bitmap, rotation: Int, maxSize: Int, quality: Int): ByteArray {
+        val scaled = VideoThumbnailCoordinator.scaledToFit(frame, maxSize)
+        // Rotate *after* scaling: same result, but the bitmap being
+        // copied is at most maxSize on its long edge instead of
+        // the full decoded frame.
+        val upright = rotatedBy(scaled, rotation)
+        val stream = ByteArrayOutputStream()
+        upright.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(1, 100), stream)
+        if (upright !== scaled) upright.recycle()
+        if (scaled !== frame) scaled.recycle()
+        frame.recycle()
+        return stream.toByteArray()
     }
 
     /** Returns [src] turned clockwise by [degrees], or [src] itself when no turn is needed. */
@@ -1050,6 +1103,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         // one-off leak would.
         var extractor: MediaExtractor? = null
         var codec: MediaCodec? = null
+        var ffmpeg: FfmpegStillDecoder? = null
         var scratchSource: ScratchpadMediaDataSource? = null
         var success = false
         try {
@@ -1093,10 +1147,37 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
             if (videoTrackIndex < 0 || format == null || mimeType == null) {
                 return false
             }
-            val swCodecName = VideoThumbnailCoordinator.findSoftwareDecoderName(mimeType)
-            if (swCodecName == null) {
-                return false
+            if (DolbyVisionFrames.isProfile5(format)) {
+                // Never fall back to a hardware 10-bit HEVC decoder while playing:
+                // devices with a single HW decoder terminate playback if a second opens.
+                val stillDecoder = DolbyVisionFrames.openStillDecoder(format)
+                    ?: return false
+                ffmpeg = stillDecoder
+                ext.selectTrack(videoTrackIndex)
+
+                previewFfmpeg = stillDecoder
+                previewSampleBuffer = DolbyVisionFrames.sampleBuffer(format)
+                previewExtractor = ext
+                previewScratchSource = scratchSource
+                previewDurationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) {
+                    format.getLong(MediaFormat.KEY_DURATION)
+                } else {
+                    0L
+                }
+                previewRotationDegrees = if (format.containsKey(MediaFormat.KEY_ROTATION)) {
+                    ((format.getInteger(MediaFormat.KEY_ROTATION) % 360) + 360) % 360
+                } else {
+                    0
+                }
+                previewCursor.reset()
+                previewLastKeyframeUs = SoftwareDecodeCursor.NONE
+                previewLastKeyframeBytes = null
+                success = true
+                return true
             }
+
+            val swCodecName = VideoThumbnailCoordinator.findSoftwareDecoderName(mimeType)
+                ?: return false
             ext.selectTrack(videoTrackIndex)
 
             val dec = MediaCodec.createByCodecName(swCodecName)
@@ -1122,6 +1203,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
             return true
         } finally {
             if (!success) {
+                runCatching { ffmpeg?.close() }
                 runCatching { codec?.stop() }
                 runCatching { codec?.release() }
                 runCatching { extractor?.release() }
@@ -1132,6 +1214,13 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
 
     /** Must only be called on previewFrameExecutor's thread. */
     private fun closePreviewSessionOnPreviewThread() {
+        runCatching { previewFfmpeg?.close() }
+        previewFfmpeg = null
+        previewSampleBuffer = null
+        previewLastKeyframeUs = SoftwareDecodeCursor.NONE
+        previewLastMaxSize = 0
+        previewLastQuality = 0
+        previewLastKeyframeBytes = null
         runCatching { previewCodec?.stop() }
         runCatching { previewCodec?.release() }
         previewCodec = null
@@ -1281,7 +1370,24 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
     }
 
     override fun onTracksChanged(tracks: Tracks) {
+        useHardwareForDolbyVision(tracks)
         emitTracksChanged()
+    }
+
+    /**
+     * Only a 10-bit HEVC decoder can play Dolby Vision profile 5, which rules
+     * out FFmpeg and, in practice, Android's software decoder. Such a choice is
+     * set aside for this video; the next [initialize] applies it again.
+     */
+    private fun useHardwareForDolbyVision(tracks: Tracks) {
+        val manager = decoderManager ?: return
+        if (manager.videoMode != DecoderMode.FFMPEG && manager.videoMode != DecoderMode.SOFTWARE) return
+        val isProfile5 = tracks.groups.any { group ->
+            group.type == C.TRACK_TYPE_VIDEO && (0 until group.length).any {
+                DolbyVisionVideoRenderer.isProfile5(group.getTrackFormat(it))
+            }
+        }
+        if (isProfile5) manager.selectVideoDecoder(DecoderMode.AUTO)
     }
 
     /**

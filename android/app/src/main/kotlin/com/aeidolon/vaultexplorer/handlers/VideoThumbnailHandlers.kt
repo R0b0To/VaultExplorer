@@ -33,6 +33,7 @@ import java.util.concurrent.TimeUnit
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.container.ContainerMediaDataSource
 import com.aeidolon.vaultexplorer.container.VideoThumbnailCoordinator
+import com.aeidolon.vaultexplorer.engine.dolbyvision.DolbyVisionFrames
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.MimeTypeHelper
 import com.aeidolon.vaultexplorer.NativeOpSupport
@@ -1073,8 +1074,9 @@ class VideoThumbnailHandlers(
         codec: MediaCodec,
         seekTimeUs: Long,
         targetSize: Int = 0,
+        dolbyVision: DolbyVisionFrames? = null,
     ): Bitmap? = VideoThumbnailCoordinator.decodeSoftwareFrameAt(
-        extractor, codec, seekTimeUs, targetSize,
+        extractor, codec, seekTimeUs, targetSize, dolbyVision,
     )
 
     /**
@@ -1101,6 +1103,7 @@ class VideoThumbnailHandlers(
     ): VideoFrameResult? {
         var extractor: MediaExtractor? = null
         var codec: MediaCodec? = null
+        var holdsDecoderLock = false
         try {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
             val swDsT0 = System.nanoTime()
@@ -1134,7 +1137,17 @@ class VideoThumbnailHandlers(
                 return null
             }
 
-            val swCodecName = findSoftwareDecoderName(mimeType) ?: return null
+            // Profile 5 needs a 10-bit HEVC decoder, which in practice is the
+            // hardware one, and its own conversion of the output.
+            val dolbyVision =
+                if (DolbyVisionFrames.isProfile5(format)) DolbyVisionFrames() else null
+            val swCodecName = if (dolbyVision != null) {
+                // Do not compete with the player for the hardware decoder.
+                if (isPlaybackActive) return null
+                DolbyVisionFrames.decoderName() ?: return null
+            } else {
+                findSoftwareDecoderName(mimeType) ?: return null
+            }
             VeLog.d(TAG) { "Using software video decoder '$swCodecName' for thumbnail (len=${fileName.length})" }
 
             extractor.selectTrack(videoTrackIndex)
@@ -1152,8 +1165,13 @@ class VideoThumbnailHandlers(
 
             val swCfgT0 = System.nanoTime()
             val swCfgStart = PerfLog.begin()
+            if (dolbyVision != null) {
+                videoDecoderLock.lock()
+                holdsDecoderLock = true
+            }
             codec = MediaCodec.createByCodecName(swCodecName)
-            codec.configure(format, null, null, 0)
+            val config = if (dolbyVision != null) DolbyVisionFrames.hevcFormat(format) else format
+            codec.configure(config, null, null, 0)
             codec.start()
             PerfLog.end("thumb.vid.sw_cfg", swCfgStart)
             trace?.cfgMs = (System.nanoTime() - swCfgT0) / 1_000_000L
@@ -1168,7 +1186,7 @@ class VideoThumbnailHandlers(
             }
             val swDecT0 = System.nanoTime()
             val swDecStart = PerfLog.begin()
-            var outputFrame = decodeSoftwareFrameAt(ext, dec, seekTimeUs, targetSize)
+            var outputFrame = decodeSoftwareFrameAt(ext, dec, seekTimeUs, targetSize, dolbyVision)
             PerfLog.end("thumb.vid.sw_dec", swDecStart)
             trace?.decMs = (System.nanoTime() - swDecT0) / 1_000_000L
             if (strategy == "hybrid" && explicitTimeUs == null &&
@@ -1180,7 +1198,9 @@ class VideoThumbnailHandlers(
                 for (fraction in fractions) {
                     val candidateUs = (durationUs * fraction).toLong()
                     if (candidateUs <= seekTimeUs) continue
-                    val candidate = runCatching { decodeSoftwareFrameAt(ext, dec, candidateUs, targetSize) }.getOrNull()
+                    val candidate = runCatching {
+                        decodeSoftwareFrameAt(ext, dec, candidateUs, targetSize, dolbyVision)
+                    }.getOrNull()
                         ?: continue
                     if (!VideoThumbnailCoordinator.isLikelyBlankFrame(candidate)) {
                         outputFrame?.recycle()
@@ -1215,6 +1235,7 @@ class VideoThumbnailHandlers(
                 codec?.release()
             }
             runCatching { extractor?.release() }
+            if (holdsDecoderLock) videoDecoderLock.unlock()
         }
     }
 

@@ -1,0 +1,51 @@
+package com.aeidolon.vaultexplorer.engine.dolbyvision
+
+import kotlin.math.abs
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DolbyVisionColorTest {
+
+    private val color = DolbyVisionColor(DolbyVisionRpu.DEFAULT)
+
+    private fun channels(argb: Int) =
+        intArrayOf((argb shr 16) and 0xFF, (argb shr 8) and 0xFF, argb and 0xFF)
+
+    /** In IPT, equal middle values for P and T mean "no colour". */
+    private fun grey(intensity: Float) = channels(color.argb(intensity, 0.5f, 0.5f))
+
+    @Test
+    fun neutralSamplesStayNeutralAndGetBrighter() {
+        var previous = -1
+        for (intensity in floatArrayOf(0.1f, 0.3f, 0.5f, 0.7f)) {
+            val (r, g, b) = grey(intensity)
+            assertTrue("$r $g $b", abs(r - g) <= 2 && abs(g - b) <= 2)
+            assertTrue(g > previous)
+            previous = g
+        }
+    }
+
+    @Test
+    fun blackAndPeakWhiteReachTheEndsOfTheRange() {
+        assertEquals(0xFF000000.toInt(), color.argb(0f, 0.5f, 0.5f))
+        for (channel in grey(DolbyVisionRpu.DEFAULT.peakPq)) assertTrue(channel >= 253)
+    }
+
+    @Test
+    fun limitedRangeSamplesMapBackToUnitRange() {
+        assertEquals(0f, DolbyVisionFrames.limitedLuma(16), 1e-6f)
+        assertEquals(1f, DolbyVisionFrames.limitedLuma(235), 1e-6f)
+        assertEquals(0f, DolbyVisionFrames.limitedChroma(16), 1e-6f)
+        assertEquals(0.5f, DolbyVisionFrames.limitedChroma(128), 1e-6f)
+        assertEquals(1f, DolbyVisionFrames.limitedChroma(240), 1e-6f)
+        assertEquals(
+            0xFF000000.toInt(),
+            color.argb(
+                DolbyVisionFrames.limitedLuma(16),
+                DolbyVisionFrames.limitedChroma(128),
+                DolbyVisionFrames.limitedChroma(128),
+            ),
+        )
+    }
+}

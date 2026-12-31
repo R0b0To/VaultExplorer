@@ -60,12 +60,8 @@ internal open class DolbyVisionVideoRenderer(
     /** Metadata of queued frames by buffer timestamp, until they are released. */
     private val metadata = TreeMap<Long, DolbyVisionRpu>()
 
-    private fun needsConversion(format: Format): Boolean {
-        if (format.sampleMimeType != MimeTypes.VIDEO_DOLBY_VISION) return false
-        val codecs = format.codecs ?: return false
-        return (codecs.startsWith("dvhe.05") || codecs.startsWith("dvh1.05")) &&
-            DolbyVisionSurfaceBridge.isSupported
-    }
+    private fun needsConversion(format: Format): Boolean =
+        isProfile5(format) && DolbyVisionSurfaceBridge.isSupported
 
     /** What the decoder is told about [format]: an HEVC Main 10 stream of unstated colour. */
     private fun decodable(format: Format): Format =
@@ -195,7 +191,13 @@ internal open class DolbyVisionVideoRenderer(
         stopConversion()
     }
 
-    private companion object {
-        const val MAX_LONG_SIDE = 1920
+    companion object {
+        private const val MAX_LONG_SIDE = 1920
+
+        fun isProfile5(format: Format): Boolean {
+            if (format.sampleMimeType != MimeTypes.VIDEO_DOLBY_VISION) return false
+            val codecs = format.codecs ?: return false
+            return codecs.startsWith("dvhe.05") || codecs.startsWith("dvh1.05")
+        }
     }
 }

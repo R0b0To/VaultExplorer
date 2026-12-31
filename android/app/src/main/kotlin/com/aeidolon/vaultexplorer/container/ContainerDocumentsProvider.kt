@@ -792,6 +792,11 @@ class ContainerDocumentsProvider : DocumentsProvider() {
                 } else {
                     mmr.getFrameAtTime(initialTimeUs, android.media.MediaMetadataRetriever.OPTION_PREVIOUS_SYNC)
                 }
+                if (frame == null) {
+                    frame = VideoThumbnailCoordinator.dolbyVisionFrame(initialTimeUs, maxEdge) {
+                        it.setDataSource(ContainerMediaDataSource(fatPath, volId))
+                    }
+                }
 
                 if (frame != null && VideoThumbnailCoordinator.isLikelyBlankFrame(frame)) {
                     if (durationUs > 0L) {

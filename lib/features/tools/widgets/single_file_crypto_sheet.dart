@@ -291,6 +291,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
         armored: armored!,
         sourceName: sourceName!,
         defaultTitle: defaultTitle!,
+        destination: ref.read(_provider).destination,
       ),
     );
   }

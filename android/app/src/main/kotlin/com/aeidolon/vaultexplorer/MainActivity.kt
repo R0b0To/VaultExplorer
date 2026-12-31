@@ -188,6 +188,7 @@ open class MainActivity : FlutterFragmentActivity() {
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         setTheme(R.style.NormalTheme)
+        FlutterRendererInit.ensureInitializedIfNeeded(this, intent)
         super.onCreate(savedInstanceState)
         instances.add(this)
         ProcessExitDiagnostics.logOncePerProcess(this)

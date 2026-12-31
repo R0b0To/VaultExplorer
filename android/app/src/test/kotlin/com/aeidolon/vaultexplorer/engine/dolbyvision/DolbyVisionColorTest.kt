@@ -48,4 +48,17 @@ class DolbyVisionColorTest {
             ),
         )
     }
+
+    @Test
+    fun limitedBt709ConvertsBlackWhiteAndNeutralGrey() {
+        assertEquals(0xFF000000.toInt(), DolbyVisionFrames.limitedBt709Argb(16, 128, 128))
+        assertEquals(0xFFFFFFFF.toInt(), DolbyVisionFrames.limitedBt709Argb(235, 128, 128))
+        var previous = -1
+        for (luma in intArrayOf(32, 96, 160, 220)) {
+            val (r, g, b) = channels(DolbyVisionFrames.limitedBt709Argb(luma, 128, 128))
+            assertTrue("$r $g $b", r == g && g == b)
+            assertTrue(g > previous)
+            previous = g
+        }
+    }
 }

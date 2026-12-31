@@ -147,6 +147,9 @@ class VideoThumbnailHandlers(
         val active = call.argument<Boolean>("active") ?: false
         if (active) {
             isPlaybackActive = true
+            // Stop any live gallery tile preview player before probing the decoder lock,
+            // since TilePreviewPlugin runs its own ExoPlayer outside videoExecutor.
+            activity.stopTilePreviews()
             // Purge any queued thumbnail tasks that haven't started yet.
             runCatching {
                 (videoExecutor as? java.util.concurrent.ThreadPoolExecutor)?.queue?.clear()
@@ -197,34 +200,38 @@ class VideoThumbnailHandlers(
         framePosition: Double = 0.12,
     ): VideoFrameResult? {
         val latch = CountDownLatch(1)
+        val releaseLatch = CountDownLatch(1)
         var extractedBitmap: Bitmap? = null
         var srcWidth = 0
         var srcHeight = 0
         var dstW = targetSize
         var dstH = targetSize
+        // Only touched on the UI thread.
+        var player: ExoPlayer? = null
+        var surface: Surface? = null
+        var surfaceTexture: SurfaceTexture? = null
+        var released = false
 
         activity.runOnUiThread {
-            var player: ExoPlayer? = null
-            var surface: Surface? = null
-            var surfaceTexture: SurfaceTexture? = null
-            var released = false
-
             try {
-                surfaceTexture = SurfaceTexture(10)
-                surfaceTexture.setDefaultBufferSize(targetSize, targetSize)
-                surface = Surface(surfaceTexture)
+                val st = SurfaceTexture(10)
+                surfaceTexture = st
+                st.setDefaultBufferSize(targetSize, targetSize)
+                val targetSurface = Surface(st)
+                surface = targetSurface
 
-                player = ExoPlayer.Builder(activity).build()
+                val exo = ExoPlayer.Builder(activity).build()
+                player = exo
                 // A frame grab needs the video track only. Leaving audio and
                 // text enabled spun up audio codecs (and their buffers) for
                 // files whose audio stream is the corrupt part, which is how a
                 // failed thumbnail could take the native decoder down with it.
-                player.trackSelectionParameters = player.trackSelectionParameters
+                exo.trackSelectionParameters = exo.trackSelectionParameters
                     .buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
                     .build()
-                player.setVideoSurface(surface)
+                exo.setVideoSurface(targetSurface)
 
                 val dataSourceFactory: DataSource.Factory = if (isLocalStorage) {
                     androidx.media3.datasource.DefaultDataSource.Factory(activity)
@@ -312,8 +319,8 @@ class VideoThumbnailHandlers(
                 val mediaSource = ProgressiveMediaSource.Factory(dataSourceFactory, extractorsFactory)
                     .createMediaSource(mediaItem)
 
-                player.setMediaSource(mediaSource)
-                player.playWhenReady = false
+                exo.setMediaSource(mediaSource)
+                exo.playWhenReady = false
 
                 /**
                  * Captures the current surface contents and, if the result
@@ -328,18 +335,18 @@ class VideoThumbnailHandlers(
                     // The 4s budget below releases the player and surface; a
                     // delayed capture that fires afterwards would hit a dead
                     // Surface (PixelCopy throws) on the main thread.
-                    if (released || surface?.isValid != true) {
+                    if (released || !targetSurface.isValid) {
                         latch.countDown()
                         return
                     }
                     val bitmap = Bitmap.createBitmap(dstW, dstH, Bitmap.Config.ARGB_8888)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                         PixelCopy.request(
-                            surface,
+                            targetSurface,
                             bitmap,
                             { copyResult ->
                                 if (copyResult == PixelCopy.SUCCESS) {
-                                    val durationMs = player?.duration ?: C.TIME_UNSET
+                                    val durationMs = exo.duration
                                     val looksBlank = VideoThumbnailCoordinator.isLikelyBlankFrame(bitmap)
                                     if (allowBlankRetry && strategy == "hybrid" && explicitTimeUs == null && looksBlank && durationMs != C.TIME_UNSET && durationMs > 0) {
                                         val retryPositionMs = (durationMs * framePosition.coerceIn(0.05, 0.90))
@@ -347,7 +354,7 @@ class VideoThumbnailHandlers(
                                             .coerceAtLeast(1L)
                                         VeLog.d(TAG) { "ExoPlayer frame at 0 looked blank, retrying at ${retryPositionMs}ms" }
                                         bitmap.recycle()
-                                        player?.seekTo(retryPositionMs)
+                                        exo.seekTo(retryPositionMs)
                                         Handler(Looper.getMainLooper()).postDelayed({
                                             capturePixelCopy(allowBlankRetry = false)
                                         }, EXOPLAYER_BLANK_RETRY_DELAY_MS)
@@ -367,7 +374,7 @@ class VideoThumbnailHandlers(
                     }
                 }
 
-                player.addListener(object : Player.Listener {
+                exo.addListener(object : Player.Listener {
                     override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
                         val w = videoSize.width
                         val h = videoSize.height
@@ -386,19 +393,18 @@ class VideoThumbnailHandlers(
                             dstW = (srcWidth * scale).toInt().coerceAtLeast(1)
                             dstH = (srcHeight * scale).toInt().coerceAtLeast(1)
 
-                            surfaceTexture?.setDefaultBufferSize(dstW, dstH)
+                            st.setDefaultBufferSize(dstW, dstH)
                         }
                     }
 
                     override fun onRenderedFirstFrame() {
-                        val activePlayer = player
-                        val durationMs = activePlayer?.duration ?: C.TIME_UNSET
+                        val durationMs = exo.duration
                         val seekPositionMs = explicitTimeUs?.div(1000L)
                             ?: if (strategy == "frameAtPercentage" && durationMs != C.TIME_UNSET && durationMs > 0L) {
                                 (durationMs * framePosition.coerceIn(0.05, 0.90)).toLong()
                             } else 0L
-                        if (seekPositionMs > 0L && activePlayer != null && activePlayer.currentPosition + 100L < seekPositionMs) {
-                            activePlayer.seekTo(seekPositionMs)
+                        if (seekPositionMs > 0L && exo.currentPosition + 100L < seekPositionMs) {
+                            exo.seekTo(seekPositionMs)
                             Handler(Looper.getMainLooper()).postDelayed({
                                 capturePixelCopy(allowBlankRetry = strategy == "hybrid" && explicitTimeUs == null)
                             }, EXOPLAYER_BLANK_RETRY_DELAY_MS)
@@ -416,30 +422,29 @@ class VideoThumbnailHandlers(
                     }
                 })
 
-                player.prepare()
+                exo.prepare()
             } catch (e: Exception) {
                 VeLog.w(TAG) { "ExoPlayer thumbnail extraction setup failed: ${e.message}" }
                 latch.countDown()
-            } finally {
-                // 4s rather than 3s: a blank first frame costs one extra
-                // EXOPLAYER_BLANK_RETRY_DELAY_MS hop (seek + re-render +
-                // re-copy) on top of the original budget for preparing and
-                // rendering the first frame at all.
-                Thread {
-                    latch.await(4, TimeUnit.SECONDS)
-                    activity.runOnUiThread {
-                        released = true
-                        runCatching {
-                            player?.release()
-                            surface?.release()
-                            surfaceTexture?.release()
-                        }
-                    }
-                }.start()
             }
         }
 
+        // Wait for the frame (4s covers preparing, rendering, and one blank-frame
+        // retry), then release the player on the UI thread and wait for release to
+        // finish BEFORE returning so videoDecoderLock is never unlocked while this
+        // thumbnail player still holds the hardware decoder.
         latch.await(4, TimeUnit.SECONDS)
+        activity.runOnUiThread {
+            released = true
+            try {
+                runCatching { player?.release() }
+                runCatching { surface?.release() }
+                runCatching { surfaceTexture?.release() }
+            } finally {
+                releaseLatch.countDown()
+            }
+        }
+        releaseLatch.await(2, TimeUnit.SECONDS)
 
         val frame = extractedBitmap ?: return null
         return compressFrame(
@@ -490,6 +495,36 @@ class VideoThumbnailHandlers(
         strategy: String = "hybrid",
         framePosition: Double = 0.12,
     ): VideoFrameResult? {
+        // Handle HEVC-based Dolby Vision tracks (profile 4/5/7/8, including
+        // dvhe.05 and dvhe.08.05) purely in software via FFmpeg before
+        // MediaMetadataRetriever or ExoPlayer can claim the hardware decoder.
+        if (VideoThumbnailCoordinator.mayContainDolbyVision(fileName)) {
+            val doviResult = VideoThumbnailCoordinator.extractDolbyVisionThumbnail(
+                targetSize = targetSize,
+                explicitTimeUs = explicitTimeUs,
+                strategy = strategy,
+                framePosition = framePosition,
+            ) { extractor ->
+                if (isLocalStorage && localFile != null) {
+                    extractor.setDataSource(localFile.absolutePath)
+                } else {
+                    extractor.setDataSource(ContainerMediaDataSource(fileName, volId))
+                }
+            }
+            when (doviResult) {
+                is VideoThumbnailCoordinator.DolbyVisionThumbnailResult.Decoded ->
+                    return compressFrame(
+                        doviResult.bitmap,
+                        targetSize,
+                        quality,
+                        overrideSourceWidth = doviResult.sourceWidth,
+                        overrideSourceHeight = doviResult.sourceHeight,
+                    ).copy(pathTag = "dovi_ff")
+                VideoThumbnailCoordinator.DolbyVisionThumbnailResult.Failed -> return null
+                VideoThumbnailCoordinator.DolbyVisionThumbnailResult.NotDolbyVision -> Unit
+            }
+        }
+
         if (isPlaybackActive) {
             VeLog.d(TAG) { "Playback active: attempting software MediaCodec frame extraction (len=${fileName.length})" }
             val swStart = PerfLog.begin()
@@ -1074,20 +1109,14 @@ class VideoThumbnailHandlers(
         codec: MediaCodec,
         seekTimeUs: Long,
         targetSize: Int = 0,
-        dolbyVision: DolbyVisionFrames? = null,
     ): Bitmap? = VideoThumbnailCoordinator.decodeSoftwareFrameAt(
-        extractor, codec, seekTimeUs, targetSize, dolbyVision,
+        extractor, codec, seekTimeUs, targetSize,
     )
 
     /**
      * Attempts frame extraction using an explicit Software-Only [MediaCodec]
-     * decoder (`c2.android.*` or `OMX.google.*`).
-     *
-     * Because this explicitly selects Google's CPU software decoder, it
-     * **does not allocate or contend for hardware video decoder instances**
-     * (such as Qualcomm `c2.qti.vp9.decoder` or `OMX.qcom...`), allowing video
-     * thumbnails to be extracted safely while ExoPlayer is actively playing
-     * 4K videos on the GPU/HW decoder.
+     * decoder (`c2.android.*` or `OMX.google.*`), or nextlib's FFmpeg HEVC
+     * decoder for HEVC-based Dolby Vision tracks (never a hardware decoder).
      */
      private fun extractVideoFrameSoftware(
         fileName: String,
@@ -1103,7 +1132,6 @@ class VideoThumbnailHandlers(
     ): VideoFrameResult? {
         var extractor: MediaExtractor? = null
         var codec: MediaCodec? = null
-        var holdsDecoderLock = false
         try {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
             val swDsT0 = System.nanoTime()
@@ -1137,17 +1165,35 @@ class VideoThumbnailHandlers(
                 return null
             }
 
-            // Profile 5 needs a 10-bit HEVC decoder, which in practice is the
-            // hardware one, and its own conversion of the output.
-            val dolbyVision =
-                if (DolbyVisionFrames.isProfile5(format)) DolbyVisionFrames() else null
-            val swCodecName = if (dolbyVision != null) {
-                // Do not compete with the player for the hardware decoder.
-                if (isPlaybackActive) return null
-                DolbyVisionFrames.decoderName() ?: return null
-            } else {
-                findSoftwareDecoderName(mimeType) ?: return null
+            // HEVC-based Dolby Vision (profile 4/5/7/8) decodes via FFmpeg so
+            // folder thumbnails never take a hardware 10-bit HEVC decoder.
+            if (DolbyVisionFrames.isHevcDolbyVision(format)) {
+                extractor.release()
+                extractor = null
+                val doviResult = VideoThumbnailCoordinator.extractDolbyVisionThumbnail(
+                    targetSize = targetSize,
+                    explicitTimeUs = explicitTimeUs,
+                    strategy = strategy,
+                    framePosition = framePosition,
+                ) { ext ->
+                    if (isLocalStorage && localFile != null) {
+                        ext.setDataSource(localFile.absolutePath)
+                    } else {
+                        ext.setDataSource(ContainerMediaDataSource(fileName, volId))
+                    }
+                }
+                return (doviResult as? VideoThumbnailCoordinator.DolbyVisionThumbnailResult.Decoded)?.let {
+                    compressFrame(
+                        it.bitmap,
+                        targetSize,
+                        quality,
+                        overrideSourceWidth = it.sourceWidth,
+                        overrideSourceHeight = it.sourceHeight,
+                    )
+                }
             }
+
+            val swCodecName = findSoftwareDecoderName(mimeType) ?: return null
             VeLog.d(TAG) { "Using software video decoder '$swCodecName' for thumbnail (len=${fileName.length})" }
 
             extractor.selectTrack(videoTrackIndex)
@@ -1165,13 +1211,8 @@ class VideoThumbnailHandlers(
 
             val swCfgT0 = System.nanoTime()
             val swCfgStart = PerfLog.begin()
-            if (dolbyVision != null) {
-                videoDecoderLock.lock()
-                holdsDecoderLock = true
-            }
             codec = MediaCodec.createByCodecName(swCodecName)
-            val config = if (dolbyVision != null) DolbyVisionFrames.hevcFormat(format) else format
-            codec.configure(config, null, null, 0)
+            codec.configure(format, null, null, 0)
             codec.start()
             PerfLog.end("thumb.vid.sw_cfg", swCfgStart)
             trace?.cfgMs = (System.nanoTime() - swCfgT0) / 1_000_000L
@@ -1186,7 +1227,7 @@ class VideoThumbnailHandlers(
             }
             val swDecT0 = System.nanoTime()
             val swDecStart = PerfLog.begin()
-            var outputFrame = decodeSoftwareFrameAt(ext, dec, seekTimeUs, targetSize, dolbyVision)
+            var outputFrame = decodeSoftwareFrameAt(ext, dec, seekTimeUs, targetSize)
             PerfLog.end("thumb.vid.sw_dec", swDecStart)
             trace?.decMs = (System.nanoTime() - swDecT0) / 1_000_000L
             if (strategy == "hybrid" && explicitTimeUs == null &&
@@ -1199,7 +1240,7 @@ class VideoThumbnailHandlers(
                     val candidateUs = (durationUs * fraction).toLong()
                     if (candidateUs <= seekTimeUs) continue
                     val candidate = runCatching {
-                        decodeSoftwareFrameAt(ext, dec, candidateUs, targetSize, dolbyVision)
+                        decodeSoftwareFrameAt(ext, dec, candidateUs, targetSize)
                     }.getOrNull()
                         ?: continue
                     if (!VideoThumbnailCoordinator.isLikelyBlankFrame(candidate)) {
@@ -1235,7 +1276,6 @@ class VideoThumbnailHandlers(
                 codec?.release()
             }
             runCatching { extractor?.release() }
-            if (holdsDecoderLock) videoDecoderLock.unlock()
         }
     }
 

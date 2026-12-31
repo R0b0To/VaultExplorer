@@ -149,9 +149,12 @@ internal open class DolbyVisionVideoRenderer(
         val old = bridge ?: return
         bridge = null
         metadata.clear()
-        old.setOutput(null)
-        super.handleMessage(Renderer.MSG_SET_VIDEO_OUTPUT, output)
-        old.release()
+        try {
+            old.setOutput(null)
+            super.handleMessage(Renderer.MSG_SET_VIDEO_OUTPUT, output)
+        } finally {
+            old.release()
+        }
     }
 
     override fun onQueueInputBuffer(buffer: DecoderInputBuffer) {

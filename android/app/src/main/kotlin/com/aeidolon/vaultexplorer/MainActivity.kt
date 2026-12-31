@@ -257,11 +257,16 @@ open class MainActivity : FlutterFragmentActivity() {
         // visible, so only audio needs to keep playing.
         if (nativePlayerManagerLazy.isInitialized()) nativePlayerManager.setAppInBackground(true)
         // A gallery video preview is only ever for a visible tile.
-        tilePreviewPlugin?.stopAll()
+        stopTilePreviews()
         tileAnimationPlugin?.stopAll()
         // Stopped from the PiP window: the person closed it.
         pipController.onStop()
         scheduleUiRelease()
+    }
+
+    /** Stops any gallery video-tile preview immediately so it frees its decoder. */
+    fun stopTilePreviews() {
+        tilePreviewPlugin?.stopAll()
     }
 
     /**

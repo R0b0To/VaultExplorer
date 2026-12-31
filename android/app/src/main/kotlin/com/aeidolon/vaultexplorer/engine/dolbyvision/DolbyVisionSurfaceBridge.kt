@@ -49,6 +49,7 @@ internal class DolbyVisionSurfaceBridge {
     private var current = DolbyVisionRpu.DEFAULT
     private var frameTimeNs = 0L
     private var hasFrame = false
+    @Volatile
     private var released = false
 
     /** Where the decoder must render to. */
@@ -93,15 +94,28 @@ internal class DolbyVisionSurfaceBridge {
     }
 
     fun release() {
+        released = true
+        var cleanedOnGlThread = false
         try {
             onGlThread {
-                released = true
                 releaseOutput()
                 inputSurface.release()
                 surfaceTexture.release()
                 egl.release()
+                cleanedOnGlThread = true
             }
+        } catch (e: RuntimeException) {
+            VeLog.w(TAG) { "GL release failed or timed out: ${e.message}" }
         } finally {
+            if (!cleanedOnGlThread) {
+                // Still detach the producer Surface and SurfaceTexture even if the
+                // GL thread was wedged, so callers cannot leave a codec attached to them.
+                val _s = runCatching { inputSurface.release() }
+                val _t = runCatching { surfaceTexture.release() }
+                if (_s.isFailure || _t.isFailure) {
+                    VeLog.w(TAG) { "Fallback surface release failed" }
+                }
+            }
             thread.quitSafely()
         }
     }

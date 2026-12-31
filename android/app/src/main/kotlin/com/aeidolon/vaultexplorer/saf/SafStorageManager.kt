@@ -1285,42 +1285,75 @@ class SafStorageManager(private val context: Context) {
         if (isVideo) {
             return try {
                 context.contentResolver.openFileDescriptor(docUri, "r")?.use { pfd ->
-                    val retriever = MediaMetadataRetriever()
-                    try {
-                        retriever.setDataSource(pfd.fileDescriptor)
-                        val durationStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
-                        val durationMs = durationStr?.toLongOrNull() ?: 0L
-                        var frame = tryExtractVideoFrame(retriever, durationMs, targetSize, strategy, framePosition, explicitTimeUs)
-                            ?: VideoThumbnailCoordinator.dolbyVisionFrame(
-                                explicitTimeUs
-                                    ?: (durationMs * 1000L * framePosition.coerceIn(0.05, 0.90)).toLong(),
-                                targetSize,
-                            ) { it.setDataSource(pfd.fileDescriptor) }
-                            ?: return null
-                        if (explicitTimeUs == null && strategy == "hybrid" && VideoThumbnailCoordinator.isLikelyBlankFrame(frame) && durationMs > 0L) {
-                            val alternateUs = (durationMs * 1000L * framePosition.coerceIn(0.05, 0.90)).toLong()
-                            val alternate = runCatching {
-                                retriever.getFrameAtTime(alternateUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                            }.getOrNull()
-                            if (alternate != null && !VideoThumbnailCoordinator.isLikelyBlankFrame(alternate)) {
-                                frame.recycle()
-                                frame = alternate
-                            } else {
-                                alternate?.recycle()
+                    var frame: Bitmap? = null
+                    var sourceWidth = 0
+                    var sourceHeight = 0
+
+                    // Handle HEVC-based Dolby Vision tracks (profile 4/5/7/8, including
+                    // dvhe.05 and dvhe.08.05) purely in software via FFmpeg so SAF folder
+                    // thumbnails never claim a hardware decoder.
+                    if (VideoThumbnailCoordinator.mayContainDolbyVision(relativePath)) {
+                        val doviResult = VideoThumbnailCoordinator.extractDolbyVisionThumbnail(
+                            targetSize = targetSize,
+                            explicitTimeUs = explicitTimeUs,
+                            strategy = strategy,
+                            framePosition = framePosition,
+                        ) { it.setDataSource(pfd.fileDescriptor) }
+                        when (doviResult) {
+                            is VideoThumbnailCoordinator.DolbyVisionThumbnailResult.Decoded -> {
+                                frame = doviResult.bitmap
+                                sourceWidth = doviResult.sourceWidth
+                                sourceHeight = doviResult.sourceHeight
                             }
+                            VideoThumbnailCoordinator.DolbyVisionThumbnailResult.Failed -> return null
+                            VideoThumbnailCoordinator.DolbyVisionThumbnailResult.NotDolbyVision -> Unit
                         }
-                         val scaled = scaledToFit(frame, targetSize)
-                        val stream = ByteArrayOutputStream(32768)
-                        scaled.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(1, 100), stream)
-                        val bytes = stream.toByteArray()
-                        val w = frame.width
-                        val h = frame.height
-                        if (scaled != frame) scaled.recycle()
-                        frame.recycle()
-                        mapOf("bytes" to bytes, "width" to w, "height" to h)
-                    } finally {
-                        retriever.release()
                     }
+
+                    if (frame == null) {
+                        if (VideoThumbnailCoordinator.isPlaybackActive) return null
+                        VideoThumbnailCoordinator.videoDecoderLock.lock()
+                        try {
+                            if (VideoThumbnailCoordinator.isPlaybackActive) return null
+                            val retriever = MediaMetadataRetriever()
+                            try {
+                                retriever.setDataSource(pfd.fileDescriptor)
+                                val durationStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                                val durationMs = durationStr?.toLongOrNull() ?: 0L
+                                val extracted = tryExtractVideoFrame(retriever, durationMs, targetSize, strategy, framePosition, explicitTimeUs)
+                                    ?: return null
+                                var candidateFrame = extracted
+                                if (explicitTimeUs == null && strategy == "hybrid" && VideoThumbnailCoordinator.isLikelyBlankFrame(candidateFrame) && durationMs > 0L) {
+                                    val alternateUs = (durationMs * 1000L * framePosition.coerceIn(0.05, 0.90)).toLong()
+                                    val alternate = runCatching {
+                                        retriever.getFrameAtTime(alternateUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                                    }.getOrNull()
+                                    if (alternate != null && !VideoThumbnailCoordinator.isLikelyBlankFrame(alternate)) {
+                                        candidateFrame.recycle()
+                                        candidateFrame = alternate
+                                    } else {
+                                        alternate?.recycle()
+                                    }
+                                }
+                                frame = candidateFrame
+                            } finally {
+                                runCatching { retriever.release() }
+                            }
+                        } finally {
+                            VideoThumbnailCoordinator.videoDecoderLock.unlock()
+                        }
+                    }
+
+                    val decoded = frame
+                    val scaled = scaledToFit(decoded, targetSize)
+                    val stream = ByteArrayOutputStream(32768)
+                    scaled.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(1, 100), stream)
+                    val bytes = stream.toByteArray()
+                    val w = if (sourceWidth > 0) sourceWidth else decoded.width
+                    val h = if (sourceHeight > 0) sourceHeight else decoded.height
+                    if (scaled != decoded) scaled.recycle()
+                    decoded.recycle()
+                    mapOf("bytes" to bytes, "width" to w, "height" to h)
                 }
             } catch (e: Exception) {
                 VeLog.w(TAG) { "getVideoThumbnail failed for $relativePath: ${e.message}" }

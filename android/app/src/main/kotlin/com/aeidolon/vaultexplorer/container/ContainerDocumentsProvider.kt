@@ -766,6 +766,25 @@ class ContainerDocumentsProvider : DocumentsProvider() {
 
         if (VideoThumbnailCoordinator.isPlaybackActive) return null
 
+        if (VideoThumbnailCoordinator.mayContainDolbyVision(fatPath)) {
+            val doviResult = VideoThumbnailCoordinator.extractDolbyVisionThumbnail(
+                targetSize = maxEdge,
+                strategy = "hybrid",
+            ) {
+                if (ContainerSessionRegistry.activeSessions[volId] != null) {
+                    it.setDataSource(ContainerMediaDataSource(fatPath, volId))
+                } else {
+                    throw java.io.IOException("Container session closed")
+                }
+            }
+            when (doviResult) {
+                is VideoThumbnailCoordinator.DolbyVisionThumbnailResult.Decoded ->
+                    return VideoThumbnailCoordinator.scaledToFit(doviResult.bitmap, maxEdge)
+                VideoThumbnailCoordinator.DolbyVisionThumbnailResult.Failed -> return null
+                VideoThumbnailCoordinator.DolbyVisionThumbnailResult.NotDolbyVision -> Unit
+            }
+        }
+
         VideoThumbnailCoordinator.videoDecoderLock.lock()
         try {
             if (VideoThumbnailCoordinator.isPlaybackActive) return null
@@ -791,11 +810,6 @@ class ContainerDocumentsProvider : DocumentsProvider() {
                     mmr.getScaledFrameAtTime(initialTimeUs, android.media.MediaMetadataRetriever.OPTION_PREVIOUS_SYNC, maxEdge, maxEdge)
                 } else {
                     mmr.getFrameAtTime(initialTimeUs, android.media.MediaMetadataRetriever.OPTION_PREVIOUS_SYNC)
-                }
-                if (frame == null) {
-                    frame = VideoThumbnailCoordinator.dolbyVisionFrame(initialTimeUs, maxEdge) {
-                        it.setDataSource(ContainerMediaDataSource(fatPath, volId))
-                    }
                 }
 
                 if (frame != null && VideoThumbnailCoordinator.isLikelyBlankFrame(frame)) {

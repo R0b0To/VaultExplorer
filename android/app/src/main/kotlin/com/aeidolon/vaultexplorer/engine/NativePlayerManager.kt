@@ -27,6 +27,7 @@ import androidx.media3.common.text.CueGroup
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.PlayerMessage
 import androidx.media3.exoplayer.Renderer
@@ -38,7 +39,9 @@ import com.aeidolon.vaultexplorer.engine.dolbyvision.DolbyVisionFrames
 import com.aeidolon.vaultexplorer.engine.dolbyvision.DolbyVisionVideoRenderer
 import com.aeidolon.vaultexplorer.util.GrowableSampleBuffer
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegStillDecoder
+import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
+import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 import androidx.media3.exoplayer.video.VideoRendererEventListener
@@ -167,6 +170,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
 
      private var isMirrorDownloading = false
     private var isFallbackMode = false
+    private var isSoftwareFallbackAttempted = false
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -492,6 +496,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         // swiped to the next item mid-drag) is pinned to that video's
         // extractor/codec -- never valid for whatever loads next.
         endScrubPreview()
+        com.aeidolon.vaultexplorer.MainActivity.activeMainActivity?.stopTilePreviews()
         currentVolId = volId
         currentFilePath = filePath
         currentIsLocalStorage = isLocalStorage
@@ -605,7 +610,8 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
             exoPlayer.setVideoSurface(newSurface)
         }
 
-         isFallbackMode = false
+        isFallbackMode = false
+        isSoftwareFallbackAttempted = false
         val extractorsFactory = createExtractorsFactory(lenient = false)
         val mediaSource = buildMediaSource(volId, filePath, isLocalStorage, extractorsFactory)
 
@@ -1237,6 +1243,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         endScrubPreview()
         clearAbLoop()
         isFallbackMode = false
+        isSoftwareFallbackAttempted = false
         mainHandler.removeCallbacks(positionUpdateRunnable)
         player?.let { p ->
             // The media session must let go of a live player, so this goes
@@ -1379,15 +1386,76 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
      * out FFmpeg and, in practice, Android's software decoder. Such a choice is
      * set aside for this video; the next [initialize] applies it again.
      */
-    private fun useHardwareForDolbyVision(tracks: Tracks) {
-        val manager = decoderManager ?: return
-        if (manager.videoMode != DecoderMode.FFMPEG && manager.videoMode != DecoderMode.SOFTWARE) return
-        val isProfile5 = tracks.groups.any { group ->
+    private fun isCurrentVideoProfile5(tracks: Tracks): Boolean =
+        tracks.groups.any { group ->
             group.type == C.TRACK_TYPE_VIDEO && (0 until group.length).any {
                 DolbyVisionVideoRenderer.isProfile5(group.getTrackFormat(it))
             }
         }
-        if (isProfile5) manager.selectVideoDecoder(DecoderMode.AUTO)
+
+    private fun useHardwareForDolbyVision(tracks: Tracks) {
+        val manager = decoderManager ?: return
+        if (manager.videoMode != DecoderMode.FFMPEG && manager.videoMode != DecoderMode.SOFTWARE) return
+        if (isCurrentVideoProfile5(tracks)) manager.selectVideoDecoder(DecoderMode.AUTO)
+    }
+
+    private fun isVideoDecoderError(error: PlaybackException): Boolean {
+        // Ignore audio/text renderer failures so they don't trigger a video SW fallback.
+        if (error is ExoPlaybackException && error.type == ExoPlaybackException.TYPE_RENDERER) {
+            val mime = error.rendererFormat?.sampleMimeType
+            if (mime != null && !mime.startsWith("video/")) return false
+        }
+        when (error.errorCode) {
+            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+            PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
+            PlaybackException.ERROR_CODE_DECODING_FAILED,
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
+            PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED -> return true
+        }
+        var cause: Throwable? = error.cause
+        var depth = 0
+        while (cause != null && depth < 6) {
+            when (cause) {
+                is MediaCodecRenderer.DecoderInitializationException ->
+                    return cause.mimeType?.startsWith("video/") != false
+                is MediaCodecDecoderException ->
+                    return cause.codecInfo?.mimeType?.startsWith("video/") != false
+                is MediaCodec.CodecException -> return true
+            }
+            cause = cause.cause
+            depth++
+        }
+        return false
+    }
+
+    private fun describePlaybackError(error: PlaybackException): String {
+        val parts = mutableListOf(
+            "code=${error.errorCodeName}(${error.errorCode})",
+            "videoMode=${decoderManager?.videoMode}",
+            "videoDecoder=$videoDecoderName",
+            "hw=$isVideoHw",
+            "mime=$videoMimeType",
+            "color=$colorInfoString",
+        )
+        var cause: Throwable? = error.cause
+        var depth = 0
+        while (cause != null && depth < 6) {
+            val detail = when (cause) {
+                is MediaCodecRenderer.DecoderInitializationException ->
+                    "DecoderInit(decoder=${cause.codecInfo?.name}, mime=${cause.mimeType}, " +
+                        "secure=${cause.secureDecoderRequired}, diag=${cause.diagnosticInfo})"
+                is MediaCodecDecoderException ->
+                    "MediaCodecDecoder(decoder=${cause.codecInfo?.name}, diag=${cause.diagnosticInfo})"
+                is MediaCodec.CodecException ->
+                    "CodecException(errorCode=${cause.errorCode}, recoverable=${cause.isRecoverable}, " +
+                        "transient=${cause.isTransient}, diag=${cause.diagnosticInfo})"
+                else -> "${cause.javaClass.simpleName}: ${cause.message}"
+            }
+            parts.add("cause[$depth]=$detail")
+            cause = cause.cause
+            depth++
+        }
+        return parts.joinToString(" | ")
     }
 
     /**
@@ -1440,7 +1508,35 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
             return
         }
 
-        VeLog.e(TAG, error) { "Player error: ${error.errorCodeName}: ${error.message}" }
+        // One software fallback per item when the hardware video decoder is
+        // unavailable, exhausted, or wedged in AUTO/SYSTEM mode (not for
+        // Dolby Vision profile 5, which requires a 10-bit HEVC decoder).
+        val manager = decoderManager
+        if (!isSoftwareFallbackAttempted && p != null && manager != null &&
+            currentFilePath.isNotEmpty() && isVideoDecoderError(error) &&
+            (manager.videoMode == DecoderMode.AUTO || manager.videoMode == DecoderMode.SYSTEM) &&
+            !isCurrentVideoProfile5(p.currentTracks)
+        ) {
+            val nextMode = if (isVideoHw) DecoderMode.SOFTWARE else DecoderMode.FFMPEG
+            isSoftwareFallbackAttempted = true
+            VeLog.w(TAG) {
+                "Video decoder error (${describePlaybackError(error)}). Retrying with $nextMode..."
+            }
+            val wasPlaying = p.playWhenReady
+            val currentPos = p.currentPosition
+            p.stop()
+            manager.selectVideoDecoder(nextMode)
+            val fallbackExtractorsFactory = createExtractorsFactory(lenient = isFallbackMode)
+            val retrySource =
+                buildMediaSource(currentVolId, currentFilePath, currentIsLocalStorage, fallbackExtractorsFactory)
+            p.setMediaSource(retrySource)
+            if (currentPos > 0) p.seekTo(currentPos)
+            p.prepare()
+            if (wasPlaying) p.play()
+            return
+        }
+
+        VeLog.e(TAG, error) { "Player error: ${describePlaybackError(error)}" }
         val message = if (isContainerParseError(error)) {
             "This file is damaged or incomplete and can't be played."
         } else {

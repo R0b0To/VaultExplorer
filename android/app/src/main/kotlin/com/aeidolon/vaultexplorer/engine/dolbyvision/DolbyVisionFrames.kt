@@ -50,12 +50,11 @@ class DolbyVisionFrames {
         }
 
         val crop = image.cropRect
-        return render(
-            color, crop.left, crop.top, crop.width(), crop.height(), maxEdge,
-            lumaAt = { x, y -> luma.at(x, y) },
-            cbAt = { x, y -> cb.at(x, y) },
-            crAt = { x, y -> cr.at(x, y) },
-        )
+        return renderPicture(
+            crop.left, crop.top, crop.width(), crop.height(), maxEdge,
+        ) { x, y ->
+            color.argb(luma.at(x, y), cb.at(x / 2, y / 2), cr.at(x / 2, y / 2))
+        }
     }
 
     private class Plane(
@@ -139,12 +138,44 @@ class DolbyVisionFrames {
             val yStride = picture.strides[0]
             val cbStride = picture.strides[1]
             val crStride = picture.strides[2]
-            return render(
-                color, 0, 0, picture.width, picture.height, maxEdge,
-                lumaAt = { x, y -> limitedLuma(yBuf.get(yStart + y * yStride + x).toInt() and 0xFF) },
-                cbAt = { x, y -> limitedChroma(cbBuf.get(cbStart + y * cbStride + x).toInt() and 0xFF) },
-                crAt = { x, y -> limitedChroma(crBuf.get(crStart + y * crStride + x).toInt() and 0xFF) },
-            )
+            return renderPicture(0, 0, picture.width, picture.height, maxEdge) { x, y ->
+                val cx = x / 2
+                val cy = y / 2
+                color.argb(
+                    limitedLuma(yBuf.get(yStart + y * yStride + x).toInt() and 0xFF),
+                    limitedChroma(cbBuf.get(cbStart + cy * cbStride + cx).toInt() and 0xFF),
+                    limitedChroma(crBuf.get(crStart + cy * crStride + cx).toInt() and 0xFF),
+                )
+            }
+        }
+
+        /**
+         * Turns an 8-bit limited-range 4:2:0 frame of a backwards-compatible HEVC
+         * Dolby Vision track (e.g. profile 8 `dvhe.08.05`) decoded by [FfmpegStillDecoder]
+         * into a bitmap, sampled down to roughly [maxEdge] on its long side.
+         */
+        fun yuvPictureToBitmap(
+            picture: FfmpegStillDecoder.Picture,
+            maxEdge: Int,
+        ): Bitmap {
+            val yBuf = picture.planes[0]
+            val cbBuf = picture.planes[1]
+            val crBuf = picture.planes[2]
+            val yStart = yBuf.position()
+            val cbStart = cbBuf.position()
+            val crStart = crBuf.position()
+            val yStride = picture.strides[0]
+            val cbStride = picture.strides[1]
+            val crStride = picture.strides[2]
+            return renderPicture(0, 0, picture.width, picture.height, maxEdge) { x, y ->
+                val cx = x / 2
+                val cy = y / 2
+                limitedBt709Argb(
+                    yBuf.get(yStart + y * yStride + x).toInt() and 0xFF,
+                    cbBuf.get(cbStart + cy * cbStride + cx).toInt() and 0xFF,
+                    crBuf.get(crStart + cy * crStride + cx).toInt() and 0xFF,
+                )
+            }
         }
 
         // nextlib converts decoded video to MPEG limited range (Y: 16..235, Cb/Cr: 16..240).
@@ -153,16 +184,24 @@ class DolbyVisionFrames {
 
         internal fun limitedChroma(sample: Int): Float = (sample - 16) / 224f
 
-        private inline fun render(
-            color: DolbyVisionColor,
+        /** Limited-range 8-bit BT.709 YCbCr to opaque ARGB. */
+        internal fun limitedBt709Argb(y: Int, cb: Int, cr: Int): Int {
+            val luma = max(0, y - 16)
+            val u = cb - 128
+            val v = cr - 128
+            val r = ((298 * luma + 459 * v + 128) shr 8).coerceIn(0, 255)
+            val g = ((298 * luma - 55 * u - 136 * v + 128) shr 8).coerceIn(0, 255)
+            val b = ((298 * luma + 541 * u + 128) shr 8).coerceIn(0, 255)
+            return (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+        }
+
+        private inline fun renderPicture(
             left: Int,
             top: Int,
             sourceWidth: Int,
             sourceHeight: Int,
             maxEdge: Int,
-            lumaAt: (Int, Int) -> Float,
-            cbAt: (Int, Int) -> Float,
-            crAt: (Int, Int) -> Float,
+            pixelAt: (Int, Int) -> Int,
         ): Bitmap {
             val limit = if (maxEdge > 0) maxEdge else 1920
             val step = max(1, max(sourceWidth, sourceHeight) / limit)
@@ -172,26 +211,42 @@ class DolbyVisionFrames {
             var at = 0
             for (row in 0 until height) {
                 val y = top + row * step
-                val cy = y / 2
                 for (column in 0 until width) {
                     val x = left + column * step
-                    val cx = x / 2
-                    pixels[at++] = color.argb(lumaAt(x, y), cbAt(cx, cy), crAt(cx, cy))
+                    pixels[at++] = pixelAt(x, y)
                 }
             }
             return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
         }
 
-        /** Whether a track, as MediaExtractor describes it, is Dolby Vision profile 5. */
-        fun isProfile5(format: MediaFormat): Boolean {
-            if (format.getString(MediaFormat.KEY_MIME) != "video/dolby-vision") return false
-            // Android passes the container's dvcC box through as csd-2.
+        /** Dolby Vision profile number (e.g. 5 or 8), or -1 when not Dolby Vision / unknown. */
+        fun dvProfile(format: MediaFormat): Int {
+            if (format.getString(MediaFormat.KEY_MIME) != "video/dolby-vision") return -1
+            // Android passes the container's dvcC/dvvC box through as csd-2.
             val config = format.getByteBuffer("csd-2")
             if (config != null && config.remaining() > 2) {
-                return (config.get(config.position() + 2).toInt() and 0xFF) ushr 1 == 5
+                return (config.get(config.position() + 2).toInt() and 0xFF) ushr 1
             }
-            return format.containsKey(MediaFormat.KEY_PROFILE) &&
-                format.getInteger(MediaFormat.KEY_PROFILE) == CodecProfileLevel.DolbyVisionProfileDvheStn
+            if (!format.containsKey(MediaFormat.KEY_PROFILE)) return -1
+            return when (format.getInteger(MediaFormat.KEY_PROFILE)) {
+                CodecProfileLevel.DolbyVisionProfileDvheDtr -> 4
+                CodecProfileLevel.DolbyVisionProfileDvheStn -> 5
+                CodecProfileLevel.DolbyVisionProfileDvheDtb -> 7
+                CodecProfileLevel.DolbyVisionProfileDvheSt -> 8
+                else -> -1
+            }
+        }
+
+        /** Whether a track, as MediaExtractor describes it, is Dolby Vision profile 5. */
+        fun isProfile5(format: MediaFormat): Boolean = dvProfile(format) == 5
+
+        /**
+         * Whether a track is an HEVC-based Dolby Vision profile (4, 5, 7, or 8),
+         * decodable in software via nextlib's FFmpeg HEVC decoder.
+         */
+        fun isHevcDolbyVision(format: MediaFormat): Boolean {
+            val profile = dvProfile(format)
+            return profile == 4 || profile == 5 || profile == 7 || profile == 8
         }
 
         /** The same track described as the HEVC stream it is. */

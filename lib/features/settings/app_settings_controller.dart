@@ -518,7 +518,12 @@ class AppSettingsController extends _$AppSettingsController {
       if (!ref.mounted) return false;
       state = state._copy(externalReadCompatEnabled: actual);
       return true;
-    } catch (_) {
+    } catch (e) {
+      VeLog.w(
+        'AppSettingsController',
+        'Failed to update external read compatibility mode',
+        e,
+      );
       return false;
     }
   }

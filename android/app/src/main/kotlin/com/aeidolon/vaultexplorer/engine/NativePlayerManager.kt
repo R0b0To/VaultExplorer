@@ -14,6 +14,7 @@ import android.os.Looper
 import android.view.Surface
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -33,6 +34,7 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import com.aeidolon.vaultexplorer.engine.dolbyvision.DolbyVisionVideoRenderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
@@ -395,6 +397,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
             videoFrameRate = if (format.frameRate > 0) format.frameRate else videoFrameRate
             videoMimeType = format.sampleMimeType ?: ""
             colorInfoString = when {
+                format.sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION -> "Dolby Vision"
                 format.colorInfo?.colorTransfer == C.COLOR_TRANSFER_ST2084 -> "HDR10"
                 format.colorInfo?.colorTransfer == C.COLOR_TRANSFER_HLG -> "HLG"
                 format.colorInfo?.colorSpace == C.COLOR_SPACE_BT2020 -> "Rec.2020 (HDR/WCG)"
@@ -543,7 +546,16 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
             val loadControl = buildLoadControl(tier)
             val manager = DecoderManager(requestedVideoDecoderMode, requestedAudioDecoderMode)
             decoderManager = manager
-            val renderersFactory = HighPerformanceRenderersFactory(context, manager, equalizerProcessor)
+            val renderersFactory = HighPerformanceRenderersFactory(
+                context,
+                manager,
+                equalizerProcessor,
+            ) { target, width, height ->
+                // A Flutter texture has no size until a producer gives it one.
+                if (target === surface) {
+                    textureEntry?.surfaceTexture()?.setDefaultBufferSize(width, height)
+                }
+            }
             exoPlayer = ExoPlayer.Builder(context, renderersFactory)
                 .setLoadControl(loadControl)
                 .setAudioAttributes(
@@ -1391,15 +1403,17 @@ private class HighSpeedMediaCodecVideoRenderer(
     enableDecoderFallback: Boolean,
     eventHandler: Handler?,
     eventListener: VideoRendererEventListener?,
-    maxDroppedFramesBeforeNotify: Int
-) : MediaCodecVideoRenderer(
+    maxDroppedFramesBeforeNotify: Int,
+    sizeOutput: (Surface, Int, Int) -> Unit,
+) : DolbyVisionVideoRenderer(
     context,
     mediaCodecSelector,
     allowedJoiningTimeMs,
     enableDecoderFallback,
     eventHandler,
     eventListener,
-    maxDroppedFramesBeforeNotify
+    maxDroppedFramesBeforeNotify,
+    sizeOutput,
 ) {
     override fun getMediaFormat(
         format: Format,
@@ -1465,6 +1479,7 @@ private class HighPerformanceRenderersFactory(
     context: Context,
     private val decoderManager: DecoderManager,
     private val equalizerProcessor: AudioEqualizerProcessor,
+    private val sizeOutput: (Surface, Int, Int) -> Unit,
 ) : NextRenderersFactory(context) {
     init {
         setDecoderManager(decoderManager)
@@ -1546,6 +1561,7 @@ private class HighPerformanceRenderersFactory(
                         eventHandler,
                         eventListener,
                         50,
+                        sizeOutput,
                     ),
                 )
             } else {

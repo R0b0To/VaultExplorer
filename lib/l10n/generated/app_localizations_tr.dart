@@ -14061,4 +14061,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get externalReadCacheLoadFailed => 'Kullanım bilgisi yok';
+
+  @override
+  String get textEditorDefaultEncodingLabel => 'Varsayılan kodlama';
+
+  @override
+  String get textEditorDefaultEncodingDescription =>
+      'BOM içermeyen ve geçerli UTF-8 olmayan dosyalar için kullanılır';
+
+  @override
+  String textEditorDefaultEncodingUnsupported(String encoding) {
+    return '$encoding bu platformda desteklenmiyor; UTF-8 kullanılıyor';
+  }
+
+  @override
+  String get textEditorEncodingSearchHint => 'Kodlama ara…';
 }

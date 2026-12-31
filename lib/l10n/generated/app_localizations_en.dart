@@ -13976,4 +13976,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get externalReadCacheLoadFailed => 'Usage unavailable';
+
+  @override
+  String get textEditorDefaultEncodingLabel => 'Default encoding';
+
+  @override
+  String get textEditorDefaultEncodingDescription =>
+      'Used for files without a BOM that are not valid UTF-8';
+
+  @override
+  String textEditorDefaultEncodingUnsupported(String encoding) {
+    return '$encoding is not supported on this platform; using UTF-8';
+  }
+
+  @override
+  String get textEditorEncodingSearchHint => 'Search encodings…';
 }

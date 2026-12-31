@@ -16794,5 +16794,26 @@
   "externalReadCacheLoadFailed": "Usage unavailable",
   "@externalReadCacheLoadFailed": {
     "description": "Shown when compatibility-mode temporary copy usage could not be read"
+  },
+  "textEditorDefaultEncodingLabel": "Default encoding",
+  "@textEditorDefaultEncodingLabel": {
+    "description": "Settings row label for the text editor fallback encoding"
+  },
+  "textEditorDefaultEncodingDescription": "Used for files without a BOM that are not valid UTF-8",
+  "@textEditorDefaultEncodingDescription": {
+    "description": "Subtitle explaining when the default text editor encoding is used"
+  },
+  "textEditorDefaultEncodingUnsupported": "{encoding} is not supported on this platform; using UTF-8",
+  "@textEditorDefaultEncodingUnsupported": {
+    "description": "Subtitle shown when the saved default encoding cannot be converted on the current platform",
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      }
+    }
+  },
+  "textEditorEncodingSearchHint": "Search encodings…",
+  "@textEditorEncodingSearchHint": {
+    "description": "Hint text in the text encoding picker search field"
   }
 }

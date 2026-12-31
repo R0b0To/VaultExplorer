@@ -14300,4 +14300,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get externalReadCacheLoadFailed => 'Данные недоступны';
+
+  @override
+  String get textEditorDefaultEncodingLabel => 'Кодировка по умолчанию';
+
+  @override
+  String get textEditorDefaultEncodingDescription =>
+      'Используется для файлов без BOM, не являющихся корректным UTF-8';
+
+  @override
+  String textEditorDefaultEncodingUnsupported(String encoding) {
+    return 'Кодировка $encoding не поддерживается на этой платформе; используется UTF-8';
+  }
+
+  @override
+  String get textEditorEncodingSearchHint => 'Поиск кодировок…';
 }

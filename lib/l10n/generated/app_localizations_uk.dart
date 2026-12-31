@@ -14284,4 +14284,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get externalReadCacheLoadFailed => 'Дані недоступні';
+
+  @override
+  String get textEditorDefaultEncodingLabel => 'Кодування за замовчуванням';
+
+  @override
+  String get textEditorDefaultEncodingDescription =>
+      'Використовується для файлів без BOM, що не є коректним UTF-8';
+
+  @override
+  String textEditorDefaultEncodingUnsupported(String encoding) {
+    return 'Кодування $encoding не підтримується на цій платформі; використовується UTF-8';
+  }
+
+  @override
+  String get textEditorEncodingSearchHint => 'Пошук кодувань…';
 }

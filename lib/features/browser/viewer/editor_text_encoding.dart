@@ -19,6 +19,8 @@ class EditorTextEncoding {
 
   const EditorTextEncoding(this.name, this.label, {this._bom = const []});
 
+  static const defaultCharsetName = 'UTF-8';
+
   static const utf8 = EditorTextEncoding('UTF-8', 'UTF-8');
   static const utf8Bom = EditorTextEncoding(
     'UTF-8',
@@ -67,11 +69,44 @@ class EditorTextEncoding {
         .toList(growable: false);
   }
 
-  static EditorTextEncoding detect(Uint8List bytes) {
+  /// Whether this build can convert this charset natively or in Dart.
+  bool get isSupportedOnCurrentPlatform =>
+      !PlatformFeatures.isDesktop || isUtf8 || isDartTextCharset(name);
+
+  /// Resolves a saved charset name for use as a fallback on this platform.
+  ///
+  /// Blank, UTF-8, or charsets unavailable on the current platform (for example
+  /// an Android-only charset imported onto desktop) resolve to [utf8].
+  static EditorTextEncoding resolveFallback(String? charsetName) {
+    final trimmed = charsetName?.trim() ?? '';
+    if (trimmed.isEmpty) return utf8;
+    final candidate = EditorTextEncoding(trimmed, trimmed);
+    if (candidate.isUtf8 || !candidate.isSupportedOnCurrentPlatform) {
+      return utf8;
+    }
+    return candidate;
+  }
+
+  /// Picks the encoding for [bytes] using BOM detection, strict UTF-8
+  /// validation, and an optional [fallback] for non-UTF-8 bytes.
+  ///
+  /// When [fallback] is omitted, UTF-8, or unsupported on this platform, this
+  /// falls back to [utf8].
+  static EditorTextEncoding detect(
+    Uint8List bytes, {
+    EditorTextEncoding? fallback,
+  }) {
     if (_startsWith(bytes, const [0xEF, 0xBB, 0xBF])) return utf8Bom;
     if (_startsWith(bytes, const [0xFF, 0xFE])) return utf16Le;
     if (_startsWith(bytes, const [0xFE, 0xFF])) return utf16Be;
-    return utf8;
+
+    final useFallback =
+        fallback != null &&
+        !fallback.isUtf8 &&
+        fallback.isSupportedOnCurrentPlatform;
+    if (!useFallback) return utf8;
+
+    return isValidUtf8(bytes) ? utf8 : fallback;
   }
 
   Future<String> decode(Uint8List bytes) async {
@@ -155,6 +190,60 @@ bool _startsWith(Uint8List bytes, List<int> prefix) {
   if (bytes.length < prefix.length) return false;
   for (var i = 0; i < prefix.length; i++) {
     if (bytes[i] != prefix[i]) return false;
+  }
+  return true;
+}
+
+/// Returns true if [bytes] (from [startOffset]) form strictly valid UTF-8
+/// according to RFC 3629.
+///
+/// Rejects overlong encodings, UTF-16 surrogates (U+D800..U+DFFF), code points
+/// above U+10FFFF, stray continuation bytes, and truncated sequences.
+bool isValidUtf8(Uint8List bytes, {int startOffset = 0}) {
+  var i = startOffset;
+  final length = bytes.length;
+  while (i < length) {
+    final b0 = bytes[i];
+    if (b0 <= 0x7F) {
+      i++;
+      continue;
+    }
+    if (b0 >= 0xC2 && b0 <= 0xDF) {
+      if (i + 1 >= length) return false;
+      if ((bytes[i + 1] & 0xC0) != 0x80) return false;
+      i += 2;
+      continue;
+    }
+    if (b0 >= 0xE0 && b0 <= 0xEF) {
+      if (i + 2 >= length) return false;
+      final b1 = bytes[i + 1];
+      if ((bytes[i + 2] & 0xC0) != 0x80) return false;
+      if (b0 == 0xE0) {
+        if (b1 < 0xA0 || b1 > 0xBF) return false;
+      } else if (b0 == 0xED) {
+        if (b1 < 0x80 || b1 > 0x9F) return false;
+      } else {
+        if ((b1 & 0xC0) != 0x80) return false;
+      }
+      i += 3;
+      continue;
+    }
+    if (b0 >= 0xF0 && b0 <= 0xF4) {
+      if (i + 3 >= length) return false;
+      final b1 = bytes[i + 1];
+      if ((bytes[i + 2] & 0xC0) != 0x80) return false;
+      if ((bytes[i + 3] & 0xC0) != 0x80) return false;
+      if (b0 == 0xF0) {
+        if (b1 < 0x90 || b1 > 0xBF) return false;
+      } else if (b0 == 0xF4) {
+        if (b1 < 0x80 || b1 > 0x8F) return false;
+      } else {
+        if ((b1 & 0xC0) != 0x80) return false;
+      }
+      i += 4;
+      continue;
+    }
+    return false;
   }
   return true;
 }

@@ -3916,5 +3916,9 @@
   "externalReadCacheTitle": "Copias temporales",
   "externalReadCacheSubtitle": "Borra las copias en caché incluso con las bóvedas desbloqueadas. Las apps externas que estén leyendo una se detendrán y deberán volver a abrirla.",
   "externalReadCacheClearButton": "Borrar",
-  "externalReadCacheLoadFailed": "Uso no disponible"
+  "externalReadCacheLoadFailed": "Uso no disponible",
+  "textEditorDefaultEncodingLabel": "Codificación predeterminada",
+  "textEditorDefaultEncodingDescription": "Se usa para archivos sin BOM que no sean UTF-8 válido",
+  "textEditorDefaultEncodingUnsupported": "{encoding} no es compatible en esta plataforma; se usará UTF-8",
+  "textEditorEncodingSearchHint": "Buscar codificaciones…"
 }

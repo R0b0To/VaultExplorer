@@ -3916,5 +3916,9 @@
   "externalReadCacheTitle": "Temporäre Kopien",
   "externalReadCacheSubtitle": "Löscht zwischengespeicherte Kopien, auch während Tresore entsperrt bleiben. Externe Apps, die gerade eine Kopie lesen, stoppen und müssen sie erneut öffnen.",
   "externalReadCacheClearButton": "Leeren",
-  "externalReadCacheLoadFailed": "Belegung nicht verfügbar"
+  "externalReadCacheLoadFailed": "Belegung nicht verfügbar",
+  "textEditorDefaultEncodingLabel": "Standardkodierung",
+  "textEditorDefaultEncodingDescription": "Wird für Dateien ohne BOM verwendet, die kein gültiges UTF-8 sind",
+  "textEditorDefaultEncodingUnsupported": "{encoding} wird auf dieser Plattform nicht unterstützt; UTF-8 wird verwendet",
+  "textEditorEncodingSearchHint": "Kodierungen suchen…"
 }

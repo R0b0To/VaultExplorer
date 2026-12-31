@@ -3916,5 +3916,9 @@
   "externalReadCacheTitle": "임시 사본",
   "externalReadCacheSubtitle": "금고 잠금이 해제된 상태에서도 캐시된 사본을 지웁니다. 현재 읽고 있는 외부 앱은 중단되며 다시 열어야 합니다.",
   "externalReadCacheClearButton": "지우기",
-  "externalReadCacheLoadFailed": "사용량을 불러올 수 없음"
+  "externalReadCacheLoadFailed": "사용량을 불러올 수 없음",
+  "textEditorDefaultEncodingLabel": "기본 인코딩",
+  "textEditorDefaultEncodingDescription": "BOM이 없고 올바른 UTF-8이 아닌 파일에 사용됩니다",
+  "textEditorDefaultEncodingUnsupported": "이 플랫폼에서는 {encoding}을(를) 지원하지 않아 UTF-8을 사용합니다",
+  "textEditorEncodingSearchHint": "인코딩 검색…"
 }

@@ -19,6 +19,7 @@ class TextEditorAppearancePrefs {
   final EditorSyntaxThemeOption syntaxTheme;
   final bool relativeLineNumbers;
   final bool autoSave;
+  final String defaultEncoding;
   final bool showLineNumbers;
   final bool showStatusBar;
    final bool showTabBar;
@@ -32,6 +33,8 @@ class TextEditorAppearancePrefs {
   final List<String> accessorySymbols;
   final List<String> accessoryActions;
   final Map<String, int> customColors;
+
+  static const String defaultEncodingName = 'UTF-8';
 
   static const List<String> defaultSymbols = [
     'Tab',
@@ -98,6 +101,7 @@ class TextEditorAppearancePrefs {
     this.syntaxTheme = EditorSyntaxThemeOption.auto,
     this.relativeLineNumbers = false,
     this.autoSave = false,
+    this.defaultEncoding = defaultEncodingName,
     this.showLineNumbers = true,
     this.showStatusBar = true,
     this.showTabBar = true,
@@ -123,6 +127,7 @@ class TextEditorAppearancePrefs {
     EditorSyntaxThemeOption? syntaxTheme,
     bool? relativeLineNumbers,
     bool? autoSave,
+    String? defaultEncoding,
     bool? showLineNumbers,
     bool? showStatusBar,
   bool? showTabBar,
@@ -141,6 +146,7 @@ class TextEditorAppearancePrefs {
     syntaxTheme: syntaxTheme ?? this.syntaxTheme,
     relativeLineNumbers: relativeLineNumbers ?? this.relativeLineNumbers,
     autoSave: autoSave ?? this.autoSave,
+    defaultEncoding: defaultEncoding ?? this.defaultEncoding,
     showLineNumbers: showLineNumbers ?? this.showLineNumbers,
     showStatusBar: showStatusBar ?? this.showStatusBar,
     showTabBar: showTabBar ?? this.showTabBar,
@@ -161,6 +167,7 @@ class TextEditorAppearancePrefs {
     'syntaxTheme': syntaxTheme.name,
     'relativeLineNumbers': relativeLineNumbers,
     'autoSave': autoSave,
+    'defaultEncoding': defaultEncoding,
     'showLineNumbers': showLineNumbers,
     'showStatusBar': showStatusBar,
   'showTabBar': showTabBar,
@@ -188,6 +195,11 @@ class TextEditorAppearancePrefs {
       ),
       relativeLineNumbers: json['relativeLineNumbers'] == true,
       autoSave: json['autoSave'] == true,
+      defaultEncoding:
+          (json['defaultEncoding'] is String &&
+              (json['defaultEncoding'] as String).trim().isNotEmpty)
+          ? (json['defaultEncoding'] as String).trim()
+          : defaultEncodingName,
       showLineNumbers: json['showLineNumbers'] ?? true,
       showStatusBar: json['showStatusBar'] ?? true,
       showTabBar: json['showTabBar'] ?? true,

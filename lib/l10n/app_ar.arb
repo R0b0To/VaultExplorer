@@ -3916,5 +3916,9 @@
   "externalReadCacheTitle": "النسخ المؤقتة",
   "externalReadCacheSubtitle": "يمسح النسخ المخزنة مؤقتاً حتى مع بقاء الخزائن مفتوحة. التطبيقات الخارجية التي تقرأ إحدى هذه النسخ حالياً ستتوقف وستحتاج إلى إعادة فتحها.",
   "externalReadCacheClearButton": "مسح",
-  "externalReadCacheLoadFailed": "تعذّر عرض الاستخدام"
+  "externalReadCacheLoadFailed": "تعذّر عرض الاستخدام",
+  "textEditorDefaultEncodingLabel": "الترميز الافتراضي",
+  "textEditorDefaultEncodingDescription": "يُستخدم للملفات بدون علامة BOM وغير الصالحة بترميز UTF-8",
+  "textEditorDefaultEncodingUnsupported": "الترميز {encoding} غير مدعوم على هذه المنصة؛ سيتم استخدام UTF-8",
+  "textEditorEncodingSearchHint": "ابحث عن ترميز…"
 }

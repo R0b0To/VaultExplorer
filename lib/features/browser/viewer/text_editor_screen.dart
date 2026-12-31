@@ -37,6 +37,7 @@ import 'package:vaultexplorer/features/browser/viewer/text_editor_language.dart'
 import 'package:vaultexplorer/core/theme/text_editor_theme.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/editor_accessory_key_bar.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/editor_appearance_sheet.dart';
+import 'package:vaultexplorer/features/browser/viewer/widgets/editor_encoding_picker.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_navigation_controller.dart'
     show PathSegment;
 import 'package:vaultexplorer/features/browser/viewer/widgets/editor_find_panel.dart';
@@ -552,9 +553,15 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
       } else if (!tab.encodingWasChosen) {
         // RTF is a byte-oriented format. Preserve its original bytes when
         // editing even if the document uses a legacy code page.
-        tab.encoding = tab.isRtfFile
-            ? detectRtfSourceEncoding(bytes)
-            : EditorTextEncoding.detect(bytes);
+        if (tab.isRtfFile) {
+          tab.encoding = detectRtfSourceEncoding(bytes);
+        } else {
+          final configured = ref
+              .read(textEditorAppearanceProvider)
+              .defaultEncoding;
+          final fallback = EditorTextEncoding.resolveFallback(configured);
+          tab.encoding = EditorTextEncoding.detect(bytes, fallback: fallback);
+        }
       }
       if (tab.isRtfFile) {
         tab.rtfLineEnding = tab.encoding.name.startsWith('UTF-16')
@@ -577,9 +584,19 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
             startOffset: tab.encoding.utf8PayloadOffset(bytes),
           );
         } else {
-          final text = await tab.encoding.decode(bytes);
-          bytes = Uint8List(0);
-          parsedDocument = _codeLinesFromText(text);
+          try {
+            final text = await tab.encoding.decode(bytes);
+            bytes = Uint8List(0);
+            parsedDocument = _codeLinesFromText(text);
+          } on PlatformException catch (e) {
+            if (encoding != null ||
+                (e.code != 'CHARSET_ERROR' &&
+                    e.code != 'UNSUPPORTED_CHARSET')) {
+              rethrow;
+            }
+            tab.encoding = EditorTextEncoding.utf8;
+            parsedDocument = _codeLinesFromUtf8Bytes(bytes!, startOffset: 0);
+          }
         }
       } on FormatException {
         throw FormatException(l10n.textEditorInvalidTextFileMessage);

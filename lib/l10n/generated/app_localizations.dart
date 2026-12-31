@@ -23628,6 +23628,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Usage unavailable'**
   String get externalReadCacheLoadFailed;
+
+  /// Settings row label for the text editor fallback encoding
+  ///
+  /// In en, this message translates to:
+  /// **'Default encoding'**
+  String get textEditorDefaultEncodingLabel;
+
+  /// Subtitle explaining when the default text editor encoding is used
+  ///
+  /// In en, this message translates to:
+  /// **'Used for files without a BOM that are not valid UTF-8'**
+  String get textEditorDefaultEncodingDescription;
+
+  /// Subtitle shown when the saved default encoding cannot be converted on the current platform
+  ///
+  /// In en, this message translates to:
+  /// **'{encoding} is not supported on this platform; using UTF-8'**
+  String textEditorDefaultEncodingUnsupported(String encoding);
+
+  /// Hint text in the text encoding picker search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search encodings…'**
+  String get textEditorEncodingSearchHint;
 }
 
 class _AppLocalizationsDelegate

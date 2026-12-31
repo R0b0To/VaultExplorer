@@ -3910,5 +3910,9 @@
   "externalReadCacheTitle": "Geçici kopyalar",
   "externalReadCacheSubtitle": "Kasalar açıkken bile önbellekteki kopyaları temizler. O anda bir kopyayı okuyan harici uygulamalar durur ve dosyayı yeniden açmaları gerekir.",
   "externalReadCacheClearButton": "Temizle",
-  "externalReadCacheLoadFailed": "Kullanım bilgisi yok"
+  "externalReadCacheLoadFailed": "Kullanım bilgisi yok",
+  "textEditorDefaultEncodingLabel": "Varsayılan kodlama",
+  "textEditorDefaultEncodingDescription": "BOM içermeyen ve geçerli UTF-8 olmayan dosyalar için kullanılır",
+  "textEditorDefaultEncodingUnsupported": "{encoding} bu platformda desteklenmiyor; UTF-8 kullanılıyor",
+  "textEditorEncodingSearchHint": "Kodlama ara…"
 }

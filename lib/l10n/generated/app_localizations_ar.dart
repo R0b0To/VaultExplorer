@@ -14228,4 +14228,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get externalReadCacheLoadFailed => 'تعذّر عرض الاستخدام';
+
+  @override
+  String get textEditorDefaultEncodingLabel => 'الترميز الافتراضي';
+
+  @override
+  String get textEditorDefaultEncodingDescription =>
+      'يُستخدم للملفات بدون علامة BOM وغير الصالحة بترميز UTF-8';
+
+  @override
+  String textEditorDefaultEncodingUnsupported(String encoding) {
+    return 'الترميز $encoding غير مدعوم على هذه المنصة؛ سيتم استخدام UTF-8';
+  }
+
+  @override
+  String get textEditorEncodingSearchHint => 'ابحث عن ترميز…';
 }

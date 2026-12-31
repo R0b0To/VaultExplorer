@@ -13464,4 +13464,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get externalReadCacheLoadFailed => '使用量を取得できません';
+
+  @override
+  String get textEditorDefaultEncodingLabel => '既定のエンコーディング';
+
+  @override
+  String get textEditorDefaultEncodingDescription =>
+      'BOMがなく有効なUTF-8ではないファイルに使用します';
+
+  @override
+  String textEditorDefaultEncodingUnsupported(String encoding) {
+    return '$encodingはこのプラットフォームでは非対応のため、UTF-8を使用します';
+  }
+
+  @override
+  String get textEditorEncodingSearchHint => 'エンコーディングを検索…';
 }

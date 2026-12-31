@@ -14206,4 +14206,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get externalReadCacheLoadFailed => 'Uso no disponible';
+
+  @override
+  String get textEditorDefaultEncodingLabel => 'Codificación predeterminada';
+
+  @override
+  String get textEditorDefaultEncodingDescription =>
+      'Se usa para archivos sin BOM que no sean UTF-8 válido';
+
+  @override
+  String textEditorDefaultEncodingUnsupported(String encoding) {
+    return '$encoding no es compatible en esta plataforma; se usará UTF-8';
+  }
+
+  @override
+  String get textEditorEncodingSearchHint => 'Buscar codificaciones…';
 }

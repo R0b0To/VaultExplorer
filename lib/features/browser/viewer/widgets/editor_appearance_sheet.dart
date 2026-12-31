@@ -7,8 +7,10 @@ import 'package:re_editor/re_editor.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/services/text_editor_appearance_service.dart';
+import 'package:vaultexplorer/features/browser/viewer/editor_text_encoding.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_appearance_provider.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_language.dart';
+import 'package:vaultexplorer/features/browser/viewer/widgets/editor_encoding_picker.dart';
 import 'package:vaultexplorer/core/theme/text_editor_theme.dart';
 import 'package:vaultexplorer/data/providers/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/core/theme/app_skin_tokens.dart';
@@ -312,6 +314,9 @@ class _EditorAppearanceScreenState
                 TextEditorAppearancePrefs.defaultActions,
               );
               notifier.setAutoSave(false);
+              notifier.setDefaultEncoding(
+                TextEditorAppearancePrefs.defaultEncodingName,
+              );
               notifier.resetCustomColors();
             },
           ),
@@ -865,6 +870,78 @@ class _EditorAppearanceScreenState
                         Icons.save_as_outlined,
                         color: cs.primary,
                       ),
+                    ),
+                    Builder(
+                      builder: (context) {
+                        final isSupported = EditorTextEncoding(
+                          prefs.defaultEncoding,
+                          prefs.defaultEncoding,
+                        ).isSupportedOnCurrentPlatform;
+                        return ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 4,
+                          ),
+                          leading: Icon(
+                            Icons.translate_rounded,
+                            color: cs.primary,
+                          ),
+                          title: Text(
+                            context.l10n.textEditorDefaultEncodingLabel,
+                            style: textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: Text(
+                            isSupported
+                                ? context
+                                      .l10n
+                                      .textEditorDefaultEncodingDescription
+                                : context.l10n
+                                      .textEditorDefaultEncodingUnsupported(
+                                        prefs.defaultEncoding,
+                                      ),
+                            style: isSupported
+                                ? null
+                                : TextStyle(color: cs.error),
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: cs.primaryContainer,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  prefs.defaultEncoding,
+                                  style: TextStyle(
+                                    color: cs.onPrimaryContainer,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.chevron_right_rounded),
+                            ],
+                          ),
+                          onTap: () async {
+                            final selected = await showEditorEncodingPicker(
+                              context,
+                              currentEncodingName: prefs.defaultEncoding,
+                              title: context.l10n.textEditorDefaultEncodingLabel,
+                            );
+                            if (selected != null && mounted) {
+                              notifier.setDefaultEncoding(selected.name);
+                            }
+                          },
+                        );
+                      },
                     ),
                   ],
                 ),

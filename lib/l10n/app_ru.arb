@@ -3910,5 +3910,9 @@
   "externalReadCacheTitle": "Временные копии",
   "externalReadCacheSubtitle": "Очищает кэшированные копии, даже пока хранилища разблокированы. Внешние приложения, читающие такую копию, остановятся и должны будут открыть файл заново.",
   "externalReadCacheClearButton": "Очистить",
-  "externalReadCacheLoadFailed": "Данные недоступны"
+  "externalReadCacheLoadFailed": "Данные недоступны",
+  "textEditorDefaultEncodingLabel": "Кодировка по умолчанию",
+  "textEditorDefaultEncodingDescription": "Используется для файлов без BOM, не являющихся корректным UTF-8",
+  "textEditorDefaultEncodingUnsupported": "Кодировка {encoding} не поддерживается на этой платформе; используется UTF-8",
+  "textEditorEncodingSearchHint": "Поиск кодировок…"
 }

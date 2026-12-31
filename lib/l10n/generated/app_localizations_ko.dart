@@ -13461,4 +13461,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get externalReadCacheLoadFailed => '사용량을 불러올 수 없음';
+
+  @override
+  String get textEditorDefaultEncodingLabel => '기본 인코딩';
+
+  @override
+  String get textEditorDefaultEncodingDescription =>
+      'BOM이 없고 올바른 UTF-8이 아닌 파일에 사용됩니다';
+
+  @override
+  String textEditorDefaultEncodingUnsupported(String encoding) {
+    return '이 플랫폼에서는 $encoding을(를) 지원하지 않아 UTF-8을 사용합니다';
+  }
+
+  @override
+  String get textEditorEncodingSearchHint => '인코딩 검색…';
 }

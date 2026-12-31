@@ -39,6 +39,16 @@ class TextEditorAppearanceNotifier extends Notifier<TextEditorAppearancePrefs> {
     _service.save(state);
   }
 
+  void setDefaultEncoding(String encoding) {
+    final trimmed = encoding.trim();
+    state = state.copyWith(
+      defaultEncoding: trimmed.isEmpty
+          ? TextEditorAppearancePrefs.defaultEncodingName
+          : trimmed,
+    );
+    _service.save(state);
+  }
+
   void setShowLineNumbers(bool enabled) {
     state = state.copyWith(showLineNumbers: enabled);
     _service.save(state);

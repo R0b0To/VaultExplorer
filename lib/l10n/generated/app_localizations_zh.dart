@@ -13238,4 +13238,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get externalReadCacheLoadFailed => '无法获取占用空间';
+
+  @override
+  String get textEditorDefaultEncodingLabel => '默认编码';
+
+  @override
+  String get textEditorDefaultEncodingDescription => '用于没有 BOM 且不是有效 UTF-8 的文件';
+
+  @override
+  String textEditorDefaultEncodingUnsupported(String encoding) {
+    return '此平台不支持 $encoding；将使用 UTF-8';
+  }
+
+  @override
+  String get textEditorEncodingSearchHint => '搜索编码…';
 }

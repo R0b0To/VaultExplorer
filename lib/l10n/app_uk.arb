@@ -3916,5 +3916,9 @@
   "externalReadCacheTitle": "Тимчасові копії",
   "externalReadCacheSubtitle": "Очищає кешовані копії, навіть коли сховища розблоковано. Зовнішні програми, які зараз читають таку копію, зупиняться й муситимуть відкрити файл знову.",
   "externalReadCacheClearButton": "Очистити",
-  "externalReadCacheLoadFailed": "Дані недоступні"
+  "externalReadCacheLoadFailed": "Дані недоступні",
+  "textEditorDefaultEncodingLabel": "Кодування за замовчуванням",
+  "textEditorDefaultEncodingDescription": "Використовується для файлів без BOM, що не є коректним UTF-8",
+  "textEditorDefaultEncodingUnsupported": "Кодування {encoding} не підтримується на цій платформі; використовується UTF-8",
+  "textEditorEncodingSearchHint": "Пошук кодувань…"
 }

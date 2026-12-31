@@ -32,6 +32,7 @@ open class ReadOnlyStreamCallback(
 
     private var fileSize: Long = knownSize ?: -1L
     private var streamPtr: Long = 0L
+    private var largeReadLogged = false
 
     private val readCache = ByteArray(READ_CACHE_CAPACITY)
     private var readCacheOffset: Long = -1L
@@ -54,6 +55,7 @@ open class ReadOnlyStreamCallback(
 
     @Synchronized
     override fun onRead(offset: Long, size: Int, data: ByteArray): Int {
+        if (!largeReadLogged) largeReadLogged = ProxyFdReadahead.logIfLarge(tag, size)
         if (offset >= fileSize || streamPtr == 0L) return 0
         val readSize = minOf(size.toLong(), fileSize - offset).toInt()
         if (readSize <= 0) return 0

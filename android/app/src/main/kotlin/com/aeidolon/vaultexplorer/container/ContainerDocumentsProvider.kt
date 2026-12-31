@@ -632,7 +632,7 @@ class ContainerDocumentsProvider : DocumentsProvider() {
         return try {
             val callback = ContainerProxyCallback(context, volId, fatPath, isWrite, handlerThread, ioLease)
             val parcelMode = ParcelFileDescriptor.parseMode(mode ?: "r")
-            storageManager.openProxyFileDescriptor(parcelMode, callback, handler)
+            ProxyFdReadahead.disable(storageManager.openProxyFileDescriptor(parcelMode, callback, handler))
         } catch (e: Exception) {
             VeLog.e(TAG, e) { "openProxyFileDescriptor failed for $fatPath: ${e.message}" }
             ioLease.close()

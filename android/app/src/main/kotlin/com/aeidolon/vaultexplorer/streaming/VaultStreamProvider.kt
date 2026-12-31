@@ -14,6 +14,7 @@ import android.provider.OpenableColumns
 import com.aeidolon.vaultexplorer.MimeTypeHelper
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.container.ContainerFileSystem
+import com.aeidolon.vaultexplorer.container.ProxyFdReadahead
 import com.aeidolon.vaultexplorer.container.ReadOnlyStreamCallback
 import com.aeidolon.vaultexplorer.saf.VaultPathUtils
 import java.io.FileNotFoundException
@@ -102,8 +103,10 @@ class VaultStreamProvider : ContentProvider() {
 
         return try {
             val callback = ReadOnlyStreamCallback(session.volId, session.vaultPath, session.fileSize, handlerThread, TAG)
-            storageManager.openProxyFileDescriptor(
-                ParcelFileDescriptor.MODE_READ_ONLY, callback, handler
+            ProxyFdReadahead.disable(
+                storageManager.openProxyFileDescriptor(
+                    ParcelFileDescriptor.MODE_READ_ONLY, callback, handler
+                )
             )
         } catch (e: Exception) {
             handlerThread.quitSafely()

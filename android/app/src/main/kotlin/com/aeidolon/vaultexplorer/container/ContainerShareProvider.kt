@@ -235,7 +235,7 @@ class ContainerShareProvider : ContentProvider() {
 
         return try {
             val callback = ContainerProxyCallback(context, volId, fatPath, isWrite = false, handlerThread, ioLease)
-            storageManager.openProxyFileDescriptor(parcelMode, callback, handler)
+            ProxyFdReadahead.disable(storageManager.openProxyFileDescriptor(parcelMode, callback, handler))
         } catch (e: Exception) {
             VeLog.e(TAG, e) { "openProxyFileDescriptor failed for $fatPath: ${e.message}" }
             ioLease.close()

@@ -696,6 +696,7 @@ set(VE_ENGINE_SOURCES
         jni/volman_bridge.cpp
         jni/prims_bridge.cpp
         crypto/prims.cpp
+        jni/appfuse_bridge.cpp
         jni/session_bridge.cpp
         jni/container_lifecycle_bridge.cpp
         jni/filesystem_bridge.cpp

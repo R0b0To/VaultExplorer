@@ -40,7 +40,7 @@ class QrBackupDialog extends ConsumerStatefulWidget {
   final String defaultTitle;
 
   /// The folder chosen on the encrypt screen, on the device or in a vault.
-  /// Saving goes there without asking; null asks on the first save.
+  /// Saving goes there without asking; when null, each save asks.
   final CryptoDestination? destination;
 
   @override
@@ -51,9 +51,6 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
   final _title = TextEditingController();
   final _notes = TextEditingController();
   PaperSize _paper = PaperSize.forCountry(WidgetsBinding.instance.platformDispatcher.locale.countryCode);
-  /// Where saving writes: [QrBackupDialog.destination] until another folder is
-  /// picked here.
-  late CryptoDestination? _folder = widget.destination;
   bool _saving = false;
   String? _status;
   bool _failed = false;
@@ -114,17 +111,12 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
     final picked = await ref
         .read(sessionLockControllerProvider)
         .withLockSuppression(() => ref.read(vaultLifecycleApiProvider).pickExtractFolder());
-    if (picked == null || !mounted) return null;
-    final folder = CryptoDestination.external(
+    if (picked == null) return null;
+    return CryptoDestination.external(
       displayName: picked.displayName,
       externalPath: picked.path,
       externalTreeUri: picked.treeUri,
     );
-    setState(() {
-      _folder = folder;
-      _status = null;
-    });
-    return folder;
   }
 
   /// False when a vault folder could not be written; a device folder throws.
@@ -151,7 +143,7 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
 
   Future<void> _save(String extension, Future<Uint8List> Function() render, String savedMessage) async {
     final l10n = context.l10n;
-    final folder = _folder ?? await _pickFolder();
+    final folder = widget.destination ?? await _pickFolder();
     if (folder == null || !mounted) return;
     setState(() {
       _saving = true;
@@ -246,29 +238,6 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
                 selected: {_paper},
                 onSelectionChanged: _saving ? null : (selected) => setState(() => _paper = selected.first),
               ),
-              if (_folder case final folder?) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(folder.isVault ? Icons.lock_rounded : Icons.folder_outlined, size: 20, color: cs.primary),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l10n.destinationFolderLabel, style: hint),
-                          Text(folder.displayName, maxLines: 2, overflow: TextOverflow.ellipsis),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.folder_open_rounded, size: 20),
-                      tooltip: l10n.chooseDifferentFolderButton,
-                      onPressed: _saving ? null : _pickFolder,
-                    ),
-                  ],
-                ),
-              ],
               if (_status != null) ...[
                 const SizedBox(height: 8),
                 Text(_status!, textAlign: TextAlign.center, style: TextStyle(color: _failed ? cs.error : cs.primary)),

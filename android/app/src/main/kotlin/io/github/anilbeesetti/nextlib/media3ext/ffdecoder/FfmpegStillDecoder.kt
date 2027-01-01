@@ -120,5 +120,27 @@ class FfmpegStillDecoder private constructor(
             decoder.setOutputMode(C.VIDEO_OUTPUT_MODE_YUV)
             return FfmpegStillDecoder(decoder)
         }
+
+        /**
+         * A software FFmpeg video decoder for [format], or null when nextlib's
+         * native library or decoder for its MIME type is not usable. Rotation
+         * is stripped so callers can rotate after scaling down.
+         */
+        fun forFormat(format: Format): FfmpegStillDecoder? {
+            val mime = format.sampleMimeType ?: return null
+            if (!FfmpegLibrary.supportsFormat(mime)) return null
+            val unrotated = if (format.rotationDegrees != 0) {
+                format.buildUpon().setRotationDegrees(0).build()
+            } else {
+                format
+            }
+            val decoder = try {
+                FfmpegVideoDecoder(2, 2, 1 shl 20, 2, unrotated)
+            } catch (_: FfmpegDecoderException) {
+                return null
+            }
+            decoder.setOutputMode(C.VIDEO_OUTPUT_MODE_YUV)
+            return FfmpegStillDecoder(decoder)
+        }
     }
 }

@@ -42,6 +42,7 @@ import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegStillDecoder
 import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer
+import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 import androidx.media3.exoplayer.video.VideoRendererEventListener
@@ -72,7 +73,10 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.atomic.AtomicLong
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderManager
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderMode
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegLibrary
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegMediaSourceFactory
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.NextRenderersFactory
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.SubtitleRenderingMode
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class NativePlayerManager(private val context: Context) : Player.Listener {
@@ -170,6 +174,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
 
      private var isMirrorDownloading = false
     private var isFallbackMode = false
+    private var isFfmpegExtractorAttempted = false
     private var isSoftwareFallbackAttempted = false
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -227,6 +232,9 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
     // scrub previews so we never open a second hardware 10-bit HEVC decoder while
     // playback runs and previews are tone-mapped to SDR.
     private var previewFfmpeg: FfmpegStillDecoder? = null
+    // Full FFmpeg demux + software decode session for containers platform
+    // MediaExtractor cannot read (MPEG-PS, ASF/WMV2, zero-length AVI).
+    private var previewFfmpegSession: FfmpegStillFrameExtractor? = null
     private var previewFfmpegIsProfile5: Boolean = false
     private var previewFfmpegColorTransfer: Int = 0
     private var previewFfmpegLimitedRange: Boolean = true
@@ -277,7 +285,54 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         }
         // Raw .ac3/.eac3 come out of Media3 unseekable (every seek lands on 0:00); make them seekable.
         // Media3 has no AIFF extractor; AiffExtractor sniffs first and is a no-op for other formats.
-        return AiffAwareExtractorsFactory(SeekableAc3ExtractorsFactory(factory))
+        // Pre-sniff MPEG-PS, ASF/WMV, and zero-length AVI headers before loose sniffers (e.g. Mp3Extractor)
+        // so those streams hand off straight to NextLib's FfmpegMediaSourceFactory off the main thread.
+        return FfmpegFallbackGuardExtractorsFactory(
+            AiffAwareExtractorsFactory(SeekableAc3ExtractorsFactory(factory))
+        )
+    }
+
+    private fun buildDataSourceFactory(
+        filePath: String,
+        isLocalStorage: Boolean,
+        volId: Int,
+    ): DataSource.Factory {
+        // An encrypted Quick Capture video is played straight from its
+        // scratchpad, decrypted in memory (see ScratchpadMedia3DataSource).
+        val isScratchpad = isLocalStorage && filePath.startsWith(SCRATCHPAD_HANDLE_PREFIX)
+        return if (isScratchpad) {
+            ScratchpadMedia3DataSource.Factory(context.cacheDir)
+        } else if (isLocalStorage) {
+            DefaultDataSource.Factory(context)
+        } else {
+            VaultMedia3DataSourceFactory(volId, filePath)
+        }
+    }
+
+    private fun buildMediaUri(
+        volId: Int,
+        filePath: String,
+        isLocalStorage: Boolean,
+    ): Uri {
+        val isScratchpad = isLocalStorage && filePath.startsWith(SCRATCHPAD_HANDLE_PREFIX)
+        return if (isScratchpad) {
+            // The handle has no file extension; hint the container so the
+            // extractor does not have to sniff its way to MP4.
+            Uri.parse("$filePath.mp4")
+        } else if (isLocalStorage) {
+            if (filePath.startsWith("content://")) {
+                val resolved = com.aeidolon.vaultexplorer.MainActivity.activeMainActivity
+                    ?.safStorageManager
+                    ?.resolveDocumentUriFromTreePath(filePath)
+                    ?: Uri.parse(filePath)
+                VeLog.i(TAG) { "buildMediaSource: SAF video stream resolved URI=$resolved" }
+                resolved
+            } else {
+                Uri.fromFile(File(filePath))
+            }
+        } else {
+            Uri.parse("vault://$volId/$filePath")
+        }
     }
 
     /**
@@ -299,36 +354,51 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         isLocalStorage: Boolean,
         extractorsFactory: ExtractorsFactory,
     ): ProgressiveMediaSource {
-        // An encrypted Quick Capture video is played straight from its
-        // scratchpad, decrypted in memory (see ScratchpadMedia3DataSource).
-        val isScratchpad = isLocalStorage && filePath.startsWith(SCRATCHPAD_HANDLE_PREFIX)
-        val dataSourceFactory: DataSource.Factory = if (isScratchpad) {
-            ScratchpadMedia3DataSource.Factory(context.cacheDir)
-        } else if (isLocalStorage) {
-            DefaultDataSource.Factory(context)
-        } else {
-            VaultMedia3DataSourceFactory(volId, filePath)
-        }
-       val mediaUri = if (isScratchpad) {
-            // The handle has no file extension; hint the container so the
-            // extractor does not have to sniff its way to MP4.
-            Uri.parse("$filePath.mp4")
-        } else if (isLocalStorage) {
-            if (filePath.startsWith("content://")) {
-                val resolved = com.aeidolon.vaultexplorer.MainActivity.activeMainActivity
-                    ?.safStorageManager
-                    ?.resolveDocumentUriFromTreePath(filePath)
-                    ?: Uri.parse(filePath)
-                VeLog.i(TAG) { "buildMediaSource: SAF video stream resolved URI=$resolved" }
-                resolved
-            } else {
-                Uri.fromFile(File(filePath))
-            }
-        } else {
-            Uri.parse("vault://$volId/$filePath")
-        }
+        val dataSourceFactory = buildDataSourceFactory(filePath, isLocalStorage, volId)
+        val mediaUri = buildMediaUri(volId, filePath, isLocalStorage)
         return ProgressiveMediaSource.Factory(dataSourceFactory, extractorsFactory)
             .createMediaSource(MediaItem.fromUri(mediaUri))
+    }
+
+    private fun buildFfmpegMediaSource(
+        volId: Int,
+        filePath: String,
+        isLocalStorage: Boolean,
+    ): MediaSource {
+        val dataSourceFactory = buildDataSourceFactory(filePath, isLocalStorage, volId)
+        val mediaUri = buildMediaUri(volId, filePath, isLocalStorage)
+        // MEDIA3 mode keeps embedded subtitles as text cues so onCues() receives them.
+        return FfmpegMediaSourceFactory(dataSourceFactory)
+            .createMediaSource(MediaItem.fromUri(mediaUri), SubtitleRenderingMode.MEDIA3)
+    }
+
+    private fun buildActiveMediaSource(
+        volId: Int,
+        filePath: String,
+        isLocalStorage: Boolean,
+    ): MediaSource = if (isFfmpegExtractorAttempted) {
+        buildFfmpegMediaSource(volId, filePath, isLocalStorage)
+    } else {
+        buildMediaSource(volId, filePath, isLocalStorage, createExtractorsFactory(lenient = isFallbackMode))
+    }
+
+    private fun retryWithFfmpegExtractor(p: ExoPlayer, reason: String) {
+        isFfmpegExtractorAttempted = true
+        VeLog.w(TAG) {
+            "Switching to FFmpeg demuxer ($reason) for pathLen=${currentFilePath.length}, isLocalStorage=$currentIsLocalStorage"
+        }
+        val wasPlaying = p.playWhenReady
+        val currentPos = p.currentPosition.coerceAtLeast(0L)
+        p.stop()
+        val ffmpegSource = buildFfmpegMediaSource(currentVolId, currentFilePath, currentIsLocalStorage)
+        p.setMediaSource(ffmpegSource)
+        if (currentPos > 0L) {
+            p.seekTo(currentPos)
+        }
+        p.prepare()
+        if (wasPlaying) {
+            p.play()
+        }
     }
 
     init {
@@ -615,6 +685,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         }
 
         isFallbackMode = false
+        isFfmpegExtractorAttempted = false
         isSoftwareFallbackAttempted = false
         val extractorsFactory = createExtractorsFactory(lenient = false)
         val mediaSource = buildMediaSource(volId, filePath, isLocalStorage, extractorsFactory)
@@ -950,6 +1021,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         val volId = currentVolId
         val filePath = currentFilePath
         val isLocalStorage = currentIsLocalStorage
+        val preferFfmpeg = isFfmpegExtractorAttempted
         previewRequestSeq.incrementAndGet()
         previewFrameExecutor.execute {
             closePreviewSessionOnPreviewThread()
@@ -958,7 +1030,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
                 return@execute
             }
             val opened = try {
-                openPreviewSessionOnPreviewThread(volId, filePath, isLocalStorage)
+                openPreviewSessionOnPreviewThread(volId, filePath, isLocalStorage, preferFfmpeg)
             } catch (e: Exception) {
                 VeLog.w(TAG) { "Scrub preview session failed to open: ${e.message}" }
                 closePreviewSessionOnPreviewThread()
@@ -985,11 +1057,12 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         val myId = previewRequestSeq.incrementAndGet()
         previewFrameExecutor.execute {
             if (myId != previewRequestSeq.get()) return@execute
+            val ffmpegSession = previewFfmpegSession
             val extractor = previewExtractor
             val codec = previewCodec
             val ffmpeg = previewFfmpeg
             val samples = previewSampleBuffer
-            if (extractor == null || (codec == null && (ffmpeg == null || samples == null))) {
+            if (ffmpegSession == null && (extractor == null || (codec == null && (ffmpeg == null || samples == null)))) {
                 mainHandler.post { callback(null) }
                 return@execute
             }
@@ -1000,14 +1073,18 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
             }
             val rotation = previewRotationDegrees
             val bytes = try {
-                if (ffmpeg != null && samples != null) {
+                if (ffmpegSession != null) {
+                    decodeFfmpegSessionKeyframe(
+                        ffmpegSession, clampedMs * 1000L, rotation, maxSize, quality,
+                    )
+                } else if (ffmpeg != null && samples != null) {
                     decodeFfmpegKeyframe(
-                        extractor, ffmpeg, samples, clampedMs * 1000L, rotation, maxSize, quality,
+                        extractor!!, ffmpeg, samples, clampedMs * 1000L, rotation, maxSize, quality,
                     )
                 } else {
                     val toleranceUs = scrubToleranceUs(previewDurationUs)
                     val frame = VideoThumbnailCoordinator.decodeSoftwareFrameNear(
-                        extractor,
+                        extractor!!,
                         codec!!,
                         clampedMs * 1000L,
                         toleranceUs,
@@ -1030,6 +1107,50 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
                 mainHandler.post { callback(bytes) }
             }
         }
+    }
+
+    /** Must only be called on previewFrameExecutor's thread. */
+    private fun decodeFfmpegSessionKeyframe(
+        session: FfmpegStillFrameExtractor,
+        targetUs: Long,
+        rotation: Int,
+        maxSize: Int,
+        quality: Int,
+    ): ByteArray? {
+        val kf = session.readKeyframeAt(targetUs) ?: return null
+        if (kf.timestampUs == previewLastKeyframeUs &&
+            maxSize == previewLastMaxSize &&
+            quality == previewLastQuality
+        ) {
+            return previewLastKeyframeBytes
+        }
+        val frame = session.decodeKeyframe(kf, maxSize) ?: return null
+        val bytes = encodeScrubFrame(frame, rotation, maxSize, quality)
+        previewLastKeyframeUs = kf.timestampUs
+        previewLastMaxSize = maxSize
+        previewLastQuality = quality
+        previewLastKeyframeBytes = bytes
+        return bytes
+    }
+
+    /** Must only be called on previewFrameExecutor's thread. */
+    private fun openFfmpegPreviewSessionOnPreviewThread(
+        volId: Int,
+        filePath: String,
+        isLocalStorage: Boolean,
+    ): Boolean {
+        val dataSource = buildDataSourceFactory(filePath, isLocalStorage, volId).createDataSource()
+        val uri = buildMediaUri(volId, filePath, isLocalStorage)
+        val session = FfmpegStillFrameExtractor.open(dataSource, uri) ?: return false
+        previewFfmpegSession = session
+        previewDurationUs = session.durationUs
+        previewRotationDegrees = session.rotationDegrees
+        previewCursor.reset()
+        previewLastKeyframeUs = SoftwareDecodeCursor.NONE
+        previewLastMaxSize = 0
+        previewLastQuality = 0
+        previewLastKeyframeBytes = null
+        return true
     }
 
     /** Must only be called on previewFrameExecutor's thread. */
@@ -1111,7 +1232,15 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
     }
 
     /** Must only be called on previewFrameExecutor's thread. */
-    private fun openPreviewSessionOnPreviewThread(volId: Int, filePath: String, isLocalStorage: Boolean): Boolean {
+    private fun openPreviewSessionOnPreviewThread(
+        volId: Int,
+        filePath: String,
+        isLocalStorage: Boolean,
+        preferFfmpeg: Boolean,
+    ): Boolean {
+        if (preferFfmpeg && openFfmpegPreviewSessionOnPreviewThread(volId, filePath, isLocalStorage)) {
+            return true
+        }
         // extractor/codec are declared outside the try (mirroring
         // VideoThumbnailHandlers.extractVideoFrameSoftware's established
         // pattern for this exact hazard) so the finally below can
@@ -1136,26 +1265,35 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         try {
             val ext = MediaExtractor()
             extractor = ext
-            if (isLocalStorage) {
-                if (filePath.startsWith(SCRATCHPAD_HANDLE_PREFIX)) {
-                    val token = scratchpadTokenOf(filePath)
-                    val key = token?.let { ScratchpadKeyStore.get(it) }
-                    if (token == null || key == null) return false
-                    val source = ScratchpadMediaDataSource(
-                        ScratchpadTransfer.scratchpadFile(context.cacheDir, token), key,
-                    )
-                    scratchSource = source
-                    ext.setDataSource(source)
-                } else if (filePath.startsWith("content://")) {
-                    val resolved = com.aeidolon.vaultexplorer.MainActivity.activeMainActivity
-                        ?.safStorageManager?.resolveDocumentUriFromTreePath(filePath)
-                        ?: Uri.parse(filePath)
-                    ext.setDataSource(context, resolved, null)
+            val openedDataSource = try {
+                if (isLocalStorage) {
+                    if (filePath.startsWith(SCRATCHPAD_HANDLE_PREFIX)) {
+                        val token = scratchpadTokenOf(filePath)
+                        val key = token?.let { ScratchpadKeyStore.get(it) }
+                        if (token == null || key == null) return false
+                        val source = ScratchpadMediaDataSource(
+                            ScratchpadTransfer.scratchpadFile(context.cacheDir, token), key,
+                        )
+                        scratchSource = source
+                        ext.setDataSource(source)
+                    } else if (filePath.startsWith("content://")) {
+                        val resolved = com.aeidolon.vaultexplorer.MainActivity.activeMainActivity
+                            ?.safStorageManager?.resolveDocumentUriFromTreePath(filePath)
+                            ?: Uri.parse(filePath)
+                        ext.setDataSource(context, resolved, null)
+                    } else {
+                        ext.setDataSource(filePath)
+                    }
                 } else {
-                    ext.setDataSource(filePath)
+                    ext.setDataSource(ContainerMediaDataSource(filePath, volId))
                 }
-            } else {
-                ext.setDataSource(ContainerMediaDataSource(filePath, volId))
+                true
+            } catch (e: Exception) {
+                VeLog.d(TAG) { "Scrub preview MediaExtractor failed to open: ${e.message}" }
+                false
+            }
+            if (!openedDataSource) {
+                return openFfmpegPreviewSessionOnPreviewThread(volId, filePath, isLocalStorage)
             }
 
             var videoTrackIndex = -1
@@ -1172,7 +1310,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
                 }
             }
             if (videoTrackIndex < 0 || format == null || mimeType == null) {
-                return false
+                return openFfmpegPreviewSessionOnPreviewThread(volId, filePath, isLocalStorage)
             }
             val colorTransfer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
                 format.containsKey(MediaFormat.KEY_COLOR_TRANSFER)
@@ -1233,8 +1371,8 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
             }
 
             if (swCodecName == null) {
-                VeLog.d(TAG) { "Scrub preview unavailable: no software decoder for mime=$mimeType" }
-                return false
+                VeLog.d(TAG) { "Scrub preview unavailable via MediaCodec for mime=$mimeType; trying FFmpeg" }
+                return openFfmpegPreviewSessionOnPreviewThread(volId, filePath, isLocalStorage)
             }
             ext.selectTrack(videoTrackIndex)
 
@@ -1272,6 +1410,8 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
 
     /** Must only be called on previewFrameExecutor's thread. */
     private fun closePreviewSessionOnPreviewThread() {
+        runCatching { previewFfmpegSession?.close() }
+        previewFfmpegSession = null
         runCatching { previewFfmpeg?.close() }
         previewFfmpeg = null
         previewFfmpegIsProfile5 = false
@@ -1298,6 +1438,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         endScrubPreview()
         clearAbLoop()
         isFallbackMode = false
+        isFfmpegExtractorAttempted = false
         isSoftwareFallbackAttempted = false
         mainHandler.removeCallbacks(positionUpdateRunnable)
         player?.let { p ->
@@ -1387,6 +1528,20 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
                 p.seekTo(abLoopStartMs)
                 p.play()
             }
+            return
+        }
+        // Some containers finish preparing or end silently with zero tracks under Media3
+        // (e.g. unsupported FourCCs). Retry once with NextLib's FFmpeg demuxer.
+        val currentPlayer = player
+        if (!isFfmpegExtractorAttempted && currentPlayer != null &&
+            currentFilePath.isNotEmpty() && FfmpegLibrary.isAvailable() &&
+            FfmpegFallbackProbe.isZeroTracksFallbackEligible(
+                playbackState,
+                currentPlayer.mediaItemCount,
+                currentPlayer.currentTracks.groups.size,
+            )
+        ) {
+            retryWithFfmpegExtractor(currentPlayer, "no tracks found under Media3")
             return
         }
         emitEvent("playbackState", mapOf("state" to state))
@@ -1536,14 +1691,22 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
 
     override fun onPlayerError(error: PlaybackException) {
         val p = player
-        // One lenient retry per item, and only for container parse errors.
-        // After a failed retry (isFallbackMode stays set until the next
-        // initialize) the error is final: nothing is re-prepared, so the
-        // codecs stay torn down and the viewer gets the error UI.
-        if (!isFallbackMode && p != null && currentFilePath.isNotEmpty() &&
+        // Containers pre-sniffed by FfmpegFallbackGuardExtractor (MPEG-PS, ASF/WMV,
+        // zero-length AVI) go straight to NextLib's FFmpeg demuxer.
+        if (!isFfmpegExtractorAttempted && p != null && currentFilePath.isNotEmpty() &&
+            FfmpegLibrary.isAvailable() &&
+            FfmpegFallbackProbe.isFfmpegExtractorRequiredError(error)
+        ) {
+            retryWithFfmpegExtractor(p, error.message ?: "container requires FFmpeg")
+            return
+        }
+
+        // One lenient retry per item, and only for container parse errors (never after
+        // switching to FFmpeg extraction).
+        if (!isFallbackMode && !isFfmpegExtractorAttempted && p != null && currentFilePath.isNotEmpty() &&
             isContainerParseError(error)
         ) {
-            VeLog.w(TAG) { "Primary extractor failed on $currentFilePath (${error.errorCodeName}: ${error.message}). Retrying with lenient fallback extractor..." }
+            VeLog.w(TAG) { "Primary extractor failed on pathLen=${currentFilePath.length} (${error.errorCodeName}: ${error.message}). Retrying with lenient fallback extractor..." }
             isFallbackMode = true
             val wasPlaying = p.playWhenReady
             val currentPos = p.currentPosition
@@ -1560,6 +1723,22 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
             if (wasPlaying) {
                 p.play()
             }
+            return
+        }
+
+        // One FFmpeg demuxer fallback per item after lenient Media3 extraction fails on a
+        // container parse error, or when Media3's AviExtractor hits ChunkReader divide-by-zero.
+        if (!isFfmpegExtractorAttempted && p != null && currentFilePath.isNotEmpty() &&
+            FfmpegLibrary.isAvailable() &&
+            (isContainerParseError(error) ||
+                FfmpegFallbackProbe.isAviChunkReaderDivideByZero(error.errorCode, error))
+        ) {
+            val reason = if (isContainerParseError(error)) {
+                "container parse error (${error.errorCodeName})"
+            } else {
+                "AVI ChunkReader divide-by-zero"
+            }
+            retryWithFfmpegExtractor(p, reason)
             return
         }
 
@@ -1581,9 +1760,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
             val currentPos = p.currentPosition
             p.stop()
             manager.selectVideoDecoder(nextMode)
-            val fallbackExtractorsFactory = createExtractorsFactory(lenient = isFallbackMode)
-            val retrySource =
-                buildMediaSource(currentVolId, currentFilePath, currentIsLocalStorage, fallbackExtractorsFactory)
+            val retrySource = buildActiveMediaSource(currentVolId, currentFilePath, currentIsLocalStorage)
             p.setMediaSource(retrySource)
             if (currentPos > 0) p.seekTo(currentPos)
             p.prepare()

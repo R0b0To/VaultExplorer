@@ -1310,41 +1310,64 @@ class SafStorageManager(private val context: Context) {
                         }
                     }
 
-                    if (frame == null) {
-                        if (VideoThumbnailCoordinator.isPlaybackActive) return null
+                    if (frame == null && !VideoThumbnailCoordinator.isPlaybackActive) {
                         VideoThumbnailCoordinator.videoDecoderLock.lock()
                         try {
-                            if (VideoThumbnailCoordinator.isPlaybackActive) return null
-                            val retriever = MediaMetadataRetriever()
-                            try {
-                                retriever.setDataSource(pfd.fileDescriptor)
-                                val durationStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
-                                val durationMs = durationStr?.toLongOrNull() ?: 0L
-                                val extracted = tryExtractVideoFrame(retriever, durationMs, targetSize, strategy, framePosition, explicitTimeUs)
-                                    ?: return null
-                                var candidateFrame = extracted
-                                if (explicitTimeUs == null && strategy == "hybrid" && VideoThumbnailCoordinator.isLikelyBlankFrame(candidateFrame) && durationMs > 0L) {
-                                    val alternateUs = (durationMs * 1000L * framePosition.coerceIn(0.05, 0.90)).toLong()
-                                    val alternate = runCatching {
-                                        retriever.getFrameAtTime(alternateUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                                    }.getOrNull()
-                                    if (alternate != null && !VideoThumbnailCoordinator.isLikelyBlankFrame(alternate)) {
-                                        candidateFrame.recycle()
-                                        candidateFrame = alternate
-                                    } else {
-                                        alternate?.recycle()
+                            if (!VideoThumbnailCoordinator.isPlaybackActive) {
+                                val retriever = MediaMetadataRetriever()
+                                try {
+                                    retriever.setDataSource(pfd.fileDescriptor)
+                                    val durationStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                                    val durationMs = durationStr?.toLongOrNull() ?: 0L
+                                    val extracted = tryExtractVideoFrame(retriever, durationMs, targetSize, strategy, framePosition, explicitTimeUs)
+                                    if (extracted != null) {
+                                        var candidateFrame = extracted
+                                        if (explicitTimeUs == null && strategy == "hybrid" && VideoThumbnailCoordinator.isLikelyBlankFrame(candidateFrame) && durationMs > 0L) {
+                                            val alternateUs = (durationMs * 1000L * framePosition.coerceIn(0.05, 0.90)).toLong()
+                                            val alternate = runCatching {
+                                                retriever.getFrameAtTime(alternateUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                                            }.getOrNull()
+                                            if (alternate != null && !VideoThumbnailCoordinator.isLikelyBlankFrame(alternate)) {
+                                                candidateFrame.recycle()
+                                                candidateFrame = alternate
+                                            } else {
+                                                alternate?.recycle()
+                                            }
+                                        }
+                                        frame = candidateFrame
                                     }
+                                } catch (e: Exception) {
+                                    VeLog.d(TAG) { "MediaMetadataRetriever failed for $relativePath: ${e.message}" }
+                                } finally {
+                                    runCatching { retriever.release() }
                                 }
-                                frame = candidateFrame
-                            } finally {
-                                runCatching { retriever.release() }
                             }
                         } finally {
                             VideoThumbnailCoordinator.videoDecoderLock.unlock()
                         }
                     }
 
-                    val decoded = frame
+                    // Pure-software FFmpeg fallback (no HW decoder lock): handles MPEG-PS,
+                    // ASF/WMV2, and zero-length AVI streams in SAF folders.
+                    // Guarded on !isPlaybackActive so normal MP4/HEVC clips in SAF folders
+                    // don't spin up CPU FFmpeg decodes merely because MMR was deferred during playback.
+                    if (frame == null && !VideoThumbnailCoordinator.isPlaybackActive) {
+                        val ffFrame = com.aeidolon.vaultexplorer.engine.FfmpegStillFrameExtractor.extractThumbnail(
+                            dataSource = androidx.media3.datasource.DefaultDataSource.Factory(context).createDataSource(),
+                            uri = docUri,
+                            targetSize = targetSize,
+                            strategy = strategy,
+                            framePosition = framePosition,
+                            explicitTimeUs = explicitTimeUs,
+                        )
+                        if (ffFrame != null) {
+                            frame = ffFrame.bitmap
+                            sourceWidth = ffFrame.sourceWidth
+                            sourceHeight = ffFrame.sourceHeight
+                        }
+                    }
+
+                    val decoded = frame ?: return null
                     val scaled = scaledToFit(decoded, targetSize)
                     val stream = ByteArrayOutputStream(32768)
                     scaled.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(1, 100), stream)

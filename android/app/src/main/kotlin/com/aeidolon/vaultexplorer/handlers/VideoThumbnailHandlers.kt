@@ -18,6 +18,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.common.C
@@ -33,6 +34,8 @@ import java.util.concurrent.TimeUnit
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.container.ContainerMediaDataSource
 import com.aeidolon.vaultexplorer.container.VideoThumbnailCoordinator
+import com.aeidolon.vaultexplorer.engine.FfmpegStillFrameExtractor
+import com.aeidolon.vaultexplorer.engine.VaultMedia3DataSource
 import com.aeidolon.vaultexplorer.engine.dolbyvision.DolbyVisionFrames
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.MimeTypeHelper
@@ -531,6 +534,8 @@ class VideoThumbnailHandlers(
             val swResult = extractVideoFrameSoftware(fileName, volId, targetSize, quality, isLocalStorage, localFile, explicitTimeUs, strategy, framePosition)
             PerfLog.end("thumb.vid.sw_codec", swStart)
             if (swResult != null) return swResult.copy(pathTag = "playback_sw")
+            val ffResult = extractVideoFrameFfmpeg(fileName, volId, targetSize, quality, isLocalStorage, localFile, explicitTimeUs, strategy, framePosition)
+            if (ffResult != null) return ffResult.copy(pathTag = "playback_ff")
             VeLog.d(TAG) { "Software extraction unavailable or failed while playing (len=${fileName.length})" }
             return null
         }
@@ -688,6 +693,15 @@ class VideoThumbnailHandlers(
             if (playbackStartedWhileWaiting || isPlaybackActive || codecResourceHit) {
                 return null
             }
+        }
+
+        // Software FFmpeg demux + decode (no HW decoder lock): handles MPEG-PS,
+        // ASF/WMV2, and zero-length AVI streams that MediaMetadataRetriever/MediaExtractor reject.
+        val ffT0 = System.nanoTime()
+        val ffResult = extractVideoFrameFfmpeg(fileName, volId, targetSize, quality, isLocalStorage, localFile, explicitTimeUs, strategy, framePosition)
+        if (ffResult != null) {
+            val ffMs = (System.nanoTime() - ffT0) / 1_000_000L
+            return ffResult.copy(pathTag = "retr_$retrReason->ff(lock=${lockWaitMs}ms,retr=${retrMs}ms,sw=${swMs}ms,ff=${ffMs}ms)")
         }
 
         // Final fallback: ExoPlayer (for containers MediaMetadataRetriever/MediaExtractor don't demux).
@@ -1277,6 +1291,44 @@ class VideoThumbnailHandlers(
             }
             runCatching { extractor?.release() }
         }
+    }
+
+    /** Pure-software FFmpeg demux + decode thumbnail fallback (no HW decoder lock). */
+    private fun extractVideoFrameFfmpeg(
+        fileName: String,
+        volId: Int,
+        targetSize: Int,
+        quality: Int,
+        isLocalStorage: Boolean = false,
+        localFile: java.io.File? = null,
+        explicitTimeUs: Long? = null,
+        strategy: String = "hybrid",
+        framePosition: Double = 0.12,
+    ): VideoFrameResult? {
+        val dataSource: DataSource
+        val uri: Uri
+        if (isLocalStorage && localFile != null) {
+            dataSource = DefaultDataSource.Factory(activity).createDataSource()
+            uri = Uri.fromFile(localFile)
+        } else {
+            dataSource = VaultMedia3DataSource(volId, fileName)
+            uri = Uri.parse("vault://$volId/$fileName")
+        }
+        val frame = FfmpegStillFrameExtractor.extractThumbnail(
+            dataSource = dataSource,
+            uri = uri,
+            targetSize = targetSize,
+            strategy = strategy,
+            framePosition = framePosition,
+            explicitTimeUs = explicitTimeUs,
+        ) ?: return null
+        return compressFrame(
+            frame.bitmap,
+            targetSize,
+            quality,
+            overrideSourceWidth = frame.sourceWidth,
+            overrideSourceHeight = frame.sourceHeight,
+        )
     }
 
     /** [src] turned by [degrees] clockwise (0/90/180/270), recycling [src]

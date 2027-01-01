@@ -8,9 +8,9 @@ import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 /// the filter it is built on are always called the same thing.
 extension FileCategoryPresentation on FileCategory {
   String label(AppLocalizations l10n) => switch (this) {
-    FileCategory.images => l10n.filterImagesOption,
-    FileCategory.videos => l10n.filterVideosOption,
-    FileCategory.audio => l10n.filterAudioOption,
+    FileCategory.images => l10n.imagesLabel,
+    FileCategory.videos => l10n.videosLabel,
+    FileCategory.audio => l10n.audioLabel,
     FileCategory.documents => l10n.filterDocumentsOption,
     FileCategory.gallery => l10n.galleryModeAction,
   };

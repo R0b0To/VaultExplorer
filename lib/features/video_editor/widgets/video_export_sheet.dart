@@ -115,7 +115,7 @@ class _VideoExportSheetState extends State<VideoExportSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(l10n.videoEditorExportTitle, style: text.titleLarge),
+              child: Text(l10n.exportLabel, style: text.titleLarge),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -279,7 +279,7 @@ class _VideoExportSheetState extends State<VideoExportSheet> {
               child: FilledButton(
                 onPressed: _submit,
                 child: Text(
-                  _replaceOriginal ? l10n.videoEditorReplaceOriginal : l10n.videoEditorExportAction,
+                  _replaceOriginal ? l10n.videoEditorReplaceOriginal : l10n.exportLabel,
                 ),
               ),
             ),

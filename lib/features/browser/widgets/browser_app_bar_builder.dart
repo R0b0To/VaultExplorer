@@ -978,11 +978,11 @@ Widget buildBrowserAppBarStatsSubtitle(
   final textTheme = Theme.of(context).textTheme;
   final style = textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant);
   final parts = <String>[
-    if (dirCount > 0) context.l10n.statsFolderCount(dirCount),
-    if (fileCount > 0) context.l10n.statsFileCount(fileCount),
+    if (dirCount > 0) context.l10n.folderCount(dirCount),
+    if (fileCount > 0) context.l10n.fileCount(fileCount),
     if (dirCount == 0 && fileCount == 0) ...[
-      context.l10n.statsFolderCount(0),
-      context.l10n.statsFileCount(0),
+      context.l10n.folderCount(0),
+      context.l10n.fileCount(0),
     ],
     if (freeSpace != null && freeSpace >= 0)
       context.l10n.freeSpaceLabel(formatBytes(freeSpace)),

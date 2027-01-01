@@ -982,7 +982,7 @@ class _ArchivePasswordDialogState extends State<_ArchivePasswordDialog> {
             obscureText: _obscure,
             autofocus: true,
             decoration: InputDecoration(
-              labelText: context.l10n.passwordFieldLabel,
+              labelText: context.l10n.passwordLabel,
               errorText: widget.wrongPassword ? context.l10n.incorrectPassword : null,
               suffixIcon: PasswordVisibilityToggle(
                 obscured: _obscure,

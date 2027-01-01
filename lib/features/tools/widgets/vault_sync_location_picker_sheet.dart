@@ -344,7 +344,7 @@ class _VaultSyncLocationPickerSheetState
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              context.l10n.vaultSyncReadOnlyBadge,
+                              context.l10n.readOnlyBadge,
                               style: textTheme.labelSmall?.copyWith(
                                 color: cs.onErrorContainer,
                                 fontWeight: FontWeight.bold,

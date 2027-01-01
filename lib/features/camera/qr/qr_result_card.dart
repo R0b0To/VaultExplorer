@@ -41,7 +41,7 @@ String qrKindTitle(AppLocalizations l10n, QrKind kind) => switch (kind) {
   QrKind.location => l10n.vaultInfoLocationLabel,
   QrKind.wifi => l10n.qrResultWifi,
   QrKind.contact => l10n.qrResultContact,
-  QrKind.text => l10n.qrResultText,
+  QrKind.text => l10n.textLabel,
 };
 
 String qrActionLabel(AppLocalizations l10n, QrAction action) => switch (action) {

@@ -70,7 +70,7 @@ class _EditorAppearanceScreenState
     BuildContext context,
     EditorSyntaxThemeOption option,
   ) => switch (option) {
-    EditorSyntaxThemeOption.auto => context.l10n.textEditorSyntaxThemeAuto,
+    EditorSyntaxThemeOption.auto => context.l10n.autoLabel,
     EditorSyntaxThemeOption.oneDark =>
       context.l10n.textEditorSyntaxThemeOneDark,
     EditorSyntaxThemeOption.dracula =>
@@ -292,7 +292,7 @@ class _EditorAppearanceScreenState
         actions: [
           IconButton(
             icon: const Icon(Icons.restart_alt_rounded),
-            tooltip: context.l10n.textEditorResetToDefault,
+            tooltip: context.l10n.resetToDefaultsTooltip,
             onPressed: () {
               notifier.setBackground(EditorBackgroundOption.matchSyntaxTheme);
               notifier.setSyntaxTheme(EditorSyntaxThemeOption.auto);
@@ -998,7 +998,7 @@ class _EditorAppearanceScreenState
                 );
               },
               icon: const Icon(Icons.refresh_rounded),
-              label: Text(ctx.l10n.textEditorResetToDefault),
+              label: Text(ctx.l10n.resetToDefaultsTooltip),
             ),
           ],
         ),
@@ -1058,7 +1058,7 @@ class _CustomizeActionsDialogState extends State<_CustomizeActionsDialog> {
   (IconData, String) _actionInfo(BuildContext context, String key) {
     return switch (key) {
       'undo' => (Icons.undo_rounded, context.l10n.undo),
-      'redo' => (Icons.redo_rounded, context.l10n.actionRedo),
+      'redo' => (Icons.redo_rounded, context.l10n.redo),
       'cursorLeft' => (
         Icons.keyboard_arrow_left_rounded,
         context.l10n.actionCursorLeft,
@@ -1176,7 +1176,7 @@ class _CustomizeActionsDialogState extends State<_CustomizeActionsDialog> {
               _order = [...TextEditorAppearancePrefs.defaultActions, ...rest];
             });
           },
-          child: Text(context.l10n.textEditorResetToDefault),
+          child: Text(context.l10n.resetToDefaultsTooltip),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),

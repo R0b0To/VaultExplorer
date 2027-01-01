@@ -329,7 +329,7 @@ class _ContainerIndexesThumbnailsScreenState
                           value: mode,
                           label: switch (mode) {
                             ThumbnailCacheMode.appCache =>
-                              context.l10n.galleryMetadataAppStorageOption,
+                              context.l10n.appStorageLabel,
                             ThumbnailCacheMode.inContainer =>
                               context.l10n.musicIndexInVaultOption,
                             ThumbnailCacheMode.disabled =>
@@ -420,7 +420,7 @@ class _ContainerIndexesThumbnailsScreenState
                           value: mode,
                           label: switch (mode) {
                             ThumbnailCacheMode.appCache =>
-                              context.l10n.musicIndexAppStorageOption,
+                              context.l10n.appStorageLabel,
                             ThumbnailCacheMode.inContainer =>
                               context.l10n.musicIndexInVaultOption,
                             ThumbnailCacheMode.disabled =>

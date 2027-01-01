@@ -47,9 +47,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdfViewerPageLabel => '页面';
 
   @override
-  String get pdfViewerGoButton => '跳转';
-
-  @override
   String get pdfViewerPrintTooltip => '打印文档';
 
   @override
@@ -86,9 +83,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get clipboardDefaultSourceName => '保险库';
-
-  @override
   String clipboardHeaderCount(String verb, num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -116,9 +110,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hashAlgorithmLabel => '哈希算法';
-
-  @override
-  String get clipboardVerbCopying => '正在复制';
 
   @override
   String clipboardFromSourceSuffix(String source) {
@@ -366,9 +357,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '隐藏卷的凭据（密码、PIM、密钥文件）不能与外部卷相同。';
 
   @override
-  String get vaultItemTypePassword => '密码';
-
-  @override
   String get vaultItemTypePaymentCard => '支付卡';
 
   @override
@@ -387,16 +375,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fieldUsernameEmail => '用户名 / 邮箱';
 
   @override
-  String get fieldPassword => '密码';
-
-  @override
   String get fieldWebsiteUrl => '网站URL';
 
   @override
   String get fieldTotpSecret => 'TOTP密钥（双重验证）';
 
   @override
-  String get fieldNotes => '备注';
+  String get notesLabel => '备注';
 
   @override
   String get fieldCardholderName => '持卡人姓名';
@@ -513,7 +498,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get titleSectionLabel => '标题';
+  String get titleLabel => '标题';
 
   @override
   String get fieldsSectionLabel => '字段';
@@ -567,19 +552,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noFieldsFilledIn => '尚未填写任何字段。\n点击编辑以添加详细信息。';
 
   @override
-  String get sectionLabelDetails => '详细信息';
+  String get detailsLabel => '详细信息';
 
   @override
-  String get sectionLabelInfo => '信息';
+  String get infoLabel => '信息';
 
   @override
-  String get metaLabelType => '类型';
+  String get typeLabel => '类型';
 
   @override
   String get metaLabelCreated => '创建时间';
-
-  @override
-  String get metaLabelModified => '修改时间';
 
   @override
   String copyFieldTooltip(String fieldLabel) {
@@ -624,9 +606,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get newItemTooltip => '新建项目';
 
   @override
-  String get camera => '相机';
-
-  @override
   String get importFiles => '导入文件';
 
   @override
@@ -642,10 +621,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appNameZipExplorer => 'Archive Explorer';
 
   @override
-  String get archiveExplorerPermissionTitle => '需要存储访问权限';
-
-  @override
-  String get archiveExplorerGrantAccess => '授予访问权限';
+  String get storageAccessNeededTitle => '需要存储访问权限';
 
   @override
   String get fileAssocInAppTextEditor => '应用内文本编辑器';
@@ -743,7 +719,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get closeToTrayTitle => '关闭到托盘';
 
   @override
-  String get closeToTraySubtitle => '关闭窗口时应用会隐藏到系统托盘而不是退出。请通过托盘菜单退出。';
+  String get closeToTraySubtitle => '关闭窗口会将应用隐藏到系统托盘；请从托盘菜单退出。';
 
   @override
   String get trayMenuShow => '显示 VaultExplorer';
@@ -782,8 +758,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lightModeTitle => '轻量模式（后台释放内存）';
 
   @override
-  String get lightModeSubtitle =>
-      '应用在后台停留达到所选时间后，关闭应用界面以释放内存。重新打开需要片刻，未保存的编辑内容将丢失。';
+  String get lightModeSubtitle => '应用在后台超过所选时间后关闭界面以释放内存。重新打开需片刻，未保存的编辑会丢失。';
 
   @override
   String get lightModeDelayLabel => '在此时间后关闭界面';
@@ -793,11 +768,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lightModeStatusScreenLock =>
-      '未生效：有已解锁的保险库会在一段时间无操作后自动锁定，这需要界面。请将其自动关闭设置为“从不”或“仅屏幕锁定”，或将应用全局自动锁定设置为“仅屏幕锁定”或“立即”。';
+      '未生效：已解锁的保险库会因无操作自动锁定，这需要界面。请将其自动关闭设为“从不”或“仅屏幕锁定”，或将应用全局自动锁定设为“仅屏幕锁定”或“立即”。';
 
   @override
-  String get lightModeStatusKeepRunning =>
-      '未生效：请开启“在后台保持保险库运行”（或将保险库与其他应用共享），以便已解锁的保险库保持可用。';
+  String get lightModeStatusKeepRunning => '未生效：请开启“在后台保持保险库运行”，或将保险库与其他应用共享。';
 
   @override
   String get lightModeStatusUsb => '未生效：有 USB 保险库处于解锁状态。';
@@ -812,7 +786,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryProfileSubtitle => '较低的设置可释放内存，但会更频繁地重新加载图片。自动会根据设备选择档位。';
 
   @override
-  String get memoryProfileAuto => '自动';
+  String get autoLabel => '自动';
 
   @override
   String get memoryProfileLow => '低';
@@ -1171,9 +1145,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enterPasswordSubtitle => '请输入主密码以继续';
 
   @override
-  String get masterPasswordFieldLabelTitleCase => '主密码';
-
-  @override
   String get unlock => '解锁';
 
   @override
@@ -1213,7 +1184,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noPinConfiguredMessage => '尚未配置PIN。请手动输入密码。';
 
   @override
-  String pinLockedForSeconds(int seconds) {
+  String lockedAfterFailedAttempts(int seconds) {
     return '失败次数过多。已锁定$seconds秒。';
   }
 
@@ -1326,9 +1297,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get containerMissingExplanation => '容器已被移动或删除，或其存储已断开连接。';
 
   @override
-  String get retryButtonLabel => '重试';
-
-  @override
   String get locateFileButtonLabel => '定位文件';
 
   @override
@@ -1371,7 +1339,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get decryptingDriveLabel => '正在解密驱动器…';
 
   @override
-  String reconnectUsbDriveTitle(String label) {
+  String reconnectDriveTitle(String label) {
     return '重新连接“$label”';
   }
 
@@ -1388,11 +1356,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get noPatternConfiguredMessage => '未配置图案。请手动输入密码。';
-
-  @override
-  String patternLockedForSeconds(int seconds) {
-    return '失败次数过多。已锁定$seconds秒。';
-  }
 
   @override
   String get initSecureCredsBiometricMessage => '正在设置安全凭据。请手动解锁一次以允许生物识别访问。';
@@ -1541,16 +1504,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openAsDialogTitle => '打开方式';
 
   @override
-  String get mimeTypeText => '文本';
-
-  @override
   String get mimeTypeImage => '图片';
 
   @override
   String get mimeTypeVideo => '视频';
-
-  @override
-  String get mimeTypeAudio => '音频';
 
   @override
   String get mimeTypeArchive => '压缩包';
@@ -1685,9 +1642,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get archiveSelectionAction => '压缩';
-
-  @override
   String get createArchiveTitle => '创建压缩包';
 
   @override
@@ -1781,9 +1735,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unitLabel => '单位';
 
   @override
-  String get passwordFieldLabel => '密码';
-
-  @override
   String get confirmPasswordFieldLabelTitleCase => '确认密码';
 
   @override
@@ -1820,16 +1771,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vaultFormatLabel => '保险库格式';
 
   @override
-  String get gocryptfsCipherLabel => '内容加密算法';
-
-  @override
   String get gocryptfsNamesRandomIvOption => '按文件夹随机（默认）';
 
   @override
   String get gocryptfsNamesDeterministicOption => '确定性（适用于同步文件夹）';
-
-  @override
-  String get cryfsCipherLabel => '内容加密算法';
 
   @override
   String get cryfsBlockSizeLabel => '块大小';
@@ -1934,9 +1879,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get eraseAndCreateContainerButton => '清除并创建容器';
 
   @override
-  String get usbContainerCreationInProgressWait => '正在创建容器，请稍候。';
-
-  @override
   String get formatUsbDriveScreenTitle => '格式化USB驱动器';
 
   @override
@@ -1978,7 +1920,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bitlockerToolsExpandNote =>
-      '请先备份容器。此操作会重写BitLocker元数据以覆盖新增空间，请先在副本上测试。适用于完全加密的BitLocker卷（Windows 7及更高版本），可为原始文件，或位于固定/动态VHD/VHDX中。对于磁盘映像，请输入新的总大小；虚拟磁盘及其最后一个分区（MBR或GPT）也会扩大，因此BitLocker分区必须是最后一个。不支持BitLocker To Go和仅加密已用空间。NTFS可原地扩展，FAT和exFAT不行。新增空间可用加密的零填充。使用密码或48位恢复密钥解锁。';
+      '请先备份并在副本上测试：此操作会重写BitLocker元数据。需要完全加密的卷（Windows 7及以上），可为原始文件或固定/动态VHD/VHDX。磁盘映像请输入新的总大小；BitLocker分区必须是最后一个（MBR或GPT）。不支持BitLocker To Go和仅加密已用空间。NTFS可原地扩展，FAT和exFAT不行。新增空间可用加密零填充。使用密码或48位恢复密钥解锁。';
 
   @override
   String get bitlockerToolsPasswordLabel => '密码或恢复密钥';
@@ -1996,9 +1938,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vcToolsPasswordLabel => '卷密码';
 
   @override
-  String get vcToolsPimLabel => 'PIM（可选）';
-
-  @override
   String get vcToolsInitFreeSpace => '初始化新空间';
 
   @override
@@ -2009,7 +1948,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vcToolsExpandNote =>
-      '先扩大容器，再在可行时让文件系统扩展到新空间（NTFS、ext2/3/4）。FAT和exFAT无法原地扩展，其新增空间将保持未分配。请先备份。';
+      '请先备份。NTFS和ext2/3/4会在可行时扩展到新空间。FAT和exFAT无法原地扩展，新增空间保持未分配。';
 
   @override
   String get vcToolsExpandDone => '卷已扩展';
@@ -2030,8 +1969,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vcToolsFsAlreadyFills => '文件系统已占满整个卷。';
 
   @override
-  String get vcToolsFsUnsupported =>
-      '此文件系统无法原地扩展（FAT、exFAT）。在重新格式化之前，新增空间将保持未分配；请先备份文件。';
+  String get vcToolsFsUnsupported => 'FAT和exFAT无法原地扩展。重新格式化前新增空间保持未分配，请先备份文件。';
 
   @override
   String get vcToolsFsBusy => '仍有文件处于打开状态。请关闭文件、锁定卷，然后重试“仅扩展文件系统”。';
@@ -2101,19 +2039,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaDiagnosticsTitle => '媒体诊断';
 
   @override
-  String get textEditorReadOnlyIndicatorLabel => '只读';
+  String get readOnlyBadge => '只读';
 
   @override
   String get textEditorCaretScrubberLabel => '向左或向右拖动以移动光标';
 
   @override
   String get textEditorFindTooltip => '在文件中查找';
-
-  @override
-  String get textEditorFindHint => '查找';
-
-  @override
-  String get textEditorReplaceHint => '替换';
 
   @override
   String get textEditorToggleReplaceTooltip => '切换替换';
@@ -2132,9 +2064,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get textEditorCloseFindTooltip => '关闭查找';
-
-  @override
-  String get textEditorNoMatches => '无结果';
 
   @override
   String get textEditorReplaceAllButton => '全部替换';
@@ -2161,7 +2090,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textEditorFormatFailedMessage => '无法格式化此文件，请先检查其是否有效';
 
   @override
-  String get textEditorGoToLineDialogTitle => '转到行';
+  String get goToLineTitle => '转到行';
 
   @override
   String get textEditorGoToLineFieldLabel => '行号';
@@ -2177,17 +2106,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get goToLineButton => '转到';
-
-  @override
-  String selectionBarSelectedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已选择$count个项目',
-    );
-    return '$_temp0';
-  }
+  String get goLabel => '转到';
 
   @override
   String get selectAll => '全选';
@@ -2217,7 +2136,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sortContainersModeNameZA => '名称（Z–A）';
 
   @override
-  String get sortContainersModeNewest => '最新优先';
+  String get newestFirstLabel => '最新优先';
 
   @override
   String get sortContainersModeOldest => '最旧优先';
@@ -2235,7 +2154,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get thumbnailCacheInContainerDesc => '存储在加密容器内。受保护，但写入较慢。';
 
   @override
-  String get thumbnailCacheHiddenFolderLabel => '隐藏文件夹';
+  String get hiddenFolderLabel => '隐藏文件夹';
 
   @override
   String get thumbnailCacheHiddenFolderDesc =>
@@ -2269,9 +2188,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unlockDriveButton => '解锁驱动器';
 
   @override
-  String get selectAllAction => '全选';
-
-  @override
   String get clearSelectionAction => '清除选择';
 
   @override
@@ -2285,9 +2201,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get moveAction => '移动';
-
-  @override
-  String get renameAction => '重命名';
 
   @override
   String get exportToDeviceAction => '导出到设备';
@@ -2318,9 +2231,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchInThisFolderHint => '在此文件夹中搜索…';
-
-  @override
-  String get clearTooltip => '清除';
 
   @override
   String get backToDashboardTooltip => '返回仪表盘';
@@ -2365,9 +2275,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lockContainerTooltip => '锁定容器';
 
   @override
-  String get renameTooltip => '重命名';
-
-  @override
   String get cancelUpdatingPasswordTooltip => '取消更新密码';
 
   @override
@@ -2399,9 +2306,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get unsavedChangesMessage => '有未保存的更改。关闭前要保存吗？';
-
-  @override
-  String get discardButton => '放弃';
 
   @override
   String get decryptingFileContent => '正在解密文件内容...';
@@ -2443,16 +2347,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get markdownEmptyPreviewMessage => '暂无可预览的内容。';
 
   @override
-  String get backTooltip => '后退';
-
-  @override
   String get forwardTooltip => '前进';
 
   @override
   String get reloadTooltip => '重新加载';
-
-  @override
-  String get optionsTooltip => '选项';
 
   @override
   String get htmlViewerErrorTitle => '无法显示此页面';
@@ -2722,7 +2620,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cacheModeLabel => '缓存模式';
 
   @override
-  String get useGlobalDefaultSubtitle => '使用全局默认值';
+  String get useGlobalDefaultLabel => '使用全局默认值';
 
   @override
   String get thumbnailQualityLabel => '缩略图质量';
@@ -2767,9 +2665,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vaultInfoSectorSizeLabel => '扇区大小';
 
   @override
-  String get vaultInfoVaultFormatLabel => '保险库格式';
-
-  @override
   String get vaultInfoCipherComboLabel => '加密算法组合';
 
   @override
@@ -2779,7 +2674,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vaultInfoFormatVersionLabel => '格式版本';
 
   @override
-  String get vaultInfoContentCipherLabel => '内容加密算法';
+  String get contentCipherLabel => '内容加密算法';
 
   @override
   String get vaultInfoFilenameEncryptionLabel => '文件名';
@@ -2884,13 +2779,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboardEmptyStateMessage => '挂载VeraCrypt容器、连接USB驱动器，或创建新的保险库。';
 
   @override
-  String get sortFieldName => '名称';
+  String get nameLabel => '名称';
 
   @override
   String get sortFieldSize => '大小';
-
-  @override
-  String get sortFieldType => '类型';
 
   @override
   String get sortFieldDate => '日期';
@@ -2911,10 +2803,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get galleryModeTooltip => '图库模式';
 
   @override
-  String get optionsAction => '选项';
-
-  @override
-  String get optionsActionTooltip => '选项';
+  String get optionsLabel => '选项';
 
   @override
   String get dateToday => '今天';
@@ -2966,17 +2855,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filteredLabel => '已筛选';
 
   @override
-  String statsFolderCount(num count) {
+  String folderCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count个文件夹',
+      other: '$count 个文件夹',
+      one: '1 个文件夹',
     );
     return '$_temp0';
   }
 
   @override
-  String statsFileCount(num count) {
+  String fileCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -2989,13 +2879,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filterAllFilesOption => '所有文件';
 
   @override
-  String get filterImagesOption => '图片';
+  String get imagesLabel => '图片';
 
   @override
-  String get filterVideosOption => '视频';
+  String get videosLabel => '视频';
 
   @override
-  String get filterAudioOption => '音频';
+  String get audioLabel => '音频';
 
   @override
   String get filterDocumentsOption => '文档';
@@ -3206,7 +3096,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playlistScrollVerticalContinuousLabel => '垂直连续';
 
   @override
-  String get redoTooltip => '重做';
+  String get redo => '重做';
 
   @override
   String get autosavingLabel => '正在自动保存…';
@@ -3388,9 +3278,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutCommunitySectionHeader => '社区与开源';
 
   @override
-  String get aboutReportIssueTitle => '报告问题';
-
-  @override
   String get aboutReportIssueSubtitle => '发现了错误？在GitHub上提交issue';
 
   @override
@@ -3455,32 +3342,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyPointNoNetworkBodyDesktop =>
-      'VaultExplorer 没有分析或遥测功能。媒体播放通过此计算机上的仅本地连接传输到内置播放器，并由随机令牌保护。';
+      '无分析和遥测。内置播放器通过本机的仅本地连接接收媒体，并由随机令牌保护。';
 
   @override
   String get privacyPointNoDiskLeaksBodyDesktop =>
-      '解密和重新加密都在内存中进行。只有少数操作会在此计算机上留下可读数据：导出、在其他应用中打开文件，以及从压缩包内预览文件。压缩包预览使用只有您的账户才能打开的私有文件夹；当您锁定保险库或关闭应用时，该文件夹会被清空。对 CryFS 保险库的大规模编辑会保存在内存中或加密的临时文件中。';
+      '解密和重新加密在内存中进行。导出、在其他应用中打开、预览压缩包内的文件会在此计算机上留下可读数据。压缩包预览使用仅您账户可打开的文件夹，锁定保险库或关闭应用时清空。CryFS的大型编辑保存在内存或加密临时文件中。';
 
   @override
   String get privacyPointSavedVaultsTitleDesktop => '已保存的保险库列表';
 
   @override
   String get privacyPointSavedVaultsBodyDesktop =>
-      '您选择记住的保险库名称、路径和解锁方式保存在您账户本地应用数据文件夹中的加密文件里，而不是在“文档”或任何同步文件夹中。在设置中开启“不保存保险库列表”即可仅在内存中保留它们。旧版本曾将该列表未加密地存储在“文档”中；如果该文件夹会同步到云端，请删除其中的旧 containers_v2.json 文件。';
+      '记住的保险库名称、路径和解锁方式加密保存在本地应用数据文件夹中，而非“文档”或同步文件夹。在设置中开启“不保存保险库列表”可仅保留在内存。旧版本曾在“文档”中未加密保存该列表；若该文件夹同步到云端，请删除其中的旧containers_v2.json。';
 
   @override
   String get privacyPointOsLimitsTitleDesktop => '系统仍可能保留的内容';
 
   @override
   String get privacyPointOsLimitsBodyDesktop =>
-      '您导出、在其他应用中打开、挂载或复制到外部的任何内容都会脱离 VaultExplorer 的保护：接收应用可能会保留副本，您的操作系统也可能会保留最近文件列表、崩溃或内存转储以及安装痕迹。仅在确实需要时使用这些操作。';
+      '导出、在其他应用中打开、挂载或复制出去的内容不再受保护：接收应用可能保留副本，系统也可能保留最近文件列表、崩溃或内存转储和安装痕迹。仅在必要时操作。';
 
   @override
   String get privacyPointNoDiskLeaksTitle => '在内存中解密';
 
   @override
   String get privacyPointNoDiskLeaksBody =>
-      '解密和重新加密均在内存中完成。少数需要临时文件的操作（如录制视频或导出）会将其存放在应用的私有存储中，并在完成后用零覆盖。';
+      '解密和重新加密在内存中完成。录像、导出等需要临时文件的操作将其存放在应用私有存储中，完成后用零覆盖。';
 
   @override
   String get privacyPointNoAnalyticsTitle => '无分析或遥测';
@@ -3513,10 +3400,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyPointScreenClipboardBody =>
-      '阻止任务切换器预览，可选阻止截屏（FLAG_SECURE），并在窗口获得焦点时自动清理损坏的剪贴板内容。从项目保险库复制的密码在Android 13及以上版本中会被标记为敏感信息，若30秒内未使用则会自动清除。';
-
-  @override
-  String get privacyPointMaskModeTitle => '伪装模式';
+      '阻止任务切换器预览，可选阻止截屏（FLAG_SECURE），并在窗口获得焦点时清理损坏的剪贴板。项目保险库的密码在Android 13+上标记为敏感，30秒内未使用即清除。';
 
   @override
   String get privacyPointMaskModeBody =>
@@ -3613,13 +3497,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get libraryTabTracks => '曲目';
 
   @override
-  String get libraryTabFolders => '文件夹';
+  String get foldersLabel => '文件夹';
 
   @override
   String get nowPlayingQueue => '播放队列';
 
   @override
-  String get nowPlayingShuffle => '随机播放';
+  String get shuffleLabel => '随机播放';
 
   @override
   String get nowPlayingRepeatOff => '关闭循环';
@@ -3635,17 +3519,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nowPlayingCollapse => '最小化播放器';
-
-  @override
-  String libraryFolderCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个文件夹',
-      one: '1 个文件夹',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get librarySearchHint => '搜索音乐';
@@ -3713,12 +3586,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get libraryPlayAll => '播放';
-
-  @override
-  String get libraryShuffleAll => '随机播放';
-
-  @override
   String get libraryMenuRescan => '扫描更改';
 
   @override
@@ -3745,22 +3612,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get librarySortTooltip => '排序';
+  String get sortLabel => '排序';
 
   @override
   String get librarySortTitle => '标题';
-
-  @override
-  String get librarySortArtist => '艺术家';
 
   @override
   String get librarySortYear => '年份';
 
   @override
   String get librarySortRecentlyAdded => '最近添加';
-
-  @override
-  String get librarySortName => '名称';
 
   @override
   String get librarySortTrackCount => '曲目数量';
@@ -3809,9 +3670,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get musicScopePickerAdd => '添加此文件夹';
-
-  @override
-  String get musicScopePickerEmpty => '此处没有子文件夹';
 
   @override
   String get musicScopePickerRoot => '顶级目录';
@@ -3868,12 +3726,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get musicMiniNext => '下一首';
 
   @override
-  String get musicMiniPlay => '播放';
-
-  @override
-  String get musicMiniPause => '暂停';
-
-  @override
   String get musicMiniStop => '停止播放';
 
   @override
@@ -3896,9 +3748,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get unlockMethodRememberPassword => '记住密码';
-
-  @override
-  String get unlockMethodBiometrics => '生物识别解锁';
 
   @override
   String get unlockMethodPattern => '图案解锁';
@@ -3964,7 +3813,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get verbDeleting => '正在删除';
 
   @override
-  String fileOpItemsCount(num count) {
+  String itemsCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -3989,7 +3838,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String fileOpSummaryFailed(num count) {
+  String failedCountLabel(num count) {
     return '$count个失败';
   }
 
@@ -4138,7 +3987,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookmarkTargetMissing => '收藏的项目已不存在';
 
   @override
-  String get navBarVaultsLabel => '保险库';
+  String get vaultsLabel => '保险库';
 
   @override
   String get navBarToolsLabel => '工具';
@@ -4220,7 +4069,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String hashVerifierBatchProgressLabel(Object current, Object total) {
+  String batchFileProgressLabel(Object current, Object total) {
     return '文件 $current/$total';
   }
 
@@ -4260,7 +4109,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hashVerifierLoadManifestButton => '加载清单文件';
 
   @override
-  String get hashVerifierChangeManifestButton => '更改';
+  String get changeButton => '更改';
 
   @override
   String get hashVerifierManifestLabel => '清单文件';
@@ -4348,15 +4197,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get hashVerifierModeVault => '保险库';
-
-  @override
-  String get hashVerifierVaultPickerLabel => '保险库';
-
-  @override
-  String get hashVerifierVaultNoVaultsMessage => '当前没有已挂载的保险库';
-
-  @override
   String get hashVerifierCheckEntireVaultButton => '检查整个保险库';
 
   @override
@@ -4374,16 +4214,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hashVerifierVaultConfirmTitle => '检查整个保险库？';
-
-  @override
-  String hashVerifierVaultConfirmFilesLabel(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count个文件',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get hashVerifierVaultStartButton => '开始检查';
@@ -4489,9 +4319,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get duplicateFinderSelectRedundant => '选择冗余项';
-
-  @override
-  String get duplicateFinderSelectAll => '全选';
 
   @override
   String get duplicateFinderOriginalLabel => '原始文件';
@@ -4631,16 +4458,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cryptoPasteFieldLabel => '已加密的文本';
 
   @override
-  String get cryptoTextNameLabel => '名称';
-
-  @override
   String get cryptoRemoveTextTooltip => '移除文本';
 
   @override
   String get cryptoTextMemoryNote => '仅保留在内存中，只保存加密后的结果。';
 
   @override
-  String cryptoItemsSelectedCount(num count) {
+  String selectedItemsCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -4691,7 +4515,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cryptoViewTooLargeError => '内容过大，无法在屏幕上显示。请关闭“仅在屏幕上显示”以保存为文件。';
 
   @override
-  String get cryptoCopiedMessage => '已复制';
+  String get copiedMessage => '已复制';
 
   @override
   String cryptoPaperSizeFits(Object size, Object max) {
@@ -4713,12 +4537,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get cryptoCipherNoteAge =>
       '标准 age 格式：也可用 age、rage 等 age 工具打开，并可打印为纸质备份。';
-
-  @override
-  String get paperBackupTitleLabel => '标题';
-
-  @override
-  String get paperBackupNotesLabel => '备注';
 
   @override
   String get paperBackupClearTextWarning => '标题和备注以明文打印。请勿在其中填写秘密内容或密码短语。';
@@ -4785,9 +4603,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get singleFileCryptoAddFilesButton => '添加文件';
 
   @override
-  String get singleFileCryptoClearFilesButton => '清除';
-
-  @override
   String singleFileCryptoFilesQueuedCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4795,11 +4610,6 @@ class AppLocalizationsZh extends AppLocalizations {
       other: '已选择$count个文件',
     );
     return '$_temp0';
-  }
-
-  @override
-  String singleFileCryptoBatchProgressLabel(Object current, Object total) {
-    return '文件 $current/$total';
   }
 
   @override
@@ -4815,7 +4625,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repairTargetMountedVolumeSubtitle => '对已打开的保险库运行文件系统检查';
 
   @override
-  String get repairNoMountedVolumes => '当前没有已挂载的保险库';
+  String get noVaultsMountedMessage => '当前没有已挂载的保险库';
 
   @override
   String get repairScanButton => '运行诊断扫描';
@@ -4870,22 +4680,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storageAnalyzerNoFilesFound => '未找到文件';
 
   @override
-  String get storageCategoryImages => '图片';
-
-  @override
-  String get storageCategoryVideos => '视频';
-
-  @override
-  String get storageCategoryAudio => '音频';
-
-  @override
   String get storageCategoryArchives => '压缩包';
 
   @override
   String get storageAnalyzerTabMap => '分布图';
-
-  @override
-  String get storageAnalyzerTabFolders => '文件夹';
 
   @override
   String get storageAnalyzerTabTypes => '类型';
@@ -4896,26 +4694,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String storageAnalyzerFreeSpace(String free) {
     return '剩余 $free';
-  }
-
-  @override
-  String storageAnalyzerFileCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个文件',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String storageAnalyzerItemCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个项目',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -4936,9 +4714,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storageAnalyzerUpOneLevel => '返回上一级';
-
-  @override
-  String get storageAnalyzerEmptyFolder => '此文件夹为空。';
 
   @override
   String get storageAnalyzerMapHint => '点击文件夹以打开，长按可进行选择。';
@@ -4970,9 +4745,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storageAnalyzerCleanupEmpty => '空文件夹';
 
   @override
-  String get storageAnalyzerCleanupReview => '查看';
-
-  @override
   String get storageAnalyzerCleanupNothing => '没有需要清理的内容，此卷井井有条。';
 
   @override
@@ -5000,7 +4772,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String storageAnalyzerDeleteDone(String size) {
+  String freedSizeMessage(String size) {
     return '已释放 $size';
   }
 
@@ -5027,9 +4799,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storageAnalyzerSelectAllHere => '选择此文件夹中的全部项目';
-
-  @override
-  String get storageAnalyzerOpenFolder => '打开文件夹';
 
   @override
   String get keyfilePassphraseGeneratorTitle => '密钥文件与密码短语生成器';
@@ -5186,9 +4955,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dicewareCasingLowercase => '小写';
-
-  @override
-  String get dicewareCasingTitleCase => '首字母大写';
 
   @override
   String get dicewareCasingUppercase => '大写';
@@ -5564,9 +5330,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vaultSyncNoStoragesMessage => '点击“+”添加文件夹或提供程序，或挂载保险库。';
 
   @override
-  String get vaultSyncReadOnlyBadge => '只读';
-
-  @override
   String get vaultSyncReadOnlyTooltip => '保险库为只读——无法向其中复制文件';
 
   @override
@@ -5601,9 +5364,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get defaultFolderLayoutLabel => '默认文件夹布局';
-
-  @override
-  String get fileInfoAction => '信息';
 
   @override
   String get goToLocationAction => '转到所在位置';
@@ -5642,9 +5402,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get automationNewPasswordFieldLabel => '新密码';
-
-  @override
-  String get automationPasswordFieldLabel => '密码';
 
   @override
   String get automationClearPasswordButton => '清除已存储的密码';
@@ -5713,9 +5470,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get automationActionUnlockLabel => '解锁保险库';
 
   @override
-  String get automationActionLockLabel => '锁定保险库';
-
-  @override
   String get automationActionImportLabel => '导入文件';
 
   @override
@@ -5764,7 +5518,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteAfterImportLabel => '导入后删除文件';
 
   @override
-  String get deleteAfterImportModeAsk => '每次询问';
+  String get askEveryTimeLabel => '每次询问';
 
   @override
   String get deleteAfterImportModeAskSubtitle => '导入后询问是否删除原始文件';
@@ -5793,16 +5547,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get deleteAfterImportVaultAsk => '每次询问';
-
-  @override
   String get deleteAfterImportVaultKeep => '始终保留源文件';
 
   @override
   String get deleteAfterImportVaultDelete => '始终删除源文件';
 
   @override
-  String get wizardBackButton => '返回';
+  String get backLabel => '返回';
 
   @override
   String get wizardNextButton => '下一步';
@@ -5826,9 +5577,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wizardSummaryTitle => '摘要';
 
   @override
-  String get wizardSummaryPasswordLabel => '密码';
-
-  @override
   String get wizardPasswordSetValue => '已设置';
 
   @override
@@ -5838,7 +5586,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wizardSummaryKeyfilesLabel => '密钥文件';
 
   @override
-  String get wizardSummaryPimDefaultValue => '默认';
+  String get defaultLabel => '默认';
 
   @override
   String get wizardSummaryPimLabel => 'PIM';
@@ -5890,7 +5638,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subtitlePositionLabel => '位置';
 
   @override
-  String get subtitlePositionBottom => '底部';
+  String get bottomLabel => '底部';
 
   @override
   String get subtitlePositionLower => '下方';
@@ -5899,7 +5647,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get subtitlePositionCenter => '居中';
 
   @override
-  String get subtitlePositionTop => '顶部';
+  String get topLabel => '顶部';
 
   @override
   String get editImageAction => '编辑图片';
@@ -5914,7 +5662,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get drawToolLabel => '绘制';
 
   @override
-  String get textToolLabel => '文本';
+  String get textLabel => '文本';
 
   @override
   String get redactToolLabel => '遮盖';
@@ -6082,7 +5830,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get advancedRenameNoChange => '不更改';
 
   @override
-  String get advancedRenameTitleCase => '标题大小写';
+  String get titleCaseLabel => '标题大小写';
 
   @override
   String get advancedRenameCapitalize => '首字母大写';
@@ -6119,9 +5867,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get advancedRenameDeselect => '取消选择';
-
-  @override
-  String get advancedRenameSelectAll => '全选';
 
   @override
   String get advancedRenameNoFilesSelected => '未选择任何文件';
@@ -6412,12 +6157,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get headerBackupTargetContainerSubtitle => 'VeraCrypt、LUKS1 或 LUKS2';
 
   @override
-  String get headerBackupTargetFolderSubtitle =>
-      'gocryptfs、CryFS 或 Cryptomator';
-
-  @override
   String get headerBackupExportInfoBanner =>
-      '容器标头包含其密钥材料。一旦丢失（坏扇区、写入失败），即使数据区完好也无法恢复。文件夹保险库把这些信息存放在根目录的一个小配置文件中。请将备份与容器分开保存。';
+      '标头保存容器密钥：一旦丢失（坏扇区、写入失败），即使数据完好也无法恢复。文件夹保险库将其存于根目录的小配置文件中。请将备份与容器分开保存。';
 
   @override
   String get headerBackupRestoreInfoBanner =>
@@ -6513,22 +6254,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get compositeEncryptionAndFilesystemHeader => '加密与文件系统';
 
   @override
-  String get compositeEncryptionAlgorithmLabel => '加密算法';
-
-  @override
   String get compositeHashAlgorithmLabel => '哈希算法 (KDF)';
 
   @override
   String get compositeFilesystemTypeLabel => '文件系统类型';
 
   @override
-  String get compositeQuickFormatTitle => '快速格式化';
-
-  @override
   String get compositeQuickFormatSubtitle => '跳过对载体已分配空间的零填充';
-
-  @override
-  String get compositeCreateContainerButton => '创建容器';
 
   @override
   String get compositeCreateSuccessMessage => '复合容器创建成功！';
@@ -6548,9 +6280,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get compositeBadgeSingleCarrier => '复合载体（已选 1 个）';
-
-  @override
-  String get compositeBadgeDefault => '复合容器';
 
   @override
   String get compositeSingleCarrierWarningBanner => '检测到复合载体。解锁需要全部载体文件。';
@@ -6855,10 +6584,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get incorrectCredentialsOrInvalidContainer => '凭据不正确或无效的容器';
 
   @override
-  String get repairTargetFolderVaultOption => '文件夹保险库';
-
-  @override
-  String get repairTargetFolderVaultSubtitle => 'gocryptfs、CryFS 或 Cryptomator';
+  String get folderVaultFormatsList => 'gocryptfs、CryFS 或 Cryptomator';
 
   @override
   String get repairFolderVaultHealthyDeepScan => '未发现问题 —— 所有文件的内容均已验证。';
@@ -7029,8 +6755,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get storageLocationSelfReferenceError =>
-      '这是应用自己的保险库存储，无法作为外部位置添加。请从保险库列表中打开。';
+  String get storageLocationSelfReferenceError => '这是应用自己的保险库存储。请从保险库列表中打开。';
 
   @override
   String get internalStorageSubtitle => '内部存储';
@@ -7055,9 +6780,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get resumePlaybackTitle => '恢复播放';
-
-  @override
-  String get resumePlaybackAskEveryTime => '每次询问';
 
   @override
   String get resumePlaybackNever => '从不';
@@ -7155,9 +6877,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get moveToAdvancedSettingsTooltip => '移动到高级设置';
 
   @override
-  String get vaultsSectionTitle => '保险库';
-
-  @override
   String get lockVaultTooltip => '锁定保险库';
 
   @override
@@ -7223,9 +6942,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get defaultAspectRatioTitle => '默认画面比例';
 
   @override
-  String get aspectRatioModeLabel => '画面比例';
-
-  @override
   String get aspectRatioBestFit => '最佳适应';
 
   @override
@@ -7263,7 +6979,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoSyncPickerSideLabel => '同步目标';
 
   @override
-  String get autoSyncDirectionSection => '方向';
+  String get directionLabel => '方向';
 
   @override
   String get autoSyncDirectionTwoWay => '双向';
@@ -7309,9 +7025,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autoSyncConflictTargetWinsHint => '保险库中的版本将被替换。';
-
-  @override
-  String get autoSyncOptionsSection => '选项';
 
   @override
   String get autoSyncOnUnlockTitle => '保险库解锁时同步';
@@ -7418,9 +7131,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get autoSyncBannerAttention => '部分文件夹未能完全同步。详情请查看该文件夹的自动同步设置。';
-
-  @override
   String autoSyncAttentionOne(String folder) {
     return '$folder 未完全同步';
   }
@@ -7431,7 +7141,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get autoSyncReviewAction => '查看';
+  String get reviewAction => '查看';
 
   @override
   String get autoSyncNotificationTitle => '正在同步文件夹';
@@ -7497,9 +7207,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolsSectionPasswordManager => '密码管理器';
 
   @override
-  String get passwordInterchangeExportTab => '导出';
-
-  @override
   String get passwordInterchangeImportTab => '导入';
 
   @override
@@ -7515,13 +7222,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get passwordInterchangeFormatLabel => '文件格式';
 
   @override
-  String get passwordInterchangeConfirmPassword => '确认密码';
-
-  @override
   String get passwordInterchangePasswordsDontMatch => '密码不匹配';
-
-  @override
-  String get passwordInterchangeRunExport => '导出';
 
   @override
   String passwordInterchangeExportReady(int count) {
@@ -7541,9 +7242,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get passwordInterchangeSaved => '已保存。';
 
   @override
-  String get passwordInterchangeFileHeader => '文件';
-
-  @override
   String get passwordInterchangeChooseFile => '选择文件…';
 
   @override
@@ -7559,9 +7257,6 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get passwordInterchangeSelectAll => '全选';
 
   @override
   String get passwordInterchangeSelectNone => '取消全选';
@@ -7717,12 +7412,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authenticatorSearchPlacementLabel => '搜索栏位置';
 
   @override
-  String get authenticatorPlacementBottom => '底部';
-
-  @override
-  String get authenticatorPlacementTop => '顶部';
-
-  @override
   String get authenticatorInterchangeSection => '导入与导出';
 
   @override
@@ -7792,9 +7481,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textEditorBackgroundSepia => '复古羊皮纸 (Sepia)';
 
   @override
-  String get textEditorSyntaxThemeAuto => '自动';
-
-  @override
   String get textEditorSyntaxThemeOneDark => 'One Dark';
 
   @override
@@ -7857,9 +7543,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textEditorProjectFilesTitle => '项目文件';
 
   @override
-  String get textEditorResetToDefault => '恢复默认设置';
-
-  @override
   String get textEditorLivePreviewTitle => '实时预览';
 
   @override
@@ -7885,9 +7568,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get textEditorCustomizeActionsTitle => '自定义操作';
-
-  @override
-  String get actionRedo => '重做';
 
   @override
   String get actionCursorLeft => '光标向左';
@@ -7982,9 +7662,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionSelectAll => '全选';
 
   @override
-  String get textEditorSelectAllMenuItem => '全选';
-
-  @override
   String get textEditorShowCaretScrubberLabel => '显示光标滑块';
 
   @override
@@ -8011,25 +7688,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textEditorRevertToSaved => '还原到已保存状态';
 
   @override
-  String get textEditorRevertDialogTitle => '放弃更改？';
-
-  @override
   String get textEditorRevertDialogMessage => '要放弃未保存的编辑并从保险库重新加载文件吗？';
 
   @override
   String get revertButton => '还原';
 
   @override
-  String get textEditorNewFolderTooltip => '新建文件夹';
-
-  @override
-  String get textEditorNewFolderFieldLabel => '文件夹名称';
-
-  @override
-  String get textEditorRenameMenuItem => '重命名';
-
-  @override
-  String get textEditorRenameDialogTitle => '重命名';
+  String get newFolderTooltip => '新建文件夹';
 
   @override
   String get textEditorMoveToMenuItem => '移动到...';
@@ -8054,9 +7719,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get videoEditorEditAction => '编辑视频';
 
   @override
-  String get videoEditorExportAction => '导出';
-
-  @override
   String get videoEditorTimelineLabel => '视频时间线';
 
   @override
@@ -8064,9 +7726,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoEditorSetEnd => '设置终点';
-
-  @override
-  String get videoEditorAddSegment => '添加';
 
   @override
   String get videoEditorSplit => '拆分';
@@ -8108,10 +7767,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get videoEditorZoomIn => '放大';
+  String get zoomInLabel => '放大';
 
   @override
-  String get videoEditorZoomOut => '缩小';
+  String get zoomOutLabel => '缩小';
 
   @override
   String get videoEditorZoomFit => '适应屏幕';
@@ -8140,9 +7799,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get videoEditorCuttingOne => '正在剪辑…';
 
   @override
-  String get videoEditorSaving => '正在保存…';
-
-  @override
   String videoEditorSaved(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8164,7 +7820,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get videoEditorExportCancelled => '导出已取消';
 
   @override
-  String get videoEditorExportTitle => '导出';
+  String get exportLabel => '导出';
 
   @override
   String videoEditorExportSummary(int count, String duration) {
@@ -8184,7 +7840,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoEditorLosslessNote =>
-      '剪辑为无损：不会重新编码。片段从起点前的关键帧开始，到终点后的关键帧结束。时间轴下方的条形显示将保存的内容。';
+      '剪辑无损（不重新编码），因此片段从起点前的关键帧开始，到终点后的关键帧结束。时间轴下方的条形显示将保存的内容。';
 
   @override
   String get videoEditorAnalyzing => '正在分析视频…';
@@ -8194,9 +7850,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoEditorDiscardMessage => '有未保存的更改。要放弃吗？';
-
-  @override
-  String get videoEditorDiscardAction => '放弃';
 
   @override
   String get videoEditorPreviewCut => '预览剪辑';
@@ -8232,12 +7885,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileSkinPresetsHeader => '皮肤';
 
   @override
-  String get fileSkinFoldersHeader => '文件夹';
-
-  @override
-  String get fileSkinTextHeader => '文本';
-
-  @override
   String get fileSkinIconStyleLabel => '图标样式';
 
   @override
@@ -8262,9 +7909,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileSkinMonospaceDesc => '对文件和文件夹名称使用等宽字体';
 
   @override
-  String get fileSkinIconFamilyDefault => '默认';
-
-  @override
   String get fileSkinIconFamilyRounded => '圆角';
 
   @override
@@ -8280,19 +7924,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileSkinContainerNone => '无';
 
   @override
-  String get fileSkinColorAuto => '自动';
-
-  @override
   String get fileSkinColorAccent => '主题强调色';
 
   @override
   String get fileSkinColorNeutral => '中性';
 
   @override
-  String get fileSkinColorCustom => '自定义';
-
-  @override
-  String get fileSkinColorDefault => '默认';
+  String get customLabel => '自定义';
 
   @override
   String get fileSkinPresetClassic => '经典';
@@ -8414,9 +8052,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get audioDecoderTitle => '音频解码器';
 
   @override
-  String get decoderAutoOption => '自动';
-
-  @override
   String get decoderHardwareOption => '硬件';
 
   @override
@@ -8480,10 +8115,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autoSyncExactAlarmAccessMessage =>
-      'Android要求授予“闹钟和提醒”权限，才能在应用关闭时启动每日同步。请在下一屏幕允许，然后返回此处，重新开启定时同步。';
+      '应用关闭时的每日同步需要Android的“闹钟和提醒”权限。请在下一屏幕允许，返回后重新开启定时同步。';
 
   @override
-  String get autoSyncExactAlarmAccessOpen => '打开设置';
+  String get openSettingsLabel => '打开设置';
 
   @override
   String get autoSyncExactAlarmAccessUnavailable =>
@@ -8493,7 +8128,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get localStoragePermissionTitle => '允许访问本地存储';
 
   @override
-  String get localStorageGrantAccess => '授予访问权限';
+  String get grantAccessButton => '授予访问权限';
 
   @override
   String get hideStorageLocationsTitle => '隐藏存储位置？';
@@ -8986,8 +8621,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinStatusAndBookmarkColors => '状态和书签颜色';
 
   @override
-  String get skinTheCustomSkinIsActive971ce3 =>
-      '自定义皮肤立即生效，同时文件管理器和编辑器已设置为沿用应用皮肤。';
+  String get skinTheCustomSkinIsActive971ce3 => '当文件管理器和编辑器沿用应用皮肤时，自定义皮肤立即生效。';
 
   @override
   String get skinEditorBackground => '编辑器背景';
@@ -9388,7 +9022,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fileSkinManagedByAppSkinDescription =>
-      '更改下方的预设或样式后，会保存独立的文件管理器皮肤，并关闭“跟随应用皮肤”。';
+      '更改下方预设或样式会保存独立的文件管理器皮肤，并关闭“跟随应用皮肤”。';
 
   @override
   String get skinFileManagerIndependentTitle => '文件管理器使用独立皮肤';
@@ -9462,9 +9096,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equalizerTitle => '均衡器';
 
   @override
-  String get equalizerPresetCustom => '自定义';
-
-  @override
   String get equalizerPreampLabel => '前置放大';
 
   @override
@@ -9522,12 +9153,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get audioRecordingStopTooltip => '停止录制';
 
   @override
-  String get audioRecordingPauseTooltip => '暂停';
-
-  @override
-  String get audioRecordingResumeTooltip => '继续';
-
-  @override
   String get audioRecordingDiscardTitle => '放弃录音？';
 
   @override
@@ -9547,9 +9172,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get skinResetPageColors => '重置页面颜色';
-
-  @override
-  String get inPlaceEditDone => '完成';
 
   @override
   String get inPlaceEditTitle => '排列控制项';
@@ -9580,9 +9202,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get inPlaceEditMoveToMore => '移动至“更多”菜单';
-
-  @override
-  String get inPlaceEditMoveToAdvanced => '移动至高级设置';
 
   @override
   String get inPlaceEditHideAction => '隐藏操作';
@@ -9629,10 +9248,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get audioEditorCompressTitle => '文件大小';
-
-  @override
-  String get audioEditorCompressOriginal => '原始';
+  String get originalLabel => '原始';
 
   @override
   String audioEditorCompressEstimate(String size) {
@@ -9647,8 +9263,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get entropyStepTitle => '添加随机性';
 
   @override
-  String get entropyIntro =>
-      '在面板上用手指划出多变、不可预测的轨迹。您的动作会与设备的安全随机数生成器一起混入加密密钥和盐值，绝不会取代它。';
+  String get entropyIntro => '在面板上画出多变、不可预测的轨迹。它们与设备安全随机数生成器一起混入密钥和盐值，绝不取代后者。';
 
   @override
   String get entropyPadHint => '在此用手指涂画';
@@ -9693,7 +9308,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get automationPermissionsIntro =>
-      '这些是Android权限，因此适用于整个应用，而不仅是此保险库。仅列出此保险库设置可用的权限及其状态。';
+      'Android权限适用于整个应用，而非仅此保险库。仅列出此保险库可用的权限。';
 
   @override
   String get automationPermSetupNeededTitle => '需要设置';
@@ -9717,7 +9332,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get automationPermTagRequired => '必需';
 
   @override
-  String get automationPermTagRecommended => '推荐';
+  String get recommendedLabel => '推荐';
 
   @override
   String get automationPermTagOptional => '可选';
@@ -9751,9 +9366,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '允许导入和导出操作使用普通文件路径（例如 /storage/emulated/0/…）。content:// 链接无需此权限。';
 
   @override
-  String get automationPermCameraTitle => '相机';
-
-  @override
   String get automationPermCameraDescription => '用于自动化拍摄的照片和录制的视频。';
 
   @override
@@ -9764,14 +9376,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get automationPermOverlayDescription =>
-      '仅在 Android 14+ 上自动化应用通过广播（Broadcast）启动照片或视频捕获时才需要。若直接针对捕获 Activity，则不需要。';
+      '仅当Android 14+上自动化应用通过广播（而非直接调用捕获Activity）启动拍照或录像时才需要。';
 
   @override
   String automationPermSetupNeededMessage(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '缺少$count项必需权限。授予之前，部分自动化操作会失败。',
+      other: '缺少$count项必需权限，部分自动化操作会失败。',
     );
     return '$_temp0';
   }
@@ -9781,7 +9393,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '有$count项推荐设置未开启。自动化可以运行，但可能不够稳定。',
+      other: '$count项推荐设置未开启，自动化可能不够稳定。',
     );
     return '$_temp0';
   }
@@ -9855,9 +9467,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scanOutputPdf => 'PDF';
 
   @override
-  String get scanOutputImages => '图片';
-
-  @override
   String get scanPdfFailed => '无法创建PDF';
 
   @override
@@ -9898,9 +9507,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createArchivePasswordLabel => '密码（可选）';
 
   @override
-  String get createArchiveConfirmPasswordLabel => '确认密码';
-
-  @override
   String get passphraseStrengthFair => '一般';
 
   @override
@@ -9910,7 +9516,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createArchiveSplitVolumes => '分卷压缩';
 
   @override
-  String get createArchiveSplitVolumeNone => '无';
+  String get noneLabel => '无';
 
   @override
   String get createArchiveCustomVolumeSizeLabel => '自定义分卷大小 (MB)';
@@ -9946,7 +9552,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get browserTabNew => '新标签页';
 
   @override
-  String get browserTabClose => '关闭标签页';
+  String get closeTabLabel => '关闭标签页';
 
   @override
   String get browserTabCloseOthers => '关闭其他标签页';
@@ -10045,7 +9651,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appBarAtBottomLabel => '将应用栏显示在底部';
 
   @override
-  String get appBarAtBottomDesc => '将应用栏从屏幕顶部移到底部，方便用拇指操作。';
+  String get appBarAtBottomDesc => '将应用栏移到底部，便于拇指操作。';
 
   @override
   String get sectionNavigation => '导航';
@@ -10060,13 +9666,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get selectByIconLabel => '点按图标选择';
 
   @override
-  String get selectByIconDesc => '在列表视图中，点按文件或文件夹的图标即可将其选中。关闭后，点按图标不会有任何反应。';
+  String get selectByIconDesc => '在列表视图中，点按文件或文件夹图标即可选中。';
 
   @override
   String get doubleClickToOpenLabel => '双击打开';
 
   @override
-  String get doubleClickToOpenDesc => '单击选中项目，双击打开，与桌面文件管理器一致。关闭后，单次点按或单击即可打开。';
+  String get doubleClickToOpenDesc => '单击选中，双击打开。关闭后单击或点按即打开。';
 
   @override
   String get showFileExtensionsLabel => '显示文件扩展名';
@@ -10129,9 +9735,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinEditStatusInherited => '继承';
 
   @override
-  String get skinEditReset => '重置';
-
-  @override
   String get skinEditMoreOptions => '所有颜色和选项';
 
   @override
@@ -10152,14 +9755,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinEditDockBottom => '将面板移到底部';
 
   @override
-  String get skinEditEditorIndependent =>
-      '文本编辑器使用自己的颜色，因此在它跟随应用皮肤之前，这里的更改不会显示在其中。';
+  String get skinEditEditorIndependent => '文本编辑器使用自己的颜色；仅当它跟随应用皮肤时更改才会显示。';
 
   @override
   String get cameraKeepShootingTooltip => '拍摄后继续拍摄';
-
-  @override
-  String get cameraSegmentLengthOff => '关闭';
 
   @override
   String cameraSegmentLengthMinutes(int minutes) {
@@ -10168,9 +9767,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cameraSegmentLengthTooltip => '将录制分段并在录制时自动保存';
-
-  @override
-  String get cameraFrameRateAuto => '自动';
 
   @override
   String get cameraSegmentSpaceMessage => '保险库空间不足。录制已停止；未能保存的部分会保留以供查看。';
@@ -10199,9 +9795,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get segmentRetrySave => '重试';
-
-  @override
-  String get imageEditorActionAuto => '自动';
 
   @override
   String get imageEditorActionFlip => '翻转';
@@ -10293,8 +9886,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keepScreenOnImagesIdleTitle => '无触摸达到此时长后停止';
 
   @override
-  String get keepScreenOnImagesIdleNeverSubtitle =>
-      '只要图片处于打开状态，屏幕就会一直常亮，因此依赖屏幕熄灭的锁定不会触发';
+  String get keepScreenOnImagesIdleNeverSubtitle => '图片打开时屏幕常亮，因此熄屏锁定不会触发';
 
   @override
   String get floatingPlayerExpandTooltip => '展开';
@@ -10316,9 +9908,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get masterLockBackupMessage => '生物识别解锁需要密码、PIN或图案作为备用。请同时设置其中一种。';
-
-  @override
-  String get masterCredentialPassword => '密码';
 
   @override
   String get masterCredentialPattern => '图案';
@@ -10361,9 +9950,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get skinTokenGroupFloating => '浮动元素';
-
-  @override
-  String get skinTokenSurfacePage => '页面背景';
 
   @override
   String get skinTokenSurfaceCard => '卡片与行';
@@ -10498,9 +10084,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinTokenAccentPrimary => '强调';
 
   @override
-  String get skinTokenAccentSecondary => '次要强调';
-
-  @override
   String get skinTokenAccentTertiary => '三级强调';
 
   @override
@@ -10511,9 +10094,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get skinTokenStatusDanger => '错误与删除';
-
-  @override
-  String get skinTokenStatusOnDanger => '错误颜色上的文本';
 
   @override
   String get skinTokenStatusDangerContainer => '错误信息填充';
@@ -10546,18 +10126,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get epubTextSize => '文字大小';
 
   @override
-  String get epubThemeOriginal => '原始';
-
-  @override
   String epubChapterFallbackTitle(int number) {
     return '第 $number 章';
   }
 
   @override
   String get bookReaderSettingsTitle => '阅读器设置';
-
-  @override
-  String get bookReaderTextSection => '文本';
 
   @override
   String get bookReaderReadingModeTitle => '阅读模式';
@@ -10639,9 +10213,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '其中一个存储无法列出内容。请确认两者都已解锁并连接，然后重试。';
 
   @override
-  String get vaultSyncFilterAll => '全部';
-
-  @override
   String get vaultSyncFilterDifferences => '差异';
 
   @override
@@ -10657,25 +10228,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vaultSyncFilterNoMatchesMessage => '没有符合该筛选条件的项目。';
 
   @override
-  String get vaultSyncSortTooltip => '排序';
-
-  @override
   String get vaultSyncSortPath => '路径';
 
   @override
   String get vaultSyncSortSize => '从大到小';
 
   @override
-  String get vaultSyncSortModified => '最新优先';
-
-  @override
   String get vaultSyncSortStatus => '状态';
 
   @override
   String get vaultSyncStatusInSync => '已同步';
-
-  @override
-  String get vaultSyncStatusFolder => '文件夹';
 
   @override
   String vaultSyncDeletionsQueuedLabel(num count) {
@@ -10711,7 +10273,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncOpenFolderAction => '打开文件夹';
+  String get openFolderAction => '打开文件夹';
 
   @override
   String get vaultSyncShowInFolderAction => '在文件夹中显示';
@@ -10745,9 +10307,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncCopyDoneMessage => '已复制';
-
-  @override
   String get vaultSyncCopyFailedMessage => '部分项目无法复制。详情请查看传输列表。';
 
   @override
@@ -10757,9 +10316,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vaultSyncDetailsNotOnThisSide => '不在此存储中';
-
-  @override
-  String get vaultSyncDetailsFolder => '文件夹';
 
   @override
   String vaultSyncStatusNewerIn(String storage) {
@@ -10825,9 +10381,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vaultSyncChooseSecondStorage => '选择第二个存储';
 
   @override
-  String get vaultSyncChangeButton => '更改';
-
-  @override
   String get vaultSyncChooseButton => '选择';
 
   @override
@@ -10845,9 +10398,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncDirectionSectionTitle => '方向';
-
-  @override
   String get vaultSyncDirectionMirrorWarning => '删除文件';
 
   @override
@@ -10858,9 +10408,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vaultSyncDirectionSwapButton => '调换';
-
-  @override
-  String get vaultSyncDirectionRecommendedLabel => '推荐';
 
   @override
   String get categoriesSectionTitle => '分类';
@@ -10957,9 +10504,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get vaultListingDetails => '详情';
-
-  @override
   String get vaultListingSymbolicLinksTitle => '快捷方式';
 
   @override
@@ -10971,16 +10515,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vaultListingHiddenEntriesBody =>
-      '这些条目存在于保险库中，但无法列出。通常是同步应用创建了冲突副本（例如“name (1)”），或上传尚未完成。可以在电脑上的 Cryptomator 中解决冲突副本。此处没有任何内容被更改或删除。';
+      '这些条目无法列出，通常因同步冲突副本（如“name (1)”）或上传未完成。电脑版Cryptomator可解决冲突副本。未更改或删除任何内容。';
 
   @override
   String get vaultListingTargetUnreadable => '（无法读取目标）';
 
   @override
   String get vaultListingLinkTargetCopied => '已复制链接目标';
-
-  @override
-  String get galleryFilterTooltip => '筛选';
 
   @override
   String get galleryFilterMenuOpen => '筛选…';
@@ -11036,31 +10577,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get galleryFilterShowFewer => '收起';
 
   @override
-  String get galleryGroupNone => '无';
-
-  @override
   String get galleryGroupDay => '日';
 
   @override
   String get galleryGroupMonth => '月';
 
   @override
-  String get galleryGroupYear => '年';
-
-  @override
-  String get galleryGroupFolder => '文件夹';
-
-  @override
-  String get galleryGroupType => '类型';
-
-  @override
   String get galleryGroupPlace => '地点';
-
-  @override
-  String get galleryGroupCamera => '相机';
-
-  @override
-  String get galleryFilterSectionType => '类型';
 
   @override
   String get galleryFilterSectionTags => '标签';
@@ -11075,19 +10598,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get galleryFilterSectionRating => '评分';
 
   @override
-  String get galleryFilterSectionSize => '文件大小';
-
-  @override
-  String get galleryFilterSectionFolders => '文件夹';
+  String get fileSizeLabel => '文件大小';
 
   @override
   String get galleryFilterSectionMissing => '缺失';
 
   @override
   String get galleryTypePhotos => '照片';
-
-  @override
-  String get galleryTypeVideos => '视频';
 
   @override
   String get galleryTypeAnimated => '动图';
@@ -11150,7 +10667,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cryptomatorUpgradeWarning =>
-      '升级会将此保险库更改为格式 8。此操作无法撤销，之后低于 1.6 的 Cryptomator 版本将无法再打开该保险库。\n\n当前密钥文件的副本会以 masterkey.cryptomator.<id>.bkup 的名称保留。如果有其他应用正在同步此保险库，请先等待同步完成。';
+      '升级到格式8无法撤销，低于1.6的Cryptomator将无法打开该保险库。\n\n当前密钥文件保留为masterkey.cryptomator.<id>.bkup。如有其他应用在同步此保险库，请先等其完成。';
 
   @override
   String get cryptomatorUpgradeConfirm => '我了解此操作无法撤销';
@@ -11339,11 +10856,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String metadataResultFailed(int count) {
-    return '$count 个失败';
-  }
-
-  @override
   String get showNoMediaFoldersLabel => '显示 .nomedia 文件夹';
 
   @override
@@ -11355,9 +10867,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get galleryMetadataIndexStorageLabel =>
       'Gallery metadata index storage';
-
-  @override
-  String get galleryMetadataAppStorageOption => 'App storage';
 
   @override
   String get galleryMetadataSectionHeader => 'Gallery Metadata Index';
@@ -11377,13 +10886,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'Use app-wide music index setting';
 
   @override
-  String get musicIndexAppStorageOption => 'App storage';
-
-  @override
   String get musicIndexInVaultOption => 'Inside vault';
-
-  @override
-  String get musicIndexHiddenFolderOption => 'Hidden folder';
 
   @override
   String get libraryStorageHiddenFolder =>
@@ -11464,9 +10967,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String vcToolsNewSizePreviewWithAdded(String size, String added) {
     return '新大小：$size（+$added）';
   }
-
-  @override
-  String get vcToolsFileSize => '文件大小';
 
   @override
   String get vcToolsCurrentSize => '当前大小';
@@ -11551,9 +11051,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editPathTooltip => '编辑路径';
 
   @override
-  String get goToPathTooltip => '前往';
-
-  @override
   String get pathOutsideStorage => '该路径位于此存储之外';
 
   @override
@@ -11571,11 +11068,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storageLocationPicked => '选择位置';
 
   @override
-  String get storageLocationAppStorage => '应用存储';
+  String get appStorageLabel => '应用存储';
 
   @override
-  String get appStorageCreateNote =>
-      '保存在应用的私有存储中，只有此应用能访问。卸载应用或清除其数据会将其删除，请备份重要内容。';
+  String get appStorageCreateNote => '只有此应用能访问。卸载应用或清除数据会将其删除，请备份重要内容。';
 
   @override
   String get vaultNameLabel => '保险库名称';
@@ -11730,14 +11226,6 @@ class AppLocalizationsZh extends AppLocalizations {
       'Unlock a BitLocker, VeraCrypt or LUKS disk or partition';
 
   @override
-  String get unlockDriveTitle => 'Unlock Drive';
-
-  @override
-  String reconnectDriveTitle(String label) {
-    return 'Reconnect \"$label\"';
-  }
-
-  @override
   String get noDrivesDetectedTitle => 'No drives found';
 
   @override
@@ -11851,13 +11339,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get quickCaptureSaveTargetTitle => '要保存到哪里？';
 
   @override
-  String get quickCaptureSaveTargetVaultTitle => '保险库';
-
-  @override
   String get quickCaptureSaveTargetVaultSubtitle => '解锁一个保险库并保存到其中。';
-
-  @override
-  String get quickCaptureSaveTargetAppStorageTitle => '应用存储空间';
 
   @override
   String get quickCaptureSaveTargetAppStorageSubtitle =>
@@ -11956,9 +11438,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get animatedThumbnailsLabel => '动态缩略图';
 
   @override
-  String get animatedThumbnailsOffOption => '关闭';
-
-  @override
   String get animatedThumbnailsGifsOption => 'GIF';
 
   @override
@@ -11981,7 +11460,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get quickCaptureStashToggleSubtitle =>
-      '无需预览，也不再询问：每张照片或拍完的视频都会立即加密保存到应用存储空间，您可以继续拍摄。需要开启应用存储空间。';
+      '每张照片或拍完的视频都无需预览、立即封存到应用存储，可继续拍摄。需开启应用存储空间。';
 
   @override
   String get quickCaptureStashSavedToast => '已保存到应用存储空间';
@@ -12015,7 +11494,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transferStopProcessEnded => '关闭应用时已中断';
 
   @override
-  String get transferResumeButton => '继续';
+  String get resumeLabel => '继续';
 
   @override
   String get transferRetryFailedButton => '重试失败的文件';
@@ -12037,9 +11516,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transferFileDone => '已完成';
-
-  @override
-  String get transferFileFailed => '失败';
 
   @override
   String get transferFilePending => '等待中';
@@ -12088,16 +11564,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transferDiscardIncompleteBody =>
-      '已复制的文件将保留在原位。目标位置中的部分文件不完整，放弃此传输后也不会被清理。不会再复制或移除任何内容。';
+      '已复制的文件保留，包括目标位置不完整且不会清理的文件。不会再复制或移除任何内容。';
 
   @override
   String get transferDiscardConfirm => '放弃';
 
   @override
   String get transferReasonSourceChanged => '原文件已更改';
-
-  @override
-  String get transferReasonAccessDenied => '需要存储访问权限';
 
   @override
   String transferStorageUnavailable(String name) {
@@ -12128,7 +11601,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      '请输入密码。应用存储中凡是能用它打开的保险库，都会重新添加到您的列表。如果一个都打不开，则不会发生任何事，也不会显示任何内容。';
+      '输入密码：应用存储中能用它打开的保险库都会回到列表。若一个都打不开，则不显示任何内容。';
 
   @override
   String get appStorageRecoverAction => '查找并添加保险库';
@@ -12158,8 +11631,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'Run daily while the vault is unlocked';
 
   @override
-  String get autoSyncScheduledSubtitleDesktop =>
-      'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.';
+  String get autoSyncScheduledSubtitleDesktop => '若保险库已解锁且应用打开，则在下方时间运行，否则跳过。';
 
   @override
   String get autoSyncScheduledTimeSubtitleDesktop =>
@@ -12181,7 +11653,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autoSyncIncludeHelper =>
-      '留空则同步所有内容。每行一个规则：*.pdf 选取任意位置的这类文件；Photos 选取任何同名文件夹内的所有内容；Projects/2024 选取同步根目录下的该路径。下方的跳过列表仍然优先。';
+      '留空则全部同步。每行一个规则：*.pdf（任意位置）、Photos（同名文件夹内全部）、Projects/2024（同步根目录下的该路径）。下方跳过列表优先。';
 
   @override
   String get autoSyncDeleteSourceAfterExportTitle => '导出后删除保险库文件';
@@ -12195,7 +11667,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autoSyncDeleteAfterExportWarningMessage =>
-      '启用后，此规则复制到保险库之外的每个文件，在文件夹中的副本通过SHA-256验证后，都会从保险库中删除。此后只剩文件夹中的副本，且VaultExplorer不会对其加密。仅在确定要删除保险库副本时再继续。';
+      '此规则复制出的每个文件，在文件夹副本通过SHA-256验证后会从保险库删除。该副本将是唯一副本且未加密。仅在确定要删除保险库副本时继续。';
 
   @override
   String get autoSyncDeleteUnavailableWhileMoving => '在复制后删除源文件期间不使用。';
@@ -12246,7 +11718,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mountLocationTitle => '挂载位置';
 
   @override
-  String get mountLocationAutomatic => '自动';
+  String get automaticLabel => '自动';
 
   @override
   String get mountLocationAutomaticWindows => '空闲的盘符，从 Z: 开始向前';
@@ -12259,9 +11731,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mountLocationDriveLetterHint => '第一个保险库使用此盘符，之后的使用其后的空闲盘符';
-
-  @override
-  String get mountLocationFolder => '文件夹';
 
   @override
   String get mountLocationFolderHint => '每个保险库都会作为所选文件夹的独立子文件夹挂载';
@@ -12286,9 +11755,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get desktopDefaultExposeLinuxSubtitle => '除非按保险库单独覆盖，否则自动挂载为文件夹';
-
-  @override
-  String get mountLocationUseGlobalDefault => '使用全局默认设置';
 
   @override
   String mountLocationInheritSummary(String effective) {
@@ -12343,18 +11809,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mirrorCacheClearSubtitle => '需要时会重新获取文件';
 
   @override
-  String mirrorCacheClearedMessage(String size) {
-    return '已释放 $size';
-  }
-
-  @override
   String get mirrorCacheClearFailedMessage => '无法清除缓存';
 
   @override
   String get mirrorCacheLimitSection => '大小上限';
-
-  @override
-  String get mirrorCacheLimitAuto => '自动';
 
   @override
   String get mirrorCacheLimitAutoSubtitle => '根据可用空间调整';
@@ -12363,7 +11821,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mirrorCacheLoadFailed => '无法获取缓存信息';
 
   @override
-  String get trayMenuNewWindow => '新建窗口';
+  String get newWindowLabel => '新建窗口';
 
   @override
   String get sectionMusicPlayer => '音乐播放器';
@@ -12524,9 +11982,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get credentialsAutofillTitle => '自动填充';
 
   @override
-  String get credentialsPasskeysTitle => '通行密钥';
-
-  @override
   String get credentialsPasskeysSubtitle => '在 Android 设置中开启';
 
   @override
@@ -12563,7 +12018,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authenticatorTabItems => '全部项目';
 
   @override
-  String get itemsFilterAll => '全部';
+  String get allFilterLabel => '全部';
 
   @override
   String get itemsAllVaults => '所有保险库';
@@ -12625,9 +12080,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get qrResultContact => '联系人名片';
 
   @override
-  String get qrResultText => '文本';
-
-  @override
   String get qrActionCopyPassword => '复制密码';
 
   @override
@@ -12653,7 +12105,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String qrFileSaved(String name) {
+  String savedNameMessage(String name) {
     return '已保存 $name';
   }
 
@@ -12722,11 +12174,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attachmentSaveCopy => '保存副本';
 
   @override
-  String attachmentSaved(String name) {
-    return '已保存 $name';
-  }
-
-  @override
   String get attachmentSaveFailed => '无法保存文件。';
 
   @override
@@ -12742,7 +12189,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个附件未包含在内：只有 KeePass（.kdbx）导出能携带文件。',
+      other: '已省略$count个附件：只有KeePass（.kdbx）导出包含文件。',
     );
     return '$_temp0';
   }
@@ -12798,9 +12245,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keyboardShortcutsResetOneTooltip => '恢复默认';
 
   @override
-  String get keyboardShortcutsModifiedLabel => '已修改';
-
-  @override
   String get keyboardShortcutsUnboundLabel => '未绑定';
 
   @override
@@ -12814,7 +12258,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '检测到 $count 处快捷键冲突。请重新绑定或清除高亮显示的按键。',
+      other: '$count处快捷键冲突。请重新绑定或清除高亮按键。',
     );
     return '$_temp0';
   }
@@ -12841,13 +12285,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get keyboardShortcutsClearButton => '清除';
-
-  @override
   String get keyboardShortcutsUseEscapeButton => '使用 Esc';
 
   @override
-  String get keyboardShortcutsReplaceButton => '替换';
+  String get replaceLabel => '替换';
 
   @override
   String keyboardShortcutsAlreadyUsedMessage(
@@ -12873,9 +12314,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keyboardShortcutsGroupFileBrowser => '文件管理器';
 
   @override
-  String get keyboardShortcutsGroupMediaViewer => '媒体查看器';
-
-  @override
   String get keyboardShortcutsGroupTextEditor => '文本编辑器';
 
   @override
@@ -12888,76 +12326,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keyboardShortcutsGroupImageEditor => '图像编辑器';
 
   @override
-  String get keyboardShortcutsGroupAuthenticator => '身份验证器';
-
-  @override
-  String get shortcutAppOpenSettings => '打开设置';
-
-  @override
   String get shortcutAppShowShortcuts => '显示键盘快捷键';
 
   @override
-  String get shortcutAppNewWindow => '新建窗口';
+  String get nextTabLabel => '下一个标签页';
 
   @override
-  String get shortcutTabNew => '新建标签页';
-
-  @override
-  String get shortcutTabClose => '关闭标签页';
-
-  @override
-  String get shortcutTabNext => '下一个标签页';
-
-  @override
-  String get shortcutTabPrevious => '上一个标签页';
+  String get previousTabLabel => '上一个标签页';
 
   @override
   String get shortcutTabJump => '跳转到第 1–8 / 最后一个标签页';
 
   @override
-  String get shortcutBrowserBack => '返回';
-
-  @override
-  String get shortcutBrowserForward => '前进';
-
-  @override
   String get shortcutBrowserUp => '返回上级文件夹';
-
-  @override
-  String get shortcutBrowserEditPath => '编辑路径';
 
   @override
   String get shortcutBrowserSearch => '在文件夹中搜索';
 
   @override
-  String get shortcutBrowserRefresh => '刷新';
-
-  @override
-  String get shortcutBrowserNewFolder => '新建文件夹';
-
-  @override
-  String get shortcutBrowserSelectAll => '全选';
-
-  @override
-  String get shortcutBrowserCopy => '复制';
-
-  @override
-  String get shortcutBrowserCut => '剪切';
-
-  @override
-  String get shortcutBrowserPaste => '粘贴';
-
-  @override
-  String get shortcutBrowserRename => '重命名';
-
-  @override
-  String get shortcutBrowserDelete => '删除';
+  String get refreshLabel => '刷新';
 
   @override
   String get shortcutBrowserOpen => '打开所选项';
-
-  @override
-  String get shortcutBrowserClearSelection => '清除选择';
 
   @override
   String get shortcutBrowserJumpFirst => '跳转到第一项';
@@ -13029,25 +12419,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shortcutMediaCopyImage => '复制图片到剪贴板';
 
   @override
-  String get shortcutMediaRotate => '旋转 90°';
-
-  @override
   String get shortcutMediaFileInfo => '文件信息';
-
-  @override
-  String get shortcutMediaBookmark => '书签';
 
   @override
   String get shortcutMediaThumbnails => '缩略图轮播';
 
   @override
   String get shortcutMediaOpenWith => '用其他应用打开';
-
-  @override
-  String get shortcutMediaRename => '重命名';
-
-  @override
-  String get shortcutMediaDelete => '删除';
 
   @override
   String get shortcutMediaToggleUi => '显示 / 隐藏控件';
@@ -13062,28 +12440,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shortcutMediaJumpPercent => '跳转到视频 0%–90%';
 
   @override
-  String get shortcutEditorSave => '保存';
-
-  @override
-  String get shortcutEditorFind => '查找';
+  String get findLabel => '查找';
 
   @override
   String get shortcutEditorFindNext => '查找下一个（富文本）';
 
   @override
   String get shortcutEditorFindPrevious => '查找上一个（富文本）';
-
-  @override
-  String get shortcutEditorGoToLine => '跳转到行';
-
-  @override
-  String get shortcutEditorUndo => '撤销';
-
-  @override
-  String get shortcutEditorRedo => '重做';
-
-  @override
-  String get shortcutEditorSelectAll => '全选';
 
   @override
   String get shortcutEditorToggleComment => '切换注释';
@@ -13098,24 +12461,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shortcutEditorMoveLineDown => '下移行';
 
   @override
-  String get shortcutEditorIndent => '增加缩进';
-
-  @override
-  String get shortcutEditorOutdent => '减少缩进';
-
-  @override
-  String get shortcutEditorCloseTab => '关闭标签页';
-
-  @override
-  String get shortcutEditorNextTab => '下一个标签页';
-
-  @override
-  String get shortcutEditorPreviousTab => '上一个标签页';
-
-  @override
-  String get shortcutPdfFind => '查找';
-
-  @override
   String get shortcutPdfFindNext => '查找下一个';
 
   @override
@@ -13125,19 +12470,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shortcutPdfPrint => '打印';
 
   @override
-  String get shortcutPdfZoomIn => '放大';
-
-  @override
-  String get shortcutPdfZoomOut => '缩小';
-
-  @override
   String get shortcutPdfFitZoom => '适应窗口';
 
   @override
   String get shortcutPdfCopy => '复制所选内容';
-
-  @override
-  String get shortcutPdfSelectAll => '全选';
 
   @override
   String get shortcutPdfPageNext => '下一屏';
@@ -13146,10 +12482,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shortcutPdfPagePrevious => '上一屏';
 
   @override
-  String get shortcutPdfFirstPage => '第一页';
+  String get firstPageLabel => '第一页';
 
   @override
-  String get shortcutPdfLastPage => '最后一页';
+  String get lastPageLabel => '最后一页';
 
   @override
   String get shortcutPdfScroll => '垂直滚动';
@@ -13173,31 +12509,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shortcutComicScrollUp => '向上滚动';
 
   @override
-  String get shortcutComicFirstPage => '第一页';
-
-  @override
-  String get shortcutComicLastPage => '最后一页';
-
-  @override
   String get shortcutComicTurnDirection => '翻页（跟随阅读方向）';
 
   @override
   String get shortcutComicClose => '关闭阅读器';
 
   @override
-  String get shortcutImageEditorUndo => '撤销';
-
-  @override
-  String get shortcutImageEditorSave => '保存';
-
-  @override
   String get shortcutImageEditorClose => '取消工具或关闭';
 
   @override
   String get shortcutAuthSearch => '聚焦搜索';
-
-  @override
-  String get shortcutAuthRefresh => '刷新';
 
   @override
   String get rootFolderFull => '顶层文件夹已满，但仍有可用空间。请删除其中的部分文件或将其移入子文件夹后重试。';
@@ -13207,7 +12528,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get externalReadCompatSubtitle =>
-      '修复在流式读取失败的设备上使用外部应用时出现的黑屏或播放故障。打开速度会变慢：会先完整解密文件，需要至少“文件大小 + 256 MB”的可用空间，并将已解除链接的临时副本写入应用私有存储（保险库锁定时清除）。';
+      '在流式读取失败时修复外部应用的黑屏或播放故障。打开较慢：先将整个文件解密为应用私有存储中的临时副本（需可用空间为文件大小+256 MB，锁定保险库时清除）。';
 
   @override
   String get externalReadCompatUpdateErrorMessage => '无法更新外部应用兼容模式';
@@ -13232,9 +12553,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get externalReadCacheSubtitle =>
       '即使保险库保持解锁状态也会清除已缓存的副本。正在读取副本的外部应用会立即停止，需要重新打开该文件。';
-
-  @override
-  String get externalReadCacheClearButton => '清除';
 
   @override
   String get externalReadCacheLoadFailed => '无法获取占用空间';

@@ -813,7 +813,7 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
     title: context.l10n.skinFileManager,
     children: [
       _itemStyleEditor(
-        context.l10n.fileSkinFoldersHeader,
+        context.l10n.foldersLabel,
         skin.fileManagerSkin.folders,
         (style) => _save(
           skin.copyWith(

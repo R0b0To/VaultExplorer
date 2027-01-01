@@ -317,7 +317,7 @@ class LibraryAlbumTile extends StatelessWidget {
                         bottom: 2,
                         child: IconButton(
                           visualDensity: VisualDensity.compact,
-                          tooltip: context.l10n.libraryPlayAll,
+                          tooltip: context.l10n.playLabel,
                           icon: Icon(
                             Icons.play_arrow_outlined,
                             color: cs.onSurface.withValues(alpha: 0.85),
@@ -770,7 +770,7 @@ class LibraryTrackHeader extends StatelessWidget {
                   flex: _tableTextFlex,
                   child: _heading(
                     context,
-                    l10n.librarySortArtist,
+                    l10n.artistLabel,
                     TrackSort.artist,
                   ),
                 ),

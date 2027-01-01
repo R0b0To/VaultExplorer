@@ -179,12 +179,12 @@ class DesktopMountControls extends StatelessWidget {
       if (allowInherit)
         SelectOption(
           value: DesktopMountMode.inherit,
-          label: l10n.mountLocationUseGlobalDefault,
+          label: l10n.useGlobalDefaultLabel,
           subtitle: inheritSummary,
         ),
       SelectOption(
         value: DesktopMountMode.automatic,
-        label: l10n.mountLocationAutomatic,
+        label: l10n.automaticLabel,
         subtitle: isWindows
             ? l10n.mountLocationAutomaticWindows
             : l10n.mountLocationAutomaticLinux,
@@ -197,7 +197,7 @@ class DesktopMountControls extends StatelessWidget {
         ),
       SelectOption(
         value: DesktopMountMode.folder,
-        label: l10n.mountLocationFolder,
+        label: l10n.nounFolderCapitalized,
         subtitle: l10n.mountLocationFolderHint,
       ),
     ];

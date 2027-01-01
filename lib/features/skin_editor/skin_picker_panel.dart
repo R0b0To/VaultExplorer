@@ -425,7 +425,7 @@ class SkinPickerPanel extends StatelessWidget {
           TextButton.icon(
             onPressed: onReset,
             icon: const Icon(Icons.restart_alt_rounded),
-            label: Text(l10n.skinEditReset),
+            label: Text(l10n.reset),
           ),
       ],
     );

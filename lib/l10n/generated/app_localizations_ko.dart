@@ -47,9 +47,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pdfViewerPageLabel => '페이지';
 
   @override
-  String get pdfViewerGoButton => '이동';
-
-  @override
   String get pdfViewerPrintTooltip => '문서 인쇄';
 
   @override
@@ -86,9 +83,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get clipboardDefaultSourceName => '볼트';
-
-  @override
   String clipboardHeaderCount(String verb, num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -116,9 +110,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hashAlgorithmLabel => '해시 알고리즘';
-
-  @override
-  String get clipboardVerbCopying => '복사 중';
 
   @override
   String clipboardFromSourceSuffix(String source) {
@@ -284,7 +275,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get create => '만들기';
 
   @override
-  String get rename => '이름 변경';
+  String get rename => '이름 바꾸기';
 
   @override
   String renameMultipleTitle(num count) {
@@ -368,9 +359,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '숨김 볼륨의 자격 증명(비밀번호, PIM, 키파일)은 외부 볼륨과 같을 수 없습니다.';
 
   @override
-  String get vaultItemTypePassword => '비밀번호';
-
-  @override
   String get vaultItemTypePaymentCard => '결제 카드';
 
   @override
@@ -389,16 +377,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get fieldUsernameEmail => '사용자 이름 / 이메일';
 
   @override
-  String get fieldPassword => '비밀번호';
-
-  @override
   String get fieldWebsiteUrl => '웹사이트 URL';
 
   @override
   String get fieldTotpSecret => 'TOTP 비밀 키 (2FA)';
 
   @override
-  String get fieldNotes => '메모';
+  String get notesLabel => '메모';
 
   @override
   String get fieldCardholderName => '카드 소유자 이름';
@@ -515,7 +500,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get titleSectionLabel => '제목';
+  String get titleLabel => '제목';
 
   @override
   String get fieldsSectionLabel => '필드';
@@ -570,19 +555,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noFieldsFilledIn => '입력된 필드가 없습니다.\n편집을 눌러 세부 정보를 추가하세요.';
 
   @override
-  String get sectionLabelDetails => '세부 정보';
+  String get detailsLabel => '세부 정보';
 
   @override
-  String get sectionLabelInfo => '정보';
+  String get infoLabel => '정보';
 
   @override
-  String get metaLabelType => '유형';
+  String get typeLabel => '유형';
 
   @override
   String get metaLabelCreated => '생성일';
-
-  @override
-  String get metaLabelModified => '수정일';
 
   @override
   String copyFieldTooltip(String fieldLabel) {
@@ -627,9 +609,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get newItemTooltip => '새 항목';
 
   @override
-  String get camera => '카메라';
-
-  @override
   String get importFiles => '파일 가져오기';
 
   @override
@@ -645,10 +624,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appNameZipExplorer => 'Archive Explorer';
 
   @override
-  String get archiveExplorerPermissionTitle => '저장소 접근 권한 필요';
-
-  @override
-  String get archiveExplorerGrantAccess => '접근 허용';
+  String get storageAccessNeededTitle => '저장소 접근 권한 필요';
 
   @override
   String get fileAssocInAppTextEditor => '앱 내장 텍스트 편집기';
@@ -746,8 +722,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get closeToTrayTitle => '닫으면 트레이로 보내기';
 
   @override
-  String get closeToTraySubtitle =>
-      '창을 닫으면 앱이 종료되지 않고 시스템 트레이로 숨겨집니다. 종료하려면 트레이 메뉴를 사용하세요.';
+  String get closeToTraySubtitle => '창을 닫으면 시스템 트레이로 숨겨집니다. 종료는 트레이 메뉴에서 하세요.';
 
   @override
   String get trayMenuShow => 'VaultExplorer 표시';
@@ -787,7 +762,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get lightModeSubtitle =>
-      '앱이 선택한 시간 동안 백그라운드에 있으면 앱의 인터페이스를 닫아 메모리를 확보합니다. 다시 열 때 잠시 걸리며 저장하지 않은 편집 내용은 사라집니다.';
+      '백그라운드에서 선택한 시간이 지나면 인터페이스를 닫아 메모리를 확보합니다. 다시 열 때 잠시 걸리며 저장하지 않은 편집은 사라집니다.';
 
   @override
   String get lightModeDelayLabel => '인터페이스를 닫을 때까지의 시간';
@@ -797,11 +772,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get lightModeStatusScreenLock =>
-      '비활성: 잠금 해제된 볼트가 일정 시간 동안 사용하지 않으면 잠기도록 설정되어 있어 인터페이스가 필요합니다. 해당 볼트의 자동 닫기를 \'안 함\' 또는 \'화면 잠금만\'로, 또는 앱 전체 자동 잠금을 \'화면 잠금만\' 또는 \'즉시\'으로 설정하세요.';
+      '비활성: 잠금 해제된 볼트는 미사용 시 자동으로 잠기며 이에는 인터페이스가 필요합니다. 해당 볼트의 자동 닫기를 \'안 함\' 또는 \'화면 잠금만\'로, 또는 앱 전체 자동 잠금을 \'화면 잠금만\' 또는 \'즉시\'으로 설정하세요.';
 
   @override
   String get lightModeStatusKeepRunning =>
-      '비활성: 잠금 해제된 볼트를 계속 사용할 수 있도록 \'백그라운드에서 볼트 유지\'을(를) 켜세요(또는 볼트를 다른 앱과 공유하세요).';
+      '비활성: \'백그라운드에서 볼트 유지\'를 켜거나 볼트를 다른 앱과 공유하세요.';
 
   @override
   String get lightModeStatusUsb => '비활성: USB 볼트가 잠금 해제되어 있습니다.';
@@ -817,7 +792,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '낮은 설정은 메모리를 절약하지만 이미지를 더 자주 다시 불러옵니다. 자동은 기기에 맞는 단계를 선택합니다.';
 
   @override
-  String get memoryProfileAuto => '자동';
+  String get autoLabel => '자동';
 
   @override
   String get memoryProfileLow => '낮음';
@@ -1187,9 +1162,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get enterPasswordSubtitle => '계속하려면 마스터 비밀번호를 입력하세요';
 
   @override
-  String get masterPasswordFieldLabelTitleCase => '마스터 비밀번호';
-
-  @override
   String get unlock => '잠금 해제';
 
   @override
@@ -1229,7 +1201,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noPinConfiguredMessage => '설정된 PIN이 없습니다. 비밀번호를 수동으로 입력하세요.';
 
   @override
-  String pinLockedForSeconds(int seconds) {
+  String lockedAfterFailedAttempts(int seconds) {
     return '실패 횟수가 너무 많습니다. $seconds초 동안 잠깁니다.';
   }
 
@@ -1346,9 +1318,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '컨테이너가 이동 또는 삭제되었거나 저장소가 연결 해제되었습니다.';
 
   @override
-  String get retryButtonLabel => '다시 시도';
-
-  @override
   String get locateFileButtonLabel => '파일 찾기';
 
   @override
@@ -1392,7 +1361,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get decryptingDriveLabel => '드라이브 복호화 중…';
 
   @override
-  String reconnectUsbDriveTitle(String label) {
+  String reconnectDriveTitle(String label) {
     return '\"$label\" 다시 연결';
   }
 
@@ -1409,11 +1378,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get noPatternConfiguredMessage => '설정된 패턴이 없습니다. 비밀번호를 수동으로 입력하세요.';
-
-  @override
-  String patternLockedForSeconds(int seconds) {
-    return '실패 횟수가 너무 많습니다. $seconds초 동안 잠깁니다.';
-  }
 
   @override
   String get initSecureCredsBiometricMessage =>
@@ -1566,16 +1530,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get openAsDialogTitle => '다른 형식으로 열기';
 
   @override
-  String get mimeTypeText => '텍스트';
-
-  @override
   String get mimeTypeImage => '이미지';
 
   @override
   String get mimeTypeVideo => '동영상';
-
-  @override
-  String get mimeTypeAudio => '오디오';
 
   @override
   String get mimeTypeArchive => '압축 파일';
@@ -1711,9 +1669,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get archiveSelectionAction => '압축';
-
-  @override
   String get createArchiveTitle => '압축 파일 만들기';
 
   @override
@@ -1807,9 +1762,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get unitLabel => '단위';
 
   @override
-  String get passwordFieldLabel => '비밀번호';
-
-  @override
   String get confirmPasswordFieldLabelTitleCase => '비밀번호 확인';
 
   @override
@@ -1846,16 +1798,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vaultFormatLabel => '볼트 형식';
 
   @override
-  String get gocryptfsCipherLabel => '콘텐츠 암호화 방식';
-
-  @override
   String get gocryptfsNamesRandomIvOption => '폴더별 무작위(기본값)';
 
   @override
   String get gocryptfsNamesDeterministicOption => '결정론적(동기화 폴더용)';
-
-  @override
-  String get cryfsCipherLabel => '콘텐츠 암호화 방식';
 
   @override
   String get cryfsBlockSizeLabel => '블록 크기';
@@ -1964,10 +1910,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get eraseAndCreateContainerButton => '지우고 컨테이너 만들기';
 
   @override
-  String get usbContainerCreationInProgressWait =>
-      '컨테이너를 만드는 중입니다. 잠시 기다려 주세요.';
-
-  @override
   String get formatUsbDriveScreenTitle => 'USB 드라이브 포맷';
 
   @override
@@ -2010,7 +1952,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get bitlockerToolsExpandNote =>
-      '먼저 컨테이너를 백업하세요. 추가 공간을 포함하도록 BitLocker 메타데이터를 다시 쓰므로 먼저 사본으로 테스트하세요. 완전히 암호화된 BitLocker 볼륨(Windows 7 이상)에서 사용할 수 있으며, 원시 파일 또는 고정/동적 VHD/VHDX 안에서 동작합니다. 디스크 이미지는 새 전체 크기를 입력하세요. 가상 디스크와 마지막 파티션(MBR 또는 GPT)도 함께 커지므로 BitLocker 파티션이 마지막이어야 합니다. BitLocker To Go와 사용된 공간만 암호화하는 방식은 지원하지 않습니다. NTFS는 제자리에서 확장할 수 있지만 FAT와 exFAT는 할 수 없습니다. 추가 공간은 암호화된 0으로 채울 수 있습니다. 비밀번호 또는 48자리 복구 키로 잠금 해제하세요.';
+      '먼저 백업하고 사본으로 테스트하세요. BitLocker 메타데이터를 다시 씁니다. 완전히 암호화된 볼륨(Windows 7 이상)이 필요하며 원시 파일 또는 고정/동적 VHD/VHDX를 지원합니다. 디스크 이미지는 새 전체 크기를 입력하세요. BitLocker 파티션이 마지막이어야 합니다(MBR 또는 GPT). BitLocker To Go와 사용 공간만 암호화는 지원하지 않습니다. NTFS는 제자리 확장이 되지만 FAT와 exFAT는 안 됩니다. 추가 공간은 암호화된 0으로 채울 수 있습니다. 비밀번호 또는 48자리 복구 키로 잠금 해제하세요.';
 
   @override
   String get bitlockerToolsPasswordLabel => '비밀번호 또는 복구 키';
@@ -2028,9 +1970,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vcToolsPasswordLabel => '볼륨 비밀번호';
 
   @override
-  String get vcToolsPimLabel => 'PIM(선택 사항)';
-
-  @override
   String get vcToolsInitFreeSpace => '새 공간 초기화';
 
   @override
@@ -2042,7 +1981,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get vcToolsExpandNote =>
-      '먼저 컨테이너를 확장한 다음, 가능한 경우 파일 시스템을 새 공간까지 늘립니다(NTFS, ext2/3/4). FAT와 exFAT는 제자리에서 확장할 수 없으며 새 공간은 할당되지 않은 상태로 남습니다. 먼저 백업하세요.';
+      '먼저 백업하세요. NTFS와 ext2/3/4는 가능한 경우 새 공간까지 늘어납니다. FAT와 exFAT는 제자리에서 확장할 수 없어 새 공간이 할당되지 않은 상태로 남습니다.';
 
   @override
   String get vcToolsExpandDone => '볼륨이 확장되었습니다';
@@ -2065,7 +2004,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get vcToolsFsUnsupported =>
-      '이 파일 시스템은 제자리에서 확장할 수 없습니다(FAT, exFAT). 다시 포맷하기 전까지 새 공간은 할당되지 않은 상태로 남습니다. 먼저 파일을 백업하세요.';
+      'FAT와 exFAT는 제자리에서 확장할 수 없습니다. 다시 포맷하기 전까지 새 공간은 할당되지 않습니다. 먼저 파일을 백업하세요.';
 
   @override
   String get vcToolsFsBusy =>
@@ -2138,19 +2077,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mediaDiagnosticsTitle => '미디어 진단';
 
   @override
-  String get textEditorReadOnlyIndicatorLabel => '읽기 전용';
+  String get readOnlyBadge => '읽기 전용';
 
   @override
   String get textEditorCaretScrubberLabel => '커서를 이동하려면 좌우로 드래그하세요';
 
   @override
   String get textEditorFindTooltip => '파일에서 찾기';
-
-  @override
-  String get textEditorFindHint => '찾기';
-
-  @override
-  String get textEditorReplaceHint => '바꾸기';
 
   @override
   String get textEditorToggleReplaceTooltip => '바꾸기 전환';
@@ -2169,9 +2102,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get textEditorCloseFindTooltip => '찾기 닫기';
-
-  @override
-  String get textEditorNoMatches => '결과 없음';
 
   @override
   String get textEditorReplaceAllButton => '모두 바꾸기';
@@ -2199,7 +2129,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 파일의 서식을 지정할 수 없습니다. 먼저 유효한지 확인하세요';
 
   @override
-  String get textEditorGoToLineDialogTitle => '줄로 이동';
+  String get goToLineTitle => '줄로 이동';
 
   @override
   String get textEditorGoToLineFieldLabel => '줄 번호';
@@ -2215,17 +2145,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get goToLineButton => '이동';
-
-  @override
-  String selectionBarSelectedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count개 항목 선택됨',
-    );
-    return '$_temp0';
-  }
+  String get goLabel => '이동';
 
   @override
   String get selectAll => '모두 선택';
@@ -2255,7 +2175,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sortContainersModeNameZA => '이름 (Z–A)';
 
   @override
-  String get sortContainersModeNewest => '최신순';
+  String get newestFirstLabel => '최신순';
 
   @override
   String get sortContainersModeOldest => '오래된순';
@@ -2275,7 +2195,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '암호화된 컨테이너 안에 저장됩니다. 안전하지만 쓰기가 느립니다.';
 
   @override
-  String get thumbnailCacheHiddenFolderLabel => '숨김 폴더';
+  String get hiddenFolderLabel => '숨김 폴더';
 
   @override
   String get thumbnailCacheHiddenFolderDesc =>
@@ -2312,9 +2232,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get unlockDriveButton => '드라이브 잠금 해제';
 
   @override
-  String get selectAllAction => '모두 선택';
-
-  @override
   String get clearSelectionAction => '선택 해제';
 
   @override
@@ -2328,9 +2245,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get moveAction => '이동';
-
-  @override
-  String get renameAction => '이름 변경';
 
   @override
   String get exportToDeviceAction => '기기로 내보내기';
@@ -2361,9 +2275,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get searchInThisFolderHint => '이 폴더에서 검색…';
-
-  @override
-  String get clearTooltip => '지우기';
 
   @override
   String get backToDashboardTooltip => '대시보드로 돌아가기';
@@ -2408,9 +2319,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lockContainerTooltip => '컨테이너 잠금';
 
   @override
-  String get renameTooltip => '이름 변경';
-
-  @override
   String get cancelUpdatingPasswordTooltip => '비밀번호 업데이트 취소';
 
   @override
@@ -2442,9 +2350,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get unsavedChangesMessage => '저장되지 않은 변경 사항이 있습니다. 닫기 전에 저장할까요?';
-
-  @override
-  String get discardButton => '취소';
 
   @override
   String get decryptingFileContent => '파일 내용을 복호화하는 중...';
@@ -2486,16 +2391,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get markdownEmptyPreviewMessage => '아직 미리 볼 내용이 없습니다.';
 
   @override
-  String get backTooltip => '뒤로';
-
-  @override
   String get forwardTooltip => '앞으로';
 
   @override
   String get reloadTooltip => '새로고침';
-
-  @override
-  String get optionsTooltip => '옵션';
 
   @override
   String get htmlViewerErrorTitle => '이 페이지를 표시할 수 없습니다';
@@ -2771,7 +2670,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cacheModeLabel => '캐시 모드';
 
   @override
-  String get useGlobalDefaultSubtitle => '전역 기본값 사용';
+  String get useGlobalDefaultLabel => '전역 기본값 사용';
 
   @override
   String get thumbnailQualityLabel => '썸네일 품질';
@@ -2816,9 +2715,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vaultInfoSectorSizeLabel => '섹터 크기';
 
   @override
-  String get vaultInfoVaultFormatLabel => '볼트 형식';
-
-  @override
   String get vaultInfoCipherComboLabel => '암호화 방식 조합';
 
   @override
@@ -2828,7 +2724,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vaultInfoFormatVersionLabel => '형식 버전';
 
   @override
-  String get vaultInfoContentCipherLabel => '콘텐츠 암호화 방식';
+  String get contentCipherLabel => '콘텐츠 암호화 방식';
 
   @override
   String get vaultInfoFilenameEncryptionLabel => '파일명';
@@ -2936,13 +2832,10 @@ class AppLocalizationsKo extends AppLocalizations {
       'VeraCrypt 컨테이너를 마운트하거나, USB 드라이브를 연결하거나, 새 볼트를 만드세요.';
 
   @override
-  String get sortFieldName => '이름';
+  String get nameLabel => '이름';
 
   @override
   String get sortFieldSize => '크기';
-
-  @override
-  String get sortFieldType => '유형';
 
   @override
   String get sortFieldDate => '날짜';
@@ -2963,10 +2856,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get galleryModeTooltip => '갤러리 모드';
 
   @override
-  String get optionsAction => '옵션';
-
-  @override
-  String get optionsActionTooltip => '옵션';
+  String get optionsLabel => '옵션';
 
   @override
   String get dateToday => '오늘';
@@ -3019,17 +2909,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filteredLabel => '필터링됨';
 
   @override
-  String statsFolderCount(num count) {
+  String folderCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '폴더 $count개',
+      one: '폴더 1개',
     );
     return '$_temp0';
   }
 
   @override
-  String statsFileCount(num count) {
+  String fileCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -3042,13 +2933,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filterAllFilesOption => '모든 파일';
 
   @override
-  String get filterImagesOption => '이미지';
+  String get imagesLabel => '이미지';
 
   @override
-  String get filterVideosOption => '동영상';
+  String get videosLabel => '동영상';
 
   @override
-  String get filterAudioOption => '오디오';
+  String get audioLabel => '오디오';
 
   @override
   String get filterDocumentsOption => '문서';
@@ -3262,7 +3153,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playlistScrollVerticalContinuousLabel => '세로 연속 스크롤';
 
   @override
-  String get redoTooltip => '다시 실행';
+  String get redo => '다시 실행';
 
   @override
   String get autosavingLabel => '자동 저장 중…';
@@ -3447,9 +3338,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aboutCommunitySectionHeader => '커뮤니티 및 오픈 소스';
 
   @override
-  String get aboutReportIssueTitle => '문제 신고';
-
-  @override
   String get aboutReportIssueSubtitle => '버그를 발견하셨나요? GitHub에 이슈를 제출하세요';
 
   @override
@@ -3515,32 +3403,32 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacyPointNoNetworkBodyDesktop =>
-      'VaultExplorer에는 분석이나 텔레메트리가 없습니다. 미디어 재생은 무작위 토큰으로 보호되는 이 컴퓨터 내부의 로컬 전용 연결을 통해 내장 플레이어로 전달됩니다.';
+      '분석이나 텔레메트리가 없습니다. 내장 플레이어는 무작위 토큰으로 보호되는 이 컴퓨터의 로컬 전용 연결로 미디어를 받습니다.';
 
   @override
   String get privacyPointNoDiskLeaksBodyDesktop =>
-      '복호화와 재암호화는 메모리에서 이루어집니다. 내보내기, 다른 앱에서 파일 열기, 압축 파일 내부의 파일 미리 보기 같은 일부 작업은 이 컴퓨터에 읽을 수 있는 데이터를 남깁니다. 압축 파일 미리 보기는 본인 계정만 열 수 있는 비공개 폴더를 사용하며, 볼트를 잠그거나 앱을 닫으면 비워집니다. CryFS 볼트의 큰 편집 내용은 메모리나 암호화된 임시 파일에 보관됩니다.';
+      '복호화와 재암호화는 메모리에서 이루어집니다. 내보내기, 다른 앱에서 열기, 압축 파일 속 파일 미리 보기는 이 컴퓨터에 읽을 수 있는 데이터를 남깁니다. 미리 보기는 본인 계정만 열 수 있는 폴더를 쓰며 볼트를 잠그거나 앱을 닫으면 비워집니다. CryFS의 큰 편집은 메모리나 암호화된 임시 파일에 보관됩니다.';
 
   @override
   String get privacyPointSavedVaultsTitleDesktop => '저장된 볼트 목록';
 
   @override
   String get privacyPointSavedVaultsBodyDesktop =>
-      '기억하도록 선택한 볼트의 이름, 경로, 잠금 해제 방법은 문서 폴더나 동기화되는 폴더가 아니라 계정의 로컬 애플리케이션 데이터 폴더 내 암호화된 파일에 보관됩니다. 메모리에만 유지하려면 설정에서 \'볼트 목록 저장 안 함\'을 켜세요. 이전 버전에서는 이 목록을 문서 폴더에 암호화하지 않고 저장했으므로, 해당 폴더가 클라우드에 동기화된다면 그곳의 오래된 containers_v2.json 파일을 삭제하세요.';
+      '기억한 볼트의 이름, 경로, 잠금 해제 방법은 문서 폴더나 동기화 폴더가 아닌 로컬 앱 데이터 폴더에 암호화해 저장합니다. 메모리에만 두려면 설정에서 \'볼트 목록 저장 안 함\'을 켜세요. 이전 버전은 문서 폴더에 암호화 없이 저장했으므로, 그 폴더가 클라우드에 동기화되면 오래된 containers_v2.json을 삭제하세요.';
 
   @override
   String get privacyPointOsLimitsTitleDesktop => '시스템이 여전히 보관할 수 있는 정보';
 
   @override
   String get privacyPointOsLimitsBodyDesktop =>
-      '내보내거나, 다른 앱에서 열거나, 마운트하거나, 바깥으로 복사한 모든 항목은 VaultExplorer의 보호 범위를 벗어납니다. 받는 앱이 사본을 보관할 수 있으며, 운영체제가 최근 파일 목록, 충돌 또는 메모리 덤프, 설치 흔적을 남길 수 있습니다. 이러한 작업은 꼭 필요한 경우에만 사용하세요.';
+      '내보내거나, 다른 앱에서 열거나, 마운트하거나, 밖으로 복사한 항목은 더 이상 보호되지 않습니다. 받는 앱이 사본을 보관하고 시스템이 최근 파일 목록, 충돌·메모리 덤프, 설치 흔적을 남길 수 있습니다. 필요할 때만 사용하세요.';
 
   @override
   String get privacyPointNoDiskLeaksTitle => '메모리에서 복호화';
 
   @override
   String get privacyPointNoDiskLeaksBody =>
-      '복호화와 재암호화는 메모리에서 처리됩니다. 동영상 녹화나 내보내기처럼 임시 파일이 필요한 일부 작업은 앱 전용 저장소에 파일을 두고, 끝나면 0으로 덮어씁니다.';
+      '복호화와 재암호화는 메모리에서 처리됩니다. 녹화나 내보내기처럼 임시 파일이 필요한 작업은 앱 전용 저장소에 두고 끝나면 0으로 덮어씁니다.';
 
   @override
   String get privacyPointNoAnalyticsTitle => '분석 또는 원격 측정 없음';
@@ -3575,10 +3463,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacyPointScreenClipboardBody =>
-      '작업 전환기 미리보기 차단과 선택적 스크린샷 차단(FLAG_SECURE)과 함께, 창이 포커스될 때 손상된 클립보드를 자동으로 정리합니다. 항목 볼트에서 복사된 비밀번호는 Android 13 이상에서 민감한 정보로 표시되며, 사용하지 않으면 30초 후 자동으로 지워집니다.';
-
-  @override
-  String get privacyPointMaskModeTitle => '마스크 모드';
+      '작업 전환기 미리보기와 (선택 시) 스크린샷(FLAG_SECURE)을 차단하고, 창이 포커스될 때 손상된 클립보드를 정리합니다. 항목 볼트의 비밀번호는 Android 13 이상에서 민감 정보로 표시되며 미사용 시 30초 후 지워집니다.';
 
   @override
   String get privacyPointMaskModeBody =>
@@ -3676,13 +3561,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get libraryTabTracks => '트랙';
 
   @override
-  String get libraryTabFolders => '폴더';
+  String get foldersLabel => '폴더';
 
   @override
   String get nowPlayingQueue => '재생 대기열';
 
   @override
-  String get nowPlayingShuffle => '셔플';
+  String get shuffleLabel => '셔플';
 
   @override
   String get nowPlayingRepeatOff => '반복 안 함';
@@ -3698,17 +3583,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get nowPlayingCollapse => '플레이어 최소화';
-
-  @override
-  String libraryFolderCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '폴더 $count개',
-      one: '폴더 1개',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get librarySearchHint => '음악 검색';
@@ -3776,12 +3650,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get libraryPlayAll => '재생';
-
-  @override
-  String get libraryShuffleAll => '셔플';
-
-  @override
   String get libraryMenuRescan => '변경 사항 확인';
 
   @override
@@ -3808,22 +3676,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get librarySortTooltip => '정렬';
+  String get sortLabel => '정렬';
 
   @override
   String get librarySortTitle => '제목';
-
-  @override
-  String get librarySortArtist => '아티스트';
 
   @override
   String get librarySortYear => '연도';
 
   @override
   String get librarySortRecentlyAdded => '최근 추가된 항목';
-
-  @override
-  String get librarySortName => '이름';
 
   @override
   String get librarySortTrackCount => '트랙 수';
@@ -3872,9 +3734,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get musicScopePickerAdd => '이 폴더 추가';
-
-  @override
-  String get musicScopePickerEmpty => '하위 폴더 없음';
 
   @override
   String get musicScopePickerRoot => '최상위 레벨';
@@ -3931,12 +3790,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get musicMiniNext => '다음';
 
   @override
-  String get musicMiniPlay => '재생';
-
-  @override
-  String get musicMiniPause => '일시 중지';
-
-  @override
   String get musicMiniStop => '재생 중지';
 
   @override
@@ -3959,9 +3812,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get unlockMethodRememberPassword => '비밀번호 기억';
-
-  @override
-  String get unlockMethodBiometrics => '생체 인식 잠금 해제';
 
   @override
   String get unlockMethodPattern => '패턴 잠금 해제';
@@ -4027,7 +3877,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get verbDeleting => '삭제 중';
 
   @override
-  String fileOpItemsCount(num count) {
+  String itemsCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -4052,7 +3902,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String fileOpSummaryFailed(num count) {
+  String failedCountLabel(num count) {
     return '$count개 실패';
   }
 
@@ -4201,7 +4051,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bookmarkTargetMissing => '북마크한 항목이 더 이상 존재하지 않습니다';
 
   @override
-  String get navBarVaultsLabel => '볼트';
+  String get vaultsLabel => '볼트';
 
   @override
   String get navBarToolsLabel => '도구';
@@ -4285,7 +4135,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String hashVerifierBatchProgressLabel(Object current, Object total) {
+  String batchFileProgressLabel(Object current, Object total) {
     return '파일 $current/$total';
   }
 
@@ -4325,7 +4175,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hashVerifierLoadManifestButton => '매니페스트 불러오기';
 
   @override
-  String get hashVerifierChangeManifestButton => '변경';
+  String get changeButton => '변경';
 
   @override
   String get hashVerifierManifestLabel => '매니페스트 파일';
@@ -4414,15 +4264,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get hashVerifierModeVault => '볼트';
-
-  @override
-  String get hashVerifierVaultPickerLabel => '볼트';
-
-  @override
-  String get hashVerifierVaultNoVaultsMessage => '현재 마운트된 볼트가 없습니다';
-
-  @override
   String get hashVerifierCheckEntireVaultButton => '전체 볼트 확인';
 
   @override
@@ -4440,16 +4281,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hashVerifierVaultConfirmTitle => '전체 볼트를 확인할까요?';
-
-  @override
-  String hashVerifierVaultConfirmFilesLabel(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '파일 $count개',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get hashVerifierVaultStartButton => '확인 시작';
@@ -4556,9 +4387,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get duplicateFinderSelectRedundant => '중복 항목 선택';
-
-  @override
-  String get duplicateFinderSelectAll => '모두 선택';
 
   @override
   String get duplicateFinderOriginalLabel => '원본';
@@ -4701,16 +4529,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cryptoPasteFieldLabel => '암호화된 텍스트';
 
   @override
-  String get cryptoTextNameLabel => '이름';
-
-  @override
   String get cryptoRemoveTextTooltip => '텍스트 제거';
 
   @override
   String get cryptoTextMemoryNote => '메모리에만 보관됩니다. 암호화된 결과만 저장됩니다.';
 
   @override
-  String cryptoItemsSelectedCount(num count) {
+  String selectedItemsCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -4763,7 +4588,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '화면에 표시하기에는 너무 큽니다. 파일로 저장하려면 ‘화면에 표시’를 끄세요.';
 
   @override
-  String get cryptoCopiedMessage => '복사됨';
+  String get copiedMessage => '복사됨';
 
   @override
   String cryptoPaperSizeFits(Object size, Object max) {
@@ -4786,12 +4611,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get cryptoCipherNoteAge =>
       '표준 age 형식: age, rage 등 age 도구로도 열 수 있습니다. 종이 백업으로 인쇄할 수 있습니다.';
-
-  @override
-  String get paperBackupTitleLabel => '제목';
-
-  @override
-  String get paperBackupNotesLabel => '메모';
 
   @override
   String get paperBackupClearTextWarning =>
@@ -4859,9 +4678,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get singleFileCryptoAddFilesButton => '파일 추가';
 
   @override
-  String get singleFileCryptoClearFilesButton => '지우기';
-
-  @override
   String singleFileCryptoFilesQueuedCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4869,11 +4685,6 @@ class AppLocalizationsKo extends AppLocalizations {
       other: '파일 $count개 선택됨',
     );
     return '$_temp0';
-  }
-
-  @override
-  String singleFileCryptoBatchProgressLabel(Object current, Object total) {
-    return '파일 $current/$total';
   }
 
   @override
@@ -4890,7 +4701,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '이미 열려 있는 볼트에서 파일 시스템 검사를 실행합니다';
 
   @override
-  String get repairNoMountedVolumes => '현재 마운트된 볼트가 없습니다';
+  String get noVaultsMountedMessage => '현재 마운트된 볼트가 없습니다';
 
   @override
   String get repairScanButton => '진단 스캔 실행';
@@ -4945,22 +4756,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storageAnalyzerNoFilesFound => '파일을 찾을 수 없습니다';
 
   @override
-  String get storageCategoryImages => '이미지';
-
-  @override
-  String get storageCategoryVideos => '동영상';
-
-  @override
-  String get storageCategoryAudio => '오디오';
-
-  @override
   String get storageCategoryArchives => '압축 파일';
 
   @override
   String get storageAnalyzerTabMap => '지도';
-
-  @override
-  String get storageAnalyzerTabFolders => '폴더';
 
   @override
   String get storageAnalyzerTabTypes => '유형';
@@ -4971,26 +4770,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String storageAnalyzerFreeSpace(String free) {
     return '$free 여유 공간';
-  }
-
-  @override
-  String storageAnalyzerFileCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count개 파일',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String storageAnalyzerItemCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count개 항목',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -5012,9 +4791,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storageAnalyzerUpOneLevel => '상위 폴더로 이동';
-
-  @override
-  String get storageAnalyzerEmptyFolder => '이 폴더는 비어 있습니다.';
 
   @override
   String get storageAnalyzerMapHint => '폴더를 탭하여 엽니다. 길게 눌러 선택합니다.';
@@ -5046,9 +4822,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storageAnalyzerCleanupEmpty => '빈 폴더';
 
   @override
-  String get storageAnalyzerCleanupReview => '검토';
-
-  @override
   String get storageAnalyzerCleanupNothing => '정리할 항목이 없습니다. 볼륨이 잘 정리되어 있습니다.';
 
   @override
@@ -5076,7 +4849,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String storageAnalyzerDeleteDone(String size) {
+  String freedSizeMessage(String size) {
     return '$size 공간을 확보했습니다';
   }
 
@@ -5103,9 +4876,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storageAnalyzerSelectAllHere => '이 폴더의 모든 항목 선택';
-
-  @override
-  String get storageAnalyzerOpenFolder => '폴더 열기';
 
   @override
   String get keyfilePassphraseGeneratorTitle => '키파일 및 패스프레이즈 생성기';
@@ -5262,9 +5032,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dicewareCasingLowercase => '소문자';
-
-  @override
-  String get dicewareCasingTitleCase => '타이틀 케이스';
 
   @override
   String get dicewareCasingUppercase => '대문자';
@@ -5642,9 +5409,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vaultSyncNoStoragesMessage => '+로 폴더나 제공자를 추가하거나 볼트를 마운트하세요.';
 
   @override
-  String get vaultSyncReadOnlyBadge => '읽기 전용';
-
-  @override
   String get vaultSyncReadOnlyTooltip => '읽기 전용 볼트 — 파일을 복사할 수 없습니다';
 
   @override
@@ -5681,9 +5445,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get defaultFolderLayoutLabel => '기본 폴더 레이아웃';
-
-  @override
-  String get fileInfoAction => '정보';
 
   @override
   String get goToLocationAction => '위치로 이동';
@@ -5724,9 +5485,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get automationNewPasswordFieldLabel => '새 비밀번호';
-
-  @override
-  String get automationPasswordFieldLabel => '비밀번호';
 
   @override
   String get automationClearPasswordButton => '저장된 비밀번호 지우기';
@@ -5795,9 +5553,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get automationActionUnlockLabel => '볼트 잠금 해제';
 
   @override
-  String get automationActionLockLabel => '볼트 잠금';
-
-  @override
   String get automationActionImportLabel => '파일 가져오기';
 
   @override
@@ -5847,7 +5602,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get deleteAfterImportLabel => '가져온 후 파일 삭제';
 
   @override
-  String get deleteAfterImportModeAsk => '매번 묻기';
+  String get askEveryTimeLabel => '매번 묻기';
 
   @override
   String get deleteAfterImportModeAskSubtitle => '가져오기 후 원본 파일을 삭제할지 묻습니다';
@@ -5877,16 +5632,13 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get deleteAfterImportVaultAsk => '매번 묻기';
-
-  @override
   String get deleteAfterImportVaultKeep => '원본 파일 항상 유지';
 
   @override
   String get deleteAfterImportVaultDelete => '원본 파일 항상 삭제';
 
   @override
-  String get wizardBackButton => '뒤로';
+  String get backLabel => '뒤로';
 
   @override
   String get wizardNextButton => '다음';
@@ -5910,9 +5662,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get wizardSummaryTitle => '요약';
 
   @override
-  String get wizardSummaryPasswordLabel => '비밀번호';
-
-  @override
   String get wizardPasswordSetValue => '설정됨';
 
   @override
@@ -5922,7 +5671,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get wizardSummaryKeyfilesLabel => '키파일';
 
   @override
-  String get wizardSummaryPimDefaultValue => '기본값';
+  String get defaultLabel => '기본값';
 
   @override
   String get wizardSummaryPimLabel => 'PIM';
@@ -5974,7 +5723,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get subtitlePositionLabel => '위치';
 
   @override
-  String get subtitlePositionBottom => '하단';
+  String get bottomLabel => '하단';
 
   @override
   String get subtitlePositionLower => '하단 근처';
@@ -5983,7 +5732,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get subtitlePositionCenter => '중앙';
 
   @override
-  String get subtitlePositionTop => '상단';
+  String get topLabel => '상단';
 
   @override
   String get editImageAction => '이미지 편집';
@@ -5998,7 +5747,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get drawToolLabel => '그리기';
 
   @override
-  String get textToolLabel => '텍스트';
+  String get textLabel => '텍스트';
 
   @override
   String get redactToolLabel => '가리기';
@@ -6166,7 +5915,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get advancedRenameNoChange => '변경 없음';
 
   @override
-  String get advancedRenameTitleCase => '제목 표기';
+  String get titleCaseLabel => '제목 표기';
 
   @override
   String get advancedRenameCapitalize => '첫 글자 대문자';
@@ -6203,9 +5952,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get advancedRenameDeselect => '선택 해제';
-
-  @override
-  String get advancedRenameSelectAll => '모두 선택';
 
   @override
   String get advancedRenameNoFilesSelected => '선택된 파일이 없습니다';
@@ -6496,12 +6242,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get headerBackupTargetContainerSubtitle => 'VeraCrypt, LUKS1 또는 LUKS2';
 
   @override
-  String get headerBackupTargetFolderSubtitle =>
-      'gocryptfs, CryFS 또는 Cryptomator';
-
-  @override
   String get headerBackupExportInfoBanner =>
-      '컨테이너 헤더에는 키 정보가 들어 있습니다. 불량 섹터나 쓰기 실패 등으로 헤더를 잃으면 데이터 영역이 멀쩡해도 복구할 수 없습니다. 폴더 볼트는 루트의 작은 설정 파일에 이 정보를 보관합니다. 백업은 컨테이너와 별도로 보관하세요.';
+      '헤더에는 컨테이너의 키가 있어 잃으면(불량 섹터, 쓰기 실패) 데이터가 멀쩡해도 복구할 수 없습니다. 폴더 볼트는 루트의 작은 설정 파일에 보관합니다. 백업은 컨테이너와 따로 보관하세요.';
 
   @override
   String get headerBackupRestoreInfoBanner =>
@@ -6599,22 +6341,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get compositeEncryptionAndFilesystemHeader => '암호화 및 파일 시스템';
 
   @override
-  String get compositeEncryptionAlgorithmLabel => '암호화 알고리즘';
-
-  @override
   String get compositeHashAlgorithmLabel => '해시 알고리즘 (KDF)';
 
   @override
   String get compositeFilesystemTypeLabel => '파일 시스템 종류';
 
   @override
-  String get compositeQuickFormatTitle => '빠른 포맷';
-
-  @override
   String get compositeQuickFormatSubtitle => '캐리어 할당 공간의 0 채우기 건너뛰기';
-
-  @override
-  String get compositeCreateContainerButton => '컨테이너 생성';
 
   @override
   String get compositeCreateSuccessMessage => '복합 컨테이너가 성공적으로 생성되었습니다!';
@@ -6635,9 +6368,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get compositeBadgeSingleCarrier => '복합 캐리어 (1개 선택됨)';
-
-  @override
-  String get compositeBadgeDefault => '복합 컨테이너';
 
   @override
   String get compositeSingleCarrierWarningBanner =>
@@ -6961,11 +6691,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '인증 정보가 올바르지 않거나 유효하지 않은 컨테이너입니다';
 
   @override
-  String get repairTargetFolderVaultOption => '폴더 보관함';
-
-  @override
-  String get repairTargetFolderVaultSubtitle =>
-      'gocryptfs, CryFS 또는 Cryptomator';
+  String get folderVaultFormatsList => 'gocryptfs, CryFS 또는 Cryptomator';
 
   @override
   String get repairFolderVaultHealthyDeepScan =>
@@ -7142,7 +6868,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storageLocationSelfReferenceError =>
-      '앱 자체의 볼트 저장소이므로 외부 위치로 추가할 수 없습니다. 볼트 목록에서 여세요.';
+      '앱 자체의 볼트 저장소입니다. 볼트 목록에서 여세요.';
 
   @override
   String get internalStorageSubtitle => '내부 저장소';
@@ -7167,9 +6893,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get resumePlaybackTitle => '재생 이어보기';
-
-  @override
-  String get resumePlaybackAskEveryTime => '매번 묻기';
 
   @override
   String get resumePlaybackNever => '안 함';
@@ -7268,9 +6991,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get moveToAdvancedSettingsTooltip => '고급 설정으로 이동';
 
   @override
-  String get vaultsSectionTitle => '보관함';
-
-  @override
   String get lockVaultTooltip => '보관함 잠금';
 
   @override
@@ -7336,9 +7056,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get defaultAspectRatioTitle => '기본 화면 비율';
 
   @override
-  String get aspectRatioModeLabel => '화면 비율';
-
-  @override
   String get aspectRatioBestFit => '최적 맞춤';
 
   @override
@@ -7377,7 +7094,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get autoSyncPickerSideLabel => '동기화 대상';
 
   @override
-  String get autoSyncDirectionSection => '방향';
+  String get directionLabel => '방향';
 
   @override
   String get autoSyncDirectionTwoWay => '양방향';
@@ -7425,9 +7142,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get autoSyncConflictTargetWinsHint => '볼트의 버전이 대체됩니다.';
-
-  @override
-  String get autoSyncOptionsSection => '옵션';
 
   @override
   String get autoSyncOnUnlockTitle => '볼트 잠금 해제 시 동기화';
@@ -7539,10 +7253,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get autoSyncBannerAttention =>
-      '일부 폴더가 완전히 동기화되지 않았습니다. 자세한 내용은 해당 폴더의 자동 동기화 설정을 확인하세요.';
-
-  @override
   String autoSyncAttentionOne(String folder) {
     return '$folder: 완전히 동기화되지 않음';
   }
@@ -7553,7 +7263,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get autoSyncReviewAction => '검토';
+  String get reviewAction => '검토';
 
   @override
   String get autoSyncNotificationTitle => '폴더 동기화 중';
@@ -7621,9 +7331,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toolsSectionPasswordManager => '비밀번호 관리자';
 
   @override
-  String get passwordInterchangeExportTab => '내보내기';
-
-  @override
   String get passwordInterchangeImportTab => '가져오기';
 
   @override
@@ -7639,13 +7346,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get passwordInterchangeFormatLabel => '파일 형식';
 
   @override
-  String get passwordInterchangeConfirmPassword => '비밀번호 확인';
-
-  @override
   String get passwordInterchangePasswordsDontMatch => '비밀번호가 일치하지 않습니다';
-
-  @override
-  String get passwordInterchangeRunExport => '내보내기';
 
   @override
   String passwordInterchangeExportReady(int count) {
@@ -7665,9 +7366,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get passwordInterchangeSaved => '저장되었습니다.';
 
   @override
-  String get passwordInterchangeFileHeader => '파일';
-
-  @override
   String get passwordInterchangeChooseFile => '파일 선택…';
 
   @override
@@ -7683,9 +7381,6 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get passwordInterchangeSelectAll => '모두 선택';
 
   @override
   String get passwordInterchangeSelectNone => '선택 해제';
@@ -7842,12 +7537,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authenticatorSearchPlacementLabel => '검색창 위치';
 
   @override
-  String get authenticatorPlacementBottom => '하단';
-
-  @override
-  String get authenticatorPlacementTop => '상단';
-
-  @override
   String get authenticatorInterchangeSection => '가져오기 및 내보내기';
 
   @override
@@ -7919,9 +7608,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get textEditorBackgroundSepia => '세피아';
 
   @override
-  String get textEditorSyntaxThemeAuto => '자동';
-
-  @override
   String get textEditorSyntaxThemeOneDark => 'One Dark';
 
   @override
@@ -7985,9 +7671,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get textEditorProjectFilesTitle => '프로젝트 파일';
 
   @override
-  String get textEditorResetToDefault => '기본값으로 재설정';
-
-  @override
   String get textEditorLivePreviewTitle => '실시간 미리보기';
 
   @override
@@ -8013,9 +7696,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get textEditorCustomizeActionsTitle => '동작 맞춤설정';
-
-  @override
-  String get actionRedo => '다시 실행';
 
   @override
   String get actionCursorLeft => '커서 왼쪽 이동';
@@ -8113,9 +7793,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionSelectAll => '모두 선택';
 
   @override
-  String get textEditorSelectAllMenuItem => '모두 선택';
-
-  @override
   String get textEditorShowCaretScrubberLabel => '커서 스크러버 표시';
 
   @override
@@ -8142,9 +7819,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get textEditorRevertToSaved => '저장된 상태로 되돌리기';
 
   @override
-  String get textEditorRevertDialogTitle => '변경 사항을 취소하시겠습니까?';
-
-  @override
   String get textEditorRevertDialogMessage =>
       '저장하지 않은 편집 내용을 버리고 볼트에서 파일을 다시 불러올까요?';
 
@@ -8152,16 +7826,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get revertButton => '되돌리기';
 
   @override
-  String get textEditorNewFolderTooltip => '새 폴더';
-
-  @override
-  String get textEditorNewFolderFieldLabel => '폴더 이름';
-
-  @override
-  String get textEditorRenameMenuItem => '이름 바꾸기';
-
-  @override
-  String get textEditorRenameDialogTitle => '이름 바꾸기';
+  String get newFolderTooltip => '새 폴더';
 
   @override
   String get textEditorMoveToMenuItem => '이동...';
@@ -8186,9 +7851,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get videoEditorEditAction => '동영상 편집';
 
   @override
-  String get videoEditorExportAction => '내보내기';
-
-  @override
   String get videoEditorTimelineLabel => '동영상 타임라인';
 
   @override
@@ -8196,9 +7858,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get videoEditorSetEnd => '끝 설정';
-
-  @override
-  String get videoEditorAddSegment => '추가';
 
   @override
   String get videoEditorSplit => '분할';
@@ -8240,10 +7899,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get videoEditorZoomIn => '확대';
+  String get zoomInLabel => '확대';
 
   @override
-  String get videoEditorZoomOut => '축소';
+  String get zoomOutLabel => '축소';
 
   @override
   String get videoEditorZoomFit => '화면에 맞추기';
@@ -8272,9 +7931,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get videoEditorCuttingOne => '자르는 중…';
 
   @override
-  String get videoEditorSaving => '저장 중…';
-
-  @override
   String videoEditorSaved(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8296,7 +7952,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get videoEditorExportCancelled => '내보내기가 취소되었습니다';
 
   @override
-  String get videoEditorExportTitle => '내보내기';
+  String get exportLabel => '내보내기';
 
   @override
   String videoEditorExportSummary(int count, String duration) {
@@ -8316,7 +7972,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get videoEditorLosslessNote =>
-      '컷은 무손실이며 재인코딩하지 않습니다. 클립은 시작 지점 앞의 키프레임에서 시작해 종료 지점 뒤의 키프레임에서 끝납니다. 타임라인 아래 막대가 저장될 구간을 보여 줍니다.';
+      '컷은 무손실(재인코딩 없음)이라 클립은 시작 지점 앞 키프레임에서 시작해 종료 지점 뒤 키프레임에서 끝납니다. 타임라인 아래 막대가 저장될 구간입니다.';
 
   @override
   String get videoEditorAnalyzing => '동영상 분석 중…';
@@ -8326,9 +7982,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get videoEditorDiscardMessage => '저장하지 않은 변경 사항이 있습니다. 버릴까요?';
-
-  @override
-  String get videoEditorDiscardAction => '삭제';
 
   @override
   String get videoEditorPreviewCut => '컷 미리보기';
@@ -8364,12 +8017,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get fileSkinPresetsHeader => '스킨';
 
   @override
-  String get fileSkinFoldersHeader => '폴더';
-
-  @override
-  String get fileSkinTextHeader => '텍스트';
-
-  @override
   String get fileSkinIconStyleLabel => '아이콘 스타일';
 
   @override
@@ -8394,9 +8041,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get fileSkinMonospaceDesc => '파일 및 폴더 이름에 고정폭 글꼴을 사용합니다';
 
   @override
-  String get fileSkinIconFamilyDefault => '기본값';
-
-  @override
   String get fileSkinIconFamilyRounded => '둥근';
 
   @override
@@ -8412,19 +8056,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get fileSkinContainerNone => '없음';
 
   @override
-  String get fileSkinColorAuto => '자동';
-
-  @override
   String get fileSkinColorAccent => '테마 강조색';
 
   @override
   String get fileSkinColorNeutral => '중립';
 
   @override
-  String get fileSkinColorCustom => '사용자 지정';
-
-  @override
-  String get fileSkinColorDefault => '기본값';
+  String get customLabel => '사용자 지정';
 
   @override
   String get fileSkinPresetClassic => '클래식';
@@ -8550,9 +8188,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get audioDecoderTitle => '오디오 디코더';
 
   @override
-  String get decoderAutoOption => '자동';
-
-  @override
   String get decoderHardwareOption => '하드웨어';
 
   @override
@@ -8616,10 +8251,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get autoSyncExactAlarmAccessMessage =>
-      '앱이 닫힌 상태에서 매일 동기화를 시작하려면 Android의 \"알람 및 리마인더\" 접근 권한이 필요합니다. 다음 화면에서 허용하고, 여기로 돌아와 예약 동기화를 다시 켜세요.';
+      '앱이 닫힌 상태의 매일 동기화에는 Android의 \"알람 및 리마인더\" 권한이 필요합니다. 다음 화면에서 허용한 뒤 돌아와 예약 동기화를 다시 켜세요.';
 
   @override
-  String get autoSyncExactAlarmAccessOpen => '설정 열기';
+  String get openSettingsLabel => '설정 열기';
 
   @override
   String get autoSyncExactAlarmAccessUnavailable =>
@@ -8629,7 +8264,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get localStoragePermissionTitle => '로컬 저장소 접근 허용';
 
   @override
-  String get localStorageGrantAccess => '접근 허용';
+  String get grantAccessButton => '접근 허용';
 
   @override
   String get hideStorageLocationsTitle => '저장 위치를 숨길까요?';
@@ -9136,7 +8771,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get skinTheCustomSkinIsActive971ce3 =>
-      '파일 관리자 및 편집기가 앱 스킨을 따르도록 설정된 상태에서 맞춤 스킨이 즉시 활성화됩니다.';
+      '파일 관리자와 편집기가 앱 스킨을 따르면 맞춤 스킨이 즉시 적용됩니다.';
 
   @override
   String get skinEditorBackground => '편집기 배경';
@@ -9540,7 +9175,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fileSkinManagedByAppSkinDescription =>
-      '아래 프리셋이나 스타일을 변경하면 파일 관리자 전용 스킨이 저장되고 ‘앱 스킨 따르기’가 꺼집니다.';
+      '아래 프리셋이나 스타일을 바꾸면 파일 관리자 전용 스킨이 저장되고 ‘앱 스킨 따르기’가 꺼집니다.';
 
   @override
   String get skinFileManagerIndependentTitle => '파일 관리자가 독립 스킨을 사용합니다';
@@ -9615,9 +9250,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get equalizerTitle => '이퀄라이저';
 
   @override
-  String get equalizerPresetCustom => '사용자 지정';
-
-  @override
   String get equalizerPreampLabel => '프리앰프';
 
   @override
@@ -9676,12 +9308,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get audioRecordingStopTooltip => '녹화 중지';
 
   @override
-  String get audioRecordingPauseTooltip => '일시 정지';
-
-  @override
-  String get audioRecordingResumeTooltip => '이어보기';
-
-  @override
   String get audioRecordingDiscardTitle => '녹음을 취소할까요?';
 
   @override
@@ -9701,9 +9327,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get skinResetPageColors => '페이지 색상 재설정';
-
-  @override
-  String get inPlaceEditDone => '완료';
 
   @override
   String get inPlaceEditTitle => '컨트롤 배치';
@@ -9734,9 +9357,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get inPlaceEditMoveToMore => '더보기 메뉴로 이동';
-
-  @override
-  String get inPlaceEditMoveToAdvanced => '고급 설정으로 이동';
 
   @override
   String get inPlaceEditHideAction => '동작 숨기기';
@@ -9783,10 +9403,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get audioEditorCompressTitle => '파일 크기';
-
-  @override
-  String get audioEditorCompressOriginal => '원본';
+  String get originalLabel => '원본';
 
   @override
   String audioEditorCompressEstimate(String size) {
@@ -9802,7 +9419,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get entropyIntro =>
-      '패드 위에서 손가락을 다양하고 예측하기 어렵게 움직이세요. 움직임은 기기의 보안 난수 생성기와 함께 암호화 키와 솔트에 섞이며, 난수 생성기를 대체하지는 않습니다.';
+      '패드에 다양하고 예측하기 어려운 선을 그리세요. 기기의 보안 난수 생성기와 함께 키와 솔트에 섞이며, 이를 대체하지 않습니다.';
 
   @override
   String get entropyPadHint => '여기에 손가락으로 그리세요';
@@ -9848,7 +9465,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get automationPermissionsIntro =>
-      '이 권한은 Android 권한이므로 이 볼트뿐 아니라 앱 전체에 적용됩니다. 이 볼트 설정에서 사용할 수 있는 권한만 현재 상태와 함께 표시됩니다.';
+      'Android 권한은 이 볼트뿐 아니라 앱 전체에 적용됩니다. 이 볼트에서 쓸 수 있는 권한만 표시됩니다.';
 
   @override
   String get automationPermSetupNeededTitle => '설정 필요';
@@ -9872,7 +9489,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get automationPermTagRequired => '필수';
 
   @override
-  String get automationPermTagRecommended => '권장';
+  String get recommendedLabel => '권장';
 
   @override
   String get automationPermTagOptional => '선택 사항';
@@ -9907,9 +9524,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '가져오기 및 내보내기 작업에서 /storage/emulated/0/… 과 같은 일반 파일 경로를 사용할 수 있도록 합니다. content:// 링크에는 필요하지 않습니다.';
 
   @override
-  String get automationPermCameraTitle => '카메라';
-
-  @override
   String get automationPermCameraDescription => '자동화로 캡처하는 사진 및 동영상.';
 
   @override
@@ -9921,14 +9535,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get automationPermOverlayDescription =>
-      'Android 14 이상에서 자동화 앱이 브로드캐스트로 사진 또는 동영상 캡처를 시작할 때만 필요합니다. 캡처 액티비티를 직접 실행하는 경우에는 필요하지 않습니다.';
+      'Android 14 이상에서 자동화 앱이 캡처 액티비티가 아닌 브로드캐스트로 사진·동영상 캡처를 시작할 때만 필요합니다.';
 
   @override
   String automationPermSetupNeededMessage(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '필요한 권한 $count개가 없습니다. 허용하기 전까지 일부 자동화 동작이 실패합니다.',
+      other: '필수 권한 $count개가 없어 일부 자동화 동작이 실패합니다.',
     );
     return '$_temp0';
   }
@@ -9938,7 +9552,7 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '권장 설정 $count개가 꺼져 있습니다. 자동화는 작동하지만 안정성이 떨어질 수 있습니다.',
+      other: '권장 설정 $count개가 꺼져 있어 자동화 안정성이 떨어질 수 있습니다.',
     );
     return '$_temp0';
   }
@@ -10014,9 +9628,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get scanOutputPdf => 'PDF';
 
   @override
-  String get scanOutputImages => '이미지';
-
-  @override
   String get scanPdfFailed => 'PDF를 만들 수 없습니다';
 
   @override
@@ -10057,9 +9668,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get createArchivePasswordLabel => '비밀번호 (선택사항)';
 
   @override
-  String get createArchiveConfirmPasswordLabel => '비밀번호 확인';
-
-  @override
   String get passphraseStrengthFair => '보통';
 
   @override
@@ -10069,7 +9677,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get createArchiveSplitVolumes => '분할 압축';
 
   @override
-  String get createArchiveSplitVolumeNone => '없음';
+  String get noneLabel => '없음';
 
   @override
   String get createArchiveCustomVolumeSizeLabel => '사용자 지정 분할 크기 (MB)';
@@ -10105,7 +9713,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get browserTabNew => '새 탭';
 
   @override
-  String get browserTabClose => '탭 닫기';
+  String get closeTabLabel => '탭 닫기';
 
   @override
   String get browserTabCloseOthers => '다른 탭 닫기';
@@ -10207,8 +9815,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appBarAtBottomLabel => '앱 바를 아래에 표시';
 
   @override
-  String get appBarAtBottomDesc =>
-      '앱 바를 화면 위쪽에서 아래쪽으로 옮겨 엄지손가락으로 더 쉽게 닿도록 합니다.';
+  String get appBarAtBottomDesc => '앱 바를 엄지가 닿기 쉬운 아래로 옮깁니다.';
 
   @override
   String get sectionNavigation => '탐색';
@@ -10223,15 +9830,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get selectByIconLabel => '아이콘을 탭하여 선택';
 
   @override
-  String get selectByIconDesc =>
-      '목록 보기에서 파일이나 폴더의 아이콘을 탭하면 선택됩니다. 끄면 아이콘을 탭해도 아무 일도 일어나지 않습니다.';
+  String get selectByIconDesc => '목록 보기에서 파일이나 폴더 아이콘을 탭해 선택합니다.';
 
   @override
   String get doubleClickToOpenLabel => '두 번 클릭하여 열기';
 
   @override
   String get doubleClickToOpenDesc =>
-      '한 번 클릭하면 항목이 선택되고 두 번 클릭하면 열립니다. 데스크톱 파일 관리자와 같은 방식입니다. 끄면 한 번 탭하거나 클릭해 바로 엽니다.';
+      '클릭하면 선택, 두 번 클릭하면 열립니다. 끄면 한 번 클릭하거나 탭해 엽니다.';
 
   @override
   String get showFileExtensionsLabel => '파일 확장자 표시';
@@ -10297,9 +9903,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skinEditStatusInherited => '상속됨';
 
   @override
-  String get skinEditReset => '초기화';
-
-  @override
   String get skinEditMoreOptions => '모든 색과 옵션';
 
   @override
@@ -10321,13 +9924,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get skinEditEditorIndependent =>
-      '텍스트 편집기는 자체 색상을 사용하므로 앱 스킨을 따르도록 설정하기 전에는 여기서 바꾼 색이 적용되지 않습니다.';
+      '텍스트 편집기는 자체 색상을 씁니다. 앱 스킨을 따를 때만 변경 사항이 보입니다.';
 
   @override
   String get cameraKeepShootingTooltip => '촬영 후에도 계속 촬영';
-
-  @override
-  String get cameraSegmentLengthOff => '끄기';
 
   @override
   String cameraSegmentLengthMinutes(int minutes) {
@@ -10336,9 +9936,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get cameraSegmentLengthTooltip => '녹화를 분할하여 실시간으로 저장';
-
-  @override
-  String get cameraFrameRateAuto => '자동';
 
   @override
   String get cameraSegmentSpaceMessage =>
@@ -10369,9 +9966,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get segmentRetrySave => '다시 시도';
-
-  @override
-  String get imageEditorActionAuto => '자동';
 
   @override
   String get imageEditorActionFlip => '대칭';
@@ -10465,7 +10059,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get keepScreenOnImagesIdleNeverSubtitle =>
-      '이미지가 열려 있는 동안 화면이 계속 켜져 있으므로, 화면이 꺼지기를 기다리는 잠금은 작동하지 않습니다';
+      '이미지가 열려 있으면 화면이 켜진 상태로 유지되어 화면 꺼짐 잠금이 작동하지 않습니다';
 
   @override
   String get floatingPlayerExpandTooltip => '확대';
@@ -10488,9 +10082,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get masterLockBackupMessage =>
       '생체 인식 잠금 해제에는 대체 수단으로 비밀번호, PIN 또는 패턴이 필요합니다. 하나를 함께 설정하세요.';
-
-  @override
-  String get masterCredentialPassword => '비밀번호';
 
   @override
   String get masterCredentialPattern => '패턴';
@@ -10534,9 +10125,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get skinTokenGroupFloating => '플로팅 요소';
-
-  @override
-  String get skinTokenSurfacePage => '페이지 배경';
 
   @override
   String get skinTokenSurfaceCard => '카드 및 행';
@@ -10671,9 +10259,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skinTokenAccentPrimary => '강조';
 
   @override
-  String get skinTokenAccentSecondary => '보조 강조';
-
-  @override
   String get skinTokenAccentTertiary => '3차 강조';
 
   @override
@@ -10684,9 +10269,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get skinTokenStatusDanger => '오류 및 삭제';
-
-  @override
-  String get skinTokenStatusOnDanger => '오류 색상 위 텍스트';
 
   @override
   String get skinTokenStatusDangerContainer => '오류 메시지 채우기';
@@ -10719,18 +10301,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get epubTextSize => '글자 크기';
 
   @override
-  String get epubThemeOriginal => '원본';
-
-  @override
   String epubChapterFallbackTitle(int number) {
     return '$number장';
   }
 
   @override
   String get bookReaderSettingsTitle => '리더 설정';
-
-  @override
-  String get bookReaderTextSection => '텍스트';
 
   @override
   String get bookReaderReadingModeTitle => '읽기 모드';
@@ -10812,9 +10388,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '두 저장소 중 하나의 목록을 가져올 수 없습니다. 둘 다 잠금 해제되어 연결되어 있는지 확인한 후 다시 시도하세요.';
 
   @override
-  String get vaultSyncFilterAll => '전체';
-
-  @override
   String get vaultSyncFilterDifferences => '차이점';
 
   @override
@@ -10830,25 +10403,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vaultSyncFilterNoMatchesMessage => '이 필터와 일치하는 항목이 없습니다.';
 
   @override
-  String get vaultSyncSortTooltip => '정렬';
-
-  @override
   String get vaultSyncSortPath => '경로';
 
   @override
   String get vaultSyncSortSize => '큰 순';
 
   @override
-  String get vaultSyncSortModified => '최신 순';
-
-  @override
   String get vaultSyncSortStatus => '상태';
 
   @override
   String get vaultSyncStatusInSync => '동기화됨';
-
-  @override
-  String get vaultSyncStatusFolder => '폴더';
 
   @override
   String vaultSyncDeletionsQueuedLabel(num count) {
@@ -10885,7 +10449,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncOpenFolderAction => '폴더 열기';
+  String get openFolderAction => '폴더 열기';
 
   @override
   String get vaultSyncShowInFolderAction => '폴더에서 보기';
@@ -10919,9 +10483,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncCopyDoneMessage => '복사했습니다';
-
-  @override
   String get vaultSyncCopyFailedMessage =>
       '일부 항목을 복사하지 못했습니다. 자세한 내용은 전송 목록을 확인하세요.';
 
@@ -10932,9 +10493,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get vaultSyncDetailsNotOnThisSide => '이 저장소에 없음';
-
-  @override
-  String get vaultSyncDetailsFolder => '폴더';
 
   @override
   String vaultSyncStatusNewerIn(String storage) {
@@ -11002,9 +10560,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vaultSyncChooseSecondStorage => '두 번째 저장소 선택';
 
   @override
-  String get vaultSyncChangeButton => '변경';
-
-  @override
   String get vaultSyncChooseButton => '선택';
 
   @override
@@ -11022,9 +10577,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncDirectionSectionTitle => '방향';
-
-  @override
   String get vaultSyncDirectionMirrorWarning => '파일 삭제';
 
   @override
@@ -11035,9 +10587,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get vaultSyncDirectionSwapButton => '순서 바꾸기';
-
-  @override
-  String get vaultSyncDirectionRecommendedLabel => '권장';
 
   @override
   String get categoriesSectionTitle => '카테고리';
@@ -11135,9 +10684,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get vaultListingDetails => '세부정보';
-
-  @override
   String get vaultListingSymbolicLinksTitle => '바로가기';
 
   @override
@@ -11149,16 +10695,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get vaultListingHiddenEntriesBody =>
-      '이 항목은 보관함에 있지만 목록에 표시할 수 없습니다. 동기화 앱이 충돌 복사본(예: \"name (1)\")을 만들었거나 업로드가 아직 완료되지 않은 경우가 대부분입니다. 컴퓨터의 Cryptomator에서 충돌 복사본을 해결할 수 있습니다. 여기서는 아무것도 변경되거나 삭제되지 않았습니다.';
+      '이 항목은 목록에 표시할 수 없습니다. 주로 동기화 충돌 복사본(예: \"name (1)\")이나 미완료 업로드 때문입니다. 컴퓨터의 Cryptomator로 충돌을 해결할 수 있습니다. 변경되거나 삭제된 것은 없습니다.';
 
   @override
   String get vaultListingTargetUnreadable => '(대상을 읽을 수 없음)';
 
   @override
   String get vaultListingLinkTargetCopied => '링크 대상을 복사했습니다';
-
-  @override
-  String get galleryFilterTooltip => '필터';
 
   @override
   String get galleryFilterMenuOpen => '필터…';
@@ -11215,31 +10758,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get galleryFilterShowFewer => '간단히';
 
   @override
-  String get galleryGroupNone => '없음';
-
-  @override
   String get galleryGroupDay => '일';
 
   @override
   String get galleryGroupMonth => '월';
 
   @override
-  String get galleryGroupYear => '년';
-
-  @override
-  String get galleryGroupFolder => '폴더';
-
-  @override
-  String get galleryGroupType => '유형';
-
-  @override
   String get galleryGroupPlace => '장소';
-
-  @override
-  String get galleryGroupCamera => '카메라';
-
-  @override
-  String get galleryFilterSectionType => '유형';
 
   @override
   String get galleryFilterSectionTags => '태그';
@@ -11254,19 +10779,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get galleryFilterSectionRating => '평점';
 
   @override
-  String get galleryFilterSectionSize => '파일 크기';
-
-  @override
-  String get galleryFilterSectionFolders => '폴더';
+  String get fileSizeLabel => '파일 크기';
 
   @override
   String get galleryFilterSectionMissing => '누락';
 
   @override
   String get galleryTypePhotos => '사진';
-
-  @override
-  String get galleryTypeVideos => '동영상';
 
   @override
   String get galleryTypeAnimated => '애니메이션';
@@ -11329,7 +10848,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get cryptomatorUpgradeWarning =>
-      '업그레이드하면 이 보관함이 형식 8로 변경됩니다. 되돌릴 수 없으며, 이후에는 1.6 이전 버전의 Cryptomator로 이 보관함을 열 수 없습니다.\n\n현재 키 파일의 사본은 masterkey.cryptomator.<id>.bkup로 보관됩니다. 다른 앱이 이 보관함을 동기화하고 있다면 먼저 동기화가 끝날 때까지 기다리세요.';
+      '형식 8 업그레이드는 되돌릴 수 없으며 1.6 이전 Cryptomator로는 열 수 없습니다.\n\n현재 키 파일은 masterkey.cryptomator.<id>.bkup로 보관됩니다. 다른 앱이 동기화 중이면 먼저 끝나기를 기다리세요.';
 
   @override
   String get cryptomatorUpgradeConfirm => '되돌릴 수 없음을 이해합니다';
@@ -11521,11 +11040,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String metadataResultFailed(int count) {
-    return '$count개 실패';
-  }
-
-  @override
   String get showNoMediaFoldersLabel => '.nomedia 폴더 표시';
 
   @override
@@ -11538,9 +11052,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get galleryMetadataIndexStorageLabel =>
       'Gallery metadata index storage';
-
-  @override
-  String get galleryMetadataAppStorageOption => 'App storage';
 
   @override
   String get galleryMetadataSectionHeader => 'Gallery Metadata Index';
@@ -11560,13 +11071,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'Use app-wide music index setting';
 
   @override
-  String get musicIndexAppStorageOption => 'App storage';
-
-  @override
   String get musicIndexInVaultOption => 'Inside vault';
-
-  @override
-  String get musicIndexHiddenFolderOption => 'Hidden folder';
 
   @override
   String get libraryStorageHiddenFolder =>
@@ -11653,9 +11158,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get vcToolsFileSize => '파일 크기';
-
-  @override
   String get vcToolsCurrentSize => '현재 크기';
 
   @override
@@ -11738,9 +11240,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get editPathTooltip => '경로 편집';
 
   @override
-  String get goToPathTooltip => '이동';
-
-  @override
   String get pathOutsideStorage => '이 경로는 이 저장소 밖에 있습니다';
 
   @override
@@ -11758,11 +11257,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storageLocationPicked => '위치 선택';
 
   @override
-  String get storageLocationAppStorage => '앱 저장소';
+  String get appStorageLabel => '앱 저장소';
 
   @override
   String get appStorageCreateNote =>
-      '이 앱만 접근할 수 있는 앱 전용 저장소에 보관됩니다. 앱을 삭제하거나 데이터를 지우면 함께 삭제되므로 중요한 데이터는 백업하세요.';
+      '이 앱만 접근할 수 있습니다. 앱을 삭제하거나 데이터를 지우면 삭제되므로 중요한 것은 백업하세요.';
 
   @override
   String get vaultNameLabel => '볼트 이름';
@@ -11925,14 +11424,6 @@ class AppLocalizationsKo extends AppLocalizations {
       'Unlock a BitLocker, VeraCrypt or LUKS disk or partition';
 
   @override
-  String get unlockDriveTitle => 'Unlock Drive';
-
-  @override
-  String reconnectDriveTitle(String label) {
-    return 'Reconnect \"$label\"';
-  }
-
-  @override
   String get noDrivesDetectedTitle => 'No drives found';
 
   @override
@@ -12049,13 +11540,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get quickCaptureSaveTargetTitle => '어디에 저장할까요?';
 
   @override
-  String get quickCaptureSaveTargetVaultTitle => '볼트';
-
-  @override
   String get quickCaptureSaveTargetVaultSubtitle => '볼트의 잠금을 해제하고 그 안에 저장합니다.';
-
-  @override
-  String get quickCaptureSaveTargetAppStorageTitle => '앱 저장소';
 
   @override
   String get quickCaptureSaveTargetAppStorageSubtitle =>
@@ -12156,9 +11641,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get animatedThumbnailsLabel => '움직이는 썸네일';
 
   @override
-  String get animatedThumbnailsOffOption => '끄기';
-
-  @override
   String get animatedThumbnailsGifsOption => 'GIF';
 
   @override
@@ -12182,7 +11664,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get quickCaptureStashToggleSubtitle =>
-      '미리보기도 질문도 없이: 사진이나 촬영을 마친 동영상이 즉시 암호화되어 앱 저장소에 저장되므로 계속 촬영할 수 있습니다. 앱 저장소가 켜져 있어야 합니다.';
+      '사진이나 촬영을 마친 동영상은 미리보기 없이 즉시 앱 저장소에 봉인되어 계속 촬영할 수 있습니다. 앱 저장소가 켜져 있어야 합니다.';
 
   @override
   String get quickCaptureStashSavedToast => '앱 저장소에 저장했습니다';
@@ -12218,7 +11700,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get transferStopProcessEnded => '앱이 닫혀 중단됨';
 
   @override
-  String get transferResumeButton => '재개';
+  String get resumeLabel => '재개';
 
   @override
   String get transferRetryFailedButton => '실패한 파일 다시 시도';
@@ -12240,9 +11722,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get transferFileDone => '완료';
-
-  @override
-  String get transferFileFailed => '실패';
 
   @override
   String get transferFilePending => '대기 중';
@@ -12292,16 +11771,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get transferDiscardIncompleteBody =>
-      '이미 복사된 파일은 그대로 유지됩니다. 대상의 일부 파일은 불완전한 상태이며, 이를 버리면 자동으로 정리되지 않습니다. 더 이상 복사하거나 제거하지 않습니다.';
+      '복사된 파일은 남으며, 대상의 불완전한 파일도 정리되지 않습니다. 더 이상 복사하거나 제거하지 않습니다.';
 
   @override
   String get transferDiscardConfirm => '버리기';
 
   @override
   String get transferReasonSourceChanged => '원본이 변경됨';
-
-  @override
-  String get transferReasonAccessDenied => '저장소 접근 필요';
 
   @override
   String transferStorageUnavailable(String name) {
@@ -12332,7 +11808,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      '비밀번호를 입력하세요. 앱 저장소에서 이 비밀번호로 열리는 볼트는 모두 목록에 다시 추가됩니다. 열리는 볼트가 없으면 아무 일도 일어나지 않고 아무것도 표시되지 않습니다.';
+      '비밀번호를 입력하면 그 비밀번호로 열리는 앱 저장소 볼트가 모두 목록에 돌아옵니다. 하나도 없으면 아무것도 표시되지 않습니다.';
 
   @override
   String get appStorageRecoverAction => '볼트 찾아서 추가';
@@ -12364,7 +11840,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get autoSyncScheduledSubtitleDesktop =>
-      'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.';
+      '볼트가 잠금 해제되고 앱이 열려 있으면 아래 시간에 실행하며, 아니면 건너뜁니다.';
 
   @override
   String get autoSyncScheduledTimeSubtitleDesktop =>
@@ -12386,7 +11862,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get autoSyncIncludeHelper =>
-      '비워 두면 모두 동기화합니다. 한 줄에 패턴 하나: *.pdf는 위치와 관계없이 해당 파일을 선택하고, Photos는 이름이 같은 폴더 안의 모든 항목을 선택하며, Projects/2024는 동기화 루트에서 해당 경로를 선택합니다. 아래의 건너뛰기 목록이 계속 우선합니다.';
+      '비워 두면 모두 동기화합니다. 한 줄에 패턴 하나: *.pdf(위치 무관), Photos(같은 이름 폴더 안 전체), Projects/2024(동기화 루트 기준 경로). 아래 건너뛰기 목록이 우선합니다.';
 
   @override
   String get autoSyncDeleteSourceAfterExportTitle => '내보낸 후 볼트 파일 삭제';
@@ -12400,7 +11876,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get autoSyncDeleteAfterExportWarningMessage =>
-      '이 옵션을 켜면 이 규칙이 볼트 밖으로 복사한 모든 파일은 폴더의 복사본이 SHA-256으로 검증된 뒤 볼트에서 삭제됩니다. 이후에는 폴더의 복사본만 남으며 VaultExplorer는 이를 암호화하지 않습니다. 볼트 복사본을 삭제해도 되는 경우에만 계속하세요.';
+      '이 규칙이 밖으로 복사한 파일은 폴더 복사본이 SHA-256 검증을 통과하면 볼트에서 삭제됩니다. 그 복사본이 유일본이 되며 암호화되지 않습니다. 볼트 복사본을 삭제해도 될 때만 계속하세요.';
 
   @override
   String get autoSyncDeleteUnavailableWhileMoving =>
@@ -12455,7 +11931,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mountLocationTitle => '마운트 위치';
 
   @override
-  String get mountLocationAutomatic => '자동';
+  String get automaticLabel => '자동';
 
   @override
   String get mountLocationAutomaticWindows => '사용 가능한 드라이브 문자 (Z:부터 아래로)';
@@ -12469,9 +11945,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get mountLocationDriveLetterHint =>
       '첫 번째 볼트가 이 문자를 사용하고, 이후 볼트는 뒤따르는 사용 가능한 문자를 사용합니다';
-
-  @override
-  String get mountLocationFolder => '폴더';
 
   @override
   String get mountLocationFolderHint => '각 볼트는 선택한 폴더의 하위 폴더로 마운트됩니다';
@@ -12499,9 +11972,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get desktopDefaultExposeLinuxSubtitle =>
       '보관함별로 따로 지정하지 않으면 자동으로 폴더로 마운트합니다';
-
-  @override
-  String get mountLocationUseGlobalDefault => '전역 기본값 사용';
 
   @override
   String mountLocationInheritSummary(String effective) {
@@ -12556,18 +12026,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mirrorCacheClearSubtitle => '필요할 때 파일을 다시 가져옵니다';
 
   @override
-  String mirrorCacheClearedMessage(String size) {
-    return '$size 확보됨';
-  }
-
-  @override
   String get mirrorCacheClearFailedMessage => '캐시를 지우지 못했습니다';
 
   @override
   String get mirrorCacheLimitSection => '크기 제한';
-
-  @override
-  String get mirrorCacheLimitAuto => '자동';
 
   @override
   String get mirrorCacheLimitAutoSubtitle => '여유 공간에 맞춰 조정';
@@ -12576,7 +12038,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mirrorCacheLoadFailed => '캐시 정보를 불러올 수 없습니다';
 
   @override
-  String get trayMenuNewWindow => '새 창';
+  String get newWindowLabel => '새 창';
 
   @override
   String get sectionMusicPlayer => '음악 플레이어';
@@ -12742,9 +12204,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get credentialsAutofillTitle => '자동 완성';
 
   @override
-  String get credentialsPasskeysTitle => '패스키';
-
-  @override
   String get credentialsPasskeysSubtitle => 'Android 설정에서 지정';
 
   @override
@@ -12781,7 +12240,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authenticatorTabItems => '모든 항목';
 
   @override
-  String get itemsFilterAll => '전체';
+  String get allFilterLabel => '전체';
 
   @override
   String get itemsAllVaults => '모든 금고';
@@ -12844,9 +12303,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get qrResultContact => '연락처';
 
   @override
-  String get qrResultText => '텍스트';
-
-  @override
   String get qrActionCopyPassword => '비밀번호 복사';
 
   @override
@@ -12872,7 +12328,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String qrFileSaved(String name) {
+  String savedNameMessage(String name) {
     return '$name 저장됨';
   }
 
@@ -12942,11 +12398,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get attachmentSaveCopy => '사본 저장';
 
   @override
-  String attachmentSaved(String name) {
-    return '$name 저장됨';
-  }
-
-  @override
   String get attachmentSaveFailed => '파일을 저장할 수 없습니다.';
 
   @override
@@ -12962,7 +12413,7 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '첨부 파일 $count개는 포함되지 않습니다. 파일은 KeePass(.kdbx) 내보내기에만 담을 수 있습니다.',
+      other: '첨부 파일 $count개 제외: KeePass(.kdbx) 내보내기만 파일을 포함합니다.',
     );
     return '$_temp0';
   }
@@ -13019,9 +12470,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get keyboardShortcutsResetOneTooltip => '기본값으로 초기화';
 
   @override
-  String get keyboardShortcutsModifiedLabel => '수정됨';
-
-  @override
   String get keyboardShortcutsUnboundLabel => '지정 안 됨';
 
   @override
@@ -13035,7 +12483,7 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '단축키 충돌 $count건이 감지되었습니다. 강조 표시된 키를 다시 지정하거나 지우세요.',
+      other: '단축키 충돌 $count건. 강조 표시된 키를 다시 지정하거나 지우세요.',
     );
     return '$_temp0';
   }
@@ -13063,13 +12511,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get keyboardShortcutsClearButton => '지우기';
-
-  @override
   String get keyboardShortcutsUseEscapeButton => 'Esc 사용';
 
   @override
-  String get keyboardShortcutsReplaceButton => '바꾸기';
+  String get replaceLabel => '바꾸기';
 
   @override
   String keyboardShortcutsAlreadyUsedMessage(
@@ -13095,9 +12540,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get keyboardShortcutsGroupFileBrowser => '파일 관리자';
 
   @override
-  String get keyboardShortcutsGroupMediaViewer => '미디어 뷰어';
-
-  @override
   String get keyboardShortcutsGroupTextEditor => '텍스트 편집기';
 
   @override
@@ -13110,76 +12552,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get keyboardShortcutsGroupImageEditor => '이미지 편집기';
 
   @override
-  String get keyboardShortcutsGroupAuthenticator => '인증기';
-
-  @override
-  String get shortcutAppOpenSettings => '설정 열기';
-
-  @override
   String get shortcutAppShowShortcuts => '키보드 단축키 표시';
 
   @override
-  String get shortcutAppNewWindow => '새 창';
+  String get nextTabLabel => '다음 탭';
 
   @override
-  String get shortcutTabNew => '새 탭';
-
-  @override
-  String get shortcutTabClose => '탭 닫기';
-
-  @override
-  String get shortcutTabNext => '다음 탭';
-
-  @override
-  String get shortcutTabPrevious => '이전 탭';
+  String get previousTabLabel => '이전 탭';
 
   @override
   String get shortcutTabJump => '탭 1–8 / 마지막 탭으로 이동';
 
   @override
-  String get shortcutBrowserBack => '뒤로';
-
-  @override
-  String get shortcutBrowserForward => '앞으로';
-
-  @override
   String get shortcutBrowserUp => '상위 폴더로';
-
-  @override
-  String get shortcutBrowserEditPath => '경로 편집';
 
   @override
   String get shortcutBrowserSearch => '폴더에서 검색';
 
   @override
-  String get shortcutBrowserRefresh => '새로 고침';
-
-  @override
-  String get shortcutBrowserNewFolder => '새 폴더';
-
-  @override
-  String get shortcutBrowserSelectAll => '모두 선택';
-
-  @override
-  String get shortcutBrowserCopy => '복사';
-
-  @override
-  String get shortcutBrowserCut => '잘라내기';
-
-  @override
-  String get shortcutBrowserPaste => '붙여넣기';
-
-  @override
-  String get shortcutBrowserRename => '이름 바꾸기';
-
-  @override
-  String get shortcutBrowserDelete => '삭제';
+  String get refreshLabel => '새로 고침';
 
   @override
   String get shortcutBrowserOpen => '선택한 항목 열기';
-
-  @override
-  String get shortcutBrowserClearSelection => '선택 해제';
 
   @override
   String get shortcutBrowserJumpFirst => '첫 번째 항목으로 이동';
@@ -13251,25 +12645,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shortcutMediaCopyImage => '이미지를 클립보드에 복사';
 
   @override
-  String get shortcutMediaRotate => '90° 회전';
-
-  @override
   String get shortcutMediaFileInfo => '파일 정보';
-
-  @override
-  String get shortcutMediaBookmark => '북마크';
 
   @override
   String get shortcutMediaThumbnails => '썸네일 캐러셀';
 
   @override
   String get shortcutMediaOpenWith => '다른 앱으로 열기';
-
-  @override
-  String get shortcutMediaRename => '이름 바꾸기';
-
-  @override
-  String get shortcutMediaDelete => '삭제';
 
   @override
   String get shortcutMediaToggleUi => '컨트롤 표시 / 숨기기';
@@ -13284,28 +12666,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shortcutMediaJumpPercent => '동영상의 0%–90% 위치로 이동';
 
   @override
-  String get shortcutEditorSave => '저장';
-
-  @override
-  String get shortcutEditorFind => '찾기';
+  String get findLabel => '찾기';
 
   @override
   String get shortcutEditorFindNext => '다음 찾기 (서식 있는 텍스트)';
 
   @override
   String get shortcutEditorFindPrevious => '이전 찾기 (서식 있는 텍스트)';
-
-  @override
-  String get shortcutEditorGoToLine => '줄로 이동';
-
-  @override
-  String get shortcutEditorUndo => '실행 취소';
-
-  @override
-  String get shortcutEditorRedo => '다시 실행';
-
-  @override
-  String get shortcutEditorSelectAll => '모두 선택';
 
   @override
   String get shortcutEditorToggleComment => '주석 전환';
@@ -13320,24 +12687,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shortcutEditorMoveLineDown => '줄 아래로 이동';
 
   @override
-  String get shortcutEditorIndent => '들여쓰기';
-
-  @override
-  String get shortcutEditorOutdent => '내어쓰기';
-
-  @override
-  String get shortcutEditorCloseTab => '탭 닫기';
-
-  @override
-  String get shortcutEditorNextTab => '다음 탭';
-
-  @override
-  String get shortcutEditorPreviousTab => '이전 탭';
-
-  @override
-  String get shortcutPdfFind => '찾기';
-
-  @override
   String get shortcutPdfFindNext => '다음 찾기';
 
   @override
@@ -13347,19 +12696,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shortcutPdfPrint => '인쇄';
 
   @override
-  String get shortcutPdfZoomIn => '확대';
-
-  @override
-  String get shortcutPdfZoomOut => '축소';
-
-  @override
   String get shortcutPdfFitZoom => '창에 맞추기';
 
   @override
   String get shortcutPdfCopy => '선택 영역 복사';
-
-  @override
-  String get shortcutPdfSelectAll => '모두 선택';
 
   @override
   String get shortcutPdfPageNext => '다음 화면';
@@ -13368,10 +12708,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shortcutPdfPagePrevious => '이전 화면';
 
   @override
-  String get shortcutPdfFirstPage => '첫 페이지';
+  String get firstPageLabel => '첫 페이지';
 
   @override
-  String get shortcutPdfLastPage => '마지막 페이지';
+  String get lastPageLabel => '마지막 페이지';
 
   @override
   String get shortcutPdfScroll => '세로 스크롤';
@@ -13395,31 +12735,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shortcutComicScrollUp => '위로 스크롤';
 
   @override
-  String get shortcutComicFirstPage => '첫 페이지';
-
-  @override
-  String get shortcutComicLastPage => '마지막 페이지';
-
-  @override
   String get shortcutComicTurnDirection => '페이지 넘기기 (읽기 방향 따름)';
 
   @override
   String get shortcutComicClose => '리더 닫기';
 
   @override
-  String get shortcutImageEditorUndo => '실행 취소';
-
-  @override
-  String get shortcutImageEditorSave => '저장';
-
-  @override
   String get shortcutImageEditorClose => '도구 취소 또는 닫기';
 
   @override
   String get shortcutAuthSearch => '검색에 포커스';
-
-  @override
-  String get shortcutAuthRefresh => '새로 고침';
 
   @override
   String get rootFolderFull =>
@@ -13430,7 +12755,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get externalReadCompatSubtitle =>
-      '스트리밍에 실패하는 기기에서 외부 앱의 검은 화면이나 재생 오류를 해결합니다. 여는 속도가 느려집니다: 먼저 파일 전체를 복호화하며, 파일 크기 + 256 MB의 여유 공간이 필요하고, 연결 해제된 임시 사본을 앱 전용 저장소에 저장합니다(금고를 잠그면 삭제됨).';
+      '스트리밍에 실패할 때 외부 앱의 검은 화면이나 재생 오류를 해결합니다. 더 느리게 열립니다: 먼저 파일 전체를 앱 전용 저장소의 임시 사본으로 복호화합니다(파일 크기 + 256 MB 여유 필요, 볼트를 잠그면 삭제).';
 
   @override
   String get externalReadCompatUpdateErrorMessage => '외부 앱 호환 모드를 업데이트할 수 없습니다';
@@ -13455,9 +12780,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get externalReadCacheSubtitle =>
       '금고 잠금이 해제된 상태에서도 캐시된 사본을 지웁니다. 현재 읽고 있는 외부 앱은 중단되며 다시 열어야 합니다.';
-
-  @override
-  String get externalReadCacheClearButton => '지우기';
 
   @override
   String get externalReadCacheLoadFailed => '사용량을 불러올 수 없음';

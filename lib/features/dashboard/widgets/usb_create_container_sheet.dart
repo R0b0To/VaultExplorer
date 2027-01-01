@@ -304,7 +304,7 @@ class _UsbCreateContainerSheetState extends ConsumerState<UsbCreateContainerShee
           isShortScreen,
         ),
         busy: state.busy,
-        busyMessage: l10n.usbContainerCreationInProgressWait,
+        busyMessage: l10n.containerCreationInProgressWait,
         canProceed: _canProceedFor(currentKind, state),
         isLastStep: isLastStep,
         nextLabel: isLastStep
@@ -652,7 +652,7 @@ class _UsbCreateContainerSheetState extends ConsumerState<UsbCreateContainerShee
                 onChanged: (_) => setState(() {}),
                 autofillHints: null,
                 decoration: InputDecoration(
-                  labelText: l10n.passwordFieldLabel,
+                  labelText: l10n.passwordLabel,
                   prefixIcon: Icon(
                     Icons.key_rounded,
                     size: 20,
@@ -1172,7 +1172,7 @@ class _UsbCreateContainerSheetState extends ConsumerState<UsbCreateContainerShee
         icon: Icons.password_outlined,
         label: l10n.wizardSummaryPimLabel,
         value: _pimCtrl.text.trim().isEmpty
-            ? l10n.wizardSummaryPimDefaultValue
+            ? l10n.defaultLabel
             : l10n.wizardPasswordSetValue,
       ),
       WizardSummaryRow(
@@ -1182,7 +1182,7 @@ class _UsbCreateContainerSheetState extends ConsumerState<UsbCreateContainerShee
       ),
       WizardSummaryRow(
         icon: Icons.key_rounded,
-        label: l10n.wizardSummaryPasswordLabel,
+        label: l10n.passwordLabel,
         value: _passwordCtrl.text.isNotEmpty
             ? l10n.wizardPasswordSetValue
             : l10n.wizardPasswordNotSetValue,

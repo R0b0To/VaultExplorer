@@ -119,12 +119,12 @@ extension _CategoryChrome on _CategoryContentViewState {
       final dirCount = items.where((e) => e.isDir).length;
       final fileCount = items.where((e) => !e.isDir).length;
       final parts = <String>[];
-      if (dirCount > 0) parts.add(effectiveL10n.statsFolderCount(dirCount));
-      parts.add(effectiveL10n.statsFileCount(fileCount));
+      if (dirCount > 0) parts.add(effectiveL10n.folderCount(dirCount));
+      parts.add(effectiveL10n.fileCount(fileCount));
       parts.add(sourceOrCategory);
       return parts.join(' · ');
     }
-    return '${effectiveL10n.statsFileCount(items.length)} · $sourceOrCategory';
+    return '${effectiveL10n.fileCount(items.length)} · $sourceOrCategory';
   }
 
   void _updateToolbarConfig(

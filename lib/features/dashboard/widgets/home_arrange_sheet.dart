@@ -25,7 +25,7 @@ class HomeSectionsEditor extends ConsumerWidget {
   String _label(BuildContext context, HomeSection section) {
     final l10n = context.l10n;
     return switch (section) {
-      HomeSection.vaults => l10n.vaultsSectionTitle,
+      HomeSection.vaults => l10n.vaultsLabel,
       HomeSection.storage => l10n.storageLocationsTitle,
       HomeSection.bookmarks => l10n.drawerBookmarksSectionTitle,
       HomeSection.categories => l10n.categoriesSectionTitle,

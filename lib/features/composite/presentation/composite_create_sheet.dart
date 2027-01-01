@@ -292,7 +292,7 @@ class _CompositeCreateSheetState extends ConsumerState<CompositeCreateSheet> {
         canProceed: _canProceedFor(currentKind, state),
         isLastStep: isLastStep,
         nextLabel: isLastStep
-            ? l10n.compositeCreateContainerButton
+            ? l10n.createContainerButton
             : l10n.wizardNextButton,
         onNext: () => _goNext(state),
         onBackOrExit: _goBackOrExit,
@@ -564,7 +564,7 @@ class _CompositeCreateSheetState extends ConsumerState<CompositeCreateSheet> {
                 inputFormatters: const [Utf8ByteLimitingFormatter(128)],
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  labelText: l10n.passwordFieldLabel,
+                  labelText: l10n.passwordLabel,
                   prefixIcon: Icon(Icons.key_rounded, size: 20, color: cs.primary),
                   suffixIcon: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -666,7 +666,7 @@ class _CompositeCreateSheetState extends ConsumerState<CompositeCreateSheet> {
         SectionCard(
           children: [
             OptionPickerTile<int>(
-              label: l10n.compositeEncryptionAlgorithmLabel,
+              label: l10n.encryptionAlgorithmLabel,
               value: state.cipherId,
               prefixIcon: Icons.security_rounded,
               options: cipherChoices
@@ -697,7 +697,7 @@ class _CompositeCreateSheetState extends ConsumerState<CompositeCreateSheet> {
             SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16),
               title: Text(
-                l10n.compositeQuickFormatTitle,
+                l10n.quickFormatTitle,
                 style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
               subtitle: Text(
@@ -723,7 +723,7 @@ class _CompositeCreateSheetState extends ConsumerState<CompositeCreateSheet> {
     final rows = <Widget>[
       WizardSummaryRow(
         icon: Icons.category_rounded,
-        label: l10n.metaLabelType,
+        label: l10n.typeLabel,
         value: 'VeraCrypt Composite',
       ),
       WizardSummaryRow(
@@ -748,7 +748,7 @@ class _CompositeCreateSheetState extends ConsumerState<CompositeCreateSheet> {
     rows.addAll([
       WizardSummaryRow(
         icon: Icons.security_rounded,
-        label: l10n.compositeEncryptionAlgorithmLabel,
+        label: l10n.encryptionAlgorithmLabel,
         value: CipherAlgo.nameFor(state.cipherId),
       ),
       WizardSummaryRow(
@@ -765,17 +765,17 @@ class _CompositeCreateSheetState extends ConsumerState<CompositeCreateSheet> {
         icon: Icons.speed_rounded,
         label: l10n.wizardSummaryPimLabel,
         value: _pimController.text.trim().isEmpty
-            ? l10n.wizardSummaryPimDefaultValue
+            ? l10n.defaultLabel
             : l10n.wizardPasswordSetValue,
       ),
       WizardSummaryRow(
         icon: Icons.bolt_rounded,
-        label: l10n.compositeQuickFormatTitle,
+        label: l10n.quickFormatTitle,
         value: state.quickFormat ? l10n.vaultInfoYesValue : l10n.vaultInfoNoValue,
       ),
       WizardSummaryRow(
         icon: Icons.key_rounded,
-        label: l10n.wizardSummaryPasswordLabel,
+        label: l10n.passwordLabel,
         value: _passwordController.text.isNotEmpty
             ? l10n.wizardPasswordSetValue
             : l10n.wizardPasswordNotSetValue,

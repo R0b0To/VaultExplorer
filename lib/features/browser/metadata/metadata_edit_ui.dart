@@ -832,7 +832,7 @@ Future<void> _runBatch(
     if (changed.isNotEmpty) l10n.metadataResultUpdated(changed.length),
     if (changed.isEmpty && unchanged > 0) l10n.metadataResultUnchanged,
     if (skipped > 0) l10n.metadataResultSkipped(skipped),
-    if (failed > 0) l10n.metadataResultFailed(failed),
+    if (failed > 0) l10n.failedCountLabel(failed),
   ];
   showAppSnackBar(
     outer,

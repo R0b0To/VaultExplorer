@@ -1022,7 +1022,7 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
             setState(() => _scanAsPdf = !_scanAsPdf);
           },
           child: _ScanPill(
-            text: _scanAsPdf ? l10n.scanOutputPdf : l10n.scanOutputImages,
+            text: _scanAsPdf ? l10n.scanOutputPdf : l10n.imagesLabel,
             icon: _scanAsPdf ? Icons.picture_as_pdf_rounded : Icons.image_rounded,
           ),
         ),

@@ -165,7 +165,7 @@ class EditorAccessoryKeyBar extends StatelessWidget {
       case 'redo':
         return _IconKeyButton(
           icon: Icons.redo_rounded,
-          tooltip: context.l10n.actionRedo,
+          tooltip: context.l10n.redo,
           enabled: controller.canRedo,
           onTap: () => _act(controller.redo),
         );

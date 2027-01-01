@@ -171,7 +171,7 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
   }
 
   Future<void> _copyText() async {
-    final message = context.l10n.cryptoCopiedMessage;
+    final message = context.l10n.copiedMessage;
     // Ciphertext, so it may stay on the clipboard until something replaces it.
     await Clipboard.setData(ClipboardData(text: widget.armored));
     if (!mounted) return;
@@ -211,7 +211,7 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
                 enabled: !_saving,
                 maxLength: 80,
                 decoration: InputDecoration(
-                  labelText: l10n.paperBackupTitleLabel,
+                  labelText: l10n.titleLabel,
                   hintText: widget.defaultTitle,
                   floatingLabelBehavior: FloatingLabelBehavior.always,
                   counterText: '',
@@ -224,7 +224,7 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
                 minLines: 1,
                 maxLines: 4,
                 maxLength: 240,
-                decoration: InputDecoration(labelText: l10n.paperBackupNotesLabel, counterText: ''),
+                decoration: InputDecoration(labelText: l10n.notesLabel, counterText: ''),
               ),
               const SizedBox(height: 4),
               Text(l10n.paperBackupClearTextWarning, textAlign: TextAlign.center, style: hint),

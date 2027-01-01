@@ -69,7 +69,7 @@ extension _TextEditorFiles on _TextEditorScreenState {
           TextButton(
             onPressed: () => Navigator.of(context).pop('discard'),
             child: Text(
-              context.l10n.discardButton,
+              context.l10n.discard,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),

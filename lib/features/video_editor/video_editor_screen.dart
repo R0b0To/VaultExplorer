@@ -751,7 +751,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                       onPressed: editor.canUndo ? editor.undo : null,
                     ),
                     IconButton(
-                      tooltip: l10n.redoTooltip,
+                      tooltip: l10n.redo,
                       icon: const Icon(Icons.redo_rounded),
                       onPressed: editor.canRedo ? editor.redo : null,
                     ),
@@ -770,7 +770,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                         onPressed: editor.canExport && !_exporting
                             ? _onExport
                             : null,
-                        child: Text(l10n.videoEditorExportAction),
+                        child: Text(l10n.exportLabel),
                       ),
                     ),
                   ],
@@ -1060,14 +1060,14 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         ),
         const Spacer(),
         IconButton(
-          tooltip: l10n.videoEditorZoomOut,
+          tooltip: l10n.zoomOutLabel,
           style: zoomStyle,
           visualDensity: VisualDensity.compact,
           icon: const Icon(Icons.zoom_out_rounded),
           onPressed: () => _timelineKey.currentState?.zoomBy(0.5),
         ),
         IconButton(
-          tooltip: l10n.videoEditorZoomIn,
+          tooltip: l10n.zoomInLabel,
           style: zoomStyle,
           visualDensity: VisualDensity.compact,
           icon: const Icon(Icons.zoom_in_rounded),
@@ -1315,7 +1315,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           IconButton(
             iconSize: iconSize,
             style: style,
-            tooltip: l10n.videoEditorAddSegment,
+            tooltip: l10n.add,
             icon: const Icon(Icons.add_rounded),
             onPressed: _addSegment,
           ),
@@ -1357,7 +1357,7 @@ class _ExportProgressDialog extends StatelessWidget {
         builder: (context, e, _) {
           final String label;
           if (e != null && e.phase == 'saving') {
-            label = l10n.videoEditorSaving;
+            label = l10n.savingLabel;
           } else if (outputCount > 1) {
             label = l10n.videoEditorCutting(
               (e?.outputIndex ?? 0) + 1,

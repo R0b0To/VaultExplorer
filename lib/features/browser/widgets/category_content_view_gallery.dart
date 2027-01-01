@@ -133,7 +133,7 @@ extension _CategoryGallery on _CategoryContentViewState {
         active ? Icons.filter_alt_rounded : Icons.filter_alt_outlined,
         color: active ? cs.primary : null,
       ),
-      tooltip: context.l10n.galleryFilterTooltip,
+      tooltip: context.l10n.filterAction,
       onPressed: _openGalleryFilter,
     );
   }

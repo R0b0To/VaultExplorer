@@ -585,8 +585,8 @@ class _MiniBarState extends State<_MiniBar> with TickerProviderStateMixin {
                                         builder: (context, playing, _) =>
                                             Tooltip(
                                               message: playing
-                                                  ? l10n.musicMiniPause
-                                                  : l10n.musicMiniPlay,
+                                                  ? l10n.pauseLabel
+                                                  : l10n.playLabel,
                                               child: Icon(
                                                 playing
                                                     ? Icons.pause_rounded

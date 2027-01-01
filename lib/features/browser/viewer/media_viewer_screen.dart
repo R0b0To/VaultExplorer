@@ -1775,7 +1775,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
     MediaDecoderMode mode,
   ) {
     return switch (mode) {
-      MediaDecoderMode.auto => l10n.decoderAutoOption,
+      MediaDecoderMode.auto => l10n.automaticLabel,
       MediaDecoderMode.hardware => l10n.decoderHardwareOption,
       MediaDecoderMode.software => l10n.decoderSoftwareOption,
       MediaDecoderMode.ffmpeg => l10n.decoderFfmpegOption,

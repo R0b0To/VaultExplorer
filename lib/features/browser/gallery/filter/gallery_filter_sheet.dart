@@ -206,7 +206,7 @@ class _GalleryFilterSheetState extends State<GalleryFilterSheet> {
       _groupBySection(theme, l),
       _section(
         'type',
-        l.galleryFilterSectionType,
+        l.typeLabel,
         [for (final f in facets.types) f],
         matchesNeedle,
       ),
@@ -217,8 +217,8 @@ class _GalleryFilterSheetState extends State<GalleryFilterSheet> {
       _section('camera', l.galleryFilterSectionCameras, facets.cameras.where(matchesNeedle).toList(), (_) => true),
       _section('orientation', l.orientationLabel, facets.orientations, matchesNeedle),
       _section('rating', l.galleryFilterSectionRating, facets.ratings, matchesNeedle),
-      _section('size', l.galleryFilterSectionSize, facets.sizes, matchesNeedle),
-      _section('folder', l.galleryFilterSectionFolders, facets.folders.where(matchesNeedle).toList(), (_) => true,
+      _section('size', l.fileSizeLabel, facets.sizes, matchesNeedle),
+      _section('folder', l.foldersLabel, facets.folders.where(matchesNeedle).toList(), (_) => true,
           tooltip: (f) {
         final p = (f.filter as GalleryFolderFilter).path;
         return p.isEmpty ? '/' : p;
@@ -233,14 +233,14 @@ class _GalleryFilterSheetState extends State<GalleryFilterSheet> {
   Widget _groupBySection(ThemeData theme, AppLocalizations l) {
     final controller = widget.controller;
     final labels = {
-      GalleryGroupBy.none: l.galleryGroupNone,
+      GalleryGroupBy.none: l.noneLabel,
       GalleryGroupBy.day: l.galleryGroupDay,
       GalleryGroupBy.month: l.galleryGroupMonth,
-      GalleryGroupBy.year: l.galleryGroupYear,
-      GalleryGroupBy.folder: l.galleryGroupFolder,
-      GalleryGroupBy.type: l.galleryGroupType,
+      GalleryGroupBy.year: l.yearLabel,
+      GalleryGroupBy.folder: l.nounFolderCapitalized,
+      GalleryGroupBy.type: l.typeLabel,
       GalleryGroupBy.place: l.galleryGroupPlace,
-      GalleryGroupBy.camera: l.galleryGroupCamera,
+      GalleryGroupBy.camera: l.cameraLabel,
     };
     return _titled(
       l.galleryFilterGroupBy,

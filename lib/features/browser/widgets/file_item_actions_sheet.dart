@@ -503,7 +503,7 @@ class FileItemActionsSheet extends ConsumerWidget {
         if (inArchive) return null;
         return _ActionSpec(
           icon: Icons.drive_file_rename_outline_rounded,
-          label: l10n.renameAction,
+          label: l10n.rename,
           enabled: !isReadOnly,
           onTap: onRename,
         );
@@ -526,7 +526,7 @@ class FileItemActionsSheet extends ConsumerWidget {
         if (inArchive || onArchive == null) return null;
         return _ActionSpec(
           icon: Icons.archive_outlined,
-          label: l10n.archiveSelectionAction,
+          label: l10n.verbArchive,
           enabled: !isReadOnly,
           onTap: onArchive!,
         );
@@ -598,7 +598,7 @@ class FileItemActionsSheet extends ConsumerWidget {
         if (inArchive) return null;
         return _ActionSpec(
           icon: Icons.info_outline_rounded,
-          label: l10n.fileInfoAction,
+          label: l10n.infoLabel,
           onTap: onInfo,
         );
       case FileItemAction.delete:

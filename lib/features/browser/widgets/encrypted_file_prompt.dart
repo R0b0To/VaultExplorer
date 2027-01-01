@@ -145,7 +145,7 @@ class _InMemoryViewerState extends ConsumerState<InMemoryViewer> {
   }
 
   Future<void> _copy(String text) async {
-    final message = context.l10n.cryptoCopiedMessage;
+    final message = context.l10n.copiedMessage;
     await ref.read(sensitiveClipboardProvider).copy(text);
     if (mounted) showAppSnackBar(context, message: message, tone: AppBannerTone.success);
   }
@@ -349,7 +349,7 @@ class _DecryptDialogState extends ConsumerState<_DecryptDialog> {
                     }
                   },
                   decoration: InputDecoration(
-                    labelText: l10n.passwordFieldLabel,
+                    labelText: l10n.passwordLabel,
                     prefixIcon: const Icon(Icons.key_rounded, size: 20),
                     suffixIcon: PasswordVisibilityToggle(
                       obscured: _obscure,

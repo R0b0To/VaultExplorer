@@ -590,7 +590,7 @@ class _LockGateScreenState extends ConsumerState<LockGateScreen>
                   autofillHints: null,
                   onSubmitted: (_) => _checkPassword(),
                   decoration: InputDecoration(
-                    labelText: context.l10n.masterPasswordFieldLabelTitleCase,
+                    labelText: context.l10n.masterPasswordTitle,
                     prefixIcon: const Icon(Icons.key_rounded, size: 18),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -789,7 +789,7 @@ class _LockGateScreenState extends ConsumerState<LockGateScreen>
             autofillHints: null,
             onSubmitted: (_) => _checkPassword(),
             decoration: InputDecoration(
-              labelText: context.l10n.masterPasswordFieldLabelTitleCase,
+              labelText: context.l10n.masterPasswordTitle,
               prefixIcon: const Icon(Icons.key_rounded, size: 18),
               suffixIcon: IconButton(
                 icon: Icon(

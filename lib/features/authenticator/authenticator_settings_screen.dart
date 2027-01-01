@@ -87,11 +87,11 @@ class AuthenticatorSettingsScreen extends ConsumerWidget {
                   options: [
                     SelectOption(
                       value: AuthenticatorSearchPlacement.bottom,
-                      label: l10n.authenticatorPlacementBottom,
+                      label: l10n.bottomLabel,
                     ),
                     SelectOption(
                       value: AuthenticatorSearchPlacement.top,
-                      label: l10n.authenticatorPlacementTop,
+                      label: l10n.topLabel,
                     ),
                   ],
                   onChanged: (v) =>

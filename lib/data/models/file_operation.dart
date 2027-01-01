@@ -320,7 +320,7 @@ class FileOperation extends ChangeNotifier {
     final n = items.length;
     final label = n == 1 && !namesHidden
         ? items.first.name
-        : l10n.fileOpItemsCount(n);
+        : l10n.itemsCount(n);
     final isActive =
         _status == FileOperationStatus.pending ||
         _status == FileOperationStatus.running;
@@ -364,7 +364,7 @@ class FileOperation extends ChangeNotifier {
       parts.add(l10n.fileOpSummaryCount(_doneCount, verbPast.toLowerCase()));
     }
     if (_skipCount > 0) parts.add(l10n.fileOpSummarySkipped(_skipCount));
-    if (_failCount > 0) parts.add(l10n.fileOpSummaryFailed(_failCount));
+    if (_failCount > 0) parts.add(l10n.failedCountLabel(_failCount));
     if (parts.isEmpty) {
       if (_status == FileOperationStatus.cancelled) return l10n.statusCancelled;
       if (_status == FileOperationStatus.failed) return l10n.statusFailed;

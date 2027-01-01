@@ -59,7 +59,7 @@ Color? skinColorFromHex(String hex) {
 
 /// Opens the picker. Completes with null if dismissed.
 ///
-/// [allowDefault] adds a context.l10n.fileSkinColorDefault button that completes with
+/// [allowDefault] adds a context.l10n.defaultLabel button that completes with
 /// `SkinColorPick(null)`, for options where "follow the theme" is a valid
 /// choice (names, details) as opposed to ones that always need a color.
 Future<SkinColorPick?> showSkinColorPicker(
@@ -310,7 +310,7 @@ class _SkinColorPickerSheetState extends State<_SkinColorPickerSheet> {
                         child: TextButton.icon(
                           onPressed: () => _pick(null),
                           icon: const Icon(Icons.restart_alt_rounded),
-                          label: Text(context.l10n.fileSkinColorDefault),
+                          label: Text(context.l10n.defaultLabel),
                         ),
                       ),
                     ],

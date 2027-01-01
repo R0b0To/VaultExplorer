@@ -22,7 +22,7 @@ Future<bool> confirmDiscardEditorChanges(BuildContext context) async {
             foregroundColor: ctx.colors.onError,
           ),
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(l10n.videoEditorDiscardAction),
+          child: Text(l10n.discard),
         ),
       ],
     ),

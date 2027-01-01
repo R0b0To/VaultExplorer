@@ -1209,11 +1209,11 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                       ThumbnailCacheMode.appCache =>
                                         context
                                             .l10n
-                                            .galleryMetadataAppStorageOption,
+                                            .appStorageLabel,
                                       ThumbnailCacheMode.inContainer =>
                                         context
                                             .l10n
-                                            .thumbnailCacheHiddenFolderLabel,
+                                            .hiddenFolderLabel,
                                       ThumbnailCacheMode.disabled =>
                                         mode.getLocalizedLabel(context.l10n),
                                     },
@@ -1237,11 +1237,11 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                     value: mode,
                                     label: switch (mode) {
                                       ThumbnailCacheMode.appCache =>
-                                        context.l10n.musicIndexAppStorageOption,
+                                        context.l10n.appStorageLabel,
                                       ThumbnailCacheMode.inContainer =>
                                         context
                                             .l10n
-                                            .musicIndexHiddenFolderOption,
+                                            .hiddenFolderLabel,
                                       ThumbnailCacheMode.disabled =>
                                         mode.getLocalizedLabel(context.l10n),
                                     },

@@ -561,7 +561,7 @@ class _ScopeAndCaseCard extends ConsumerWidget {
                         children: [
                           Icon(Icons.title_rounded, size: 18, color: cs.primary),
                           const SizedBox(width: 10),
-                          Text(l10n.advancedRenameTitleCase),
+                          Text(l10n.titleCaseLabel),
                         ],
                       ),
                     ),
@@ -886,7 +886,7 @@ class _PreviewHeader extends ConsumerWidget {
           label: Text(
             allSelected
                 ? l10n.advancedRenameDeselect
-                : l10n.advancedRenameSelectAll,
+                : l10n.selectAll,
             style: const TextStyle(fontSize: 12),
           ),
         ),

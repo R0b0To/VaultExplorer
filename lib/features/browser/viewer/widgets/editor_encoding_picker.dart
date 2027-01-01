@@ -138,7 +138,7 @@ class _EditorEncodingPickerDialogState
                     ? Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          context.l10n.textEditorNoMatches,
+                          context.l10n.noResultsTitle,
                           style: TextStyle(color: cs.onSurfaceVariant),
                         ),
                       )

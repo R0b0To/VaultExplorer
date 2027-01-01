@@ -21,7 +21,7 @@ enum FileManagerAction {
         FileManagerAction.filter => l10n.filterAction,
         FileManagerAction.playMedia => l10n.playMediaAction,
         FileManagerAction.musicMode => l10n.musicModeAction,
-        FileManagerAction.options => l10n.optionsAction,
+        FileManagerAction.options => l10n.optionsLabel,
       };
 
   IconData get icon => switch (this) {

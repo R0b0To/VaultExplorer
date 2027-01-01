@@ -195,11 +195,7 @@ extension _TextEditorTabs on _TextEditorScreenState {
           l10n.textEditorCloseAllTabs,
         ),
         const PopupMenuDivider(),
-        item(
-          _TabMenuAction.rename,
-          Icons.edit_outlined,
-          l10n.textEditorRenameMenuItem,
-        ),
+        item(_TabMenuAction.rename, Icons.edit_outlined, l10n.rename),
       ],
     );
     if (!mounted || choice == null) return;

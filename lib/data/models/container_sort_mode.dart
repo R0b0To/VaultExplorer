@@ -20,7 +20,7 @@ enum ContainerSortMode {
         ContainerSortMode.unlockStatus => l10n.sortContainersModeUnlockStatus,
         ContainerSortMode.nameAZ => l10n.sortContainersModeNameAZ,
         ContainerSortMode.nameZA => l10n.sortContainersModeNameZA,
-        ContainerSortMode.newest => l10n.sortContainersModeNewest,
+        ContainerSortMode.newest => l10n.newestFirstLabel,
         ContainerSortMode.oldest => l10n.sortContainersModeOldest,
       };
 

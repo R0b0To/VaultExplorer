@@ -57,10 +57,6 @@
   "@pdfViewerPageLabel": {
     "description": "Text field label for page number input"
   },
-  "pdfViewerGoButton": "Go",
-  "@pdfViewerGoButton": {
-    "description": "Confirm button label for the go-to-page dialog"
-  },
   "pdfViewerPrintTooltip": "Print document",
   "@pdfViewerPrintTooltip": {
     "description": "Tooltip for the print action"
@@ -122,10 +118,6 @@
       }
     }
   },
-  "clipboardDefaultSourceName": "Vault",
-  "@clipboardDefaultSourceName": {
-    "description": "Fallback source name shown when the clipboard source container has no display name"
-  },
   "clipboardHeaderCount": "{verb} {count, plural, =1{1 item} other{{count} items}}",
   "@clipboardHeaderCount": {
     "description": "Header showing the clipboard verb and item count",
@@ -158,10 +150,6 @@
   "hashAlgorithmLabel": "Hash Algorithm",
   "@hashAlgorithmLabel": {
     "description": "Label for the hash algorithm picker"
-  },
-  "clipboardVerbCopying": "Copying",
-  "@clipboardVerbCopying": {
-    "description": "Progress verb shown while a copy clipboard operation is pending"
   },
   "clipboardFromSourceSuffix": " from \"{source}\"",
   "@clipboardFromSourceSuffix": {
@@ -540,10 +528,6 @@
   "@hiddenVolumeErrorCredentialsMustDiffer": {
     "description": "Validation error when the hidden volume credentials exactly match the outer volume credentials"
   },
-  "vaultItemTypePassword": "Password",
-  "@vaultItemTypePassword": {
-    "description": "Vault item type name: a saved password/login"
-  },
   "vaultItemTypePaymentCard": "Payment Card",
   "@vaultItemTypePaymentCard": {
     "description": "Vault item type name: a saved payment card"
@@ -568,10 +552,6 @@
   "@fieldUsernameEmail": {
     "description": "Form field label"
   },
-  "fieldPassword": "Password",
-  "@fieldPassword": {
-    "description": "Form field label"
-  },
   "fieldWebsiteUrl": "Website URL",
   "@fieldWebsiteUrl": {
     "description": "Form field label"
@@ -580,9 +560,9 @@
   "@fieldTotpSecret": {
     "description": "Form field label"
   },
-  "fieldNotes": "Notes",
-  "@fieldNotes": {
-    "description": "Form field label, shared across several vault item templates"
+  "notesLabel": "Notes",
+  "@notesLabel": {
+    "description": "Shared \"Notes\" string"
   },
   "fieldCardholderName": "Cardholder Name",
   "@fieldCardholderName": {
@@ -743,9 +723,9 @@
       }
     }
   },
-  "titleSectionLabel": "Title",
-  "@titleSectionLabel": {
-    "description": "Section header above the vault item title field"
+  "titleLabel": "Title",
+  "@titleLabel": {
+    "description": "Shared \"Title\" string"
   },
   "fieldsSectionLabel": "Fields",
   "@fieldsSectionLabel": {
@@ -822,25 +802,21 @@
   "@noFieldsFilledIn": {
     "description": "Empty state shown on the vault item detail screen when no fields have values"
   },
-  "sectionLabelDetails": "Details",
-  "@sectionLabelDetails": {
-    "description": "Section header above a vault item's field details"
+  "detailsLabel": "Details",
+  "@detailsLabel": {
+    "description": "Shared \"Details\" string"
   },
-  "sectionLabelInfo": "Info",
-  "@sectionLabelInfo": {
-    "description": "Section header above a vault item's metadata (type, created, modified)"
+  "infoLabel": "Info",
+  "@infoLabel": {
+    "description": "Shared \"Info\" string"
   },
-  "metaLabelType": "Type",
-  "@metaLabelType": {
-    "description": "Metadata row label for the vault item's type"
+  "typeLabel": "Type",
+  "@typeLabel": {
+    "description": "Shared \"Type\" string"
   },
   "metaLabelCreated": "Created",
   "@metaLabelCreated": {
     "description": "Metadata row label for the vault item's creation date"
-  },
-  "metaLabelModified": "Modified",
-  "@metaLabelModified": {
-    "description": "Metadata row label for the vault item's last-modified date"
   },
   "copyFieldTooltip": "Copy {fieldLabel}",
   "@copyFieldTooltip": {
@@ -907,10 +883,6 @@
   "@newItemTooltip": {
     "description": "Tooltip for the add-item button in the file browser app bar"
   },
-  "camera": "Camera",
-  "@camera": {
-    "description": "Menu item label to capture a photo with the camera"
-  },
   "importFiles": "Import Files",
   "@importFiles": {
     "description": "Menu item label to import files from outside the vault"
@@ -931,13 +903,9 @@
   "@appNameZipExplorer": {
     "description": "The decoy/disguise app name shown as the app title and Android task-switcher label when Mask Mode is active"
   },
-  "archiveExplorerPermissionTitle": "Storage access needed",
-  "@archiveExplorerPermissionTitle": {
-    "description": "Title shown on the decoy Archive Explorer screen when file access hasn't been granted yet"
-  },
-  "archiveExplorerGrantAccess": "Grant Access",
-  "@archiveExplorerGrantAccess": {
-    "description": "Button label to request all-files storage access from the decoy Archive Explorer screen"
+  "storageAccessNeededTitle": "Storage access needed",
+  "@storageAccessNeededTitle": {
+    "description": "Shared \"Storage access needed\" string"
   },
   "fileAssocInAppTextEditor": "In-app Text Editor",
   "@fileAssocInAppTextEditor": {
@@ -1058,7 +1026,7 @@
   "@closeToTrayTitle": {
     "description": "Desktop setting title: closing the window hides the app in the system tray"
   },
-  "closeToTraySubtitle": "Closing the window hides the app in the system tray instead of quitting. Use the tray menu to quit.",
+  "closeToTraySubtitle": "Closing the window hides the app in the system tray; quit from the tray menu.",
   "@closeToTraySubtitle": {
     "description": "Subtitle of the close-to-tray switch"
   },
@@ -1110,7 +1078,7 @@
   "@lightModeTitle": {
     "description": "Settings toggle title"
   },
-  "lightModeSubtitle": "Frees memory by closing the app's interface once it has been in the background for the chosen time. Reopening takes a moment and unsaved edits are lost.",
+  "lightModeSubtitle": "Closes the interface after the chosen time in the background to free memory. Reopening takes a moment; unsaved edits are lost.",
   "@lightModeSubtitle": {
     "description": "Settings toggle subtitle"
   },
@@ -1122,11 +1090,11 @@
   "@lightModeStatusReady": {
     "description": "Light mode status shown under the toggle when it can apply"
   },
-  "lightModeStatusScreenLock": "Not active: an unlocked vault locks itself after a period of inactivity, which needs the interface. Set its auto-close to “Never” or “Screen Lock Only”, or the app-wide auto-lock to “Screen Lock Only” or “Immediately”.",
+  "lightModeStatusScreenLock": "Not active: an unlocked vault auto-locks on inactivity, which needs the interface. Set its auto-close to “Never” or “Screen Lock Only”, or the app-wide auto-lock to “Screen Lock Only” or “Immediately”.",
   "@lightModeStatusScreenLock": {
     "description": "Light mode status: blocked because an unlocked vault is governed by the app-wide timed inactivity lock, which needs the interface; Never, Screen Lock Only and Immediately are the names of the auto-lock options"
   },
-  "lightModeStatusKeepRunning": "Not active: turn on “Keep Vaults Running in Background” (or share a vault with other apps) so unlocked vaults stay available.",
+  "lightModeStatusKeepRunning": "Not active: turn on “Keep Vaults Running in Background” or share a vault with other apps.",
   "@lightModeStatusKeepRunning": {
     "description": "Light mode status: blocked until vaults are kept running in the background; the keep-running setting is replaced by the name of that setting"
   },
@@ -1146,9 +1114,9 @@
   "@memoryProfileSubtitle": {
     "description": "Settings picker subtitle explaining the memory profiles and their approximate cache ceilings"
   },
-  "memoryProfileAuto": "Auto",
-  "@memoryProfileAuto": {
-    "description": "Memory profile option: pick a level from the device"
+  "autoLabel": "Auto",
+  "@autoLabel": {
+    "description": "Shared \"Auto\" string"
   },
   "memoryProfileLow": "Low",
   "@memoryProfileLow": {
@@ -1610,10 +1578,6 @@
   "@enterPasswordSubtitle": {
     "description": "Subtitle shown under the app logo on the lock screen"
   },
-  "masterPasswordFieldLabelTitleCase": "Master Password",
-  "@masterPasswordFieldLabelTitleCase": {
-    "description": "Title-case text field label on the lock screen (distinct from the settings screen's sentence-case 'Master password')"
-  },
   "unlock": "Unlock",
   "@unlock": {
     "description": "Button label to submit the master password and unlock the app"
@@ -1666,9 +1630,9 @@
   "@noPinConfiguredMessage": {
     "description": "Shown when a container is set to PIN unlock but no PIN hash is stored"
   },
-  "pinLockedForSeconds": "Too many failed attempts. Locked for {seconds}s.",
-  "@pinLockedForSeconds": {
-    "description": "Shown when PIN-unlock lockout is triggered by a failed attempt",
+  "lockedAfterFailedAttempts": "Too many failed attempts. Locked for {seconds}s.",
+  "@lockedAfterFailedAttempts": {
+    "description": "Shared \"Too many failed attempts. Locked for {seconds}s.\" string",
     "placeholders": {
       "seconds": {
         "type": "int"
@@ -1843,10 +1807,6 @@
   "@containerMissingExplanation": {
     "description": "Longer explanation shown when a saved container's file can't be found"
   },
-  "retryButtonLabel": "Retry",
-  "@retryButtonLabel": {
-    "description": "Generic retry button label"
-  },
   "locateFileButtonLabel": "Locate File",
   "@locateFileButtonLabel": {
     "description": "Button to re-pick the location of a missing container's file"
@@ -1903,9 +1863,9 @@
   "@decryptingDriveLabel": {
     "description": "Progress label shown while a USB drive is being decrypted"
   },
-  "reconnectUsbDriveTitle": "Reconnect \"{label}\"",
-  "@reconnectUsbDriveTitle": {
-    "description": "AppBar title when reconnecting a previously saved USB drive",
+  "reconnectDriveTitle": "Reconnect \"{label}\"",
+  "@reconnectDriveTitle": {
+    "description": "Shared \"Reconnect \"{label}\"\" string",
     "placeholders": {
       "label": {
         "type": "String"
@@ -1932,15 +1892,6 @@
   "noPatternConfiguredMessage": "No pattern configured. Please enter password manually.",
   "@noPatternConfiguredMessage": {
     "description": "Error shown when a pattern is submitted but none is on record"
-  },
-  "patternLockedForSeconds": "Too many failed attempts. Locked for {seconds}s.",
-  "@patternLockedForSeconds": {
-    "description": "Error shown when a new pattern-unlock lockout is triggered",
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
   },
   "initSecureCredsBiometricMessage": "Setting up secure credentials. Unlock manually once to allow biometric access.",
   "@initSecureCredsBiometricMessage": {
@@ -2149,10 +2100,6 @@
   "@openAsDialogTitle": {
     "description": "Dialog title for picking a MIME type to force-open a file as"
   },
-  "mimeTypeText": "Text",
-  "@mimeTypeText": {
-    "description": "MIME type option: plain text"
-  },
   "mimeTypeImage": "Image",
   "@mimeTypeImage": {
     "description": "MIME type option: image"
@@ -2160,10 +2107,6 @@
   "mimeTypeVideo": "Video",
   "@mimeTypeVideo": {
     "description": "MIME type option: video"
-  },
-  "mimeTypeAudio": "Audio",
-  "@mimeTypeAudio": {
-    "description": "MIME type option: audio"
   },
   "mimeTypeArchive": "Archive",
   "@mimeTypeArchive": {
@@ -2342,10 +2285,6 @@
       }
     }
   },
-  "archiveSelectionAction": "Archive",
-  "@archiveSelectionAction": {
-    "description": "Selection-menu item label to compress the current selection into a new .zip archive"
-  },
   "createArchiveTitle": "Create Archive",
   "@createArchiveTitle": {
     "description": "Title of the dialog for naming a new archive before it's compressed"
@@ -2480,10 +2419,6 @@
   "@unitLabel": {
     "description": "Label for the MB/GB size unit picker"
   },
-  "passwordFieldLabel": "Password",
-  "@passwordFieldLabel": {
-    "description": "Generic title-case Password text field label"
-  },
   "confirmPasswordFieldLabelTitleCase": "Confirm Password",
   "@confirmPasswordFieldLabelTitleCase": {
     "description": "Title-case Confirm Password text field label"
@@ -2532,10 +2467,6 @@
   "@vaultFormatLabel": {
     "description": "Label above the Cryptomator/Gocryptfs/CryFS format selector"
   },
-  "gocryptfsCipherLabel": "Content Cipher",
-  "@gocryptfsCipherLabel": {
-    "description": "Label above the AES-256-GCM/XChaCha20-Poly1305 cipher picker shown when creating a new gocryptfs vault"
-  },
   "gocryptfsNamesRandomIvOption": "Random per folder (default)",
   "@gocryptfsNamesRandomIvOption": {
     "description": "Option in the gocryptfs filename picker when creating a vault: every folder gets its own random gocryptfs.diriv (the gocryptfs default)"
@@ -2543,10 +2474,6 @@
   "gocryptfsNamesDeterministicOption": "Deterministic (for synced folders)",
   "@gocryptfsNamesDeterministicOption": {
     "description": "Option in the gocryptfs filename picker when creating a vault: gocryptfs -deterministic-names. No gocryptfs.diriv files, so devices that create the same folder offline produce identical ciphertext"
-  },
-  "cryfsCipherLabel": "Content Cipher",
-  "@cryfsCipherLabel": {
-    "description": "Label above the XChaCha20-Poly1305/AES-256-GCM cipher picker shown when creating a new CryFS vault"
   },
   "cryfsBlockSizeLabel": "Block Size",
   "@cryfsBlockSizeLabel": {
@@ -2685,10 +2612,6 @@
   "@eraseAndCreateContainerButton": {
     "description": "Submit button label to format the USB drive and create the container"
   },
-  "usbContainerCreationInProgressWait": "Container creation in progress. Please wait.",
-  "@usbContainerCreationInProgressWait": {
-    "description": "Warning shown when trying to leave the screen while a USB container is being created"
-  },
   "formatUsbDriveScreenTitle": "Format USB Drive",
   "@formatUsbDriveScreenTitle": {
     "description": "AppBar title for the USB drive formatting screen"
@@ -2741,7 +2664,7 @@
   "@luksToolsExpandNote": {
     "description": "Explains LUKS container expansion behavior and supported in-place filesystem growth"
   },
-  "bitlockerToolsExpandNote": "Back up the container first. This rewrites BitLocker metadata to cover the added space; test on a copy first. Works with fully encrypted BitLocker volumes (Windows 7+), as a raw file or inside a fixed or dynamic VHD/VHDX. For disk images, enter the new total size; the virtual disk and its last partition (MBR or GPT) grow too, so the BitLocker partition must be last. BitLocker To Go and used-space-only encryption aren't supported. NTFS grows in place; FAT and exFAT don't. Added space can be filled with encrypted zeros. Unlock with the password or 48-digit recovery key.",
+  "bitlockerToolsExpandNote": "Back up first and test on a copy: this rewrites BitLocker metadata. Needs a fully encrypted volume (Windows 7+), as a raw file or in a fixed or dynamic VHD/VHDX. For disk images, enter the new total size; the BitLocker partition must be last (MBR or GPT). BitLocker To Go and used-space-only encryption aren't supported. NTFS grows in place; FAT and exFAT don't. Added space can be filled with encrypted zeros. Unlock with the password or 48-digit recovery key.",
   "@bitlockerToolsExpandNote": {
     "description": "Explains BitLocker container expansion: what is supported, what is rewritten, and the backup advice"
   },
@@ -2765,10 +2688,6 @@
   "@vcToolsPasswordLabel": {
     "description": "Password field of the existing volume"
   },
-  "vcToolsPimLabel": "PIM (optional)",
-  "@vcToolsPimLabel": {
-    "description": "PIM field"
-  },
   "vcToolsInitFreeSpace": "Initialize new space",
   "@vcToolsInitFreeSpace": {
     "description": "Switch: fill the added space with encrypted data"
@@ -2781,7 +2700,7 @@
   "@vcToolsExpandAction": {
     "description": "Button: run the expansion"
   },
-  "vcToolsExpandNote": "The container is enlarged first, then the file system grows into the new space where possible (NTFS, ext2/3/4). FAT and exFAT can't grow in place; their new space stays unallocated. Back up first.",
+  "vcToolsExpandNote": "Back up first. NTFS and ext2/3/4 grow into the new space where possible. FAT and exFAT can't grow in place; the new space stays unallocated.",
   "@vcToolsExpandNote": {
     "description": "Note about volume expansion"
   },
@@ -2809,7 +2728,7 @@
   "@vcToolsFsAlreadyFills": {
     "description": "Result: the file system already fills the volume"
   },
-  "vcToolsFsUnsupported": "This file system can't grow in place (FAT, exFAT). The new space stays unallocated until you reformat; back up your files first.",
+  "vcToolsFsUnsupported": "FAT and exFAT can't grow in place. The new space stays unallocated until you reformat, so back up your files first.",
   "@vcToolsFsUnsupported": {
     "description": "Result: this file system (FAT/exFAT) cannot be grown in place"
   },
@@ -2898,9 +2817,9 @@
   "@mediaDiagnosticsTitle": {
     "description": "Title of the media diagnostics dialog"
   },
-  "textEditorReadOnlyIndicatorLabel": "Read-only",
-  "@textEditorReadOnlyIndicatorLabel": {
-    "description": "Status bar label shown while the text editor is locked to read-only/inspection mode"
+  "readOnlyBadge": "Read-only",
+  "@readOnlyBadge": {
+    "description": "Shared \"Read-only\" string"
   },
   "textEditorCaretScrubberLabel": "Drag left or right to move the cursor",
   "@textEditorCaretScrubberLabel": {
@@ -2909,14 +2828,6 @@
   "textEditorFindTooltip": "Find in file",
   "@textEditorFindTooltip": {
     "description": "AppBar tooltip for the button that opens the text editor's find panel"
-  },
-  "textEditorFindHint": "Find",
-  "@textEditorFindHint": {
-    "description": "Placeholder text in the text editor's find query field"
-  },
-  "textEditorReplaceHint": "Replace",
-  "@textEditorReplaceHint": {
-    "description": "Placeholder text in the text editor's replace field"
   },
   "textEditorToggleReplaceTooltip": "Toggle replace",
   "@textEditorToggleReplaceTooltip": {
@@ -2941,10 +2852,6 @@
   "textEditorCloseFindTooltip": "Close find",
   "@textEditorCloseFindTooltip": {
     "description": "Tooltip for the find panel's close button"
-  },
-  "textEditorNoMatches": "No results",
-  "@textEditorNoMatches": {
-    "description": "Shown in the find panel when the current query has zero matches"
   },
   "textEditorReplaceAllButton": "Replace all",
   "@textEditorReplaceAllButton": {
@@ -2978,9 +2885,9 @@
   "@textEditorFormatFailedMessage": {
     "description": "Error snackbar shown when Format document/Minify JSON fails because the file isn't well-formed"
   },
-  "textEditorGoToLineDialogTitle": "Go to line",
-  "@textEditorGoToLineDialogTitle": {
-    "description": "Title of the go-to-line dialog"
+  "goToLineTitle": "Go to line",
+  "@goToLineTitle": {
+    "description": "Shared \"Go to line\" string"
   },
   "textEditorGoToLineFieldLabel": "Line number",
   "@textEditorGoToLineFieldLabel": {
@@ -3004,18 +2911,9 @@
       }
     }
   },
-  "goToLineButton": "Go",
-  "@goToLineButton": {
-    "description": "Confirm button label in the go-to-line dialog"
-  },
-  "selectionBarSelectedCount": "{count, plural, =1{1 item selected} other{{count} items selected}}",
-  "@selectionBarSelectedCount": {
-    "description": "Plural label for selection app bar",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "goLabel": "Go",
+  "@goLabel": {
+    "description": "Shared \"Go\" string"
   },
   "selectAll": "Select All",
   "@selectAll": {
@@ -3053,9 +2951,9 @@
   "@sortContainersModeNameZA": {
     "description": "Sort option Z to A"
   },
-  "sortContainersModeNewest": "Newest first",
-  "@sortContainersModeNewest": {
-    "description": "Sort option newest first"
+  "newestFirstLabel": "Newest first",
+  "@newestFirstLabel": {
+    "description": "Shared \"Newest first\" string"
   },
   "sortContainersModeOldest": "Oldest first",
   "@sortContainersModeOldest": {
@@ -3077,9 +2975,9 @@
   "@thumbnailCacheInContainerDesc": {
     "description": "Description for in-container thumbnail mode"
   },
-  "thumbnailCacheHiddenFolderLabel": "Hidden folder",
-  "@thumbnailCacheHiddenFolderLabel": {
-    "description": "Local-storage label (decoy's explorer, or the real app's Local Storage card) for the in-container thumbnail mode, shown instead of thumbnailCacheInContainerLabel since there's no container to name in real device storage"
+  "hiddenFolderLabel": "Hidden folder",
+  "@hiddenFolderLabel": {
+    "description": "Shared \"Hidden folder\" string"
   },
   "thumbnailCacheHiddenFolderDesc": "Stored in a hidden .thumbcache folder in the root. Not cleared automatically.",
   "@thumbnailCacheHiddenFolderDesc": {
@@ -3121,10 +3019,6 @@
   "@unlockDriveButton": {
     "description": "Button label to unlock a USB drive"
   },
-  "selectAllAction": "Select All",
-  "@selectAllAction": {
-    "description": "Menu item to select all items"
-  },
   "clearSelectionAction": "Clear Selection",
   "@clearSelectionAction": {
     "description": "Menu item to clear the selection"
@@ -3144,10 +3038,6 @@
   "moveAction": "Move",
   "@moveAction": {
     "description": "Action label to move/cut items"
-  },
-  "renameAction": "Rename",
-  "@renameAction": {
-    "description": "Action label to rename items"
   },
   "exportToDeviceAction": "Export to device",
   "@exportToDeviceAction": {
@@ -3188,10 +3078,6 @@
   "searchInThisFolderHint": "Search in this folder…",
   "@searchInThisFolderHint": {
     "description": "Hint text for the bottom search bar"
-  },
-  "clearTooltip": "Clear",
-  "@clearTooltip": {
-    "description": "Tooltip for clear text button"
   },
   "backToDashboardTooltip": "Back to dashboard",
   "@backToDashboardTooltip": {
@@ -3249,10 +3135,6 @@
   "@lockContainerTooltip": {
     "description": "Tooltip for the lock container action button"
   },
-  "renameTooltip": "Rename",
-  "@renameTooltip": {
-    "description": "Tooltip for the rename action button"
-  },
   "cancelUpdatingPasswordTooltip": "Cancel updating password",
   "@cancelUpdatingPasswordTooltip": {
     "description": "Tooltip for cancelling password update"
@@ -3296,10 +3178,6 @@
   "unsavedChangesMessage": "Unsaved changes. Save before closing?",
   "@unsavedChangesMessage": {
     "description": "Dialog message when closing text editor with unsaved changes"
-  },
-  "discardButton": "Discard",
-  "@discardButton": {
-    "description": "Button label to discard changes"
   },
   "decryptingFileContent": "Decrypting file content...",
   "@decryptingFileContent": {
@@ -3360,10 +3238,6 @@
   "@markdownEmptyPreviewMessage": {
     "description": "Shown in the Markdown viewer's Preview mode when the file has no content to render"
   },
-  "backTooltip": "Back",
-  "@backTooltip": {
-    "description": "Generic back navigation tooltip"
-  },
   "forwardTooltip": "Forward",
   "@forwardTooltip": {
     "description": "Forward navigation tooltip for HTML viewer"
@@ -3371,10 +3245,6 @@
   "reloadTooltip": "Reload",
   "@reloadTooltip": {
     "description": "Reload tooltip for HTML viewer"
-  },
-  "optionsTooltip": "Options",
-  "@optionsTooltip": {
-    "description": "Options menu tooltip"
   },
   "htmlViewerErrorTitle": "Cannot display this page",
   "@htmlViewerErrorTitle": {
@@ -3739,9 +3609,9 @@
   "@cacheModeLabel": {
     "description": "Label for the thumbnail cache mode option picker"
   },
-  "useGlobalDefaultSubtitle": "Use global default",
-  "@useGlobalDefaultSubtitle": {
-    "description": "Subtitle shown when a container uses the app's global default thumbnail cache mode"
+  "useGlobalDefaultLabel": "Use global default",
+  "@useGlobalDefaultLabel": {
+    "description": "Shared \"Use global default\" string"
   },
   "thumbnailQualityLabel": "Thumbnail Quality",
   "@thumbnailQualityLabel": {
@@ -3799,10 +3669,6 @@
   "@vaultInfoSectorSizeLabel": {
     "description": "Row label on the Vault Information screen (LUKS) for the volume's sector size"
   },
-  "vaultInfoVaultFormatLabel": "Vault Format",
-  "@vaultInfoVaultFormatLabel": {
-    "description": "Row label on the Vault Information screen (Cryptomator) for the vault.cryptomator format number"
-  },
   "vaultInfoCipherComboLabel": "Cipher Combination",
   "@vaultInfoCipherComboLabel": {
     "description": "Row label on the Vault Information screen (Cryptomator) for the content/filename cipher combo"
@@ -3815,9 +3681,9 @@
   "@vaultInfoFormatVersionLabel": {
     "description": "Row label on the Vault Information screen (gocryptfs/CryFS) for the on-disk config format version"
   },
-  "vaultInfoContentCipherLabel": "Content Cipher",
-  "@vaultInfoContentCipherLabel": {
-    "description": "Row label on the Vault Information screen (gocryptfs) for the file-content cipher"
+  "contentCipherLabel": "Content Cipher",
+  "@contentCipherLabel": {
+    "description": "Shared \"Content Cipher\" string"
   },
   "vaultInfoFilenameEncryptionLabel": "Filenames",
   "@vaultInfoFilenameEncryptionLabel": {
@@ -3956,17 +3822,13 @@
   "@dashboardEmptyStateMessage": {
     "description": "Message for the dashboard's empty state when no vaults exist"
   },
-  "sortFieldName": "Name",
-  "@sortFieldName": {
-    "description": "Sort menu option: sort by file/folder name"
+  "nameLabel": "Name",
+  "@nameLabel": {
+    "description": "Shared \"Name\" string"
   },
   "sortFieldSize": "Size",
   "@sortFieldSize": {
     "description": "Sort menu option: sort by file size"
-  },
-  "sortFieldType": "Type",
-  "@sortFieldType": {
-    "description": "Sort menu option: sort by file type/extension"
   },
   "sortFieldDate": "Date",
   "@sortFieldDate": {
@@ -3992,13 +3854,9 @@
   "@galleryModeTooltip": {
     "description": "Tooltip for gallery mode toolbar action"
   },
-  "optionsAction": "Options",
-  "@optionsAction": {
-    "description": "Label for options overflow toolbar action"
-  },
-  "optionsActionTooltip": "Options",
-  "@optionsActionTooltip": {
-    "description": "Tooltip for options overflow toolbar action"
+  "optionsLabel": "Options",
+  "@optionsLabel": {
+    "description": "Shared \"Options\" string"
   },
   "dateToday": "Today",
   "@dateToday": {
@@ -4070,18 +3928,18 @@
   "@filteredLabel": {
     "description": "Label indicating the current file list is filtered"
   },
-  "statsFolderCount": "{count, plural, =1{1 folder} other{{count} folders}}",
-  "@statsFolderCount": {
-    "description": "Count of folders shown in the stats bar",
+  "folderCount": "{count, plural, =1{1 folder} other{{count} folders}}",
+  "@folderCount": {
+    "description": "Shared \"{count, plural, =1{1 folder} other{{count} folders}}\" string",
     "placeholders": {
       "count": {
         "type": "num"
       }
     }
   },
-  "statsFileCount": "{count, plural, =1{1 file} other{{count} files}}",
-  "@statsFileCount": {
-    "description": "Count of files shown in the stats bar",
+  "fileCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@fileCount": {
+    "description": "Shared \"{count, plural, =1{1 file} other{{count} files}}\" string",
     "placeholders": {
       "count": {
         "type": "num"
@@ -4092,17 +3950,17 @@
   "@filterAllFilesOption": {
     "description": "Browser file-type filter menu option: show all files"
   },
-  "filterImagesOption": "Images",
-  "@filterImagesOption": {
-    "description": "Browser file-type filter menu option: images only"
+  "imagesLabel": "Images",
+  "@imagesLabel": {
+    "description": "Shared \"Images\" string"
   },
-  "filterVideosOption": "Videos",
-  "@filterVideosOption": {
-    "description": "Browser file-type filter menu option: videos only"
+  "videosLabel": "Videos",
+  "@videosLabel": {
+    "description": "Shared \"Videos\" string"
   },
-  "filterAudioOption": "Audio",
-  "@filterAudioOption": {
-    "description": "Browser file-type filter menu option: audio only"
+  "audioLabel": "Audio",
+  "@audioLabel": {
+    "description": "Shared \"Audio\" string"
   },
   "filterDocumentsOption": "Documents",
   "@filterDocumentsOption": {
@@ -4388,9 +4246,9 @@
   "@playlistScrollVerticalContinuousLabel": {
     "description": "Playlist scroll mode: continuous vertical scrolling"
   },
-  "redoTooltip": "Redo",
-  "@redoTooltip": {
-    "description": "Tooltip for the redo button in the text editor"
+  "redo": "Redo",
+  "@redo": {
+    "description": "Shared \"Redo\" string"
   },
   "autosavingLabel": "Autosaving…",
   "@autosavingLabel": {
@@ -4643,10 +4501,6 @@
   "@aboutCommunitySectionHeader": {
     "description": "Section header on the about screen for community/legal links"
   },
-  "aboutReportIssueTitle": "Report an Issue",
-  "@aboutReportIssueTitle": {
-    "description": "List tile title on the about screen linking to the GitHub issue tracker"
-  },
   "aboutReportIssueSubtitle": "Found a bug? Submit an issue on GitHub",
   "@aboutReportIssueSubtitle": {
     "description": "List tile subtitle on the about screen for the report-an-issue entry"
@@ -4732,11 +4586,11 @@
   "@privacyPointNoNetworkBody": {
     "description": "Privacy sheet point body: no network access"
   },
-  "privacyPointNoNetworkBodyDesktop": "VaultExplorer has no analytics or telemetry. Media playback reaches the built-in player over a local-only connection on this computer that is protected by a random token.",
+  "privacyPointNoNetworkBodyDesktop": "No analytics or telemetry. The built-in player gets media over a local-only connection on this computer, protected by a random token.",
   "@privacyPointNoNetworkBodyDesktop": {
     "description": "Privacy sheet point body on desktop: no network use of its own"
   },
-  "privacyPointNoDiskLeaksBodyDesktop": "Decryption and re-encryption happen in memory. A few actions put readable data on this computer: exporting, opening a file in another app, and previewing a file from inside an archive. Archive previews use a private folder that only your account can open; it is emptied when you lock the vault or close the app. Large edits to CryFS vaults are held in memory or in an encrypted scratch file.",
+  "privacyPointNoDiskLeaksBodyDesktop": "Decryption and re-encryption happen in memory. Exporting, opening in another app and previewing files inside archives put readable data on this computer. Archive previews use a folder only your account can open, emptied when you lock the vault or close the app. Large CryFS edits are held in memory or an encrypted scratch file.",
   "@privacyPointNoDiskLeaksBodyDesktop": {
     "description": "Privacy sheet point body on desktop: where readable data can end up"
   },
@@ -4744,7 +4598,7 @@
   "@privacyPointSavedVaultsTitleDesktop": {
     "description": "Privacy sheet point title on desktop: where the list of saved vaults is kept"
   },
-  "privacyPointSavedVaultsBodyDesktop": "The names, paths and unlock methods of vaults you choose to remember are kept in an encrypted file in your account's local application data folder, not in Documents or any synced folder. Turn on \"Don't save vault list\" in Settings to keep them in memory only. Older versions stored this list unencrypted in Documents; if that folder is synced to the cloud, delete the old containers_v2.json file there.",
+  "privacyPointSavedVaultsBodyDesktop": "Remembered vaults' names, paths and unlock methods are stored encrypted in your local app data folder, not in Documents or synced folders. Turn on \"Don't save vault list\" in Settings to keep them in memory only. Older versions stored this list unencrypted in Documents; if that folder syncs to the cloud, delete the old containers_v2.json there.",
   "@privacyPointSavedVaultsBodyDesktop": {
     "description": "Privacy sheet point body on desktop: encrypted private saved vault list"
   },
@@ -4752,7 +4606,7 @@
   "@privacyPointOsLimitsTitleDesktop": {
     "description": "Privacy sheet point title on desktop: limits of the app's protection"
   },
-  "privacyPointOsLimitsBodyDesktop": "Anything you export, open in another app, mount or copy out leaves VaultExplorer's protection: the receiving app can keep a copy, and your operating system may keep recent-file lists, crash or memory dumps and installation traces. Use those actions only for what you need.",
+  "privacyPointOsLimitsBodyDesktop": "Anything you export, open in another app, mount or copy out is no longer protected: the receiving app may keep a copy, and your system may keep recent-file lists, crash or memory dumps and installation traces. Do this only when needed.",
   "@privacyPointOsLimitsBodyDesktop": {
     "description": "Privacy sheet point body on desktop: what the OS and other apps may retain"
   },
@@ -4760,7 +4614,7 @@
   "@privacyPointNoDiskLeaksTitle": {
     "description": "Privacy sheet point title: no unencrypted disk leaks"
   },
-  "privacyPointNoDiskLeaksBody": "Decryption and re-encryption happen in memory. The few operations that need a scratch file, such as recording video or exporting, keep it in private app storage and zero it when done.",
+  "privacyPointNoDiskLeaksBody": "Decryption and re-encryption happen in memory. Operations that need a scratch file, like video recording or export, keep it in private app storage and zero it afterwards.",
   "@privacyPointNoDiskLeaksBody": {
     "description": "Privacy sheet point body: no unencrypted disk leaks"
   },
@@ -4800,13 +4654,9 @@
   "@privacyPointScreenClipboardTitle": {
     "description": "Privacy sheet point title: screen and clipboard protection"
   },
-  "privacyPointScreenClipboardBody": "Task-switcher preview blocking, optional screenshot blocking (FLAG_SECURE), plus automatic corrupt clipboard sanitization upon window focus. Passwords copied from the Item Vault are marked sensitive on Android 13+ and auto-cleared 30 seconds later if untouched.",
+  "privacyPointScreenClipboardBody": "Blocks task-switcher previews and, optionally, screenshots (FLAG_SECURE), and cleans corrupt clipboard data on window focus. Item Vault passwords are marked sensitive on Android 13+ and cleared after 30 seconds if untouched.",
   "@privacyPointScreenClipboardBody": {
     "description": "Privacy sheet point body: screen and clipboard protection"
-  },
-  "privacyPointMaskModeTitle": "Mask Mode",
-  "@privacyPointMaskModeTitle": {
-    "description": "Privacy sheet point title: Mask Mode disguise"
   },
   "privacyPointMaskModeBody": "Optionally disguises the app as a working local file manager with a different icon and name. Hold the title for 2 seconds to reach your vault.",
   "@privacyPointMaskModeBody": {
@@ -4942,17 +4792,17 @@
   "@libraryTabTracks": {
     "description": "Music library tab label"
   },
-  "libraryTabFolders": "Folders",
-  "@libraryTabFolders": {
-    "description": "Music library tab label"
+  "foldersLabel": "Folders",
+  "@foldersLabel": {
+    "description": "Shared \"Folders\" string"
   },
   "nowPlayingQueue": "Queue",
   "@nowPlayingQueue": {
     "description": "Tooltip and title of the music player's play queue"
   },
-  "nowPlayingShuffle": "Shuffle",
-  "@nowPlayingShuffle": {
-    "description": "Tooltip of the shuffle toggle in the music player"
+  "shuffleLabel": "Shuffle",
+  "@shuffleLabel": {
+    "description": "Shared \"Shuffle\" string"
   },
   "nowPlayingRepeatOff": "Repeat off",
   "@nowPlayingRepeatOff": {
@@ -4973,15 +4823,6 @@
   "nowPlayingCollapse": "Minimize player",
   "@nowPlayingCollapse": {
     "description": "Tooltip of the button that collapses the music player to the mini player"
-  },
-  "libraryFolderCount": "{count, plural, =1{1 folder} other{{count} folders}}",
-  "@libraryFolderCount": {
-    "description": "Number of folders that contain music",
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
   },
   "librarySearchHint": "Search music",
   "@librarySearchHint": {
@@ -5058,14 +4899,6 @@
       }
     }
   },
-  "libraryPlayAll": "Play",
-  "@libraryPlayAll": {
-    "description": "Music library button that plays a list from the start"
-  },
-  "libraryShuffleAll": "Shuffle",
-  "@libraryShuffleAll": {
-    "description": "Music library button that plays a list in random order"
-  },
   "libraryMenuRescan": "Scan for changes",
   "@libraryMenuRescan": {
     "description": "Music library menu item that looks for new, changed and deleted files"
@@ -5095,16 +4928,12 @@
       }
     }
   },
-  "librarySortTooltip": "Sort",
-  "@librarySortTooltip": {
-    "description": "Tooltip of the music library sort button"
+  "sortLabel": "Sort",
+  "@sortLabel": {
+    "description": "Shared \"Sort\" string"
   },
   "librarySortTitle": "Title",
   "@librarySortTitle": {
-    "description": "Music library sort option"
-  },
-  "librarySortArtist": "Artist",
-  "@librarySortArtist": {
     "description": "Music library sort option"
   },
   "librarySortYear": "Year",
@@ -5114,10 +4943,6 @@
   "librarySortRecentlyAdded": "Recently added",
   "@librarySortRecentlyAdded": {
     "description": "Music library sort option: newest files first"
-  },
-  "librarySortName": "Name",
-  "@librarySortName": {
-    "description": "Music library sort option for artists"
   },
   "librarySortTrackCount": "Number of tracks",
   "@librarySortTrackCount": {
@@ -5183,10 +5008,6 @@
   "@musicScopePickerAdd": {
     "description": "Button that adds the folder being viewed"
   },
-  "musicScopePickerEmpty": "No subfolders here",
-  "@musicScopePickerEmpty": {
-    "description": "Folder picker empty state"
-  },
   "musicScopePickerRoot": "Top level",
   "@musicScopePickerRoot": {
     "description": "Folder picker name for the root of a location"
@@ -5245,14 +5066,6 @@
   "@musicMiniNext": {
     "description": "Tooltip of the mini player next-track button"
   },
-  "musicMiniPlay": "Play",
-  "@musicMiniPlay": {
-    "description": "Tooltip of the mini player play button"
-  },
-  "musicMiniPause": "Pause",
-  "@musicMiniPause": {
-    "description": "Tooltip of the mini player pause button"
-  },
   "musicMiniStop": "Stop playback",
   "@musicMiniStop": {
     "description": "Tooltip of the mini player button that stops the music"
@@ -5293,10 +5106,6 @@
   },
   "unlockMethodRememberPassword": "Remember Password",
   "@unlockMethodRememberPassword": {
-    "description": "Container unlock method label"
-  },
-  "unlockMethodBiometrics": "Biometric Unlock",
-  "@unlockMethodBiometrics": {
     "description": "Container unlock method label"
   },
   "unlockMethodPattern": "Pattern Unlock",
@@ -5383,9 +5192,9 @@
   "@verbDeleting": {
     "description": "Present-continuous verb: Deleting"
   },
-  "fileOpItemsCount": "{count, plural, =1{1 item} other{{count} items}}",
-  "@fileOpItemsCount": {
-    "description": "Pluralized count of items in a file operation",
+  "itemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemsCount": {
+    "description": "Shared \"{count, plural, =1{1 item} other{{count} items}}\" string",
     "placeholders": {
       "count": {
         "type": "num"
@@ -5413,9 +5222,9 @@
       }
     }
   },
-  "fileOpSummaryFailed": "{count} failed",
-  "@fileOpSummaryFailed": {
-    "description": "Completion summary count of failed items",
+  "failedCountLabel": "{count} failed",
+  "@failedCountLabel": {
+    "description": "Shared \"{count} failed\" string",
     "placeholders": {
       "count": {
         "type": "num"
@@ -5600,9 +5409,9 @@
   "@bookmarkTargetMissing": {
     "description": "Shown when a bookmark is tapped but the file or folder it pointed to was renamed or deleted"
   },
-  "navBarVaultsLabel": "Vaults",
-  "@navBarVaultsLabel": {
-    "description": "Bottom navigation bar label for the Vaults dashboard tab"
+  "vaultsLabel": "Vaults",
+  "@vaultsLabel": {
+    "description": "Shared \"Vaults\" string"
   },
   "navBarToolsLabel": "Tools",
   "@navBarToolsLabel": {
@@ -5703,9 +5512,9 @@
       "count": {}
     }
   },
-  "hashVerifierBatchProgressLabel": "File {current} of {total}",
-  "@hashVerifierBatchProgressLabel": {
-    "description": "Progress readout while a multi-file Compute run is in flight",
+  "batchFileProgressLabel": "File {current} of {total}",
+  "@batchFileProgressLabel": {
+    "description": "Shared \"File {current} of {total}\" string",
     "placeholders": {
       "current": {},
       "total": {}
@@ -5752,9 +5561,9 @@
   "@hashVerifierLoadManifestButton": {
     "description": "Button to pick a checksum manifest file on the Hash Verifier's Verify tab"
   },
-  "hashVerifierChangeManifestButton": "Change",
-  "@hashVerifierChangeManifestButton": {
-    "description": "Button to swap out the currently-loaded checksum manifest for a different one"
+  "changeButton": "Change",
+  "@changeButton": {
+    "description": "Shared \"Change\" string"
   },
   "hashVerifierManifestLabel": "Manifest File",
   "@hashVerifierManifestLabel": {
@@ -5849,18 +5658,6 @@
       "count": {}
     }
   },
-  "hashVerifierModeVault": "Vault",
-  "@hashVerifierModeVault": {
-    "description": "Segmented-button label for the 'Check entire vault' tab"
-  },
-  "hashVerifierVaultPickerLabel": "Vault",
-  "@hashVerifierVaultPickerLabel": {
-    "description": "Label on the picker tile used to choose which mounted vault to check"
-  },
-  "hashVerifierVaultNoVaultsMessage": "No vaults are currently mounted",
-  "@hashVerifierVaultNoVaultsMessage": {
-    "description": "Placeholder shown on the Vault tab when there are no mounted vaults to check"
-  },
   "hashVerifierCheckEntireVaultButton": "Check Entire Vault",
   "@hashVerifierCheckEntireVaultButton": {
     "description": "Button that starts scanning the selected vault"
@@ -5879,13 +5676,6 @@
   "hashVerifierVaultConfirmTitle": "Check entire vault?",
   "@hashVerifierVaultConfirmTitle": {
     "description": "Heading on the confirmation step shown after a vault scan completes"
-  },
-  "hashVerifierVaultConfirmFilesLabel": "{count, plural, =1{1 file} other{{count} files}}",
-  "@hashVerifierVaultConfirmFilesLabel": {
-    "description": "File count line on the vault confirmation step",
-    "placeholders": {
-      "count": {}
-    }
   },
   "hashVerifierVaultStartButton": "Start Check",
   "@hashVerifierVaultStartButton": {
@@ -6008,10 +5798,6 @@
   "duplicateFinderSelectRedundant": "Select Redundant",
   "@duplicateFinderSelectRedundant": {
     "description": "Action to select redundant copies"
-  },
-  "duplicateFinderSelectAll": "Select All",
-  "@duplicateFinderSelectAll": {
-    "description": "Action to select all files"
   },
   "duplicateFinderOriginalLabel": "Original",
   "@duplicateFinderOriginalLabel": {
@@ -6201,10 +5987,6 @@
   "@cryptoPasteFieldLabel": {
     "description": "Heading of the text box for pasted encrypted text"
   },
-  "cryptoTextNameLabel": "Name",
-  "@cryptoTextNameLabel": {
-    "description": "Label of the file name field for typed text"
-  },
   "cryptoRemoveTextTooltip": "Remove text",
   "@cryptoRemoveTextTooltip": {
     "description": "Button that closes the text box and discards its text"
@@ -6213,9 +5995,9 @@
   "@cryptoTextMemoryNote": {
     "description": "Note under the text box for text to encrypt"
   },
-  "cryptoItemsSelectedCount": "{count, plural, =1{1 item selected} other{{count} items selected}}",
-  "@cryptoItemsSelectedCount": {
-    "description": "Count readout when typed text is among the inputs",
+  "selectedItemsCount": "{count, plural, =1{1 item selected} other{{count} items selected}}",
+  "@selectedItemsCount": {
+    "description": "Shared \"{count, plural, =1{1 item selected} other{{count} items selected}}\" string",
     "placeholders": {
       "count": {}
     }
@@ -6262,9 +6044,9 @@
   "@cryptoViewTooLargeError": {
     "description": "Error when the decrypted content is too large to show"
   },
-  "cryptoCopiedMessage": "Copied",
-  "@cryptoCopiedMessage": {
-    "description": "Confirmation after copying to the clipboard"
+  "copiedMessage": "Copied",
+  "@copiedMessage": {
+    "description": "Shared \"Copied\" string"
   },
   "cryptoPaperSizeFits": "{size} of {max} bytes: fits a paper backup",
   "@cryptoPaperSizeFits": {
@@ -6293,14 +6075,6 @@
   "cryptoCipherNoteAge": "Standard age format: also opens with age, rage and other age tools. Can be printed as a paper backup.",
   "@cryptoCipherNoteAge": {
     "description": "What an age file can be opened with"
-  },
-  "paperBackupTitleLabel": "Title",
-  "@paperBackupTitleLabel": {
-    "description": "Label of the printed title field"
-  },
-  "paperBackupNotesLabel": "Notes",
-  "@paperBackupNotesLabel": {
-    "description": "Label of the printed notes field"
   },
   "paperBackupClearTextWarning": "Title and notes are printed unencrypted. Don’t put the secret or the passphrase there.",
   "@paperBackupClearTextWarning": {
@@ -6364,23 +6138,11 @@
   "@singleFileCryptoAddFilesButton": {
     "description": "Button to open the multi-select file picker, adding to the current batch"
   },
-  "singleFileCryptoClearFilesButton": "Clear",
-  "@singleFileCryptoClearFilesButton": {
-    "description": "Button to clear every file currently queued for encrypt/decrypt"
-  },
   "singleFileCryptoFilesQueuedCount": "{count, plural, =0{No files selected} =1{1 file selected} other{{count} files selected}}",
   "@singleFileCryptoFilesQueuedCount": {
     "description": "Count readout under the input-files picker row",
     "placeholders": {
       "count": {}
-    }
-  },
-  "singleFileCryptoBatchProgressLabel": "File {current} of {total}",
-  "@singleFileCryptoBatchProgressLabel": {
-    "description": "Progress readout while a batch encrypt/decrypt run is in flight",
-    "placeholders": {
-      "current": {},
-      "total": {}
     }
   },
   "repairTargetStepTitle": "Choose a Target",
@@ -6399,9 +6161,9 @@
   "@repairTargetMountedVolumeSubtitle": {
     "description": "Subtitle shown above the list of currently mounted volumes in the repair wizard"
   },
-  "repairNoMountedVolumes": "No vaults are currently mounted",
-  "@repairNoMountedVolumes": {
-    "description": "Empty state when no mounted volume is available to repair"
+  "noVaultsMountedMessage": "No vaults are currently mounted",
+  "@noVaultsMountedMessage": {
+    "description": "Shared \"No vaults are currently mounted\" string"
   },
   "repairScanButton": "Run Diagnostic Scan",
   "@repairScanButton": {
@@ -6480,18 +6242,6 @@
   "@storageAnalyzerNoFilesFound": {
     "description": "Shown when a mounted volume's directory walk found no files"
   },
-  "storageCategoryImages": "Images",
-  "@storageCategoryImages": {
-    "description": "Storage Analyzer file-type category"
-  },
-  "storageCategoryVideos": "Videos",
-  "@storageCategoryVideos": {
-    "description": "Storage Analyzer file-type category"
-  },
-  "storageCategoryAudio": "Audio",
-  "@storageCategoryAudio": {
-    "description": "Storage Analyzer file-type category"
-  },
   "storageCategoryArchives": "Archives",
   "@storageCategoryArchives": {
     "description": "Storage Analyzer file-type category"
@@ -6499,10 +6249,6 @@
   "storageAnalyzerTabMap": "Map",
   "@storageAnalyzerTabMap": {
     "description": "Storage Analyzer tab: treemap of the current folder"
-  },
-  "storageAnalyzerTabFolders": "Folders",
-  "@storageAnalyzerTabFolders": {
-    "description": "Storage Analyzer tab: sortable list of the current folder"
   },
   "storageAnalyzerTabTypes": "Types",
   "@storageAnalyzerTabTypes": {
@@ -6518,24 +6264,6 @@
     "placeholders": {
       "free": {
         "type": "String"
-      }
-    }
-  },
-  "storageAnalyzerFileCount": "{count, plural, =1{1 file} other{{count} files}}",
-  "@storageAnalyzerFileCount": {
-    "description": "Number of files in a folder or selection",
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
-  "storageAnalyzerItemCount": "{count, plural, =1{1 item} other{{count} items}}",
-  "@storageAnalyzerItemCount": {
-    "description": "Number of items in a cleanup suggestion",
-    "placeholders": {
-      "count": {
-        "type": "num"
       }
     }
   },
@@ -6571,10 +6299,6 @@
   "storageAnalyzerUpOneLevel": "Up one level",
   "@storageAnalyzerUpOneLevel": {
     "description": "Tooltip for the button that goes to the parent folder"
-  },
-  "storageAnalyzerEmptyFolder": "This folder is empty.",
-  "@storageAnalyzerEmptyFolder": {
-    "description": "Shown when the folder being viewed has no content"
   },
   "storageAnalyzerMapHint": "Tap a folder to open it. Press and hold to select.",
   "@storageAnalyzerMapHint": {
@@ -6616,10 +6340,6 @@
   "storageAnalyzerCleanupEmpty": "Empty folders",
   "@storageAnalyzerCleanupEmpty": {
     "description": "Cleanup suggestion title: folders with nothing in them"
-  },
-  "storageAnalyzerCleanupReview": "Review",
-  "@storageAnalyzerCleanupReview": {
-    "description": "Button that opens a cleanup suggestion for review"
   },
   "storageAnalyzerCleanupNothing": "Nothing obvious to clean up. This volume looks tidy.",
   "@storageAnalyzerCleanupNothing": {
@@ -6670,9 +6390,9 @@
       }
     }
   },
-  "storageAnalyzerDeleteDone": "Freed {size}",
-  "@storageAnalyzerDeleteDone": {
-    "description": "Snackbar after a successful delete from the Storage Analyzer",
+  "freedSizeMessage": "Freed {size}",
+  "@freedSizeMessage": {
+    "description": "Shared \"Freed {size}\" string",
     "placeholders": {
       "size": {
         "type": "String"
@@ -6713,10 +6433,6 @@
   "storageAnalyzerSelectAllHere": "Select all in this folder",
   "@storageAnalyzerSelectAllHere": {
     "description": "Action: tick every item in the folder being viewed"
-  },
-  "storageAnalyzerOpenFolder": "Open folder",
-  "@storageAnalyzerOpenFolder": {
-    "description": "Action: drill into a folder in the Storage Analyzer"
   },
   "keyfilePassphraseGeneratorTitle": "Keyfile & Passphrase Generator",
   "@keyfilePassphraseGeneratorTitle": {
@@ -6928,10 +6644,6 @@
   "dicewareCasingLowercase": "lowercase",
   "@dicewareCasingLowercase": {
     "description": "Diceware word casing option: all lowercase"
-  },
-  "dicewareCasingTitleCase": "Title Case",
-  "@dicewareCasingTitleCase": {
-    "description": "Diceware word casing option: Title Case"
   },
   "dicewareCasingUppercase": "UPPERCASE",
   "@dicewareCasingUppercase": {
@@ -7435,10 +7147,6 @@
   "@vaultSyncNoStoragesMessage": {
     "description": "Empty-state message on the Vault Sync location picker when no storage is available"
   },
-  "vaultSyncReadOnlyBadge": "Read-only",
-  "@vaultSyncReadOnlyBadge": {
-    "description": "Short badge shown next to a Vault Sync side that's mounted read-only"
-  },
   "vaultSyncReadOnlyTooltip": "Read-only vault — can't copy files into it",
   "@vaultSyncReadOnlyTooltip": {
     "description": "Tooltip explaining the read-only badge on a Vault Sync side"
@@ -7483,10 +7191,6 @@
   "defaultFolderLayoutLabel": "Default Folder Layout",
   "@defaultFolderLayoutLabel": {
     "description": "Settings row label for the app-wide fallback folder layout"
-  },
-  "fileInfoAction": "Info",
-  "@fileInfoAction": {
-    "description": "Menu item label to view metadata, EXIF, and details of the selected file"
   },
   "goToLocationAction": "Go to location",
   "@goToLocationAction": {
@@ -7535,10 +7239,6 @@
   "automationNewPasswordFieldLabel": "New password",
   "@automationNewPasswordFieldLabel": {
     "description": "Text field label when replacing an already-stored automation password"
-  },
-  "automationPasswordFieldLabel": "Password",
-  "@automationPasswordFieldLabel": {
-    "description": "Text field label when no automation password is stored yet"
   },
   "automationClearPasswordButton": "Clear stored password",
   "@automationClearPasswordButton": {
@@ -7624,10 +7324,6 @@
   "@automationActionUnlockLabel": {
     "description": "Row label for the copyable UNLOCK_VAULT action string"
   },
-  "automationActionLockLabel": "Lock vault",
-  "@automationActionLockLabel": {
-    "description": "Row label for the copyable LOCK_VAULT action string"
-  },
   "automationActionImportLabel": "Import file",
   "@automationActionImportLabel": {
     "description": "Row label for the copyable IMPORT_FILE action string"
@@ -7692,9 +7388,9 @@
   "@deleteAfterImportLabel": {
     "description": "Settings picker label for deleting original files after import"
   },
-  "deleteAfterImportModeAsk": "Ask every time",
-  "@deleteAfterImportModeAsk": {
-    "description": "Delete after import mode: prompt the user each time"
+  "askEveryTimeLabel": "Ask every time",
+  "@askEveryTimeLabel": {
+    "description": "Shared \"Ask every time\" string"
   },
   "deleteAfterImportModeAskSubtitle": "Prompt whether to delete original files after importing",
   "@deleteAfterImportModeAskSubtitle": {
@@ -7719,7 +7415,6 @@
   "deleteAfterImportVaultSettingLabel": "Delete files after import for this vault",
   "deleteAfterImportInheritGlobal": "Inherit global default",
   "deleteAfterImportInheritGlobalSubtitle": "Using global default: {mode}",
-  "deleteAfterImportVaultAsk": "Ask every time",
   "deleteAfterImportVaultKeep": "Always keep source files",
   "deleteAfterImportVaultDelete": "Always delete source files",
   "@deleteAfterImportInheritGlobalSubtitle": {
@@ -7730,9 +7425,9 @@
       }
     }
   },
-  "wizardBackButton": "Back",
-  "@wizardBackButton": {
-    "description": "Bottom navigation bar button in a creation wizard: step back to the previous step"
+  "backLabel": "Back",
+  "@backLabel": {
+    "description": "Shared \"Back\" string"
   },
   "wizardNextButton": "Next",
   "@wizardNextButton": {
@@ -7762,10 +7457,6 @@
   "@wizardSummaryTitle": {
     "description": "Heading above the summary card on a creation wizard's Review & Confirm step"
   },
-  "wizardSummaryPasswordLabel": "Password",
-  "@wizardSummaryPasswordLabel": {
-    "description": "Row label for the password row in a creation wizard's Review & Confirm summary card"
-  },
   "wizardPasswordSetValue": "Set",
   "@wizardPasswordSetValue": {
     "description": "Value shown in the Review summary card's password row when a password was entered"
@@ -7778,9 +7469,9 @@
   "@wizardSummaryKeyfilesLabel": {
     "description": "Row label for the keyfiles row in a creation wizard's Review & Confirm summary card"
   },
-  "wizardSummaryPimDefaultValue": "Default",
-  "@wizardSummaryPimDefaultValue": {
-    "description": "Value shown in the Review summary card's PIM row when the field was left blank"
+  "defaultLabel": "Default",
+  "@defaultLabel": {
+    "description": "Shared \"Default\" string"
   },
   "wizardSummaryPimLabel": "PIM",
   "@wizardSummaryPimLabel": {
@@ -7852,9 +7543,9 @@
   "@subtitlePositionLabel": {
     "description": "Label for subtitle vertical position selector"
   },
-  "subtitlePositionBottom": "Bottom",
-  "@subtitlePositionBottom": {
-    "description": "Bottom position preset for subtitles"
+  "bottomLabel": "Bottom",
+  "@bottomLabel": {
+    "description": "Shared \"Bottom\" string"
   },
   "subtitlePositionLower": "Lower",
   "@subtitlePositionLower": {
@@ -7864,9 +7555,9 @@
   "@subtitlePositionCenter": {
     "description": "Center position preset for subtitles"
   },
-  "subtitlePositionTop": "Top",
-  "@subtitlePositionTop": {
-    "description": "Top position preset for subtitles"
+  "topLabel": "Top",
+  "@topLabel": {
+    "description": "Shared \"Top\" string"
   },
   "editImageAction": "Edit Image",
   "@editImageAction": {
@@ -7884,9 +7575,9 @@
   "@drawToolLabel": {
     "description": "Image editor toolbar button: freehand drawing tool"
   },
-  "textToolLabel": "Text",
-  "@textToolLabel": {
-    "description": "Image editor toolbar button: add text annotation tool"
+  "textLabel": "Text",
+  "@textLabel": {
+    "description": "Shared \"Text\" string"
   },
   "redactToolLabel": "Redact",
   "@redactToolLabel": {
@@ -8129,9 +7820,9 @@
   "@advancedRenameNoChange": {
     "description": "Case transformation option for no change"
   },
-  "advancedRenameTitleCase": "Title Case",
-  "@advancedRenameTitleCase": {
-    "description": "Case transformation option for title case"
+  "titleCaseLabel": "Title Case",
+  "@titleCaseLabel": {
+    "description": "Shared \"Title Case\" string"
   },
   "advancedRenameCapitalize": "Capitalize",
   "@advancedRenameCapitalize": {
@@ -8180,10 +7871,6 @@
   "advancedRenameDeselect": "Deselect",
   "@advancedRenameDeselect": {
     "description": "Action to deselect all preview entries"
-  },
-  "advancedRenameSelectAll": "Select All",
-  "@advancedRenameSelectAll": {
-    "description": "Action to select all preview entries"
   },
   "advancedRenameNoFilesSelected": "No files selected",
   "@advancedRenameNoFilesSelected": {
@@ -8590,11 +8277,7 @@
   "@headerBackupTargetContainerSubtitle": {
     "description": "Option tile subtitle listing supported container formats"
   },
-  "headerBackupTargetFolderSubtitle": "gocryptfs, CryFS, or Cryptomator",
-  "@headerBackupTargetFolderSubtitle": {
-    "description": "Option tile subtitle listing supported folder vault formats"
-  },
-  "headerBackupExportInfoBanner": "A container's header holds its key material. If it's lost (bad sectors, failed write), the data is unrecoverable even if intact. Folder vaults keep this in one small config file in the root. Store the backup separately from the container.",
+  "headerBackupExportInfoBanner": "The header holds the container's keys: if it's lost (bad sectors, failed write), the data is unrecoverable even if intact. Folder vaults keep this in a small config file in the root. Store the backup separately from the container.",
   "@headerBackupExportInfoBanner": {
     "description": "Informational banner on why backing up header/config is critical"
   },
@@ -8734,10 +8417,6 @@
   "@compositeEncryptionAndFilesystemHeader": {
     "description": "Section header for encryption and filesystem options"
   },
-  "compositeEncryptionAlgorithmLabel": "Encryption Algorithm",
-  "@compositeEncryptionAlgorithmLabel": {
-    "description": "Label for the encryption algorithm selector"
-  },
   "compositeHashAlgorithmLabel": "Hash Algorithm (KDF)",
   "@compositeHashAlgorithmLabel": {
     "description": "Label for the hash algorithm selector"
@@ -8746,17 +8425,9 @@
   "@compositeFilesystemTypeLabel": {
     "description": "Label for the filesystem type dropdown"
   },
-  "compositeQuickFormatTitle": "Quick Format",
-  "@compositeQuickFormatTitle": {
-    "description": "Title for quick format switch"
-  },
   "compositeQuickFormatSubtitle": "Skips zero-filling carrier allocated space",
   "@compositeQuickFormatSubtitle": {
     "description": "Subtitle explaining quick format"
-  },
-  "compositeCreateContainerButton": "Create Container",
-  "@compositeCreateContainerButton": {
-    "description": "Button label to start composite container creation"
   },
   "compositeCreateSuccessMessage": "Composite Container Created Successfully!",
   "@compositeCreateSuccessMessage": {
@@ -8787,10 +8458,6 @@
   "compositeBadgeSingleCarrier": "Composite Carrier (1 selected)",
   "@compositeBadgeSingleCarrier": {
     "description": "Badge text when only one composite carrier has been selected"
-  },
-  "compositeBadgeDefault": "Composite Container",
-  "@compositeBadgeDefault": {
-    "description": "Badge text for composite container format"
   },
   "compositeSingleCarrierWarningBanner": "Composite carrier detected. All carrier files are needed to unlock.",
   "@compositeSingleCarrierWarningBanner": {
@@ -9209,13 +8876,9 @@
   "@incorrectCredentialsOrInvalidContainer": {
     "description": "Error message when unlocking container fails"
   },
-  "repairTargetFolderVaultOption": "Folder Vault",
-  "@repairTargetFolderVaultOption": {
-    "description": "Option title for repairing a directory-based vault"
-  },
-  "repairTargetFolderVaultSubtitle": "gocryptfs, CryFS, or Cryptomator",
-  "@repairTargetFolderVaultSubtitle": {
-    "description": "Subtitle listing supported folder vault formats"
+  "folderVaultFormatsList": "gocryptfs, CryFS, or Cryptomator",
+  "@folderVaultFormatsList": {
+    "description": "Shared \"gocryptfs, CryFS, or Cryptomator\" string"
   },
   "repairFolderVaultHealthyDeepScan": "No problems found -- every file's contents verified.",
   "@repairFolderVaultHealthyDeepScan": {
@@ -9440,7 +9103,7 @@
       }
     }
   },
-  "storageLocationSelfReferenceError": "This is the app's own vault storage and can't be added as an external location. Open it from your vault list.",
+  "storageLocationSelfReferenceError": "This is the app's own vault storage. Open it from your vault list instead.",
   "@storageLocationSelfReferenceError": {
     "description": "Error shown when the user picks a folder or vault that this app itself exposed via Storage Access Framework (e.g. its document-provider or an exposed subfolder), which would be a redundant self-reference"
   },
@@ -9470,7 +9133,6 @@
   },
   "mediaPlayerControlsTitle": "Media Player Controls",
   "resumePlaybackTitle": "Resume playback",
-  "resumePlaybackAskEveryTime": "Ask every time",
   "resumePlaybackNever": "Never",
   "resumePlaybackAlways": "Always",
   "resumePlaybackPromptTitle": "Resume playback?",
@@ -9565,10 +9227,6 @@
   "@moveToAdvancedSettingsTooltip": {
     "description": "Tooltip for button moving an action to the advanced settings section"
   },
-  "vaultsSectionTitle": "Vaults",
-  "@vaultsSectionTitle": {
-    "description": "Section header in the drawer for the list of encrypted vaults"
-  },
   "lockVaultTooltip": "Lock vault",
   "@lockVaultTooltip": {
     "description": "Tooltip for the lock button on an active vault row in the drawer"
@@ -9650,10 +9308,6 @@
   "@defaultAspectRatioTitle": {
     "description": "Title for default aspect ratio setting"
   },
-  "aspectRatioModeLabel": "Aspect Ratio",
-  "@aspectRatioModeLabel": {
-    "description": "Label for aspect ratio selection"
-  },
   "aspectRatioBestFit": "Best Fit",
   "@aspectRatioBestFit": {
     "description": "Label for best fit aspect ratio option"
@@ -9702,9 +9356,9 @@
   "@autoSyncPickerSideLabel": {
     "description": "Label passed to the folder picker title ('Select {side} Folder') when choosing the sync target"
   },
-  "autoSyncDirectionSection": "Direction",
-  "@autoSyncDirectionSection": {
-    "description": "Section label for the sync direction choice"
+  "directionLabel": "Direction",
+  "@directionLabel": {
+    "description": "Shared \"Direction\" string"
   },
   "autoSyncDirectionTwoWay": "Both ways",
   "@autoSyncDirectionTwoWay": {
@@ -9765,10 +9419,6 @@
   "autoSyncConflictTargetWinsHint": "The vault's version is replaced.",
   "@autoSyncConflictTargetWinsHint": {
     "description": "Explanation of the folder-wins conflict option"
-  },
-  "autoSyncOptionsSection": "Options",
-  "@autoSyncOptionsSection": {
-    "description": "Section label for the auto-sync options switches"
   },
   "autoSyncOnUnlockTitle": "Sync when the vault is unlocked",
   "@autoSyncOnUnlockTitle": {
@@ -9926,10 +9576,6 @@
       }
     }
   },
-  "autoSyncBannerAttention": "Some folders didn't fully sync. See a folder's Auto-sync settings for details.",
-  "@autoSyncBannerAttention": {
-    "description": "Dashboard banner shown when the latest sync of some folder needs the user's attention"
-  },
   "autoSyncAttentionOne": "{folder} didn't fully sync",
   "@autoSyncAttentionOne": {
     "description": "Dashboard and file manager banner when the latest sync of one folder needs attention; the folder (with its vault on the dashboard) is named",
@@ -9948,9 +9594,9 @@
       }
     }
   },
-  "autoSyncReviewAction": "Review",
-  "@autoSyncReviewAction": {
-    "description": "Banner button that opens the Auto-sync settings of the folder whose sync needs attention"
+  "reviewAction": "Review",
+  "@reviewAction": {
+    "description": "Shared \"Review\" string"
   },
   "autoSyncNotificationTitle": "Syncing folders",
   "@autoSyncNotificationTitle": {
@@ -10044,10 +9690,6 @@
   "@toolsSectionPasswordManager": {
     "description": "Tools screen section header grouping the password-manager interchange tool"
   },
-  "passwordInterchangeExportTab": "Export",
-  "@passwordInterchangeExportTab": {
-    "description": "Segmented-button label choosing the export direction on the password interchange screen"
-  },
   "passwordInterchangeImportTab": "Import",
   "@passwordInterchangeImportTab": {
     "description": "Segmented-button label choosing the import direction on the password interchange screen"
@@ -10068,17 +9710,9 @@
   "@passwordInterchangeFormatLabel": {
     "description": "Dropdown field label for choosing the interchange file format"
   },
-  "passwordInterchangeConfirmPassword": "Confirm password",
-  "@passwordInterchangeConfirmPassword": {
-    "description": "Text field label confirming the master password when creating a new encrypted export"
-  },
   "passwordInterchangePasswordsDontMatch": "Passwords don't match",
   "@passwordInterchangePasswordsDontMatch": {
     "description": "Inline validation error when the password and confirm-password fields differ"
-  },
-  "passwordInterchangeRunExport": "Export",
-  "@passwordInterchangeRunExport": {
-    "description": "Button label that starts the export"
   },
   "passwordInterchangeExportReady": "{count, plural, =1{1 item ready to export} other{{count} items ready to export}}",
   "@passwordInterchangeExportReady": {
@@ -10097,10 +9731,6 @@
   "@passwordInterchangeSaved": {
     "description": "Confirmation shown once the export file has been written to the chosen destination"
   },
-  "passwordInterchangeFileHeader": "File",
-  "@passwordInterchangeFileHeader": {
-    "description": "Section header above the source-file picker on the import screen"
-  },
   "passwordInterchangeChooseFile": "Choose a file…",
   "@passwordInterchangeChooseFile": {
     "description": "Placeholder list tile title before a file has been picked for import"
@@ -10117,10 +9747,6 @@
         "type": "int"
       }
     }
-  },
-  "passwordInterchangeSelectAll": "Select all",
-  "@passwordInterchangeSelectAll": {
-    "description": "Button that selects every decoded item in the import preview list"
   },
   "passwordInterchangeSelectNone": "Select none",
   "@passwordInterchangeSelectNone": {
@@ -10309,14 +9935,6 @@
   "@authenticatorSearchPlacementLabel": {
     "description": "Label for search bar placement picker"
   },
-  "authenticatorPlacementBottom": "Bottom",
-  "@authenticatorPlacementBottom": {
-    "description": "Bottom placement option"
-  },
-  "authenticatorPlacementTop": "Top",
-  "@authenticatorPlacementTop": {
-    "description": "Top placement option"
-  },
   "authenticatorInterchangeSection": "Import & Export",
   "@authenticatorInterchangeSection": {
     "description": "Section header for password and 2FA import/export in authenticator settings"
@@ -10409,10 +10027,6 @@
   "@textEditorBackgroundSepia": {
     "description": "Background option: warm cream/tan reading tone"
   },
-  "textEditorSyntaxThemeAuto": "Auto",
-  "@textEditorSyntaxThemeAuto": {
-    "description": "Syntax theme option: follow the app's own light/dark setting"
-  },
   "textEditorSyntaxThemeOneDark": "One Dark",
   "@textEditorSyntaxThemeOneDark": {
     "description": "Syntax theme option: Atom's One Dark color scheme"
@@ -10498,10 +10112,6 @@
   "@textEditorProjectFilesTitle": {
     "description": "Drawer title for project files"
   },
-  "textEditorResetToDefault": "Reset to defaults",
-  "@textEditorResetToDefault": {
-    "description": "Button label to reset symbols or settings to defaults"
-  },
   "textEditorLivePreviewTitle": "Live preview",
   "@textEditorLivePreviewTitle": {
     "description": "Section title for the live code editor preview box in appearance settings"
@@ -10537,10 +10147,6 @@
   "textEditorCustomizeActionsTitle": "Customize Actions",
   "@textEditorCustomizeActionsTitle": {
     "description": "Title for action customizer dialog"
-  },
-  "actionRedo": "Redo",
-  "@actionRedo": {
-    "description": "Label for the editor redo action"
   },
   "actionCursorLeft": "Move Cursor Left",
   "@actionCursorLeft": {
@@ -10669,10 +10275,6 @@
   "@actionSelectAll": {
     "description": "Tooltip and label for the select-all action button in the editor accessory bar"
   },
-  "textEditorSelectAllMenuItem": "Select all",
-  "@textEditorSelectAllMenuItem": {
-    "description": "Menu item label for select all in the text editor app bar menu"
-  },
   "textEditorShowCaretScrubberLabel": "Show caret scrubber",
   "@textEditorShowCaretScrubberLabel": {
     "description": "Label for the switch enabling/disabling the caret scrubber in the editor"
@@ -10713,10 +10315,6 @@
   "@textEditorRevertToSaved": {
     "description": "Menu item in text editor to discard changes and reload from vault"
   },
-  "textEditorRevertDialogTitle": "Discard changes?",
-  "@textEditorRevertDialogTitle": {
-    "description": "Title of confirmation dialog when reverting file to saved state"
-  },
   "textEditorRevertDialogMessage": "Discard unsaved edits and reload the file from the vault?",
   "@textEditorRevertDialogMessage": {
     "description": "Body message of confirmation dialog when reverting file"
@@ -10725,21 +10323,9 @@
   "@revertButton": {
     "description": "Action button to confirm reverting file changes"
   },
-  "textEditorNewFolderTooltip": "New folder",
-  "@textEditorNewFolderTooltip": {
-    "description": "Tooltip for new folder button in text editor drawer"
-  },
-  "textEditorNewFolderFieldLabel": "Folder name",
-  "@textEditorNewFolderFieldLabel": {
-    "description": "Field label for folder name"
-  },
-  "textEditorRenameMenuItem": "Rename",
-  "@textEditorRenameMenuItem": {
-    "description": "Context menu item to rename a file or folder"
-  },
-  "textEditorRenameDialogTitle": "Rename",
-  "@textEditorRenameDialogTitle": {
-    "description": "Dialog title for renaming a file or folder"
+  "newFolderTooltip": "New folder",
+  "@newFolderTooltip": {
+    "description": "Shared \"New folder\" string"
   },
   "textEditorMoveToMenuItem": "Move to...",
   "@textEditorMoveToMenuItem": {
@@ -10775,10 +10361,6 @@
   "@videoEditorEditAction": {
     "description": "Menu item that opens the video editor for a video file"
   },
-  "videoEditorExportAction": "Export",
-  "@videoEditorExportAction": {
-    "description": "App bar button in the video editor that exports the edited video"
-  },
   "videoEditorTimelineLabel": "Video timeline",
   "@videoEditorTimelineLabel": {
     "description": "Accessibility label for the video editor timeline"
@@ -10790,10 +10372,6 @@
   "videoEditorSetEnd": "Set end",
   "@videoEditorSetEnd": {
     "description": "Video editor button: set the selected segment end to the playhead"
-  },
-  "videoEditorAddSegment": "Add",
-  "@videoEditorAddSegment": {
-    "description": "Video editor button: add a new segment at the playhead"
   },
   "videoEditorSplit": "Split",
   "@videoEditorSplit": {
@@ -10848,13 +10426,13 @@
       }
     }
   },
-  "videoEditorZoomIn": "Zoom in",
-  "@videoEditorZoomIn": {
-    "description": "Tooltip for the video editor timeline zoom-in button"
+  "zoomInLabel": "Zoom in",
+  "@zoomInLabel": {
+    "description": "Shared \"Zoom in\" string"
   },
-  "videoEditorZoomOut": "Zoom out",
-  "@videoEditorZoomOut": {
-    "description": "Tooltip for the video editor timeline zoom-out button"
+  "zoomOutLabel": "Zoom out",
+  "@zoomOutLabel": {
+    "description": "Shared \"Zoom out\" string"
   },
   "videoEditorZoomFit": "Fit to screen",
   "@videoEditorZoomFit": {
@@ -10896,10 +10474,6 @@
   "@videoEditorCuttingOne": {
     "description": "Progress label while exporting a single clip"
   },
-  "videoEditorSaving": "Saving…",
-  "@videoEditorSaving": {
-    "description": "Progress label while the exported video is being saved into the vault"
-  },
   "videoEditorSaved": "{count, plural, =1{Saved 1 video} other{Saved {count} videos}}",
   "@videoEditorSaved": {
     "description": "Snackbar after the video editor finished exporting",
@@ -10926,9 +10500,9 @@
   "@videoEditorExportCancelled": {
     "description": "Snackbar after the user cancels a video export"
   },
-  "videoEditorExportTitle": "Export",
-  "@videoEditorExportTitle": {
-    "description": "Title of the video editor export sheet"
+  "exportLabel": "Export",
+  "@exportLabel": {
+    "description": "Shared \"Export\" string"
   },
   "videoEditorExportSummary": "{count, plural, =1{1 clip · {duration}} other{{count} clips · {duration}}}",
   "@videoEditorExportSummary": {
@@ -10950,7 +10524,7 @@
   "@videoEditorExportSeparate": {
     "description": "Export sheet option that writes one file per clip"
   },
-  "videoEditorLosslessNote": "Cuts are lossless: nothing is re-encoded. Clips start at the keyframe before your start point and end at the keyframe after your end point. The bars under the timeline show what will be saved.",
+  "videoEditorLosslessNote": "Cuts are lossless (no re-encoding), so clips start at the keyframe before your start point and end at the one after your end point. The bars under the timeline show what will be saved.",
   "@videoEditorLosslessNote": {
     "description": "Explanation in the export sheet of why cut points snap to keyframes"
   },
@@ -10965,10 +10539,6 @@
   "videoEditorDiscardMessage": "Unsaved changes. Discard them?",
   "@videoEditorDiscardMessage": {
     "description": "Message of confirmation dialog when exiting with unsaved edits"
-  },
-  "videoEditorDiscardAction": "Discard",
-  "@videoEditorDiscardAction": {
-    "description": "Button to confirm discarding unsaved edits"
   },
   "videoEditorPreviewCut": "Preview cut",
   "@videoEditorPreviewCut": {
@@ -11014,14 +10584,6 @@
   "@fileSkinPresetsHeader": {
     "description": "Header above the list of built-in skins on the skin screen"
   },
-  "fileSkinFoldersHeader": "Folders",
-  "@fileSkinFoldersHeader": {
-    "description": "Header of the skin options that apply to folders"
-  },
-  "fileSkinTextHeader": "Text",
-  "@fileSkinTextHeader": {
-    "description": "Header of the skin options that apply to text"
-  },
   "fileSkinIconStyleLabel": "Icon style",
   "@fileSkinIconStyleLabel": {
     "description": "Label of the option that picks which icon set is used"
@@ -11054,10 +10616,6 @@
   "@fileSkinMonospaceDesc": {
     "description": "Subtitle of the monospace names switch"
   },
-  "fileSkinIconFamilyDefault": "Default",
-  "@fileSkinIconFamilyDefault": {
-    "description": "Icon style choice: the app's original mix of icons"
-  },
   "fileSkinIconFamilyRounded": "Rounded",
   "@fileSkinIconFamilyRounded": {
     "description": "Icon style choice: icons with rounded corners"
@@ -11078,10 +10636,6 @@
   "@fileSkinContainerNone": {
     "description": "Icon background choice: no box, just the icon"
   },
-  "fileSkinColorAuto": "Automatic",
-  "@fileSkinColorAuto": {
-    "description": "Icon color choice: files are colored by type, folders use the theme color"
-  },
   "fileSkinColorAccent": "Theme accent",
   "@fileSkinColorAccent": {
     "description": "Icon color choice: use the theme's accent color"
@@ -11090,13 +10644,9 @@
   "@fileSkinColorNeutral": {
     "description": "Icon color choice: a muted neutral color"
   },
-  "fileSkinColorCustom": "Custom",
-  "@fileSkinColorCustom": {
-    "description": "Icon color choice: a color picked by the user"
-  },
-  "fileSkinColorDefault": "Default",
-  "@fileSkinColorDefault": {
-    "description": "Value shown, and button label, meaning a color option follows the theme instead of a chosen color"
+  "customLabel": "Custom",
+  "@customLabel": {
+    "description": "Shared \"Custom\" string"
   },
   "fileSkinPresetClassic": "Classic",
   "@fileSkinPresetClassic": {
@@ -11124,9 +10674,6 @@
   },
   "@resumePlaybackTitle": {
     "description": "Title for the resume playback settings section"
-  },
-  "@resumePlaybackAskEveryTime": {
-    "description": "Option to prompt the user every time whether to resume playback"
   },
   "@resumePlaybackNever": {
     "description": "Option to never resume playback (always start from the beginning)"
@@ -11254,7 +10801,6 @@
   "decoderSelectionHeader": "Decoder Selection",
   "videoDecoderTitle": "Video decoder",
   "audioDecoderTitle": "Audio decoder",
-  "decoderAutoOption": "Automatic",
   "decoderHardwareOption": "Hardware",
   "decoderSoftwareOption": "Software",
   "decoderFfmpegOption": "FFmpeg",
@@ -11289,16 +10835,16 @@
     "description": "Explains that the schedule uses local time and suggests how to test it soon."
   },
   "autoSyncExactAlarmAccessTitle": "Allow exact alarms for daily sync?",
-  "autoSyncExactAlarmAccessMessage": "Android requires Alarms & reminders access to start a daily sync while the app is closed. Allow it on the next screen, return here, then turn Scheduled sync on again.",
-  "autoSyncExactAlarmAccessOpen": "Open settings",
+  "autoSyncExactAlarmAccessMessage": "A daily sync with the app closed needs Android's Alarms & reminders access. Allow it on the next screen, return, and turn Scheduled sync on again.",
+  "openSettingsLabel": "Open settings",
   "autoSyncExactAlarmAccessUnavailable": "Couldn't open Android alarm settings. Enable Alarms & reminders for Vault Explorer manually, then retry.",
   "localStoragePermissionTitle": "Allow access to Local Storage",
   "@localStoragePermissionTitle": {
     "description": "Title of the permission prompt shown when opening Local Storage without All files access"
   },
-  "localStorageGrantAccess": "Grant Access",
-  "@localStorageGrantAccess": {
-    "description": "Button label to grant the permission needed to browse Local Storage"
+  "grantAccessButton": "Grant Access",
+  "@grantAccessButton": {
+    "description": "Shared \"Grant Access\" string"
   },
   "hideStorageLocationsTitle": "Hide storage locations?",
   "@hideStorageLocationsTitle": {
@@ -11528,7 +11074,7 @@
   "skinButtonIcon": "Button icon",
   "skinFineTuneAppColors": "Fine tune app colors",
   "skinStatusAndBookmarkColors": "Status and bookmark colors",
-  "skinTheCustomSkinIsActive971ce3": "The custom skin is active immediately while File Manager and Editor are set to follow the app skin.",
+  "skinTheCustomSkinIsActive971ce3": "The custom skin applies right away while File Manager and Editor follow the app skin.",
   "skinEditorBackground": "Editor background",
   "skinEditorLineNumbers": "Editor line numbers",
   "skinEditorTextColor": "Code text color",
@@ -11884,7 +11430,7 @@
   "@fileSkinManagedByAppSkinTitle": {
     "description": "Title shown when the file manager follows the app skin"
   },
-  "fileSkinManagedByAppSkinDescription": "Changing a preset or style below saves an independent file manager skin and turns off Follow app skin.",
+  "fileSkinManagedByAppSkinDescription": "Changing a preset or style below saves a separate file manager skin and turns off Follow app skin.",
   "@fileSkinManagedByAppSkinDescription": {
     "description": "Explains that the preview follows the active app skin and how changing styles creates an independent file manager skin"
   },
@@ -11980,10 +11526,6 @@
   "@equalizerTitle": {
     "description": "Title of the media player equalizer (sheet header, toolbar action and Advanced settings entry)"
   },
-  "equalizerPresetCustom": "Custom",
-  "@equalizerPresetCustom": {
-    "description": "Chip shown in the equalizer when the band sliders no longer match any built-in preset"
-  },
   "equalizerPreampLabel": "Preamp",
   "@equalizerPreampLabel": {
     "description": "Label of the equalizer slider that raises or lowers the overall level before the bands (preamplifier)"
@@ -12060,14 +11602,6 @@
   "@audioRecordingStopTooltip": {
     "description": "Tooltip of the stop button on the audio recorder while recording"
   },
-  "audioRecordingPauseTooltip": "Pause",
-  "@audioRecordingPauseTooltip": {
-    "description": "Tooltip of the pause button on the audio recorder while recording"
-  },
-  "audioRecordingResumeTooltip": "Resume",
-  "@audioRecordingResumeTooltip": {
-    "description": "Tooltip of the resume button on the audio recorder while paused"
-  },
   "audioRecordingDiscardTitle": "Discard recording?",
   "@audioRecordingDiscardTitle": {
     "description": "Title of the dialog confirming that an unsaved audio recording will be deleted"
@@ -12081,10 +11615,6 @@
   "skinSharedPaletteTitle": "Shared palette",
   "skinPagesTitle": "Page colors",
   "skinResetPageColors": "Reset page colors",
-  "inPlaceEditDone": "Done",
-  "@inPlaceEditDone": {
-    "description": "Done button label for the in-place media viewer control layout editor"
-  },
   "inPlaceEditTitle": "Arrange Controls",
   "@inPlaceEditTitle": {
     "description": "Title for the in-place media viewer control layout editor"
@@ -12124,10 +11654,6 @@
   "inPlaceEditMoveToMore": "Move to More Menu",
   "@inPlaceEditMoveToMore": {
     "description": "Option to move an action into the More overflow menu"
-  },
-  "inPlaceEditMoveToAdvanced": "Move to Advanced Settings",
-  "@inPlaceEditMoveToAdvanced": {
-    "description": "Option to move an action into the Advanced Settings sheet"
   },
   "inPlaceEditHideAction": "Hide Action",
   "@inPlaceEditHideAction": {
@@ -12193,13 +11719,9 @@
       }
     }
   },
-  "audioEditorCompressTitle": "File size",
-  "@audioEditorCompressTitle": {
-    "description": "Heading above the file-size choices in the audio editor's export sheet"
-  },
-  "audioEditorCompressOriginal": "Original",
-  "@audioEditorCompressOriginal": {
-    "description": "Export-sheet choice meaning keep the original audio data (no re-encoding, no size reduction)"
+  "originalLabel": "Original",
+  "@originalLabel": {
+    "description": "Shared \"Original\" string"
   },
   "audioEditorCompressEstimate": "Estimated size: about {size}",
   "@audioEditorCompressEstimate": {
@@ -12218,7 +11740,7 @@
   "@entropyStepTitle": {
     "description": "Title of the wizard step where the user moves a finger over a pad to add randomness to the new volume's keys"
   },
-  "entropyIntro": "Drag your finger around the pad in varied, unpredictable strokes. Your movements are mixed into the encryption keys and salts alongside the device's secure random generator, never replacing it.",
+  "entropyIntro": "Draw varied, unpredictable strokes on the pad. They're mixed into encryption keys and salts alongside the device's secure random generator, never replacing it.",
   "@entropyIntro": {
     "description": "Explanation at the top of the randomness step: finger movement is mixed into the keys and salts in addition to (never instead of) the device's secure random generator"
   },
@@ -12279,7 +11801,7 @@
   "@automationPermissionsSectionHeader": {
     "description": "Section header above the checklist of Android permissions automation needs"
   },
-  "automationPermissionsIntro": "These are Android permissions, so they apply to the whole app, not just this vault. Only those this vault's setup can use are listed, with their status.",
+  "automationPermissionsIntro": "Android permissions apply to the whole app, not just this vault. Only those this vault's setup can use are listed.",
   "@automationPermissionsIntro": {
     "description": "Intro under the Permissions header on the vault Automation screen"
   },
@@ -12311,9 +11833,9 @@
   "@automationPermTagRequired": {
     "description": "Small tag on a missing permission that automation cannot work without"
   },
-  "automationPermTagRecommended": "Recommended",
-  "@automationPermTagRecommended": {
-    "description": "Small tag on a missing permission that makes automation more reliable"
+  "recommendedLabel": "Recommended",
+  "@recommendedLabel": {
+    "description": "Shared \"Recommended\" string"
   },
   "automationPermTagOptional": "Optional",
   "@automationPermTagOptional": {
@@ -12351,10 +11873,6 @@
   "@automationPermAllFilesDescription": {
     "description": "Permission row description for All files access"
   },
-  "automationPermCameraTitle": "Camera",
-  "@automationPermCameraTitle": {
-    "description": "Permission row title for the camera"
-  },
   "automationPermCameraDescription": "Photos and video captured by automation.",
   "@automationPermCameraDescription": {
     "description": "Permission row description for the camera"
@@ -12367,11 +11885,11 @@
   "@automationPermMicrophoneDescription": {
     "description": "Permission row description for the microphone"
   },
-  "automationPermOverlayDescription": "Only needed if your automation app starts photo or video capture with a Broadcast on Android 14+. Not needed when it targets the capture activity directly.",
+  "automationPermOverlayDescription": "Only needed on Android 14+ if your automation app starts photo or video capture with a Broadcast instead of targeting the capture activity.",
   "@automationPermOverlayDescription": {
     "description": "Permission row description for Display over other apps"
   },
-  "automationPermSetupNeededMessage": "{count, plural, =1{1 required permission missing. Some automation actions fail until it's granted.} other{{count} required permissions missing. Some automation actions fail until they're granted.}}",
+  "automationPermSetupNeededMessage": "{count, plural, =1{1 required permission missing; some automation actions will fail.} other{{count} required permissions missing; some automation actions will fail.}}",
   "@automationPermSetupNeededMessage": {
     "description": "Message of the red summary banner: how many required permissions are missing",
     "placeholders": {
@@ -12380,7 +11898,7 @@
       }
     }
   },
-  "automationPermAlmostReadyMessage": "{count, plural, =1{1 recommended setting is off. Automation works but may be less reliable.} other{{count} recommended settings are off. Automation works but may be less reliable.}}",
+  "automationPermAlmostReadyMessage": "{count, plural, =1{1 recommended setting is off; automation may be less reliable.} other{{count} recommended settings are off; automation may be less reliable.}}",
   "@automationPermAlmostReadyMessage": {
     "description": "Message of the amber summary banner: how many recommended settings are still off",
     "placeholders": {
@@ -12471,10 +11989,6 @@
   "@scanOutputPdf": {
     "description": "Toggle label in document scan mode: save the scanned pages together as one PDF file"
   },
-  "scanOutputImages": "Images",
-  "@scanOutputImages": {
-    "description": "Toggle label in document scan mode: save each scanned page as a separate image file"
-  },
   "scanPdfFailed": "Couldn't create the PDF",
   "@scanPdfFailed": {
     "description": "Error snackbar when combining scanned pages into a PDF or saving it fails"
@@ -12539,10 +12053,6 @@
   "@createArchivePasswordLabel": {
     "description": "Label for optional password field when creating an archive"
   },
-  "createArchiveConfirmPasswordLabel": "Confirm Password",
-  "@createArchiveConfirmPasswordLabel": {
-    "description": "Label for the confirm password field when creating an archive"
-  },
   "passphraseStrengthFair": "Fair",
   "@passphraseStrengthFair": {
     "description": "Medium-low qualitative password strength rating"
@@ -12555,9 +12065,9 @@
   "@createArchiveSplitVolumes": {
     "description": "Label for splitting archive into volume chunks"
   },
-  "createArchiveSplitVolumeNone": "None",
-  "@createArchiveSplitVolumeNone": {
-    "description": "Option to not split archive into volumes"
+  "noneLabel": "None",
+  "@noneLabel": {
+    "description": "Shared \"None\" string"
   },
   "createArchiveCustomVolumeSizeLabel": "Custom volume size (MB)",
   "@createArchiveCustomVolumeSizeLabel": {
@@ -12603,9 +12113,9 @@
   "@browserTabNew": {
     "description": "Tooltip/title for the file manager's new-tab button and the sheet that lets the user pick where a new tab opens"
   },
-  "browserTabClose": "Close tab",
-  "@browserTabClose": {
-    "description": "Action that closes one file manager tab"
+  "closeTabLabel": "Close tab",
+  "@closeTabLabel": {
+    "description": "Shared \"Close tab\" string"
   },
   "browserTabCloseOthers": "Close other tabs",
   "@browserTabCloseOthers": {
@@ -12736,7 +12246,7 @@
   "@appBarAtBottomLabel": {
     "description": "Setting title for showing the app bar at the bottom of the screen instead of the top."
   },
-  "appBarAtBottomDesc": "Move the app bar from the top of the screen to the bottom, where your thumb can reach it more easily.",
+  "appBarAtBottomDesc": "Move the app bar to the bottom, within easy thumb reach.",
   "@appBarAtBottomDesc": {
     "description": "Explains the setting that moves the app bar to the bottom of the screen."
   },
@@ -12756,7 +12266,7 @@
   "@selectByIconLabel": {
     "description": "Setting title for selecting files and folders by tapping their icon in list view."
   },
-  "selectByIconDesc": "In list view, tapping the icon of a file or folder selects it. When off, tapping the icon does nothing.",
+  "selectByIconDesc": "In list view, tap a file or folder icon to select it.",
   "@selectByIconDesc": {
     "description": "Explains the select-by-icon setting."
   },
@@ -12764,7 +12274,7 @@
   "@doubleClickToOpenLabel": {
     "description": "Setting title for opening files and folders with a double-click instead of a single one."
   },
-  "doubleClickToOpenDesc": "A click selects an item and a double-click opens it, as in a desktop file manager. When off, a single tap or click opens it.",
+  "doubleClickToOpenDesc": "Click to select, double-click to open. When off, a single click or tap opens.",
   "@doubleClickToOpenDesc": {
     "description": "Explains the double-click-to-open setting."
   },
@@ -12848,10 +12358,6 @@
   "@skinEditStatusInherited": {
     "description": "Status of a skin color that has no custom value and follows the shared palette or default."
   },
-  "skinEditReset": "Reset",
-  "@skinEditReset": {
-    "description": "Button that clears a custom skin color back to its default."
-  },
   "skinEditMoreOptions": "All colors and options",
   "@skinEditMoreOptions": {
     "description": "Tooltip of the button that opens the full skin customization page."
@@ -12881,17 +12387,13 @@
   "@skinEditDockBottom": {
     "description": "Tooltip of the button that docks the floating skin editor panel to the bottom of the screen."
   },
-  "skinEditEditorIndependent": "The text editor uses its own colors, so changes here will not show in it until it follows the app skin.",
+  "skinEditEditorIndependent": "The text editor has its own colors; changes show there only if it follows the app skin.",
   "@skinEditEditorIndependent": {
     "description": "Note shown when a text editor color is picked while the editor does not follow the app skin."
   },
   "cameraKeepShootingTooltip": "Keep shooting after each capture",
   "@cameraKeepShootingTooltip": {
     "description": "Tooltip of the camera button that keeps the camera open after a photo or video instead of opening the review screen."
-  },
-  "cameraSegmentLengthOff": "Off",
-  "@cameraSegmentLengthOff": {
-    "description": "Label of the segmented-recording menu entry that records one normal file."
   },
   "cameraSegmentLengthMinutes": "{minutes} min",
   "@cameraSegmentLengthMinutes": {
@@ -12905,10 +12407,6 @@
   "cameraSegmentLengthTooltip": "Split recording into parts that save as they go",
   "@cameraSegmentLengthTooltip": {
     "description": "Tooltip of the menu that picks how long each part of a segmented video or audio recording is."
-  },
-  "cameraFrameRateAuto": "Auto",
-  "@cameraFrameRateAuto": {
-    "description": "Label of the video frame-rate menu entry that lets the camera lower the frame rate in dim light for a brighter picture."
   },
   "cameraSegmentSpaceMessage": "Not enough vault space. Recording stopped; the part that couldn't be saved is kept for review.",
   "@cameraSegmentSpaceMessage": {
@@ -12942,10 +12440,6 @@
   "segmentRetrySave": "Try again",
   "@segmentRetrySave": {
     "description": "Button that retries saving recorded parts that could not be written to the vault."
-  },
-  "imageEditorActionAuto": "Auto",
-  "@imageEditorActionAuto": {
-    "description": "Image editor action button: automatic adjustment or enhancement"
   },
   "imageEditorActionFlip": "Flip",
   "@imageEditorActionFlip": {
@@ -13068,7 +12562,7 @@
   "@keepScreenOnImagesIdleTitle": {
     "description": "Title of the picker that sets how long an open image keeps the screen on without a touch; the chosen time (for example 5 minutes) is shown under it"
   },
-  "keepScreenOnImagesIdleNeverSubtitle": "The screen stays on for as long as an image is open, so a lock that waits for the screen to turn off will not trigger",
+  "keepScreenOnImagesIdleNeverSubtitle": "The screen stays on while an image is open, so screen-off locking won't trigger",
   "@keepScreenOnImagesIdleNeverSubtitle": {
     "description": "Explanation under the Never choice of the image idle time picker: with no limit, a lock that waits for the screen to turn off cannot trigger"
   },
@@ -13100,10 +12594,6 @@
   "@masterLockBackupMessage": {
     "description": "Explanation shown when biometric unlock is chosen without any other credential set"
   },
-  "masterCredentialPassword": "Password",
-  "@masterCredentialPassword": {
-    "description": "Name of the password credential in the master lock settings"
-  },
   "masterCredentialPattern": "Pattern",
   "@masterCredentialPattern": {
     "description": "Name of the pattern credential in the master lock settings"
@@ -13130,7 +12620,6 @@
   "skinTokenGroupSelection": "Selected items",
   "skinTokenGroupOverlay": "Menus, dialogs and sheets",
   "skinTokenGroupFloating": "Floating elements",
-  "skinTokenSurfacePage": "Page background",
   "skinTokenSurfaceCard": "Cards and rows",
   "skinTokenSurfaceCardActive": "Active card",
   "skinTokenSurfaceTile": "Tiles and thumbnails",
@@ -13175,12 +12664,10 @@
   "skinTokenSurfacePanel": "Panels",
   "skinTokenChromeBar": "Bars and tab strips",
   "skinTokenAccentPrimary": "Accent",
-  "skinTokenAccentSecondary": "Secondary accent",
   "skinTokenAccentTertiary": "Tertiary accent",
   "skinTokenAccentTertiaryContainer": "Tertiary accent fill",
   "skinTokenAccentOnTertiaryContainer": "Tertiary accent fill text",
   "skinTokenStatusDanger": "Errors and delete",
-  "skinTokenStatusOnDanger": "Text on error color",
   "skinTokenStatusDangerContainer": "Error message fill",
   "skinTokenStatusOnDangerContainer": "Error message text",
   "skinTokenStatusInfo": "Info message fill",
@@ -13209,10 +12696,6 @@
   "@epubTextSize": {
     "description": "Label and tooltip for the e-book reader's text size and theme settings"
   },
-  "epubThemeOriginal": "Original",
-  "@epubThemeOriginal": {
-    "description": "E-book reading theme that keeps the book's own colours"
-  },
   "epubChapterFallbackTitle": "Chapter {number}",
   "@epubChapterFallbackTitle": {
     "description": "Contents entry for a chapter when the book has no table of contents",
@@ -13225,10 +12708,6 @@
   "bookReaderSettingsTitle": "Reader settings",
   "@bookReaderSettingsTitle": {
     "description": "Title of the EPUB reader appearance and reading settings sheet"
-  },
-  "bookReaderTextSection": "Text",
-  "@bookReaderTextSection": {
-    "description": "Section heading for text appearance options in the EPUB reader settings"
   },
   "bookReaderReadingModeTitle": "Reading mode",
   "@bookReaderReadingModeTitle": {
@@ -13334,10 +12813,6 @@
   "@vaultSyncExplorerLoadFailedMessage": {
     "description": "Error message when the Vault Sync folder explorer cannot list a folder"
   },
-  "vaultSyncFilterAll": "All",
-  "@vaultSyncFilterAll": {
-    "description": "Vault Sync filter chip: show every difference"
-  },
   "vaultSyncFilterDifferences": "Differences",
   "@vaultSyncFilterDifferences": {
     "description": "Vault Sync folder explorer filter chip: hide items that are already in sync"
@@ -13358,10 +12833,6 @@
   "@vaultSyncFilterNoMatchesMessage": {
     "description": "Empty state message when a Vault Sync filter hides every result"
   },
-  "vaultSyncSortTooltip": "Sort",
-  "@vaultSyncSortTooltip": {
-    "description": "Tooltip of the Vault Sync sort button"
-  },
   "vaultSyncSortPath": "Path",
   "@vaultSyncSortPath": {
     "description": "Vault Sync sort option: by path"
@@ -13370,10 +12841,6 @@
   "@vaultSyncSortSize": {
     "description": "Vault Sync sort option: by size, largest first"
   },
-  "vaultSyncSortModified": "Newest first",
-  "@vaultSyncSortModified": {
-    "description": "Vault Sync sort option: by modified time, newest first"
-  },
   "vaultSyncSortStatus": "Status",
   "@vaultSyncSortStatus": {
     "description": "Vault Sync sort option: grouped by status"
@@ -13381,10 +12848,6 @@
   "vaultSyncStatusInSync": "In sync",
   "@vaultSyncStatusInSync": {
     "description": "Badge for a file that is identical in both storages in the Vault Sync folder explorer"
-  },
-  "vaultSyncStatusFolder": "Folder",
-  "@vaultSyncStatusFolder": {
-    "description": "Badge for a folder present in both storages in the Vault Sync folder explorer"
   },
   "vaultSyncDeletionsQueuedLabel": "{count, plural, =1{1 deletion} other{{count} deletions}}",
   "@vaultSyncDeletionsQueuedLabel": {
@@ -13426,9 +12889,9 @@
       }
     }
   },
-  "vaultSyncOpenFolderAction": "Open folder",
-  "@vaultSyncOpenFolderAction": {
-    "description": "Entry sheet action in Vault Sync: browse inside the folder"
+  "openFolderAction": "Open folder",
+  "@openFolderAction": {
+    "description": "Shared \"Open folder\" string"
   },
   "vaultSyncShowInFolderAction": "Show in folder",
   "@vaultSyncShowInFolderAction": {
@@ -13480,10 +12943,6 @@
       }
     }
   },
-  "vaultSyncCopyDoneMessage": "Copied",
-  "@vaultSyncCopyDoneMessage": {
-    "description": "Snackbar after an immediate copy in Vault Sync succeeded"
-  },
   "vaultSyncCopyFailedMessage": "Some items couldn't be copied. Check the transfer list for details.",
   "@vaultSyncCopyFailedMessage": {
     "description": "Snackbar after an immediate copy in Vault Sync failed"
@@ -13500,10 +12959,6 @@
   "vaultSyncDetailsNotOnThisSide": "Not in this storage",
   "@vaultSyncDetailsNotOnThisSide": {
     "description": "Entry sheet detail in Vault Sync for a storage that does not hold the item"
-  },
-  "vaultSyncDetailsFolder": "Folder",
-  "@vaultSyncDetailsFolder": {
-    "description": "Entry sheet detail in Vault Sync for a folder (no size)"
   },
   "vaultSyncStatusNewerIn": "Newer in {storage}",
   "@vaultSyncStatusNewerIn": {
@@ -13616,10 +13071,6 @@
   "@vaultSyncChooseSecondStorage": {
     "description": "Title of the second storage card before a storage has been picked"
   },
-  "vaultSyncChangeButton": "Change",
-  "@vaultSyncChangeButton": {
-    "description": "Button on a storage card in Vault Sync that changes the chosen storage"
-  },
   "vaultSyncChooseButton": "Choose",
   "@vaultSyncChooseButton": {
     "description": "Button on an empty storage card in Vault Sync that picks a storage"
@@ -13645,10 +13096,6 @@
       }
     }
   },
-  "vaultSyncDirectionSectionTitle": "Direction",
-  "@vaultSyncDirectionSectionTitle": {
-    "description": "Heading above the source and destination choices in the sync direction dialog."
-  },
   "vaultSyncDirectionMirrorWarning": "Deletes files",
   "@vaultSyncDirectionMirrorWarning": {
     "description": "Warning badge on mirror mode because extra destination files are deleted."
@@ -13664,10 +13111,6 @@
   "vaultSyncDirectionSwapButton": "Swap",
   "@vaultSyncDirectionSwapButton": {
     "description": "Button label for reversing source and target in the direction selector."
-  },
-  "vaultSyncDirectionRecommendedLabel": "Recommended",
-  "@vaultSyncDirectionRecommendedLabel": {
-    "description": "Badge that marks two-way sync as the recommended mode."
   },
   "categoriesSectionTitle": "Categories",
   "@categoriesSectionTitle": {
@@ -13781,10 +13224,6 @@
       }
     }
   },
-  "vaultListingDetails": "Details",
-  "@vaultListingDetails": {
-    "description": "Action label that opens details about symbolic links and hidden entries"
-  },
   "vaultListingSymbolicLinksTitle": "Shortcuts",
   "@vaultListingSymbolicLinksTitle": {
     "description": "Heading for the symbolic links section in vault listing details"
@@ -13797,7 +13236,7 @@
   "@vaultListingHiddenEntriesTitle": {
     "description": "Heading for vault entries that could not be listed in the current folder"
   },
-  "vaultListingHiddenEntriesBody": "These entries exist in the vault but could not be listed. This most often happens when a sync app creates conflict copies (for example, \"name (1)\") or an upload has not finished. Cryptomator on a computer can resolve conflict copies. Nothing here has been changed or deleted.",
+  "vaultListingHiddenEntriesBody": "These entries couldn't be listed, often because of sync conflict copies (such as \"name (1)\") or unfinished uploads. Cryptomator on a computer can resolve conflict copies. Nothing was changed or deleted.",
   "@vaultListingHiddenEntriesBody": {
     "description": "Explains common reasons entries are not listed and how conflict copies can be resolved"
   },
@@ -13808,10 +13247,6 @@
   "vaultListingLinkTargetCopied": "Link target copied",
   "@vaultListingLinkTargetCopied": {
     "description": "Confirmation shown after copying a symbolic link target"
-  },
-  "galleryFilterTooltip": "Filter",
-  "@galleryFilterTooltip": {
-    "description": "Tooltip of the gallery filter button in the app bar"
   },
   "galleryFilterMenuOpen": "Filter…",
   "@galleryFilterMenuOpen": {
@@ -13899,10 +13334,6 @@
   "@galleryFilterShowFewer": {
     "description": "Chip that collapses an expanded list of filter chips"
   },
-  "galleryGroupNone": "None",
-  "@galleryGroupNone": {
-    "description": "Gallery grouping option: no sections"
-  },
   "galleryGroupDay": "Day",
   "@galleryGroupDay": {
     "description": "Gallery grouping option: one section per day"
@@ -13911,29 +13342,9 @@
   "@galleryGroupMonth": {
     "description": "Gallery grouping option: one section per month"
   },
-  "galleryGroupYear": "Year",
-  "@galleryGroupYear": {
-    "description": "Gallery grouping option: one section per year"
-  },
-  "galleryGroupFolder": "Folder",
-  "@galleryGroupFolder": {
-    "description": "Gallery grouping option: one section per folder"
-  },
-  "galleryGroupType": "Type",
-  "@galleryGroupType": {
-    "description": "Gallery grouping option: one section per media type (photos, videos...)"
-  },
   "galleryGroupPlace": "Place",
   "@galleryGroupPlace": {
     "description": "Gallery grouping option: one section per place (city)"
-  },
-  "galleryGroupCamera": "Camera",
-  "@galleryGroupCamera": {
-    "description": "Gallery grouping option: one section per camera model"
-  },
-  "galleryFilterSectionType": "Type",
-  "@galleryFilterSectionType": {
-    "description": "Gallery filter sheet section title: media type"
   },
   "galleryFilterSectionTags": "Tags",
   "@galleryFilterSectionTags": {
@@ -13951,13 +13362,9 @@
   "@galleryFilterSectionRating": {
     "description": "Gallery filter sheet section title: star rating"
   },
-  "galleryFilterSectionSize": "File size",
-  "@galleryFilterSectionSize": {
-    "description": "Gallery filter sheet section title: file size ranges"
-  },
-  "galleryFilterSectionFolders": "Folders",
-  "@galleryFilterSectionFolders": {
-    "description": "Gallery filter sheet section title: folders"
+  "fileSizeLabel": "File size",
+  "@fileSizeLabel": {
+    "description": "Shared \"File size\" string"
   },
   "galleryFilterSectionMissing": "Missing",
   "@galleryFilterSectionMissing": {
@@ -13966,10 +13373,6 @@
   "galleryTypePhotos": "Photos",
   "@galleryTypePhotos": {
     "description": "Gallery filter: still images"
-  },
-  "galleryTypeVideos": "Videos",
-  "@galleryTypeVideos": {
-    "description": "Gallery filter: videos"
   },
   "galleryTypeAnimated": "Animated",
   "@galleryTypeAnimated": {
@@ -14053,7 +13456,7 @@
   "@cryptomatorUpgradeLockFirst": {
     "description": "Subtitle of the disabled upgrade row while the vault is unlocked"
   },
-  "cryptomatorUpgradeWarning": "Upgrading changes this vault to format 8. It cannot be undone, and Cryptomator versions older than 1.6 will no longer be able to open the vault afterwards.\n\nA copy of the current key file is kept as masterkey.cryptomator.<id>.bkup. If another app syncs this vault, let it finish syncing first.",
+  "cryptomatorUpgradeWarning": "Upgrading to format 8 can't be undone, and Cryptomator older than 1.6 won't open the vault.\n\nThe current key file is kept as masterkey.cryptomator.<id>.bkup. If another app syncs this vault, let it finish first.",
   "@cryptomatorUpgradeWarning": {
     "description": "Warning on the Cryptomator format upgrade screen: what changes, that it is one-way, that older Cryptomator cannot open the vault, where the key-file copy goes, and that sync must finish first"
   },
@@ -14308,14 +13711,6 @@
       }
     }
   },
-  "metadataResultFailed": "{count} failed",
-  "@metadataResultFailed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "showNoMediaFoldersLabel": "Show .nomedia folders",
   "@showNoMediaFoldersLabel": {
     "description": "Label for the option to show folders marked with a .nomedia file"
@@ -14332,15 +13727,12 @@
   "@galleryMetadataIndexStorageLabel": {
     "description": "Label for the independent storage location of the gallery metadata index."
   },
-  "galleryMetadataAppStorageOption": "App storage",
   "galleryMetadataSectionHeader": "Gallery Metadata Index",
   "galleryMetadataUseGlobalDefaultTitle": "Use app-wide gallery index setting",
   "musicIndexSectionHeader": "Music Index",
   "musicIndexStorageLabel": "Music index storage",
   "musicIndexUseGlobalDefaultTitle": "Use app-wide music index setting",
-  "musicIndexAppStorageOption": "App storage",
   "musicIndexInVaultOption": "Inside vault",
-  "musicIndexHiddenFolderOption": "Hidden folder",
   "libraryStorageHiddenFolder": "Index saved in an unencrypted hidden folder",
   "libraryStorageDisabled": "Saved music index is disabled; tracks are rescanned each time.",
   "galleryMetadataClearAction": "Clear saved gallery index",
@@ -14405,10 +13797,6 @@
         "type": "String"
       }
     }
-  },
-  "vcToolsFileSize": "File size",
-  "@vcToolsFileSize": {
-    "description": "Size label for BitLocker disk image/container files."
   },
   "vcToolsCurrentSize": "Current size",
   "@vcToolsCurrentSize": {
@@ -14519,10 +13907,6 @@
   "@editPathTooltip": {
     "description": "Accessibility label for tapping the breadcrumb bar to type a path"
   },
-  "goToPathTooltip": "Go",
-  "@goToPathTooltip": {
-    "description": "Tooltip of the button that goes to the path typed in the breadcrumb bar"
-  },
   "pathOutsideStorage": "That path is outside this storage",
   "@pathOutsideStorage": {
     "description": "Shown when a path typed in the breadcrumb bar leads outside the storage being browsed (another drive, above the root)"
@@ -14548,11 +13932,11 @@
   "@storageLocationPicked": {
     "description": "Option: keep the new vault at a location the user chooses"
   },
-  "storageLocationAppStorage": "App storage",
-  "@storageLocationAppStorage": {
-    "description": "Name of the app's private storage; also shown as a marker on vaults kept there"
+  "appStorageLabel": "App storage",
+  "@appStorageLabel": {
+    "description": "Shared \"App storage\" string"
   },
-  "appStorageCreateNote": "Kept in the app's private storage, where only this app can reach it. Uninstalling the app or clearing its data deletes it, so back up anything important.",
+  "appStorageCreateNote": "Only this app can access it. Uninstalling the app or clearing its data deletes it, so back up anything important.",
   "@appStorageCreateNote": {
     "description": "Note shown when creating a vault in app storage: only this app can see it, and it is deleted with the app or its data"
   },
@@ -14758,19 +14142,6 @@
   "@mountDriveSubtitle": {
     "description": "Desktop add-vault option subtitle under \"Mount drive\""
   },
-  "unlockDriveTitle": "Unlock Drive",
-  "@unlockDriveTitle": {
-    "description": "Desktop AppBar title of the sheet that unlocks an encrypted disk or partition"
-  },
-  "reconnectDriveTitle": "Reconnect \"{label}\"",
-  "@reconnectDriveTitle": {
-    "description": "Desktop AppBar title when reconnecting a previously saved drive",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "noDrivesDetectedTitle": "No drives found",
   "@noDrivesDetectedTitle": {
     "description": "Desktop empty state of the drive list: the operating system lists no disk"
@@ -14955,17 +14326,9 @@
   "@quickCaptureSaveTargetTitle": {
     "description": "Heading of the sheet shown after a Quick Capture, offering where to save it"
   },
-  "quickCaptureSaveTargetVaultTitle": "Vault",
-  "@quickCaptureSaveTargetVaultTitle": {
-    "description": "Save-target option: save into a vault (the existing flow, needs unlocking)"
-  },
   "quickCaptureSaveTargetVaultSubtitle": "Unlock a vault and save into it.",
   "@quickCaptureSaveTargetVaultSubtitle": {
     "description": "Subtitle of the vault save-target option"
-  },
-  "quickCaptureSaveTargetAppStorageTitle": "App storage",
-  "@quickCaptureSaveTargetAppStorageTitle": {
-    "description": "Save-target option: keep the capture encrypted in the app's private storage"
   },
   "quickCaptureSaveTargetAppStorageSubtitle": "No unlock needed. Stays encrypted inside the app until you move it to a vault.",
   "@quickCaptureSaveTargetAppStorageSubtitle": {
@@ -15099,10 +14462,6 @@
   "@animatedThumbnailsLabel": {
     "description": "Setting title: whether gallery thumbnails of GIFs (and optionally videos) play on their own"
   },
-  "animatedThumbnailsOffOption": "Off",
-  "@animatedThumbnailsOffOption": {
-    "description": "Animated thumbnails choice: thumbnails stay still images"
-  },
   "animatedThumbnailsGifsOption": "GIFs",
   "@animatedThumbnailsGifsOption": {
     "description": "Animated thumbnails choice: GIF thumbnails play on their own"
@@ -15131,7 +14490,7 @@
   "@quickCaptureStashToggleTitle": {
     "description": "Switch title: seal every photo and finished video into app storage right after capture, skipping the review"
   },
-  "quickCaptureStashToggleSubtitle": "No review and no questions: each photo or finished video is sealed into app storage at once, so you can keep shooting. Needs app storage turned on.",
+  "quickCaptureStashToggleSubtitle": "Each photo or finished video is sealed into app storage at once, without review, so you can keep shooting. Needs app storage on.",
   "@quickCaptureStashToggleSubtitle": {
     "description": "Switch subtitle explaining capture-and-stash, undo, and that it needs app storage enabled"
   },
@@ -15184,9 +14543,9 @@
   "@transferStopProcessEnded": {
     "description": "Why a transfer stopped: the app was closed or stopped while it was running"
   },
-  "transferResumeButton": "Resume",
-  "@transferResumeButton": {
-    "description": "Button that continues an interrupted transfer; files already copied are not copied again"
+  "resumeLabel": "Resume",
+  "@resumeLabel": {
+    "description": "Shared \"Resume\" string"
   },
   "transferRetryFailedButton": "Retry failed files",
   "@transferRetryFailedButton": {
@@ -15228,10 +14587,6 @@
   "transferFileDone": "Done",
   "@transferFileDone": {
     "description": "State of a file in a transfer: copied completely"
-  },
-  "transferFileFailed": "Failed",
-  "@transferFileFailed": {
-    "description": "State of a file in a transfer: could not be copied"
   },
   "transferFilePending": "Waiting",
   "@transferFilePending": {
@@ -15293,7 +14648,7 @@
   "@transferDiscardBody": {
     "description": "Explains what discarding an unfinished copy or move does"
   },
-  "transferDiscardIncompleteBody": "Files already copied stay where they are. Some files at the destination are incomplete and are not cleaned up once you discard this. Nothing more will be copied or removed.",
+  "transferDiscardIncompleteBody": "Copied files stay, including incomplete ones at the destination, which won't be cleaned up. Nothing more is copied or removed.",
   "@transferDiscardIncompleteBody": {
     "description": "Explains what discarding an unfinished copy or move does when partly written files may remain at the destination"
   },
@@ -15304,10 +14659,6 @@
   "transferReasonSourceChanged": "Original changed",
   "@transferReasonSourceChanged": {
     "description": "Why a file was not copied: the original changed after the transfer was planned; retrying copies it as it is now"
-  },
-  "transferReasonAccessDenied": "Storage access needed",
-  "@transferReasonAccessDenied": {
-    "description": "Why a file failed: the app no longer has permission to read or write the folder"
   },
   "transferStorageUnavailable": "{name} is not available",
   "@transferStorageUnavailable": {
@@ -15346,7 +14697,7 @@
   "@appStorageRecoverTitle": {
     "description": "Title of the screen that re-adds a vault from app storage by password"
   },
-  "appStorageRecoverBody": "Enter a password. Every vault in app storage that it opens is added back to your list. If none opens, nothing happens and nothing is shown.",
+  "appStorageRecoverBody": "Enter a password: every app-storage vault it opens returns to your list. If none opens, nothing is shown.",
   "@appStorageRecoverBody": {
     "description": "Explains the app-storage password search: every vault the password opens is re-added, otherwise nothing happens or is shown"
   },
@@ -15382,7 +14733,7 @@
   "@autoSyncScheduledTitleDesktop": {
     "description": "Desktop title of the switch that runs a sync rule every day at a set time while its vault is unlocked"
   },
-  "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
+  "autoSyncScheduledSubtitleDesktop": "Runs at the time below if this vault is unlocked and the app is open; otherwise the run is skipped.",
   "@autoSyncScheduledSubtitleDesktop": {
     "description": "Desktop subtitle of the daily scheduled sync switch: it only runs while the vault is unlocked and the app is open"
   },
@@ -15411,7 +14762,7 @@
   "@autoSyncIncludeLabel": {
     "description": "Label of the auto-sync rule's include-filter text field"
   },
-  "autoSyncIncludeHelper": "Leave empty to sync everything. One pattern per line: *.pdf picks those files anywhere; Photos picks everything inside folders with that name; Projects/2024 picks that path from the sync root. The skip list below still wins.",
+  "autoSyncIncludeHelper": "Empty syncs everything. One pattern per line: *.pdf (those files anywhere), Photos (everything in folders with that name), Projects/2024 (that path from the sync root). The skip list below still wins.",
   "@autoSyncIncludeHelper": {
     "description": "Helper text under the include-filter field of an auto-sync rule; same pattern syntax as the skip list"
   },
@@ -15427,7 +14778,7 @@
   "@autoSyncDeleteAfterExportWarningTitle": {
     "description": "Confirmation dialog title shown when enabling delete-after-export"
   },
-  "autoSyncDeleteAfterExportWarningMessage": "With this on, every file this rule copies out of the vault is deleted from the vault once the copy in the folder is verified by SHA-256. The folder copy is then the only one left, and VaultExplorer does not encrypt it. Continue only if you want the vault copies removed.",
+  "autoSyncDeleteAfterExportWarningMessage": "Every file this rule copies out is deleted from the vault once the folder copy passes SHA-256 verification. That copy is then the only one, and it isn't encrypted. Continue only if you want the vault copies removed.",
   "@autoSyncDeleteAfterExportWarningMessage": {
     "description": "Confirmation dialog message shown when enabling delete-after-export"
   },
@@ -15495,9 +14846,9 @@
   "@mountLocationTitle": {
     "description": "Desktop settings row: where unlocked vaults are mounted as folders or drives"
   },
-  "mountLocationAutomatic": "Automatic",
-  "@mountLocationAutomatic": {
-    "description": "Mount location choice: let the app pick"
+  "automaticLabel": "Automatic",
+  "@automaticLabel": {
+    "description": "Shared \"Automatic\" string"
   },
   "mountLocationAutomaticWindows": "A free drive letter, from Z: downwards",
   "@mountLocationAutomaticWindows": {
@@ -15514,10 +14865,6 @@
   "mountLocationDriveLetterHint": "The first vault gets this letter; the next ones take the free letters after it",
   "@mountLocationDriveLetterHint": {
     "description": "Explains how the chosen drive letter is used when several vaults are mounted"
-  },
-  "mountLocationFolder": "Folder",
-  "@mountLocationFolder": {
-    "description": "Mount location choice: mount vaults as sub-folders of a folder the user picks"
   },
   "mountLocationFolderHint": "Each vault is mounted as its own sub-folder of the folder you choose",
   "@mountLocationFolderHint": {
@@ -15550,10 +14897,6 @@
   "desktopDefaultExposeLinuxSubtitle": "Automatically mount vaults as folders unless customized per vault",
   "@desktopDefaultExposeLinuxSubtitle": {
     "description": "Explains the global default desktop expose toggle on Linux"
-  },
-  "mountLocationUseGlobalDefault": "Use global default",
-  "@mountLocationUseGlobalDefault": {
-    "description": "Per-vault mount location choice: follow whatever Settings configures"
   },
   "mountLocationInheritSummary": "Follows Settings ({effective})",
   "@mountLocationInheritSummary": {
@@ -15633,15 +14976,6 @@
   "@mirrorCacheClearSubtitle": {
     "description": "Subtitle of the clear-cache row: nothing is lost, files are re-fetched on demand"
   },
-  "mirrorCacheClearedMessage": "Freed {size}",
-  "@mirrorCacheClearedMessage": {
-    "description": "Snackbar after clearing the cache; size is a formatted size such as 120 MB",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "mirrorCacheClearFailedMessage": "Couldn't clear the cache",
   "@mirrorCacheClearFailedMessage": {
     "description": "Snackbar when clearing the cache failed"
@@ -15649,10 +14983,6 @@
   "mirrorCacheLimitSection": "Size limit",
   "@mirrorCacheLimitSection": {
     "description": "Section header above the list of cache size limits"
-  },
-  "mirrorCacheLimitAuto": "Automatic",
-  "@mirrorCacheLimitAuto": {
-    "description": "Cache size limit option: the app decides"
   },
   "mirrorCacheLimitAutoSubtitle": "Adapts to free space",
   "@mirrorCacheLimitAutoSubtitle": {
@@ -15662,9 +14992,9 @@
   "@mirrorCacheLoadFailed": {
     "description": "Shown when the cache information could not be read"
   },
-  "trayMenuNewWindow": "New window",
-  "@trayMenuNewWindow": {
-    "description": "System tray menu entry that opens another file manager window on the Home page"
+  "newWindowLabel": "New window",
+  "@newWindowLabel": {
+    "description": "Shared \"New window\" string"
   },
   "sectionMusicPlayer": "Music player",
   "@sectionMusicPlayer": {
@@ -15873,7 +15203,6 @@
   },
   "credentialsSectionHeader": "Autofill & passkeys",
   "credentialsAutofillTitle": "Autofill",
-  "credentialsPasskeysTitle": "Passkeys",
   "credentialsPasskeysSubtitle": "Set in Android settings",
   "credentialsKeyboardTitle": "Private keyboard",
   "credentialsStatusOn": "On",
@@ -15892,9 +15221,9 @@
   "@authenticatorTabItems": {
     "description": "Authenticator screen: Codes / Items tabs"
   },
-  "itemsFilterAll": "All",
-  "@itemsFilterAll": {
-    "description": "Authenticator screen: Codes / Items tabs"
+  "allFilterLabel": "All",
+  "@allFilterLabel": {
+    "description": "Shared \"All\" string"
   },
   "itemsAllVaults": "All vaults",
   "@itemsAllVaults": {
@@ -15977,10 +15306,6 @@
   "@qrResultContact": {
     "description": "QR banner title: a contact card"
   },
-  "qrResultText": "Text",
-  "@qrResultText": {
-    "description": "QR banner title: plain text"
-  },
   "qrActionCopyPassword": "Copy password",
   "@qrActionCopyPassword": {
     "description": "QR button: copy the Wi-Fi password"
@@ -16019,9 +15344,9 @@
       }
     }
   },
-  "qrFileSaved": "Saved {name}",
-  "@qrFileSaved": {
-    "description": "QR message: file written",
+  "savedNameMessage": "Saved {name}",
+  "@savedNameMessage": {
+    "description": "Shared \"Saved {name}\" string",
     "placeholders": {
       "name": {
         "type": "String"
@@ -16094,15 +15419,6 @@
   "@attachmentSaveCopy": {
     "description": "Saves an attached file to device storage"
   },
-  "attachmentSaved": "Saved {name}",
-  "@attachmentSaved": {
-    "description": "An attached file was saved to device storage",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "attachmentSaveFailed": "Couldn't save the file.",
   "@attachmentSaveFailed": {
     "description": "An attached file could not be saved"
@@ -16120,7 +15436,7 @@
       }
     }
   },
-  "passwordInterchangeAttachmentsOmitted": "{count, plural, =1{1 attached file isn't included: only KeePass (.kdbx) exports can hold files.} other{{count} attached files aren't included: only KeePass (.kdbx) exports can hold files.}}",
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, =1{1 attached file omitted: only KeePass (.kdbx) exports include files.} other{{count} attached files omitted: only KeePass (.kdbx) exports include files.}}",
   "@passwordInterchangeAttachmentsOmitted": {
     "description": "Warns that the chosen export format leaves attached files out",
     "placeholders": {
@@ -16199,10 +15515,6 @@
   "@keyboardShortcutsResetOneTooltip": {
     "description": "Tooltip on the per-row button that restores one shortcut to its default"
   },
-  "keyboardShortcutsModifiedLabel": "Modified",
-  "@keyboardShortcutsModifiedLabel": {
-    "description": "Badge shown on shortcuts whose binding differs from the default"
-  },
   "keyboardShortcutsUnboundLabel": "Unbound",
   "@keyboardShortcutsUnboundLabel": {
     "description": "Label shown when a shortcut has been cleared so no key triggers it"
@@ -16215,7 +15527,7 @@
   "@keyboardShortcutsNoResults": {
     "description": "Empty state shown when a search matches no keyboard shortcuts"
   },
-  "keyboardShortcutsConflictBanner": "{count, plural, =1{1 shortcut conflict detected. Rebind or clear the highlighted key.} other{{count} shortcut conflicts detected. Rebind or clear the highlighted keys.}}",
+  "keyboardShortcutsConflictBanner": "{count, plural, =1{1 shortcut conflict. Rebind or clear the highlighted key.} other{{count} shortcut conflicts. Rebind or clear the highlighted keys.}}",
   "@keyboardShortcutsConflictBanner": {
     "description": "Warning banner when duplicate key bindings exist in the same scope",
     "placeholders": {
@@ -16259,17 +15571,13 @@
       }
     }
   },
-  "keyboardShortcutsClearButton": "Clear",
-  "@keyboardShortcutsClearButton": {
-    "description": "Button in the rebind dialog that removes the shortcut binding"
-  },
   "keyboardShortcutsUseEscapeButton": "Use Esc",
   "@keyboardShortcutsUseEscapeButton": {
     "description": "Button in the rebind dialog that binds the Escape key directly"
   },
-  "keyboardShortcutsReplaceButton": "Replace",
-  "@keyboardShortcutsReplaceButton": {
-    "description": "Button in the rebind conflict prompt that reassigns the key and unbinds the conflicting action"
+  "replaceLabel": "Replace",
+  "@replaceLabel": {
+    "description": "Shared \"Replace\" string"
   },
   "keyboardShortcutsAlreadyUsedMessage": "{keys} is already used by \"{action}\" ({group}). Replacing will unbind it there.",
   "@keyboardShortcutsAlreadyUsedMessage": {
@@ -16306,10 +15614,6 @@
   "@keyboardShortcutsGroupFileBrowser": {
     "description": "Keyboard shortcut group for file browser actions"
   },
-  "keyboardShortcutsGroupMediaViewer": "Media Viewer",
-  "@keyboardShortcutsGroupMediaViewer": {
-    "description": "Keyboard shortcut group for image, video, and audio viewer actions"
-  },
   "keyboardShortcutsGroupTextEditor": "Text Editor",
   "@keyboardShortcutsGroupTextEditor": {
     "description": "Keyboard shortcut group for text and rich text editor actions"
@@ -16326,100 +15630,36 @@
   "@keyboardShortcutsGroupImageEditor": {
     "description": "Keyboard shortcut group for the image editor"
   },
-  "keyboardShortcutsGroupAuthenticator": "Authenticator",
-  "@keyboardShortcutsGroupAuthenticator": {
-    "description": "Keyboard shortcut group for the authenticator tab"
-  },
-  "shortcutAppOpenSettings": "Open settings",
-  "@shortcutAppOpenSettings": {
-    "description": "Keyboard shortcut action label"
-  },
   "shortcutAppShowShortcuts": "Show keyboard shortcuts",
   "@shortcutAppShowShortcuts": {
     "description": "Keyboard shortcut action label"
   },
-  "shortcutAppNewWindow": "New window",
-  "@shortcutAppNewWindow": {
-    "description": "Keyboard shortcut action label"
+  "nextTabLabel": "Next tab",
+  "@nextTabLabel": {
+    "description": "Shared \"Next tab\" string"
   },
-  "shortcutTabNew": "New tab",
-  "@shortcutTabNew": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutTabClose": "Close tab",
-  "@shortcutTabClose": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutTabNext": "Next tab",
-  "@shortcutTabNext": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutTabPrevious": "Previous tab",
-  "@shortcutTabPrevious": {
-    "description": "Keyboard shortcut action label"
+  "previousTabLabel": "Previous tab",
+  "@previousTabLabel": {
+    "description": "Shared \"Previous tab\" string"
   },
   "shortcutTabJump": "Jump to tab 1–8 / last tab",
   "@shortcutTabJump": {
     "description": "Fixed keyboard shortcut reference label"
   },
-  "shortcutBrowserBack": "Back",
-  "@shortcutBrowserBack": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutBrowserForward": "Forward",
-  "@shortcutBrowserForward": {
-    "description": "Keyboard shortcut action label"
-  },
   "shortcutBrowserUp": "Up one folder",
   "@shortcutBrowserUp": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutBrowserEditPath": "Edit path",
-  "@shortcutBrowserEditPath": {
     "description": "Keyboard shortcut action label"
   },
   "shortcutBrowserSearch": "Search in folder",
   "@shortcutBrowserSearch": {
     "description": "Keyboard shortcut action label"
   },
-  "shortcutBrowserRefresh": "Refresh",
-  "@shortcutBrowserRefresh": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutBrowserNewFolder": "New folder",
-  "@shortcutBrowserNewFolder": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutBrowserSelectAll": "Select all",
-  "@shortcutBrowserSelectAll": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutBrowserCopy": "Copy",
-  "@shortcutBrowserCopy": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutBrowserCut": "Cut",
-  "@shortcutBrowserCut": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutBrowserPaste": "Paste",
-  "@shortcutBrowserPaste": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutBrowserRename": "Rename",
-  "@shortcutBrowserRename": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutBrowserDelete": "Delete",
-  "@shortcutBrowserDelete": {
-    "description": "Keyboard shortcut action label"
+  "refreshLabel": "Refresh",
+  "@refreshLabel": {
+    "description": "Shared \"Refresh\" string"
   },
   "shortcutBrowserOpen": "Open selected item",
   "@shortcutBrowserOpen": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutBrowserClearSelection": "Clear selection",
-  "@shortcutBrowserClearSelection": {
     "description": "Keyboard shortcut action label"
   },
   "shortcutBrowserJumpFirst": "Jump to first item",
@@ -16514,16 +15754,8 @@
   "@shortcutMediaCopyImage": {
     "description": "Keyboard shortcut action label"
   },
-  "shortcutMediaRotate": "Rotate 90°",
-  "@shortcutMediaRotate": {
-    "description": "Keyboard shortcut action label"
-  },
   "shortcutMediaFileInfo": "File info",
   "@shortcutMediaFileInfo": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutMediaBookmark": "Bookmark",
-  "@shortcutMediaBookmark": {
     "description": "Keyboard shortcut action label"
   },
   "shortcutMediaThumbnails": "Thumbnail carousel",
@@ -16532,14 +15764,6 @@
   },
   "shortcutMediaOpenWith": "Open with app",
   "@shortcutMediaOpenWith": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutMediaRename": "Rename",
-  "@shortcutMediaRename": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutMediaDelete": "Delete",
-  "@shortcutMediaDelete": {
     "description": "Keyboard shortcut action label"
   },
   "shortcutMediaToggleUi": "Show / hide controls",
@@ -16558,13 +15782,9 @@
   "@shortcutMediaJumpPercent": {
     "description": "Fixed keyboard shortcut reference label"
   },
-  "shortcutEditorSave": "Save",
-  "@shortcutEditorSave": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutEditorFind": "Find",
-  "@shortcutEditorFind": {
-    "description": "Keyboard shortcut action label"
+  "findLabel": "Find",
+  "@findLabel": {
+    "description": "Shared \"Find\" string"
   },
   "shortcutEditorFindNext": "Find next (rich text)",
   "@shortcutEditorFindNext": {
@@ -16572,22 +15792,6 @@
   },
   "shortcutEditorFindPrevious": "Find previous (rich text)",
   "@shortcutEditorFindPrevious": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutEditorGoToLine": "Go to line",
-  "@shortcutEditorGoToLine": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutEditorUndo": "Undo",
-  "@shortcutEditorUndo": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutEditorRedo": "Redo",
-  "@shortcutEditorRedo": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutEditorSelectAll": "Select all",
-  "@shortcutEditorSelectAll": {
     "description": "Keyboard shortcut action label"
   },
   "shortcutEditorToggleComment": "Toggle comment",
@@ -16606,30 +15810,6 @@
   "@shortcutEditorMoveLineDown": {
     "description": "Keyboard shortcut action label"
   },
-  "shortcutEditorIndent": "Indent",
-  "@shortcutEditorIndent": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutEditorOutdent": "Outdent",
-  "@shortcutEditorOutdent": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutEditorCloseTab": "Close tab",
-  "@shortcutEditorCloseTab": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutEditorNextTab": "Next tab",
-  "@shortcutEditorNextTab": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutEditorPreviousTab": "Previous tab",
-  "@shortcutEditorPreviousTab": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutPdfFind": "Find",
-  "@shortcutPdfFind": {
-    "description": "Keyboard shortcut action label"
-  },
   "shortcutPdfFindNext": "Find next",
   "@shortcutPdfFindNext": {
     "description": "Keyboard shortcut action label"
@@ -16642,24 +15822,12 @@
   "@shortcutPdfPrint": {
     "description": "Keyboard shortcut action label"
   },
-  "shortcutPdfZoomIn": "Zoom in",
-  "@shortcutPdfZoomIn": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutPdfZoomOut": "Zoom out",
-  "@shortcutPdfZoomOut": {
-    "description": "Keyboard shortcut action label"
-  },
   "shortcutPdfFitZoom": "Fit to window",
   "@shortcutPdfFitZoom": {
     "description": "Keyboard shortcut action label"
   },
   "shortcutPdfCopy": "Copy selection",
   "@shortcutPdfCopy": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutPdfSelectAll": "Select all",
-  "@shortcutPdfSelectAll": {
     "description": "Keyboard shortcut action label"
   },
   "shortcutPdfPageNext": "Next screen",
@@ -16670,13 +15838,13 @@
   "@shortcutPdfPagePrevious": {
     "description": "Keyboard shortcut action label"
   },
-  "shortcutPdfFirstPage": "First page",
-  "@shortcutPdfFirstPage": {
-    "description": "Keyboard shortcut action label"
+  "firstPageLabel": "First page",
+  "@firstPageLabel": {
+    "description": "Shared \"First page\" string"
   },
-  "shortcutPdfLastPage": "Last page",
-  "@shortcutPdfLastPage": {
-    "description": "Keyboard shortcut action label"
+  "lastPageLabel": "Last page",
+  "@lastPageLabel": {
+    "description": "Shared \"Last page\" string"
   },
   "shortcutPdfScroll": "Scroll vertically",
   "@shortcutPdfScroll": {
@@ -16706,14 +15874,6 @@
   "@shortcutComicScrollUp": {
     "description": "Keyboard shortcut action label"
   },
-  "shortcutComicFirstPage": "First page",
-  "@shortcutComicFirstPage": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutComicLastPage": "Last page",
-  "@shortcutComicLastPage": {
-    "description": "Keyboard shortcut action label"
-  },
   "shortcutComicTurnDirection": "Turn page (follows reading direction)",
   "@shortcutComicTurnDirection": {
     "description": "Fixed keyboard shortcut reference label"
@@ -16721,14 +15881,6 @@
   "shortcutComicClose": "Close reader",
   "@shortcutComicClose": {
     "description": "Fixed keyboard shortcut reference label"
-  },
-  "shortcutImageEditorUndo": "Undo",
-  "@shortcutImageEditorUndo": {
-    "description": "Keyboard shortcut action label"
-  },
-  "shortcutImageEditorSave": "Save",
-  "@shortcutImageEditorSave": {
-    "description": "Keyboard shortcut action label"
   },
   "shortcutImageEditorClose": "Cancel tool or close",
   "@shortcutImageEditorClose": {
@@ -16738,16 +15890,12 @@
   "@shortcutAuthSearch": {
     "description": "Keyboard shortcut action label"
   },
-  "shortcutAuthRefresh": "Refresh",
-  "@shortcutAuthRefresh": {
-    "description": "Keyboard shortcut action label"
-  },
   "rootFolderFull": "The top folder is full, even though there is free space. Delete some files there or move them into a subfolder, then try again.",
   "externalReadCompatTitle": "External app compatibility mode",
   "@externalReadCompatTitle": {
     "description": "Settings switch title for Android workaround that serves external apps an unlinked decrypted copy instead of streaming through AppFuse"
   },
-  "externalReadCompatSubtitle": "Fixes black screens or playback failures in external apps on devices where streaming fails. Slower to open: decrypts the whole file first, needs free space equal to file size + 256 MB, and writes an unlinked temporary copy to app-private storage (wiped when the vault locks).",
+  "externalReadCompatSubtitle": "Fixes black screens or playback failures in external apps when streaming fails. Opens slower: the whole file is first decrypted to a temporary copy in private app storage (needs file size + 256 MB free; wiped when the vault locks).",
   "@externalReadCompatSubtitle": {
     "description": "Settings switch subtitle explaining what external app compatibility mode fixes and its speed, storage, and privacy trade-offs"
   },
@@ -16786,10 +15934,6 @@
   "externalReadCacheSubtitle": "Clears cached copies even while vaults stay unlocked. External apps currently reading one will stop and need to reopen it.",
   "@externalReadCacheSubtitle": {
     "description": "Subtitle explaining that clearing compatibility-mode copies immediately interrupts active external readers"
-  },
-  "externalReadCacheClearButton": "Clear",
-  "@externalReadCacheClearButton": {
-    "description": "Button label that immediately clears compatibility-mode cached copies"
   },
   "externalReadCacheLoadFailed": "Usage unavailable",
   "@externalReadCacheLoadFailed": {

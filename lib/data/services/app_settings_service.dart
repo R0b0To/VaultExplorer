@@ -129,7 +129,7 @@ enum MasterUnlockMethod {
 
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
     MasterUnlockMethod.password => l10n.unlockMethodManualPassword,
-    MasterUnlockMethod.biometrics => l10n.unlockMethodBiometrics,
+    MasterUnlockMethod.biometrics => l10n.biometricUnlockTitle,
     MasterUnlockMethod.pattern => l10n.unlockMethodPattern,
     MasterUnlockMethod.pin => l10n.unlockMethodPin,
   };

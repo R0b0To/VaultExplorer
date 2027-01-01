@@ -135,7 +135,7 @@ class _EditorTopBar extends StatelessWidget implements PreferredSizeWidget {
       EditorTool.tuneImage => l10n.imageEditorTuneImageToolLabel,
       EditorTool.looks => l10n.imageEditorLooksToolLabel,
       EditorTool.draw => l10n.drawToolLabel,
-      EditorTool.text => l10n.textToolLabel,
+      EditorTool.text => l10n.textLabel,
       EditorTool.redact => l10n.redactToolLabel,
       EditorTool.none => fileName,
     };
@@ -457,7 +457,7 @@ class _EditorToolsRow extends StatelessWidget {
       ),
       _buildToolItem(
         icon: Icons.text_fields_rounded,
-        label: l10n.textToolLabel,
+        label: l10n.textLabel,
         tool: EditorTool.text,
         isLandscape: isLandscape,
       ),

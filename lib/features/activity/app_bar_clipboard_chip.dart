@@ -58,7 +58,7 @@ class AppBarClipboardButton extends ConsumerWidget {
 
     final verb = _getVerb(context, clip.action);
     final count = clip.items.length;
-    final source = clip.sourceDisplayName ?? context.l10n.clipboardDefaultSourceName;
+    final source = clip.sourceDisplayName ?? context.l10n.vaultLabel;
 
     final pasteButtonLabel = clip.isArchiveExtract
         ? context.l10n.extract

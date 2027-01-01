@@ -44,7 +44,7 @@ List<Widget> buildStorageMapSlivers(
     ),
     SliverToBoxAdapter(
       child: node.sizeBytes <= 0
-          ? _EmptyNote(l10n.storageAnalyzerEmptyFolder)
+          ? _EmptyNote(l10n.filesEmptyMessage)
           : Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: StorageTreemap(
@@ -136,7 +136,7 @@ List<Widget> buildStorageFoldersSlivers(
 
   String sortLabel(StorageSort s) => switch (s) {
     StorageSort.size => l10n.sortFieldSize,
-    StorageSort.name => l10n.sortFieldName,
+    StorageSort.name => l10n.nameLabel,
     StorageSort.files => l10n.storageAnalyzerSortFiles,
     StorageSort.date => l10n.sortFieldDate,
   };
@@ -178,7 +178,7 @@ List<Widget> buildStorageFoldersSlivers(
       ),
     ),
     if (kids.isEmpty)
-      SliverToBoxAdapter(child: _EmptyNote(l10n.storageAnalyzerEmptyFolder))
+      SliverToBoxAdapter(child: _EmptyNote(l10n.filesEmptyMessage))
     else
       SliverList(
         delegate: SliverChildBuilderDelegate((context, i) {
@@ -347,7 +347,7 @@ IconData _cleanupIcon(CleanupKind kind) => switch (kind) {
 };
 
 String _cleanupSummary(BuildContext context, CleanupSuggestion s) {
-  final count = context.l10n.storageAnalyzerItemCount(s.count);
+  final count = context.l10n.itemsCount(s.count);
   return s.bytes > 0 ? '$count · ${formatBytes(s.bytes)}' : count;
 }
 
@@ -499,7 +499,7 @@ class _TypeRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    l10n.storageAnalyzerFileCount(breakdown.fileCount),
+                    l10n.fileCount(breakdown.fileCount),
                     style: textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                     ),
@@ -609,7 +609,7 @@ class _CleanupCard extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: onTap,
-                  child: Text(context.l10n.storageAnalyzerCleanupReview),
+                  child: Text(context.l10n.reviewAction),
                 ),
               ],
             ),

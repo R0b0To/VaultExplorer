@@ -204,7 +204,7 @@ class _HeaderBackupSheetState extends ConsumerState<HeaderBackupSheet> {
               SheetOptionTile(
                 icon: Icons.folder_outlined,
                 title: l10n.vaultKindFolderVault,
-                subtitle: l10n.headerBackupTargetFolderSubtitle,
+                subtitle: l10n.folderVaultFormatsList,
                 onTap: () => _suppressLock(() => notifier.pickFolderVault()),
               ),
             ],
@@ -336,7 +336,7 @@ class _HeaderBackupSheetState extends ConsumerState<HeaderBackupSheet> {
               SheetOptionTile(
                 icon: Icons.folder_outlined,
                 title: l10n.vaultKindFolderVault,
-                subtitle: l10n.headerBackupTargetFolderSubtitle,
+                subtitle: l10n.folderVaultFormatsList,
                 onTap: () => _suppressLock(() => notifier.pickFolderVault()),
               ),
             ],
@@ -761,7 +761,7 @@ class _HeaderBackupPasswordPromptDialogState
                   fillColor: cs.surfaceContainerHighest,
                   labelText: _supportsAdvanced
                       ? l10n.containerPasswordOptionalLabel
-                      : l10n.passwordFieldLabel,
+                      : l10n.passwordLabel,
                   suffixIcon: PasswordVisibilityToggle(
                     obscured: _obscure,
                     onToggle: () => setState(() => _obscure = !_obscure),

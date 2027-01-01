@@ -42,7 +42,7 @@ enum ThumbnailCacheMode {
         return l10n.thumbnailCacheAppCacheLabel;
       case ThumbnailCacheMode.inContainer:
         return isLocalStorage
-            ? l10n.thumbnailCacheHiddenFolderLabel
+            ? l10n.hiddenFolderLabel
             : l10n.thumbnailCacheInContainerLabel;
       case ThumbnailCacheMode.disabled:
         return l10n.thumbnailCacheDisabledLabel;

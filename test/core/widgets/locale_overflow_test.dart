@@ -219,7 +219,7 @@ void main() {
             builder: (context) {
               final l10n = context.l10n;
               return _navBarShape([
-                l10n.navBarVaultsLabel,
+                l10n.vaultsLabel,
                 l10n.navBarToolsLabel,
                 l10n.settingsTooltip,
               ]);
@@ -241,7 +241,7 @@ void main() {
             builder: (context) {
               final l10n = context.l10n;
               return _navBarShape([
-                l10n.navBarVaultsLabel,
+                l10n.vaultsLabel,
                 l10n.navBarToolsLabel,
                 l10n.settingsTooltip,
               ]);

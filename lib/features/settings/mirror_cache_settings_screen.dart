@@ -60,14 +60,14 @@ class _MirrorCacheSettingsScreenState
       context,
       message: freed == null
           ? context.l10n.mirrorCacheClearFailedMessage
-          : context.l10n.mirrorCacheClearedMessage(formatBytes(freed)),
+          : context.l10n.freedSizeMessage(formatBytes(freed)),
       tone: freed == null ? AppBannerTone.error : AppBannerTone.success,
     );
     if (freed != null) await _load();
   }
 
   String _limitLabel(MirrorCacheLimitOption option) => option.bytes == 0
-      ? context.l10n.mirrorCacheLimitAuto
+      ? context.l10n.automaticLabel
       : formatBytes(option.bytes);
 
   @override

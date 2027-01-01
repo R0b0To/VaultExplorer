@@ -224,7 +224,7 @@ void main() {
 
       expect(find.text('Vault 1'), findsWidgets);
       expect(find.text('Vault 2'), findsWidgets);
-      expect(find.text(l10n.vaultSyncChangeButton), findsNWidgets(2));
+      expect(find.text(l10n.changeButton), findsNWidgets(2));
       expect(
         buttonLabelled<FilledButton>(
           tester,
@@ -240,7 +240,7 @@ void main() {
         VaultSyncState(left: _side(vault1), right: _side(readOnlyVault)),
       );
 
-      expect(find.text(l10n.vaultSyncReadOnlyBadge), findsOneWidget);
+      expect(find.text(l10n.readOnlyBadge), findsOneWidget);
     });
 
     testWidgets('refuses to compare a folder with itself', (tester) async {
@@ -463,7 +463,7 @@ void main() {
 
       await tester.tap(find.widgetWithText(ChoiceChip, l10n.vaultSyncFilterConflicts));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, l10n.vaultSyncFilterAll));
+      await tester.tap(find.widgetWithText(ChoiceChip, l10n.allFilterLabel));
       await tester.pumpAndSettle();
 
       expect(find.text('only-left.txt'), findsOneWidget);

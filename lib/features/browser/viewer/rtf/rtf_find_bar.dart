@@ -142,7 +142,7 @@ class RtfFindBar extends StatelessWidget {
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          hintText: context.l10n.textEditorFindHint,
+                          hintText: context.l10n.findLabel,
                         ),
                         // Enter steps on and keeps the cursor in the field.
                         onEditingComplete: () {},
@@ -155,7 +155,7 @@ class RtfFindBar extends StatelessWidget {
                     if (controller.query.isNotEmpty) ...[
                       Text(
                         matchCount == 0
-                            ? context.l10n.textEditorNoMatches
+                            ? context.l10n.noResultsTitle
                             : '${controller.currentIndex + 1}/$matchCount',
                         style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                       ),

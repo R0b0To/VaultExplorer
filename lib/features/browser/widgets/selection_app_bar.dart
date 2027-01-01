@@ -306,7 +306,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
           FileItemAction.rename => IconButton(
             icon: const Icon(Icons.drive_file_rename_outline_rounded),
-            tooltip: readOnly ? context.l10n.readOnlyContainerTooltip : context.l10n.renameTooltip,
+            tooltip: readOnly ? context.l10n.readOnlyContainerTooltip : context.l10n.rename,
             onPressed: readOnly ? null : onRename,
           ),
           FileItemAction.delete => IconButton(
@@ -389,7 +389,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
             itemBuilder: (context) => [
               PopupMenuItem<String>(
                 value: 'select_all',
-                child: Text(context.l10n.selectAllAction),
+                child: Text(context.l10n.selectAll),
               ),
               PopupMenuItem<String>(
                 value: 'clear',
@@ -551,7 +551,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                           size: AppIconSize.small,
                         ),
                         const SizedBox(width: 12),
-                        Text(context.l10n.renameAction),
+                        Text(context.l10n.rename),
                       ],
                     ),
                   ),
@@ -606,7 +606,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                           size: AppIconSize.small,
                         ),
                         const SizedBox(width: 12),
-                        Text(context.l10n.archiveSelectionAction),
+                        Text(context.l10n.verbArchive),
                       ],
                     ),
                   ),
@@ -768,7 +768,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                       children: [
                         Icon(Icons.info_outline_rounded, color: cs.onSurfaceVariant, size: AppIconSize.small),
                         const SizedBox(width: 12),
-                        Text(context.l10n.fileInfoAction),
+                        Text(context.l10n.infoLabel),
                       ],
                     ),
                   ),

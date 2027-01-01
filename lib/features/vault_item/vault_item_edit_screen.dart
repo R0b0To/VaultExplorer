@@ -657,7 +657,7 @@ try {
           padding: AppSpacing.pagePadding,
           children: [
             // ── Title ───────────────────────────────────────────────────────
-            SectionLabel(context.l10n.titleSectionLabel),
+            SectionLabel(context.l10n.titleLabel),
             TextField(
               controller: _titleCtrl,
               autofocus: _isNew,

@@ -141,7 +141,7 @@ class _HtmlViewerScreenState extends ConsumerState<HtmlViewerScreen> {
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.chevron_left_rounded),
-                    tooltip: context.l10n.backTooltip,
+                    tooltip: context.l10n.backLabel,
                     onPressed: state.canGoBack ? () => _method?.invokeMethod('goBack') : null,
                   ),
                   IconButton(
@@ -160,7 +160,7 @@ class _HtmlViewerScreenState extends ConsumerState<HtmlViewerScreen> {
                           },
                   ),
                   PopupMenuButton<String>(
-                    tooltip: context.l10n.optionsTooltip,
+                    tooltip: context.l10n.optionsLabel,
                     onSelected: (value) {
                       switch (value) {
                         case 'js':

@@ -709,7 +709,7 @@ class _CameraMediaReviewViewState extends ConsumerState<CameraMediaReviewView> {
                             ),
                             const Spacer(),
                             IconButton(
-                              tooltip: context.l10n.videoEditorZoomOut,
+                              tooltip: context.l10n.zoomOutLabel,
                               visualDensity: VisualDensity.compact,
                               color: Colors.white,
                               icon: const Icon(Icons.zoom_out_rounded),
@@ -717,7 +717,7 @@ class _CameraMediaReviewViewState extends ConsumerState<CameraMediaReviewView> {
                                   _timelineKey.currentState?.zoomBy(0.5),
                             ),
                             IconButton(
-                              tooltip: context.l10n.videoEditorZoomIn,
+                              tooltip: context.l10n.zoomInLabel,
                               visualDensity: VisualDensity.compact,
                               color: Colors.white,
                               icon: const Icon(Icons.zoom_in_rounded),

@@ -969,7 +969,7 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
         item(
           _TabMenuAction.close,
           Icons.close_rounded,
-          l10n.browserTabClose,
+          l10n.closeTabLabel,
           // The last tab closes its window on desktop (see _closeTab).
           enabled: PlatformFeatures.isDesktop || state.tabs.length > 1,
         ),
@@ -1756,7 +1756,7 @@ class _TabItemState extends ConsumerState<_TabItem> {
                                     padding: EdgeInsets.zero,
                                     visualDensity: VisualDensity.compact,
                                     iconSize: 14,
-                                    tooltip: context.l10n.browserTabClose,
+                                    tooltip: context.l10n.closeTabLabel,
                                     onPressed: onClose,
                                     icon: const Icon(Icons.close_rounded),
                                   )

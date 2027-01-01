@@ -111,7 +111,7 @@ Future<QuickCaptureSaveTarget?> showQuickCaptureSaveTargetSheet({
               SheetOptionTile(
                 icon: Icons.inventory_2_outlined,
                 iconColor: cs.primary,
-                title: l10n.quickCaptureSaveTargetAppStorageTitle,
+                title: l10n.appStorageLabel,
                 subtitle: l10n.quickCaptureSaveTargetAppStorageSubtitle,
                 onTap: () =>
                     Navigator.pop(ctx, QuickCaptureSaveTarget.appStorage),
@@ -119,7 +119,7 @@ Future<QuickCaptureSaveTarget?> showQuickCaptureSaveTargetSheet({
             SheetOptionTile(
               icon: Icons.lock_open_rounded,
               iconColor: cs.tertiary,
-              title: l10n.quickCaptureSaveTargetVaultTitle,
+              title: l10n.vaultLabel,
               subtitle: l10n.quickCaptureSaveTargetVaultSubtitle,
               onTap: () => Navigator.pop(ctx, QuickCaptureSaveTarget.vault),
             ),
@@ -159,8 +159,8 @@ String quickCaptureDefaultModeLabel(BuildContext context, String mode) {
   final l10n = context.l10n;
   return switch (mode) {
     'last' => l10n.quickCaptureDefaultTargetLastTitle,
-    'vault' => l10n.quickCaptureSaveTargetVaultTitle,
-    'app' => l10n.quickCaptureSaveTargetAppStorageTitle,
+    'vault' => l10n.vaultLabel,
+    'app' => l10n.appStorageLabel,
     'device' => l10n.quickCaptureSaveTargetDeviceTitle,
     _ => l10n.quickCaptureDefaultTargetAskTitle,
   };

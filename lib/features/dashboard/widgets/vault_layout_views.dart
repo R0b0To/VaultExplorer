@@ -90,7 +90,7 @@ class VaultEntryInfo {
     }
     if (isUsb) return l10n.usbDriveLockedLabel;
     if (inAppStorage) {
-      return '${l10n.lockedContainerLabel} · ${l10n.storageLocationAppStorage}';
+      return '${l10n.lockedContainerLabel} · ${l10n.appStorageLabel}';
     }
     return l10n.lockedContainerLabel;
   }
@@ -539,7 +539,7 @@ class VaultDetailsHeader extends StatelessWidget {
           const SizedBox(width: 32 + 12),
           Expanded(
             child: Text(
-              l10n.sortFieldName,
+              l10n.nameLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: style,

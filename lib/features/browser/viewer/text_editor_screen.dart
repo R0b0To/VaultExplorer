@@ -985,7 +985,7 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(true),
               child: Text(
-                ctx.l10n.discardButton,
+                ctx.l10n.discard,
                 style: TextStyle(color: Theme.of(ctx).colorScheme.error),
               ),
             ),
@@ -1370,7 +1370,7 @@ class _GoToLineDialogState extends State<_GoToLineDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(context.l10n.textEditorGoToLineDialogTitle),
+      title: Text(context.l10n.goToLineTitle),
       content: Form(
         key: _formKey,
         child: TextFormField(
@@ -1405,7 +1405,7 @@ class _GoToLineDialogState extends State<_GoToLineDialog> {
         ),
         FilledButton(
           onPressed: _submit,
-          child: Text(context.l10n.goToLineButton),
+          child: Text(context.l10n.goLabel),
         ),
       ],
     );
@@ -1456,7 +1456,7 @@ class _RenameTabDialogState extends State<_RenameTabDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(context.l10n.textEditorRenameDialogTitle),
+      title: Text(context.l10n.rename),
       content: Form(
         key: _formKey,
         child: TextFormField(
@@ -2079,7 +2079,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(ctx.l10n.textEditorRenameDialogTitle),
+        title: Text(ctx.l10n.rename),
         content: Form(
           key: formKey,
           child: TextFormField(
@@ -2088,7 +2088,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
             autofocus: true,
             decoration: InputDecoration(
               labelText: entry.isDir
-                  ? ctx.l10n.textEditorNewFolderFieldLabel
+                  ? ctx.l10n.folderNameHint
                   : ctx.l10n.newFileNameLabel,
             ),
             validator: (val) {
@@ -2192,7 +2192,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
           children: [
             ListTile(
               leading: const Icon(Icons.edit_outlined),
-              title: Text(ctx.l10n.textEditorRenameMenuItem),
+              title: Text(ctx.l10n.rename),
               onTap: () {
                 Navigator.of(ctx).pop();
                 _renameDrawerItem(entry, fullPath);
@@ -2259,7 +2259,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(ctx.l10n.textEditorNewFolderTooltip),
+        title: Text(ctx.l10n.newFolderTooltip),
         content: Form(
           key: formKey,
           child: TextFormField(
@@ -2267,7 +2267,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
             controller: controller,
             autofocus: true,
             decoration: InputDecoration(
-              labelText: ctx.l10n.textEditorNewFolderFieldLabel,
+              labelText: ctx.l10n.folderNameHint,
             ),
             validator: (val) {
               final text = val?.trim() ?? '';
@@ -2389,7 +2389,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
                       size: 20,
                     ),
                     visualDensity: VisualDensity.compact,
-                    tooltip: context.l10n.textEditorNewFolderTooltip,
+                    tooltip: context.l10n.newFolderTooltip,
                     onPressed: _createDrawerFolder,
                   ),
                 ],

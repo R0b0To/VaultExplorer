@@ -1432,7 +1432,7 @@ class _CategoryContentViewState extends ConsumerState<CategoryContentView> {
                 if (mountedVaults.isNotEmpty)
                   _sourceItem(
                     CategorySourceFilter.vaults,
-                    l10n.vaultsSectionTitle,
+                    l10n.vaultsLabel,
                   ),
                 for (final vault in mountedVaults)
                   _sourceItem(
@@ -1507,7 +1507,7 @@ class _CategoryContentViewState extends ConsumerState<CategoryContentView> {
         if (widget.primaryLocalContainer != null || hasLocations)
           entry(CategorySourceFilter.device, localStorageDisplayName(l10n.localStorageCardTitle)),
         if (mountedVaults.isNotEmpty)
-          entry(CategorySourceFilter.vaults, l10n.vaultsSectionTitle),
+          entry(CategorySourceFilter.vaults, l10n.vaultsLabel),
         for (final vault in mountedVaults)
           entry(
             CategorySourceFilter.vault(vault.volId),
@@ -1560,7 +1560,7 @@ class _CategoryContentViewState extends ConsumerState<CategoryContentView> {
                   ? Icons.filter_alt_outlined
                   : Icons.storage_rounded,
               customFilterTooltip: _isGallery
-                  ? l10n.galleryFilterTooltip
+                  ? l10n.filterAction
                   : l10n.categorySourceTooltip,
               layoutMode: _layout,
               onLayoutModeChanged: _setLayout,
@@ -1931,7 +1931,7 @@ class _CategoryContentViewState extends ConsumerState<CategoryContentView> {
 
       return SelectionAppBar(
         selectedCount: selectedList.length,
-        selectionLabel: l10n.selectionBarSelectedCount(selectedList.length),
+        selectionLabel: l10n.selectedItemsCount(selectedList.length),
         singleSelected: selectedList.length == 1,
         singleFileSelected: single != null && !single.isDir,
         singleFolderSelected: single != null && single.isDir,

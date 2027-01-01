@@ -47,9 +47,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pdfViewerPageLabel => 'ページ';
 
   @override
-  String get pdfViewerGoButton => '移動';
-
-  @override
   String get pdfViewerPrintTooltip => '文書を印刷';
 
   @override
@@ -86,9 +83,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get clipboardDefaultSourceName => '保管庫';
-
-  @override
   String clipboardHeaderCount(String verb, num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -116,9 +110,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get hashAlgorithmLabel => 'ハッシュアルゴリズム';
-
-  @override
-  String get clipboardVerbCopying => 'コピー中';
 
   @override
   String clipboardFromSourceSuffix(String source) {
@@ -369,9 +360,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '隠しボリュームの認証情報（パスワード、PIM、キーファイル）を外部ボリュームと同じにすることはできません。';
 
   @override
-  String get vaultItemTypePassword => 'パスワード';
-
-  @override
   String get vaultItemTypePaymentCard => '支払いカード';
 
   @override
@@ -390,16 +378,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fieldUsernameEmail => 'ユーザー名 / メールアドレス';
 
   @override
-  String get fieldPassword => 'パスワード';
-
-  @override
   String get fieldWebsiteUrl => 'ウェブサイトURL';
 
   @override
   String get fieldTotpSecret => 'TOTPシークレット（2FA）';
 
   @override
-  String get fieldNotes => 'メモ';
+  String get notesLabel => 'メモ';
 
   @override
   String get fieldCardholderName => 'カード名義人';
@@ -516,7 +501,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get titleSectionLabel => 'タイトル';
+  String get titleLabel => 'タイトル';
 
   @override
   String get fieldsSectionLabel => '項目';
@@ -571,19 +556,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noFieldsFilledIn => '入力された項目がありません。\n「編集」をタップして詳細を追加してください。';
 
   @override
-  String get sectionLabelDetails => '詳細';
+  String get detailsLabel => '詳細';
 
   @override
-  String get sectionLabelInfo => '情報';
+  String get infoLabel => '情報';
 
   @override
-  String get metaLabelType => '種類';
+  String get typeLabel => '種類';
 
   @override
   String get metaLabelCreated => '作成日';
-
-  @override
-  String get metaLabelModified => '更新日';
 
   @override
   String copyFieldTooltip(String fieldLabel) {
@@ -628,9 +610,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get newItemTooltip => '新規アイテム';
 
   @override
-  String get camera => 'カメラ';
-
-  @override
   String get importFiles => 'ファイルをインポート';
 
   @override
@@ -646,10 +625,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appNameZipExplorer => 'Archive Explorer';
 
   @override
-  String get archiveExplorerPermissionTitle => 'ストレージへのアクセスが必要です';
-
-  @override
-  String get archiveExplorerGrantAccess => 'アクセスを許可';
+  String get storageAccessNeededTitle => 'ストレージへのアクセスが必要です';
 
   @override
   String get fileAssocInAppTextEditor => 'アプリ内テキストエディタ';
@@ -747,8 +723,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get closeToTrayTitle => '閉じるとトレイに格納';
 
   @override
-  String get closeToTraySubtitle =>
-      'ウィンドウを閉じても終了せず、システムトレイに隠れます。終了するにはトレイのメニューを使います。';
+  String get closeToTraySubtitle => 'ウィンドウを閉じるとシステムトレイに隠れます。終了はトレイメニューから。';
 
   @override
   String get trayMenuShow => 'VaultExplorer を表示';
@@ -788,7 +763,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lightModeSubtitle =>
-      'アプリが選択した時間バックグラウンドにあると、アプリの画面を閉じてメモリを解放します。再度開くには少し時間がかかり、未保存の編集内容は失われます。';
+      'バックグラウンドで指定時間が経つと画面を閉じてメモリを解放します。再表示には少し時間がかかり、未保存の編集は失われます。';
 
   @override
   String get lightModeDelayLabel => 'インターフェースを閉じるまでの時間';
@@ -798,11 +773,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lightModeStatusScreenLock =>
-      '無効：ロック解除済みの保管庫が一定時間操作がないと自動でロックされる設定で、画面（インターフェース）が必要です。保管庫の自動クローズを「しない」または「画面ロック時のみ」に、またはアプリ全体の自動ロックを「画面ロック時のみ」または「すぐに」にしてください。';
+      '無効：ロック解除中の保管庫は無操作で自動ロックされ、それには画面が必要です。保管庫の自動クローズを「しない」か「画面ロック時のみ」に、またはアプリ全体の自動ロックを「画面ロック時のみ」か「すぐに」にしてください。';
 
   @override
   String get lightModeStatusKeepRunning =>
-      '無効：ロック解除済みの保管庫を利用可能に保つため、「保管庫をバックグラウンドで維持」を有効にしてください（または保管庫を他のアプリと共有してください）。';
+      '無効：「保管庫をバックグラウンドで維持」を有効にするか、保管庫を他のアプリと共有してください。';
 
   @override
   String get lightModeStatusUsb => '無効：USB の保管庫がロック解除されています。';
@@ -818,7 +793,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '低い設定ではメモリを節約できますが、画像の再読み込みが増えます。自動ではデバイスに合わせて段階が選ばれます。';
 
   @override
-  String get memoryProfileAuto => '自動';
+  String get autoLabel => '自動';
 
   @override
   String get memoryProfileLow => '低';
@@ -1190,9 +1165,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enterPasswordSubtitle => '続行するにはマスターパスワードを入力してください';
 
   @override
-  String get masterPasswordFieldLabelTitleCase => 'マスターパスワード';
-
-  @override
   String get unlock => 'ロック解除';
 
   @override
@@ -1232,7 +1204,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noPinConfiguredMessage => 'PINが設定されていません。パスワードを手動で入力してください。';
 
   @override
-  String pinLockedForSeconds(int seconds) {
+  String lockedAfterFailedAttempts(int seconds) {
     return '失敗回数が多すぎます。$seconds秒間ロックされます。';
   }
 
@@ -1347,9 +1319,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get containerMissingExplanation => 'コンテナが移動または削除されたか、ストレージが切断されています。';
 
   @override
-  String get retryButtonLabel => '再試行';
-
-  @override
   String get locateFileButtonLabel => 'ファイルを探す';
 
   @override
@@ -1393,7 +1362,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get decryptingDriveLabel => 'ドライブを復号中…';
 
   @override
-  String reconnectUsbDriveTitle(String label) {
+  String reconnectDriveTitle(String label) {
     return '「$label」を再接続';
   }
 
@@ -1410,11 +1379,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get noPatternConfiguredMessage => 'パターンが設定されていません。パスワードを手動で入力してください。';
-
-  @override
-  String patternLockedForSeconds(int seconds) {
-    return '失敗回数が多すぎます。$seconds秒間ロックされます。';
-  }
 
   @override
   String get initSecureCredsBiometricMessage =>
@@ -1567,16 +1531,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get openAsDialogTitle => '開き方を指定';
 
   @override
-  String get mimeTypeText => 'テキスト';
-
-  @override
   String get mimeTypeImage => '画像';
 
   @override
   String get mimeTypeVideo => '動画';
-
-  @override
-  String get mimeTypeAudio => '音声';
 
   @override
   String get mimeTypeArchive => 'アーカイブ';
@@ -1713,9 +1671,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get archiveSelectionAction => '圧縮';
-
-  @override
   String get createArchiveTitle => 'アーカイブを作成';
 
   @override
@@ -1810,9 +1765,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unitLabel => '単位';
 
   @override
-  String get passwordFieldLabel => 'パスワード';
-
-  @override
   String get confirmPasswordFieldLabelTitleCase => 'パスワードの確認';
 
   @override
@@ -1850,16 +1802,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vaultFormatLabel => '保管庫形式';
 
   @override
-  String get gocryptfsCipherLabel => 'コンテンツ暗号方式';
-
-  @override
   String get gocryptfsNamesRandomIvOption => 'フォルダーごとにランダム（デフォルト）';
 
   @override
   String get gocryptfsNamesDeterministicOption => '決定論的（同期フォルダー用）';
-
-  @override
-  String get cryfsCipherLabel => 'コンテンツ暗号方式';
 
   @override
   String get cryfsBlockSizeLabel => 'ブロックサイズ';
@@ -1968,9 +1914,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get eraseAndCreateContainerButton => '消去してコンテナを作成';
 
   @override
-  String get usbContainerCreationInProgressWait => 'コンテナを作成しています。お待ちください。';
-
-  @override
   String get formatUsbDriveScreenTitle => 'USBドライブをフォーマット';
 
   @override
@@ -2014,7 +1957,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get bitlockerToolsExpandNote =>
-      '先にコンテナをバックアップしてください。追加領域をカバーするためBitLockerのメタデータを書き換えます。まずコピーで試してください。完全に暗号化されたBitLockerボリューム（Windows 7以降）に対応し、生のファイル、または固定/動的のVHD/VHDX内で使えます。ディスクイメージでは新しい合計サイズを入力します。仮想ディスクと最後のパーティション（MBRまたはGPT）も拡大されるため、BitLockerパーティションが最後である必要があります。BitLocker To Goと使用領域のみの暗号化には対応していません。NTFSはその場で拡張できますが、FATとexFATはできません。追加領域は暗号化されたゼロで埋められます。パスワードまたは48桁の回復キーでロックを解除します。';
+      '先にバックアップし、コピーで試してください（BitLockerのメタデータを書き換えます）。完全に暗号化されたボリューム（Windows 7以降）が必要で、生ファイルか固定/動的VHD/VHDXに対応します。ディスクイメージでは新しい合計サイズを入力します。BitLockerパーティションは最後である必要があります（MBR/GPT）。BitLocker To Goと使用領域のみの暗号化は非対応。NTFSはその場で拡張でき、FATとexFATはできません。追加領域は暗号化ゼロで埋められます。パスワードか48桁の回復キーでロックを解除します。';
 
   @override
   String get bitlockerToolsPasswordLabel => 'パスワードまたは回復キー';
@@ -2032,9 +1975,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vcToolsPasswordLabel => 'ボリュームのパスワード';
 
   @override
-  String get vcToolsPimLabel => 'PIM（省略可能）';
-
-  @override
   String get vcToolsInitFreeSpace => '新しい領域を初期化';
 
   @override
@@ -2046,7 +1986,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vcToolsExpandNote =>
-      '先にコンテナを拡大し、その後、可能な場合はファイルシステムを新しい領域まで拡張します（NTFS、ext2/3/4）。FATとexFATはその場で拡張できず、新しい領域は未割り当てのままです。先にバックアップしてください。';
+      '先にバックアップしてください。NTFSとext2/3/4は可能な場合に新しい領域まで拡張します。FATとexFATはその場で拡張できず、未割り当てのままになります。';
 
   @override
   String get vcToolsExpandDone => 'ボリュームを拡張しました';
@@ -2069,7 +2009,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vcToolsFsUnsupported =>
-      'このファイルシステムはその場で拡張できません（FAT、exFAT）。再フォーマットするまで新しい領域は未割り当てのままです。先にファイルをバックアップしてください。';
+      'FATとexFATはその場で拡張できません。再フォーマットするまで新しい領域は未割り当てです。先にファイルをバックアップしてください。';
 
   @override
   String get vcToolsFsBusy =>
@@ -2142,19 +2082,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mediaDiagnosticsTitle => 'メディア診断';
 
   @override
-  String get textEditorReadOnlyIndicatorLabel => '読み取り専用';
+  String get readOnlyBadge => '読み取り専用';
 
   @override
   String get textEditorCaretScrubberLabel => '左右にドラッグしてカーソルを移動';
 
   @override
   String get textEditorFindTooltip => 'ファイル内を検索';
-
-  @override
-  String get textEditorFindHint => '検索';
-
-  @override
-  String get textEditorReplaceHint => '置換';
 
   @override
   String get textEditorToggleReplaceTooltip => '置換の切り替え';
@@ -2173,9 +2107,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get textEditorCloseFindTooltip => '検索を閉じる';
-
-  @override
-  String get textEditorNoMatches => '結果なし';
 
   @override
   String get textEditorReplaceAllButton => 'すべて置換';
@@ -2203,7 +2134,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'このファイルをフォーマットできませんでした。有効な形式か確認してください';
 
   @override
-  String get textEditorGoToLineDialogTitle => '行へ移動';
+  String get goToLineTitle => '行へ移動';
 
   @override
   String get textEditorGoToLineFieldLabel => '行番号';
@@ -2219,17 +2150,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get goToLineButton => '移動';
-
-  @override
-  String selectionBarSelectedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count件選択中',
-    );
-    return '$_temp0';
-  }
+  String get goLabel => '移動';
 
   @override
   String get selectAll => 'すべて選択';
@@ -2259,7 +2180,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sortContainersModeNameZA => '名前（Z→A）';
 
   @override
-  String get sortContainersModeNewest => '新しい順';
+  String get newestFirstLabel => '新しい順';
 
   @override
   String get sortContainersModeOldest => '古い順';
@@ -2279,7 +2200,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '暗号化コンテナ内に保存します。保護されますが、書き込みは遅くなります。';
 
   @override
-  String get thumbnailCacheHiddenFolderLabel => '非表示フォルダ';
+  String get hiddenFolderLabel => '非表示フォルダ';
 
   @override
   String get thumbnailCacheHiddenFolderDesc =>
@@ -2315,9 +2236,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unlockDriveButton => 'ドライブのロックを解除';
 
   @override
-  String get selectAllAction => 'すべて選択';
-
-  @override
   String get clearSelectionAction => '選択を解除';
 
   @override
@@ -2331,9 +2249,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get moveAction => '移動';
-
-  @override
-  String get renameAction => '名前を変更';
 
   @override
   String get exportToDeviceAction => 'デバイスにエクスポート';
@@ -2364,9 +2279,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchInThisFolderHint => 'このフォルダ内を検索…';
-
-  @override
-  String get clearTooltip => 'クリア';
 
   @override
   String get backToDashboardTooltip => 'ダッシュボードに戻る';
@@ -2411,9 +2323,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lockContainerTooltip => 'コンテナをロック';
 
   @override
-  String get renameTooltip => '名前を変更';
-
-  @override
   String get cancelUpdatingPasswordTooltip => 'パスワードの更新をキャンセル';
 
   @override
@@ -2445,9 +2354,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get unsavedChangesMessage => '未保存の変更があります。閉じる前に保存しますか？';
-
-  @override
-  String get discardButton => '破棄';
 
   @override
   String get decryptingFileContent => 'ファイルの内容を復号しています...';
@@ -2489,16 +2395,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get markdownEmptyPreviewMessage => 'プレビューする内容がまだありません。';
 
   @override
-  String get backTooltip => '戻る';
-
-  @override
   String get forwardTooltip => '進む';
 
   @override
   String get reloadTooltip => '再読み込み';
-
-  @override
-  String get optionsTooltip => 'オプション';
 
   @override
   String get htmlViewerErrorTitle => 'このページを表示できません';
@@ -2775,7 +2675,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cacheModeLabel => 'キャッシュモード';
 
   @override
-  String get useGlobalDefaultSubtitle => 'グローバルデフォルトを使用';
+  String get useGlobalDefaultLabel => 'グローバルデフォルトを使用';
 
   @override
   String get thumbnailQualityLabel => 'サムネイルの画質';
@@ -2821,9 +2721,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vaultInfoSectorSizeLabel => 'セクタサイズ';
 
   @override
-  String get vaultInfoVaultFormatLabel => '保管庫の形式';
-
-  @override
   String get vaultInfoCipherComboLabel => '暗号方式の組み合わせ';
 
   @override
@@ -2833,7 +2730,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vaultInfoFormatVersionLabel => '形式のバージョン';
 
   @override
-  String get vaultInfoContentCipherLabel => 'コンテンツ暗号方式';
+  String get contentCipherLabel => 'コンテンツ暗号方式';
 
   @override
   String get vaultInfoFilenameEncryptionLabel => 'ファイル名';
@@ -2941,13 +2838,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'VeraCryptコンテナをマウントするか、USBドライブを接続するか、新しい保管庫を作成します。';
 
   @override
-  String get sortFieldName => '名前';
+  String get nameLabel => '名前';
 
   @override
   String get sortFieldSize => 'サイズ';
-
-  @override
-  String get sortFieldType => '種類';
 
   @override
   String get sortFieldDate => '日付';
@@ -2968,10 +2862,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get galleryModeTooltip => 'ギャラリーモード';
 
   @override
-  String get optionsAction => 'オプション';
-
-  @override
-  String get optionsActionTooltip => 'オプション';
+  String get optionsLabel => 'オプション';
 
   @override
   String get dateToday => '今日';
@@ -3024,17 +2915,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filteredLabel => 'フィルター中';
 
   @override
-  String statsFolderCount(num count) {
+  String folderCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count個のフォルダ',
+      other: '$count 件のフォルダー',
+      one: '1 件のフォルダー',
     );
     return '$_temp0';
   }
 
   @override
-  String statsFileCount(num count) {
+  String fileCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -3047,13 +2939,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filterAllFilesOption => 'すべてのファイル';
 
   @override
-  String get filterImagesOption => '画像';
+  String get imagesLabel => '画像';
 
   @override
-  String get filterVideosOption => '動画';
+  String get videosLabel => '動画';
 
   @override
-  String get filterAudioOption => '音声';
+  String get audioLabel => '音声';
 
   @override
   String get filterDocumentsOption => 'ドキュメント';
@@ -3266,7 +3158,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playlistScrollVerticalContinuousLabel => '縦方向（連続スクロール）';
 
   @override
-  String get redoTooltip => 'やり直す';
+  String get redo => 'やり直す';
 
   @override
   String get autosavingLabel => '自動保存中…';
@@ -3451,9 +3343,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aboutCommunitySectionHeader => 'コミュニティとオープンソース';
 
   @override
-  String get aboutReportIssueTitle => '問題を報告';
-
-  @override
   String get aboutReportIssueSubtitle => 'バグを見つけましたか？GitHubで報告してください';
 
   @override
@@ -3518,32 +3407,32 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get privacyPointNoNetworkBodyDesktop =>
-      'VaultExplorer には分析機能もテレメトリもありません。メディア再生は、ランダムなトークンで保護されたこのコンピュータ上のローカル専用接続を通じて内蔵プレーヤーに届きます。';
+      '分析もテレメトリもありません。内蔵プレーヤーは、ランダムなトークンで保護されたこのコンピュータ内のローカル接続でメディアを受け取ります。';
 
   @override
   String get privacyPointNoDiskLeaksBodyDesktop =>
-      '復号と再暗号化はメモリ上で行われます。エクスポート、別のアプリでファイルを開く操作、アーカイブ内のファイルのプレビューといった一部の操作では、読み取り可能なデータがこのコンピュータ上に置かれます。アーカイブのプレビューには、お使いのアカウントのみが開けるプライベートフォルダが使用され、保管庫をロックするかアプリを閉じると空になります。CryFS 保管庫への大きな編集は、メモリ上または暗号化された一時ファイルに保持されます。';
+      '復号と再暗号化はメモリ上で行います。エクスポート、別アプリで開く操作、アーカイブ内ファイルのプレビューでは、読み取り可能なデータがこのコンピュータに置かれます。プレビューは自分のアカウントのみが開けるフォルダを使い、保管庫のロックやアプリ終了で空になります。CryFSの大きな編集はメモリか暗号化一時ファイルに保持します。';
 
   @override
   String get privacyPointSavedVaultsTitleDesktop => '保存済み保管庫リスト';
 
   @override
   String get privacyPointSavedVaultsBodyDesktop =>
-      '記憶することを選んだ保管庫の名前、パス、ロック解除方法は、ドキュメントや同期フォルダではなく、お使いのアカウントのローカルアプリケーションデータフォルダ内の暗号化ファイルに保存されます。メモリ上のみに保持するには、設定で「保管庫リストを保存しない」をオンにしてください。以前のバージョンではこのリストがドキュメント内に暗号化されずに保存されていました。そのフォルダがクラウドに同期されている場合は、そこにある古い containers_v2.json ファイルを削除してください。';
+      '記憶した保管庫の名前・パス・解除方法は、ドキュメントや同期フォルダではなくローカルのアプリデータフォルダに暗号化して保存します。設定の「保管庫リストを保存しない」でメモリのみにできます。旧版はドキュメントに暗号化せず保存していました。そのフォルダがクラウド同期されている場合は、古いcontainers_v2.jsonを削除してください。';
 
   @override
   String get privacyPointOsLimitsTitleDesktop => 'システムが引き続き保持し得る情報';
 
   @override
   String get privacyPointOsLimitsBodyDesktop =>
-      'エクスポート、別のアプリで開く、マウント、または外部へコピーしたものはすべて VaultExplorer の保護下から離れます。受け取り側のアプリがコピーを保持することがあり、OS が最近使ったファイルの一覧、クラッシュダンプやメモリダンプ、インストールの痕跡を残す場合があります。これらの操作は必要なものにのみ使用してください。';
+      'エクスポート、別アプリで開く、マウント、外部コピーしたものは保護されません。受け取り側がコピーを保持したり、OSが最近使ったファイルの一覧、クラッシュ/メモリダンプ、インストール痕跡を残したりする場合があります。必要なときだけ行ってください。';
 
   @override
   String get privacyPointNoDiskLeaksTitle => 'メモリ内で復号';
 
   @override
   String get privacyPointNoDiskLeaksBody =>
-      '復号と再暗号化はメモリ上で行われます。動画の録画やエクスポートなど、一時ファイルが必要な少数の処理では、アプリの専用ストレージに保存し、完了後にゼロで上書きします。';
+      '復号と再暗号化はメモリ上で行います。録画やエクスポートなどの一時ファイルはアプリ専用ストレージに置き、完了後にゼロで上書きします。';
 
   @override
   String get privacyPointNoAnalyticsTitle => '分析・テレメトリなし';
@@ -3578,10 +3467,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get privacyPointScreenClipboardBody =>
-      'タスク切り替えプレビューのブロックと任意のスクリーンショットブロック（FLAG_SECURE）に加え、ウィンドウがフォーカスされた際に破損したクリップボードを自動的にサニタイズします。アイテムボールトからコピーされたパスワードはAndroid 13以降で機密情報としてマークされ、未使用の場合は30秒後に自動的に消去されます。';
-
-  @override
-  String get privacyPointMaskModeTitle => 'マスクモード';
+      'タスク切り替えのプレビューと、任意でスクリーンショット（FLAG_SECURE）をブロックし、ウィンドウのフォーカス時に破損したクリップボードを消去します。アイテムボールトのパスワードはAndroid 13以降で機密扱いとなり、未使用なら30秒後に消去されます。';
 
   @override
   String get privacyPointMaskModeBody =>
@@ -3679,13 +3565,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get libraryTabTracks => 'トラック';
 
   @override
-  String get libraryTabFolders => 'フォルダー';
+  String get foldersLabel => 'フォルダー';
 
   @override
   String get nowPlayingQueue => '再生キュー';
 
   @override
-  String get nowPlayingShuffle => 'シャッフル';
+  String get shuffleLabel => 'シャッフル';
 
   @override
   String get nowPlayingRepeatOff => 'リピートオフ';
@@ -3701,17 +3587,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nowPlayingCollapse => 'プレーヤーを最小化';
-
-  @override
-  String libraryFolderCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 件のフォルダー',
-      one: '1 件のフォルダー',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get librarySearchHint => '音楽を検索';
@@ -3779,12 +3654,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get libraryPlayAll => '再生';
-
-  @override
-  String get libraryShuffleAll => 'シャッフル';
-
-  @override
   String get libraryMenuRescan => '変更を確認';
 
   @override
@@ -3812,22 +3681,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get librarySortTooltip => '並べ替え';
+  String get sortLabel => '並べ替え';
 
   @override
   String get librarySortTitle => 'タイトル';
-
-  @override
-  String get librarySortArtist => 'アーティスト';
 
   @override
   String get librarySortYear => 'リリース年';
 
   @override
   String get librarySortRecentlyAdded => '最近追加された順';
-
-  @override
-  String get librarySortName => '名前';
 
   @override
   String get librarySortTrackCount => 'トラック数';
@@ -3876,9 +3739,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get musicScopePickerAdd => 'このフォルダーを追加';
-
-  @override
-  String get musicScopePickerEmpty => 'サブフォルダーはありません';
 
   @override
   String get musicScopePickerRoot => 'トップレベル';
@@ -3935,12 +3795,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get musicMiniNext => '次の曲';
 
   @override
-  String get musicMiniPlay => '再生';
-
-  @override
-  String get musicMiniPause => '一時停止';
-
-  @override
   String get musicMiniStop => '再生を停止';
 
   @override
@@ -3963,9 +3817,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get unlockMethodRememberPassword => 'パスワードを記憶';
-
-  @override
-  String get unlockMethodBiometrics => '生体認証によるロック解除';
 
   @override
   String get unlockMethodPattern => 'パターンによるロック解除';
@@ -4032,7 +3883,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get verbDeleting => '削除中';
 
   @override
-  String fileOpItemsCount(num count) {
+  String itemsCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -4057,7 +3908,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String fileOpSummaryFailed(num count) {
+  String failedCountLabel(num count) {
     return '$count件失敗';
   }
 
@@ -4206,7 +4057,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bookmarkTargetMissing => 'ブックマークした項目は存在しなくなりました';
 
   @override
-  String get navBarVaultsLabel => 'ボールト';
+  String get vaultsLabel => 'ボールト';
 
   @override
   String get navBarToolsLabel => 'ツール';
@@ -4289,7 +4140,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String hashVerifierBatchProgressLabel(Object current, Object total) {
+  String batchFileProgressLabel(Object current, Object total) {
     return 'ファイル $current/$total';
   }
 
@@ -4329,7 +4180,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hashVerifierLoadManifestButton => 'マニフェストを読み込む';
 
   @override
-  String get hashVerifierChangeManifestButton => '変更';
+  String get changeButton => '変更';
 
   @override
   String get hashVerifierManifestLabel => 'マニフェストファイル';
@@ -4419,15 +4270,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get hashVerifierModeVault => '保管庫';
-
-  @override
-  String get hashVerifierVaultPickerLabel => '保管庫';
-
-  @override
-  String get hashVerifierVaultNoVaultsMessage => '現在マウントされている保管庫はありません';
-
-  @override
   String get hashVerifierCheckEntireVaultButton => '保管庫全体を確認';
 
   @override
@@ -4445,16 +4287,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get hashVerifierVaultConfirmTitle => '保管庫全体を確認しますか？';
-
-  @override
-  String hashVerifierVaultConfirmFilesLabel(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count個のファイル',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get hashVerifierVaultStartButton => '確認を開始';
@@ -4561,9 +4393,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get duplicateFinderSelectRedundant => '重複コピーを選択';
-
-  @override
-  String get duplicateFinderSelectAll => 'すべて選択';
 
   @override
   String get duplicateFinderOriginalLabel => 'オリジナル';
@@ -4707,16 +4536,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cryptoPasteFieldLabel => '暗号化されたテキスト';
 
   @override
-  String get cryptoTextNameLabel => '名前';
-
-  @override
   String get cryptoRemoveTextTooltip => 'テキストを削除';
 
   @override
   String get cryptoTextMemoryNote => 'メモリ上にのみ保持します。保存されるのは暗号化結果だけです。';
 
   @override
-  String cryptoItemsSelectedCount(num count) {
+  String selectedItemsCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -4769,7 +4595,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '大きすぎて画面に表示できません。「画面に表示」をオフにしてファイルとして保存してください。';
 
   @override
-  String get cryptoCopiedMessage => 'コピーしました';
+  String get copiedMessage => 'コピーしました';
 
   @override
   String cryptoPaperSizeFits(Object size, Object max) {
@@ -4791,12 +4617,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get cryptoCipherNoteAge =>
       '標準の age 形式です。age や rage などの age ツールでも開けます。紙のバックアップとして印刷できます。';
-
-  @override
-  String get paperBackupTitleLabel => 'タイトル';
-
-  @override
-  String get paperBackupNotesLabel => 'メモ';
 
   @override
   String get paperBackupClearTextWarning =>
@@ -4864,9 +4684,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get singleFileCryptoAddFilesButton => 'ファイルを追加';
 
   @override
-  String get singleFileCryptoClearFilesButton => 'クリア';
-
-  @override
   String singleFileCryptoFilesQueuedCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4874,11 +4691,6 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '$count個のファイルを選択中',
     );
     return '$_temp0';
-  }
-
-  @override
-  String singleFileCryptoBatchProgressLabel(Object current, Object total) {
-    return 'ファイル $current/$total';
   }
 
   @override
@@ -4896,7 +4708,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'すでに開いている保管庫でファイルシステムチェックを実行します';
 
   @override
-  String get repairNoMountedVolumes => '現在マウントされている保管庫はありません';
+  String get noVaultsMountedMessage => '現在マウントされている保管庫はありません';
 
   @override
   String get repairScanButton => '診断スキャンを実行';
@@ -4952,22 +4764,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storageAnalyzerNoFilesFound => 'ファイルが見つかりません';
 
   @override
-  String get storageCategoryImages => '画像';
-
-  @override
-  String get storageCategoryVideos => '動画';
-
-  @override
-  String get storageCategoryAudio => '音声';
-
-  @override
   String get storageCategoryArchives => 'アーカイブ';
 
   @override
   String get storageAnalyzerTabMap => 'マップ';
-
-  @override
-  String get storageAnalyzerTabFolders => 'フォルダー';
 
   @override
   String get storageAnalyzerTabTypes => '種類';
@@ -4978,26 +4778,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String storageAnalyzerFreeSpace(String free) {
     return '空き容量: $free';
-  }
-
-  @override
-  String storageAnalyzerFileCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count個のファイル',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String storageAnalyzerItemCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count個のアイテム',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -5019,9 +4799,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storageAnalyzerUpOneLevel => '1つ上の階層へ';
-
-  @override
-  String get storageAnalyzerEmptyFolder => 'このフォルダーは空です。';
 
   @override
   String get storageAnalyzerMapHint => 'タップしてフォルダーを開きます。長押しで選択します。';
@@ -5053,9 +4830,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storageAnalyzerCleanupEmpty => '空のフォルダー';
 
   @override
-  String get storageAnalyzerCleanupReview => '確認';
-
-  @override
   String get storageAnalyzerCleanupNothing =>
       '整理が必要な項目はありません。このボリュームは整理されています。';
 
@@ -5084,7 +4858,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String storageAnalyzerDeleteDone(String size) {
+  String freedSizeMessage(String size) {
     return '$sizeを解放しました';
   }
 
@@ -5111,9 +4885,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storageAnalyzerSelectAllHere => 'このフォルダー内をすべて選択';
-
-  @override
-  String get storageAnalyzerOpenFolder => 'フォルダーを開く';
 
   @override
   String get keyfilePassphraseGeneratorTitle => 'キーファイル・パスフレーズ生成ツール';
@@ -5270,9 +5041,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dicewareCasingLowercase => '小文字';
-
-  @override
-  String get dicewareCasingTitleCase => 'タイトルケース';
 
   @override
   String get dicewareCasingUppercase => '大文字';
@@ -5653,9 +5421,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '「+」でフォルダやプロバイダーを追加するか、保管庫をマウントしてください。';
 
   @override
-  String get vaultSyncReadOnlyBadge => '読み取り専用';
-
-  @override
   String get vaultSyncReadOnlyTooltip => '読み取り専用の保管庫のため、ファイルをコピーできません';
 
   @override
@@ -5692,9 +5457,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get defaultFolderLayoutLabel => 'デフォルトのフォルダーレイアウト';
-
-  @override
-  String get fileInfoAction => '情報';
 
   @override
   String get goToLocationAction => '場所へ移動';
@@ -5734,9 +5496,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get automationNewPasswordFieldLabel => '新しいパスワード';
-
-  @override
-  String get automationPasswordFieldLabel => 'パスワード';
 
   @override
   String get automationClearPasswordButton => '保存済みパスワードを消去';
@@ -5805,9 +5564,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get automationActionUnlockLabel => '保管庫のロック解除';
 
   @override
-  String get automationActionLockLabel => '保管庫のロック';
-
-  @override
   String get automationActionImportLabel => 'ファイルをインポート';
 
   @override
@@ -5857,7 +5613,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteAfterImportLabel => 'インポート後にファイルを削除';
 
   @override
-  String get deleteAfterImportModeAsk => '毎回確認する';
+  String get askEveryTimeLabel => '毎回確認';
 
   @override
   String get deleteAfterImportModeAskSubtitle => 'インポート後に元のファイルを削除するかどうかを確認します';
@@ -5887,16 +5643,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get deleteAfterImportVaultAsk => '毎回確認';
-
-  @override
   String get deleteAfterImportVaultKeep => '常に元のファイルを保持';
 
   @override
   String get deleteAfterImportVaultDelete => '常に元のファイルを削除';
 
   @override
-  String get wizardBackButton => '戻る';
+  String get backLabel => '戻る';
 
   @override
   String get wizardNextButton => '次へ';
@@ -5920,9 +5673,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get wizardSummaryTitle => '概要';
 
   @override
-  String get wizardSummaryPasswordLabel => 'パスワード';
-
-  @override
   String get wizardPasswordSetValue => '設定済み';
 
   @override
@@ -5932,7 +5682,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get wizardSummaryKeyfilesLabel => 'キーファイル';
 
   @override
-  String get wizardSummaryPimDefaultValue => 'デフォルト';
+  String get defaultLabel => 'デフォルト';
 
   @override
   String get wizardSummaryPimLabel => 'PIM';
@@ -5984,7 +5734,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get subtitlePositionLabel => '位置';
 
   @override
-  String get subtitlePositionBottom => '下';
+  String get bottomLabel => '下';
 
   @override
   String get subtitlePositionLower => '下寄り';
@@ -5993,7 +5743,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get subtitlePositionCenter => '中央';
 
   @override
-  String get subtitlePositionTop => '上';
+  String get topLabel => '上';
 
   @override
   String get editImageAction => '画像を編集';
@@ -6008,7 +5758,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get drawToolLabel => '描画';
 
   @override
-  String get textToolLabel => 'テキスト';
+  String get textLabel => 'テキスト';
 
   @override
   String get redactToolLabel => '墨消し';
@@ -6176,7 +5926,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get advancedRenameNoChange => '変更なし';
 
   @override
-  String get advancedRenameTitleCase => 'タイトルケース';
+  String get titleCaseLabel => 'タイトルケース';
 
   @override
   String get advancedRenameCapitalize => '先頭を大文字に';
@@ -6213,9 +5963,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get advancedRenameDeselect => '選択を解除';
-
-  @override
-  String get advancedRenameSelectAll => 'すべて選択';
 
   @override
   String get advancedRenameNoFilesSelected => 'ファイルが選択されていません';
@@ -6330,7 +6077,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get modifiedLabel => '更新日時';
 
   @override
-  String get vaultLabel => 'ボールト';
+  String get vaultLabel => '保管庫';
 
   @override
   String get mediaDimensionsSectionHeader => 'メディアと解像度';
@@ -6506,12 +6253,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get headerBackupTargetContainerSubtitle => 'VeraCrypt、LUKS1、またはLUKS2';
 
   @override
-  String get headerBackupTargetFolderSubtitle =>
-      'gocryptfs、CryFS、またはCryptomator';
-
-  @override
   String get headerBackupExportInfoBanner =>
-      'コンテナのヘッダーには鍵情報が含まれています。不良セクターや書き込み失敗などで失われると、データ領域が無傷でも復元できません。フォルダ保管庫では、ルートにある小さな設定ファイルが同じ役割を持ちます。バックアップはコンテナとは別の場所に保管してください。';
+      'ヘッダーにはコンテナの鍵があり、失うと（不良セクター、書き込み失敗）データが無傷でも復元できません。フォルダ保管庫ではルートの小さな設定ファイルが該当します。バックアップはコンテナとは別の場所に保管してください。';
 
   @override
   String get headerBackupRestoreInfoBanner =>
@@ -6609,22 +6352,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get compositeEncryptionAndFilesystemHeader => '暗号化とファイルシステム';
 
   @override
-  String get compositeEncryptionAlgorithmLabel => '暗号化アルゴリズム';
-
-  @override
   String get compositeHashAlgorithmLabel => 'ハッシュアルゴリズム (KDF)';
 
   @override
   String get compositeFilesystemTypeLabel => 'ファイルシステムの種類';
 
   @override
-  String get compositeQuickFormatTitle => 'クイックフォーマット';
-
-  @override
   String get compositeQuickFormatSubtitle => 'キャリアの割り当て領域のゼロ埋めをスキップ';
-
-  @override
-  String get compositeCreateContainerButton => 'コンテナを作成';
 
   @override
   String get compositeCreateSuccessMessage => '複合コンテナが正常に作成されました！';
@@ -6645,9 +6379,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get compositeBadgeSingleCarrier => '複合キャリア (1個選択)';
-
-  @override
-  String get compositeBadgeDefault => '複合コンテナ';
 
   @override
   String get compositeSingleCarrierWarningBanner =>
@@ -6968,11 +6699,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get incorrectCredentialsOrInvalidContainer => '認証情報が正しくないか、無効なコンテナです';
 
   @override
-  String get repairTargetFolderVaultOption => 'フォルダ保管庫';
-
-  @override
-  String get repairTargetFolderVaultSubtitle =>
-      'gocryptfs、CryFS、または Cryptomator';
+  String get folderVaultFormatsList => 'gocryptfs、CryFS、または Cryptomator';
 
   @override
   String get repairFolderVaultHealthyDeepScan =>
@@ -7151,7 +6878,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storageLocationSelfReferenceError =>
-      'これはアプリ自身の保管庫ストレージのため、外部の場所として追加できません。保管庫の一覧から開いてください。';
+      'これはアプリ自身の保管庫ストレージです。保管庫の一覧から開いてください。';
 
   @override
   String get internalStorageSubtitle => '内部ストレージ';
@@ -7176,9 +6903,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get resumePlaybackTitle => '再生を再開';
-
-  @override
-  String get resumePlaybackAskEveryTime => '毎回確認';
 
   @override
   String get resumePlaybackNever => 'しない';
@@ -7276,9 +7000,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get moveToAdvancedSettingsTooltip => '詳細設定に移動';
 
   @override
-  String get vaultsSectionTitle => '保管庫';
-
-  @override
   String get lockVaultTooltip => '保管庫をロック';
 
   @override
@@ -7344,9 +7065,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get defaultAspectRatioTitle => 'デフォルトのアスペクト比';
 
   @override
-  String get aspectRatioModeLabel => 'アスペクト比';
-
-  @override
   String get aspectRatioBestFit => '最適表示';
 
   @override
@@ -7385,7 +7103,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autoSyncPickerSideLabel => '同期先';
 
   @override
-  String get autoSyncDirectionSection => '方向';
+  String get directionLabel => '方向';
 
   @override
   String get autoSyncDirectionTwoWay => '双方向';
@@ -7433,9 +7151,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get autoSyncConflictTargetWinsHint => '保管庫側のバージョンは置き換えられます。';
-
-  @override
-  String get autoSyncOptionsSection => 'オプション';
 
   @override
   String get autoSyncOnUnlockTitle => '保管庫のロック解除時に同期';
@@ -7548,10 +7263,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get autoSyncBannerAttention =>
-      '一部のフォルダが完全には同期されませんでした。詳細はフォルダの自動同期設定で確認してください。';
-
-  @override
   String autoSyncAttentionOne(String folder) {
     return '$folder は完全には同期されませんでした';
   }
@@ -7562,7 +7273,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get autoSyncReviewAction => '確認';
+  String get reviewAction => '確認';
 
   @override
   String get autoSyncNotificationTitle => 'フォルダを同期中';
@@ -7631,9 +7342,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get toolsSectionPasswordManager => 'パスワードマネージャー';
 
   @override
-  String get passwordInterchangeExportTab => 'エクスポート';
-
-  @override
   String get passwordInterchangeImportTab => 'インポート';
 
   @override
@@ -7649,13 +7357,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get passwordInterchangeFormatLabel => 'ファイル形式';
 
   @override
-  String get passwordInterchangeConfirmPassword => 'パスワードを再入力';
-
-  @override
   String get passwordInterchangePasswordsDontMatch => 'パスワードが一致しません';
-
-  @override
-  String get passwordInterchangeRunExport => 'エクスポート';
 
   @override
   String passwordInterchangeExportReady(int count) {
@@ -7675,9 +7377,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get passwordInterchangeSaved => '保存しました。';
 
   @override
-  String get passwordInterchangeFileHeader => 'ファイル';
-
-  @override
   String get passwordInterchangeChooseFile => 'ファイルを選択…';
 
   @override
@@ -7693,9 +7392,6 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get passwordInterchangeSelectAll => 'すべて選択';
 
   @override
   String get passwordInterchangeSelectNone => '選択を解除';
@@ -7852,12 +7548,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authenticatorSearchPlacementLabel => '検索バーの配置';
 
   @override
-  String get authenticatorPlacementBottom => '下部';
-
-  @override
-  String get authenticatorPlacementTop => '上部';
-
-  @override
   String get authenticatorInterchangeSection => 'インポートとエクスポート';
 
   @override
@@ -7929,9 +7619,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textEditorBackgroundSepia => 'セピア';
 
   @override
-  String get textEditorSyntaxThemeAuto => '自動';
-
-  @override
   String get textEditorSyntaxThemeOneDark => 'One Dark';
 
   @override
@@ -7995,9 +7682,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textEditorProjectFilesTitle => 'プロジェクトファイル';
 
   @override
-  String get textEditorResetToDefault => 'デフォルトに戻す';
-
-  @override
   String get textEditorLivePreviewTitle => 'ライブプレビュー';
 
   @override
@@ -8023,9 +7707,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get textEditorCustomizeActionsTitle => 'アクションのカスタマイズ';
-
-  @override
-  String get actionRedo => 'やり直し';
 
   @override
   String get actionCursorLeft => 'カーソルを左へ';
@@ -8124,9 +7805,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionSelectAll => 'すべて選択';
 
   @override
-  String get textEditorSelectAllMenuItem => 'すべて選択';
-
-  @override
   String get textEditorShowCaretScrubberLabel => 'カーソルスクラバーを表示';
 
   @override
@@ -8154,25 +7832,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textEditorRevertToSaved => '保存時の状態に戻す';
 
   @override
-  String get textEditorRevertDialogTitle => '変更を破棄しますか？';
-
-  @override
   String get textEditorRevertDialogMessage => '未保存の編集を破棄し、保管庫からファイルを再読み込みしますか？';
 
   @override
   String get revertButton => '元に戻す';
 
   @override
-  String get textEditorNewFolderTooltip => '新規フォルダー';
-
-  @override
-  String get textEditorNewFolderFieldLabel => 'フォルダー名';
-
-  @override
-  String get textEditorRenameMenuItem => '名前を変更';
-
-  @override
-  String get textEditorRenameDialogTitle => '名前を変更';
+  String get newFolderTooltip => '新規フォルダー';
 
   @override
   String get textEditorMoveToMenuItem => '移動...';
@@ -8197,9 +7863,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get videoEditorEditAction => '動画を編集';
 
   @override
-  String get videoEditorExportAction => 'エクスポート';
-
-  @override
   String get videoEditorTimelineLabel => '動画タイムライン';
 
   @override
@@ -8207,9 +7870,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get videoEditorSetEnd => '終了を設定';
-
-  @override
-  String get videoEditorAddSegment => '追加';
 
   @override
   String get videoEditorSplit => '分割';
@@ -8251,10 +7911,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get videoEditorZoomIn => '拡大';
+  String get zoomInLabel => '拡大';
 
   @override
-  String get videoEditorZoomOut => '縮小';
+  String get zoomOutLabel => '縮小';
 
   @override
   String get videoEditorZoomFit => '画面に合わせる';
@@ -8283,9 +7943,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get videoEditorCuttingOne => 'カット中…';
 
   @override
-  String get videoEditorSaving => '保存中…';
-
-  @override
   String videoEditorSaved(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8307,7 +7964,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get videoEditorExportCancelled => 'エクスポートがキャンセルされました';
 
   @override
-  String get videoEditorExportTitle => 'エクスポート';
+  String get exportLabel => 'エクスポート';
 
   @override
   String videoEditorExportSummary(int count, String duration) {
@@ -8327,7 +7984,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get videoEditorLosslessNote =>
-      'カットは無劣化で、再エンコードは行いません。クリップは開始位置の直前のキーフレームから始まり、終了位置の直後のキーフレームで終わります。タイムライン下のバーが保存される範囲を示します。';
+      'カットは無劣化（再エンコードなし）のため、クリップは開始位置の直前のキーフレームから終了位置の直後のキーフレームまでになります。タイムライン下のバーが保存範囲です。';
 
   @override
   String get videoEditorAnalyzing => '動画を解析中…';
@@ -8337,9 +7994,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get videoEditorDiscardMessage => '未保存の変更があります。破棄しますか？';
-
-  @override
-  String get videoEditorDiscardAction => '破棄';
 
   @override
   String get videoEditorPreviewCut => 'カットをプレビュー';
@@ -8375,12 +8029,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileSkinPresetsHeader => 'スキン';
 
   @override
-  String get fileSkinFoldersHeader => 'フォルダ';
-
-  @override
-  String get fileSkinTextHeader => 'テキスト';
-
-  @override
   String get fileSkinIconStyleLabel => 'アイコンのスタイル';
 
   @override
@@ -8405,9 +8053,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileSkinMonospaceDesc => 'ファイル名とフォルダ名に等幅フォントを使用します';
 
   @override
-  String get fileSkinIconFamilyDefault => 'デフォルト';
-
-  @override
   String get fileSkinIconFamilyRounded => '丸み';
 
   @override
@@ -8423,19 +8068,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileSkinContainerNone => 'なし';
 
   @override
-  String get fileSkinColorAuto => '自動';
-
-  @override
   String get fileSkinColorAccent => 'テーマのアクセント';
 
   @override
   String get fileSkinColorNeutral => 'ニュートラル';
 
   @override
-  String get fileSkinColorCustom => 'カスタム';
-
-  @override
-  String get fileSkinColorDefault => 'デフォルト';
+  String get customLabel => 'カスタム';
 
   @override
   String get fileSkinPresetClassic => 'クラシック';
@@ -8560,9 +8199,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get audioDecoderTitle => '音声デコーダー';
 
   @override
-  String get decoderAutoOption => '自動';
-
-  @override
   String get decoderHardwareOption => 'ハードウェア';
 
   @override
@@ -8628,10 +8264,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get autoSyncExactAlarmAccessMessage =>
-      'アプリを閉じた状態で毎日の同期を開始するには、Androidの「アラームとリマインダー」へのアクセスが必要です。次の画面で許可し、ここに戻って「スケジュール同期」を再度オンにしてください。';
+      'アプリを閉じた状態の毎日の同期には、Androidの「アラームとリマインダー」の権限が必要です。次の画面で許可し、戻ってスケジュール同期を再度オンにしてください。';
 
   @override
-  String get autoSyncExactAlarmAccessOpen => '設定を開く';
+  String get openSettingsLabel => '設定を開く';
 
   @override
   String get autoSyncExactAlarmAccessUnavailable =>
@@ -8641,7 +8277,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get localStoragePermissionTitle => 'ローカルストレージへのアクセスを許可';
 
   @override
-  String get localStorageGrantAccess => 'アクセスを許可';
+  String get grantAccessButton => 'アクセスを許可';
 
   @override
   String get hideStorageLocationsTitle => '保存場所を非表示にしますか？';
@@ -9148,7 +8784,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get skinTheCustomSkinIsActive971ce3 =>
-      'カスタムスキンはすぐに適用され、ファイルマネージャーとエディタはアプリスキンに従うよう設定されます。';
+      'ファイルマネージャーとエディタがアプリスキンに従っていれば、カスタムスキンはすぐ適用されます。';
 
   @override
   String get skinEditorBackground => 'エディタの背景';
@@ -9552,7 +9188,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get fileSkinManagedByAppSkinDescription =>
-      '以下のプリセットまたはスタイルを変更すると、ファイルマネージャー用の独立したスキンが保存され、「アプリのスキンに合わせる」がオフになります。';
+      '下のプリセットやスタイルを変えると、ファイルマネージャー専用スキンが保存され、「アプリのスキンに合わせる」がオフになります。';
 
   @override
   String get skinFileManagerIndependentTitle => 'ファイルマネージャーは独立したスキンを使用しています';
@@ -9627,9 +9263,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equalizerTitle => 'イコライザー';
 
   @override
-  String get equalizerPresetCustom => 'カスタム';
-
-  @override
   String get equalizerPreampLabel => 'プリアンプ';
 
   @override
@@ -9688,12 +9321,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get audioRecordingStopTooltip => '録画を停止';
 
   @override
-  String get audioRecordingPauseTooltip => '一時停止';
-
-  @override
-  String get audioRecordingResumeTooltip => '再開';
-
-  @override
   String get audioRecordingDiscardTitle => '録音を破棄しますか？';
 
   @override
@@ -9713,9 +9340,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get skinResetPageColors => 'ページの色をリセット';
-
-  @override
-  String get inPlaceEditDone => '完了';
 
   @override
   String get inPlaceEditTitle => 'コントロールを配置';
@@ -9746,9 +9370,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inPlaceEditMoveToMore => '詳細メニューに移動';
-
-  @override
-  String get inPlaceEditMoveToAdvanced => '詳細設定に移動';
 
   @override
   String get inPlaceEditHideAction => 'アクションを非表示';
@@ -9795,10 +9416,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get audioEditorCompressTitle => 'ファイルサイズ';
-
-  @override
-  String get audioEditorCompressOriginal => 'オリジナル';
+  String get originalLabel => 'オリジナル';
 
   @override
   String audioEditorCompressEstimate(String size) {
@@ -9814,7 +9432,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get entropyIntro =>
-      'パッド上で指を、予測しにくいさまざまな動きで動かしてください。動きは、端末の安全な乱数生成器に加えて暗号鍵とソルトに混ぜ込まれ、乱数生成器の代わりになることはありません。';
+      'パッドに予測しにくいさまざまな線を描いてください。端末の安全な乱数生成器に加えて鍵とソルトに混ぜ込みます（代替はしません）。';
 
   @override
   String get entropyPadHint => 'ここを指でなぞってください';
@@ -9860,7 +9478,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get automationPermissionsIntro =>
-      'これらはAndroidの権限のため、このボルトだけでなくアプリ全体に適用されます。この保管庫の設定で使えるものだけが、現在の状態とともに表示されます。';
+      'Androidの権限は、この保管庫だけでなくアプリ全体に適用されます。この保管庫で使えるものだけを表示します。';
 
   @override
   String get automationPermSetupNeededTitle => '設定が必要です';
@@ -9884,7 +9502,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get automationPermTagRequired => '必須';
 
   @override
-  String get automationPermTagRecommended => '推奨';
+  String get recommendedLabel => '推奨';
 
   @override
   String get automationPermTagOptional => '任意';
@@ -9919,9 +9537,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'インポートおよびエクスポートで /storage/emulated/0/… などの通常のファイルパスを使用できるようにします。content:// リンクの場合は不要です。';
 
   @override
-  String get automationPermCameraTitle => 'カメラ';
-
-  @override
   String get automationPermCameraDescription => '自動化によって撮影される写真および動画用。';
 
   @override
@@ -9933,14 +9548,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get automationPermOverlayDescription =>
-      'Android 14以降で、自動化アプリがブロードキャスト経由で写真や動画の撮影を開始する場合にのみ必要です。撮影アクティビティを直接起動する場合は不要です。';
+      'Android 14以降で、自動化アプリが撮影アクティビティではなくブロードキャストで写真・動画撮影を開始する場合のみ必要です。';
 
   @override
   String automationPermSetupNeededMessage(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '必要な権限が$count個不足しています。許可するまで、一部の自動化アクションは失敗します。',
+      other: '必要な権限が$count個不足しています。一部の自動化アクションは失敗します。',
     );
     return '$_temp0';
   }
@@ -9950,7 +9565,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '推奨設定が$count個オフです。自動化は動作しますが、信頼性が下がる場合があります。',
+      other: '推奨設定が$count個オフです。自動化の信頼性が下がる場合があります。',
     );
     return '$_temp0';
   }
@@ -10026,9 +9641,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get scanOutputPdf => 'PDF';
 
   @override
-  String get scanOutputImages => '画像';
-
-  @override
   String get scanPdfFailed => 'PDFを作成できませんでした';
 
   @override
@@ -10069,9 +9681,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get createArchivePasswordLabel => 'パスワード (省略可能)';
 
   @override
-  String get createArchiveConfirmPasswordLabel => 'パスワードの確認';
-
-  @override
   String get passphraseStrengthFair => '普通';
 
   @override
@@ -10081,7 +9690,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get createArchiveSplitVolumes => '分割アーカイブ';
 
   @override
-  String get createArchiveSplitVolumeNone => 'なし';
+  String get noneLabel => 'なし';
 
   @override
   String get createArchiveCustomVolumeSizeLabel => 'カスタム分割サイズ (MB)';
@@ -10117,7 +9726,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get browserTabNew => '新しいタブ';
 
   @override
-  String get browserTabClose => 'タブを閉じる';
+  String get closeTabLabel => 'タブを閉じる';
 
   @override
   String get browserTabCloseOthers => '他のタブを閉じる';
@@ -10218,7 +9827,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appBarAtBottomLabel => 'アプリバーを下に表示';
 
   @override
-  String get appBarAtBottomDesc => 'アプリバーを画面の上部から下部に移動し、親指で届きやすくします。';
+  String get appBarAtBottomDesc => 'アプリバーを親指が届きやすい下部に移動します。';
 
   @override
   String get sectionNavigation => 'ナビゲーション';
@@ -10234,15 +9843,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get selectByIconLabel => 'アイコンのタップで選択';
 
   @override
-  String get selectByIconDesc =>
-      'リスト表示で、ファイルまたはフォルダのアイコンをタップすると選択されます。オフにすると、アイコンをタップしても何も起こりません。';
+  String get selectByIconDesc => 'リスト表示でファイルやフォルダのアイコンをタップすると選択できます。';
 
   @override
   String get doubleClickToOpenLabel => 'ダブルクリックで開く';
 
   @override
   String get doubleClickToOpenDesc =>
-      'クリックで項目を選択し、ダブルクリックで開きます。デスクトップのファイルマネージャーと同じ動作です。オフの場合は、1回のタップまたはクリックで開きます。';
+      'クリックで選択、ダブルクリックで開きます。オフなら1回のクリックやタップで開きます。';
 
   @override
   String get showFileExtensionsLabel => 'ファイルの拡張子を表示';
@@ -10305,9 +9913,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skinEditStatusInherited => '継承';
 
   @override
-  String get skinEditReset => 'リセット';
-
-  @override
   String get skinEditMoreOptions => 'すべての色とオプション';
 
   @override
@@ -10329,13 +9934,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get skinEditEditorIndependent =>
-      'テキストエディターは独自の色を使っているため、アプリのスキンに従うよう設定するまで、ここでの変更は反映されません。';
+      'テキストエディターは独自の色を使います。変更が反映されるのはアプリのスキンに従う場合のみです。';
 
   @override
   String get cameraKeepShootingTooltip => '撮影後もそのまま撮影を続ける';
-
-  @override
-  String get cameraSegmentLengthOff => 'オフ';
 
   @override
   String cameraSegmentLengthMinutes(int minutes) {
@@ -10344,9 +9946,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cameraSegmentLengthTooltip => '録画を分割し、進行に合わせて順次保存する';
-
-  @override
-  String get cameraFrameRateAuto => '自動';
 
   @override
   String get cameraSegmentSpaceMessage =>
@@ -10377,9 +9976,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get segmentRetrySave => '再試行';
-
-  @override
-  String get imageEditorActionAuto => '自動';
 
   @override
   String get imageEditorActionFlip => '反転';
@@ -10473,7 +10069,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get keepScreenOnImagesIdleNeverSubtitle =>
-      '画像を開いている間は画面が点灯したままになるため、画面の消灯を待つロックは作動しません';
+      '画像を開いている間は画面が消えないため、画面消灯によるロックは作動しません';
 
   @override
   String get floatingPlayerExpandTooltip => '拡大';
@@ -10496,9 +10092,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get masterLockBackupMessage =>
       '生体認証によるロック解除には、予備としてパスワード、PIN、パターンのいずれかが必要です。あわせて設定してください。';
-
-  @override
-  String get masterCredentialPassword => 'パスワード';
 
   @override
   String get masterCredentialPattern => 'パターン';
@@ -10542,9 +10135,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get skinTokenGroupFloating => 'フローティング要素';
-
-  @override
-  String get skinTokenSurfacePage => 'ページ背景';
 
   @override
   String get skinTokenSurfaceCard => 'カードと行';
@@ -10679,9 +10269,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skinTokenAccentPrimary => 'アクセント';
 
   @override
-  String get skinTokenAccentSecondary => 'セカンダリアクセント';
-
-  @override
   String get skinTokenAccentTertiary => 'ターシャリアクセント';
 
   @override
@@ -10692,9 +10279,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get skinTokenStatusDanger => 'エラーと削除';
-
-  @override
-  String get skinTokenStatusOnDanger => 'エラーカラー上のテキスト';
 
   @override
   String get skinTokenStatusDangerContainer => 'エラーメッセージの塗りつぶし';
@@ -10727,18 +10311,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get epubTextSize => '文字サイズ';
 
   @override
-  String get epubThemeOriginal => 'オリジナル';
-
-  @override
   String epubChapterFallbackTitle(int number) {
     return '第$number章';
   }
 
   @override
   String get bookReaderSettingsTitle => 'リーダー設定';
-
-  @override
-  String get bookReaderTextSection => 'テキスト';
 
   @override
   String get bookReaderReadingModeTitle => '読書モード';
@@ -10820,9 +10398,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '2つのストレージのうち一方の一覧を取得できませんでした。両方がロック解除済みで接続されていることを確認して、もう一度お試しください。';
 
   @override
-  String get vaultSyncFilterAll => 'すべて';
-
-  @override
   String get vaultSyncFilterDifferences => '相違点';
 
   @override
@@ -10838,25 +10413,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vaultSyncFilterNoMatchesMessage => 'このフィルターに一致する項目はありません。';
 
   @override
-  String get vaultSyncSortTooltip => '並べ替え';
-
-  @override
   String get vaultSyncSortPath => 'パス';
 
   @override
   String get vaultSyncSortSize => 'サイズの大きい順';
 
   @override
-  String get vaultSyncSortModified => '新しい順';
-
-  @override
   String get vaultSyncSortStatus => 'ステータス';
 
   @override
   String get vaultSyncStatusInSync => '同期済み';
-
-  @override
-  String get vaultSyncStatusFolder => 'フォルダ';
 
   @override
   String vaultSyncDeletionsQueuedLabel(num count) {
@@ -10893,7 +10459,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncOpenFolderAction => 'フォルダを開く';
+  String get openFolderAction => 'フォルダを開く';
 
   @override
   String get vaultSyncShowInFolderAction => 'フォルダ内で表示';
@@ -10927,9 +10493,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncCopyDoneMessage => 'コピーしました';
-
-  @override
   String get vaultSyncCopyFailedMessage =>
       '一部の項目をコピーできませんでした。詳細は転送リストをご確認ください。';
 
@@ -10940,9 +10503,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vaultSyncDetailsNotOnThisSide => 'このストレージにはありません';
-
-  @override
-  String get vaultSyncDetailsFolder => 'フォルダ';
 
   @override
   String vaultSyncStatusNewerIn(String storage) {
@@ -11010,9 +10570,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vaultSyncChooseSecondStorage => '2つ目のストレージを選択';
 
   @override
-  String get vaultSyncChangeButton => '変更';
-
-  @override
   String get vaultSyncChooseButton => '選択';
 
   @override
@@ -11030,9 +10587,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncDirectionSectionTitle => '方向';
-
-  @override
   String get vaultSyncDirectionMirrorWarning => 'ファイルを削除';
 
   @override
@@ -11043,9 +10597,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vaultSyncDirectionSwapButton => '入れ替え';
-
-  @override
-  String get vaultSyncDirectionRecommendedLabel => 'おすすめ';
 
   @override
   String get categoriesSectionTitle => 'カテゴリ';
@@ -11143,9 +10694,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get vaultListingDetails => '詳細';
-
-  @override
   String get vaultListingSymbolicLinksTitle => 'ショートカット';
 
   @override
@@ -11157,16 +10705,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vaultListingHiddenEntriesBody =>
-      'これらの項目は保管庫内にありますが、一覧に表示できませんでした。同期アプリが競合コピー（例: \"name (1)\"）を作成した場合や、アップロードが完了していない場合によく発生します。競合コピーはパソコン版 Cryptomator で解決できます。ここでは何も変更または削除されていません。';
+      'これらの項目は一覧表示できません。多くは同期の競合コピー（例: \"name (1)\"）か未完了のアップロードが原因です。競合コピーはパソコン版Cryptomatorで解決できます。何も変更・削除していません。';
 
   @override
   String get vaultListingTargetUnreadable => '(リンク先を読み取れません)';
 
   @override
   String get vaultListingLinkTargetCopied => 'リンク先をコピーしました';
-
-  @override
-  String get galleryFilterTooltip => 'フィルター';
 
   @override
   String get galleryFilterMenuOpen => 'フィルター…';
@@ -11223,31 +10768,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get galleryFilterShowFewer => '少なく表示';
 
   @override
-  String get galleryGroupNone => 'なし';
-
-  @override
   String get galleryGroupDay => '日';
 
   @override
   String get galleryGroupMonth => '月';
 
   @override
-  String get galleryGroupYear => '年';
-
-  @override
-  String get galleryGroupFolder => 'フォルダー';
-
-  @override
-  String get galleryGroupType => '種類';
-
-  @override
   String get galleryGroupPlace => '場所';
-
-  @override
-  String get galleryGroupCamera => 'カメラ';
-
-  @override
-  String get galleryFilterSectionType => '種類';
 
   @override
   String get galleryFilterSectionTags => 'タグ';
@@ -11262,19 +10789,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get galleryFilterSectionRating => '評価';
 
   @override
-  String get galleryFilterSectionSize => 'ファイルサイズ';
-
-  @override
-  String get galleryFilterSectionFolders => 'フォルダー';
+  String get fileSizeLabel => 'ファイルサイズ';
 
   @override
   String get galleryFilterSectionMissing => '未設定';
 
   @override
   String get galleryTypePhotos => '写真';
-
-  @override
-  String get galleryTypeVideos => '動画';
 
   @override
   String get galleryTypeAnimated => 'アニメーション';
@@ -11337,7 +10858,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cryptomatorUpgradeWarning =>
-      'アップグレードすると、この保管庫は形式 8 に変更されます。元に戻すことはできず、その後は 1.6 より前のバージョンの Cryptomator ではこの保管庫を開けなくなります。\n\n現在のキーファイルのコピーは masterkey.cryptomator.<id>.bkup として保持されます。別のアプリがこの保管庫を同期している場合は、先に同期が完了するまで待ってください。';
+      '形式8へのアップグレードは元に戻せず、1.6より前のCryptomatorでは開けなくなります。\n\n現在のキーファイルはmasterkey.cryptomator.<id>.bkupとして残ります。別のアプリが同期中なら、完了を待ってください。';
 
   @override
   String get cryptomatorUpgradeConfirm => '元に戻せないことを理解しました';
@@ -11529,11 +11050,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String metadataResultFailed(int count) {
-    return '$count 件が失敗';
-  }
-
-  @override
   String get showNoMediaFoldersLabel => '.nomedia フォルダーを表示';
 
   @override
@@ -11547,9 +11063,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get galleryMetadataIndexStorageLabel =>
       'Gallery metadata index storage';
-
-  @override
-  String get galleryMetadataAppStorageOption => 'App storage';
 
   @override
   String get galleryMetadataSectionHeader => 'Gallery Metadata Index';
@@ -11569,13 +11082,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'Use app-wide music index setting';
 
   @override
-  String get musicIndexAppStorageOption => 'App storage';
-
-  @override
   String get musicIndexInVaultOption => 'Inside vault';
-
-  @override
-  String get musicIndexHiddenFolderOption => 'Hidden folder';
 
   @override
   String get libraryStorageHiddenFolder =>
@@ -11661,9 +11168,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get vcToolsFileSize => 'ファイルサイズ';
-
-  @override
   String get vcToolsCurrentSize => '現在のサイズ';
 
   @override
@@ -11746,9 +11250,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editPathTooltip => 'パスを編集';
 
   @override
-  String get goToPathTooltip => '移動';
-
-  @override
   String get pathOutsideStorage => 'このパスはこのストレージの外にあります';
 
   @override
@@ -11766,11 +11267,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storageLocationPicked => '場所を選択';
 
   @override
-  String get storageLocationAppStorage => 'アプリ内ストレージ';
+  String get appStorageLabel => 'アプリ内ストレージ';
 
   @override
   String get appStorageCreateNote =>
-      'アプリ専用のプライベートストレージに保存され、このアプリ以外はアクセスできません。アプリをアンインストールするかデータを消去すると削除されるため、重要なデータはバックアップしてください。';
+      'アクセスできるのはこのアプリだけです。アンインストールやデータ消去で削除されるため、重要なものはバックアップしてください。';
 
   @override
   String get vaultNameLabel => '保管庫の名前';
@@ -11933,14 +11434,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'Unlock a BitLocker, VeraCrypt or LUKS disk or partition';
 
   @override
-  String get unlockDriveTitle => 'Unlock Drive';
-
-  @override
-  String reconnectDriveTitle(String label) {
-    return 'Reconnect \"$label\"';
-  }
-
-  @override
   String get noDrivesDetectedTitle => 'No drives found';
 
   @override
@@ -12057,13 +11550,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get quickCaptureSaveTargetTitle => 'どこに保存しますか？';
 
   @override
-  String get quickCaptureSaveTargetVaultTitle => '保管庫';
-
-  @override
   String get quickCaptureSaveTargetVaultSubtitle => '保管庫のロックを解除して、その中に保存します。';
-
-  @override
-  String get quickCaptureSaveTargetAppStorageTitle => 'アプリ内ストレージ';
 
   @override
   String get quickCaptureSaveTargetAppStorageSubtitle =>
@@ -12164,9 +11651,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get animatedThumbnailsLabel => 'アニメーションサムネイル';
 
   @override
-  String get animatedThumbnailsOffOption => 'オフ';
-
-  @override
   String get animatedThumbnailsGifsOption => 'GIF';
 
   @override
@@ -12189,7 +11673,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get quickCaptureStashToggleSubtitle =>
-      'プレビューも確認もなし：写真や撮り終えた動画は、その場で暗号化してアプリ内ストレージに保存されるので、続けて撮影できます。アプリ内ストレージが有効である必要があります。';
+      '写真や撮り終えた動画は確認なしですぐアプリ内ストレージに封入され、続けて撮影できます。アプリ内ストレージの有効化が必要です。';
 
   @override
   String get quickCaptureStashSavedToast => 'アプリ内ストレージに保存しました';
@@ -12225,7 +11709,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transferStopProcessEnded => 'アプリを閉じたため中断されました';
 
   @override
-  String get transferResumeButton => '再開';
+  String get resumeLabel => '再開';
 
   @override
   String get transferRetryFailedButton => '失敗したファイルを再試行';
@@ -12247,9 +11731,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transferFileDone => '完了';
-
-  @override
-  String get transferFileFailed => '失敗';
 
   @override
   String get transferFilePending => '待機中';
@@ -12298,16 +11779,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transferDiscardIncompleteBody =>
-      'すでにコピーされたファイルはそのまま残ります。保存先の一部のファイルは不完全であり、これを破棄すると自動的には整理されません。これ以上コピーや削除は行われません。';
+      'コピー済みのファイルは残ります。保存先の不完全なファイルも整理されません。これ以上のコピーや削除は行いません。';
 
   @override
   String get transferDiscardConfirm => '破棄';
 
   @override
   String get transferReasonSourceChanged => '元のファイルが変更されました';
-
-  @override
-  String get transferReasonAccessDenied => 'ストレージへのアクセスが必要です';
 
   @override
   String transferStorageUnavailable(String name) {
@@ -12338,7 +11816,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      'パスワードを入力してください。アプリ内ストレージ内でそのパスワードで開けた保管庫はすべてリストに再び追加されます。どれも開けなかった場合は何も起こらず、何も表示されません。';
+      'パスワードを入力すると、それで開けるアプリ内ストレージの保管庫がすべて一覧に戻ります。開けるものがなければ何も表示されません。';
 
   @override
   String get appStorageRecoverAction => '保管庫を探して追加';
@@ -12369,7 +11847,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get autoSyncScheduledSubtitleDesktop =>
-      'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.';
+      '保管庫がロック解除されアプリが開いていれば下の時刻に実行し、それ以外はスキップします。';
 
   @override
   String get autoSyncScheduledTimeSubtitleDesktop =>
@@ -12391,7 +11869,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get autoSyncIncludeHelper =>
-      '空欄にするとすべてを同期します。1行に1パターン：*.pdf はどこにあってもそれらのファイルを対象にし、Photos はその名前のフォルダ内のすべてを対象にし、Projects/2024 は同期ルートからそのパスを対象にします。下のスキップリストが引き続き優先されます。';
+      '空欄ならすべて同期します。1行1パターン：*.pdf（場所を問わず）、Photos（その名前のフォルダ内すべて）、Projects/2024（同期ルートからのパス）。下のスキップリストが優先されます。';
 
   @override
   String get autoSyncDeleteSourceAfterExportTitle => 'エクスポート後に保管庫のファイルを削除';
@@ -12405,7 +11883,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get autoSyncDeleteAfterExportWarningMessage =>
-      'オンにすると、このルールが保管庫の外へコピーしたすべてのファイルは、フォルダ内のコピーがSHA-256で検証された後、保管庫から削除されます。その後はフォルダ内のコピーだけが残り、VaultExplorerはそれを暗号化しません。保管庫のコピーを削除してよい場合のみ続行してください。';
+      'このルールで外へコピーしたファイルは、コピーがSHA-256検証を通ると保管庫から削除されます。残るのはそのコピーだけで、暗号化されていません。保管庫側を削除してよい場合のみ続行してください。';
 
   @override
   String get autoSyncDeleteUnavailableWhileMoving =>
@@ -12458,7 +11936,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mountLocationTitle => 'マウント先';
 
   @override
-  String get mountLocationAutomatic => '自動';
+  String get automaticLabel => '自動';
 
   @override
   String get mountLocationAutomaticWindows => '空いているドライブ文字（Z: から順に下へ）';
@@ -12472,9 +11950,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get mountLocationDriveLetterHint =>
       '最初の保管庫にこの文字が割り当てられ、以降は後ろの空いている文字が使われます';
-
-  @override
-  String get mountLocationFolder => 'フォルダ';
 
   @override
   String get mountLocationFolderHint => '各保管庫は、選択したフォルダ内の専用サブフォルダとしてマウントされます';
@@ -12502,9 +11977,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get desktopDefaultExposeLinuxSubtitle =>
       '保管庫ごとに変更しない限り、自動的にフォルダとしてマウントします';
-
-  @override
-  String get mountLocationUseGlobalDefault => '全体の既定値を使用';
 
   @override
   String mountLocationInheritSummary(String effective) {
@@ -12559,18 +12031,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mirrorCacheClearSubtitle => '必要なときにファイルを再取得します';
 
   @override
-  String mirrorCacheClearedMessage(String size) {
-    return '$size を解放しました';
-  }
-
-  @override
   String get mirrorCacheClearFailedMessage => 'キャッシュを消去できませんでした';
 
   @override
   String get mirrorCacheLimitSection => 'サイズ上限';
-
-  @override
-  String get mirrorCacheLimitAuto => '自動';
 
   @override
   String get mirrorCacheLimitAutoSubtitle => '空き容量に合わせて調整';
@@ -12579,7 +12043,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mirrorCacheLoadFailed => 'キャッシュ情報を取得できません';
 
   @override
-  String get trayMenuNewWindow => '新しいウィンドウ';
+  String get newWindowLabel => '新しいウィンドウ';
 
   @override
   String get sectionMusicPlayer => '音楽プレーヤー';
@@ -12746,9 +12210,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get credentialsAutofillTitle => '自動入力';
 
   @override
-  String get credentialsPasskeysTitle => 'パスキー';
-
-  @override
   String get credentialsPasskeysSubtitle => 'Android の設定で指定';
 
   @override
@@ -12785,7 +12246,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authenticatorTabItems => 'すべてのアイテム';
 
   @override
-  String get itemsFilterAll => 'すべて';
+  String get allFilterLabel => 'すべて';
 
   @override
   String get itemsAllVaults => 'すべての保管庫';
@@ -12847,9 +12308,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get qrResultContact => '連絡先';
 
   @override
-  String get qrResultText => 'テキスト';
-
-  @override
   String get qrActionCopyPassword => 'パスワードをコピー';
 
   @override
@@ -12875,7 +12333,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String qrFileSaved(String name) {
+  String savedNameMessage(String name) {
     return '$name を保存しました';
   }
 
@@ -12944,11 +12402,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get attachmentSaveCopy => 'コピーを保存';
 
   @override
-  String attachmentSaved(String name) {
-    return '$nameを保存しました';
-  }
-
-  @override
   String get attachmentSaveFailed => 'ファイルを保存できませんでした。';
 
   @override
@@ -12964,7 +12417,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '添付ファイル$count件は含まれません。ファイルを保存できるのはKeePass（.kdbx）形式の書き出しのみです。',
+      other: '添付ファイル$count件は省かれます。ファイルを含められるのはKeePass（.kdbx）書き出しのみです。',
     );
     return '$_temp0';
   }
@@ -13022,9 +12475,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get keyboardShortcutsResetOneTooltip => '既定に戻す';
 
   @override
-  String get keyboardShortcutsModifiedLabel => '変更済み';
-
-  @override
   String get keyboardShortcutsUnboundLabel => '未割り当て';
 
   @override
@@ -13038,7 +12488,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 件のショートカットの競合が検出されました。強調表示されたキーを再割り当てするかクリアしてください。',
+      other: 'ショートカットの競合$count件。強調表示のキーを再割り当てするか消去してください。',
     );
     return '$_temp0';
   }
@@ -13066,13 +12516,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get keyboardShortcutsClearButton => 'クリア';
-
-  @override
   String get keyboardShortcutsUseEscapeButton => 'Esc を使用';
 
   @override
-  String get keyboardShortcutsReplaceButton => '置き換え';
+  String get replaceLabel => '置き換え';
 
   @override
   String keyboardShortcutsAlreadyUsedMessage(
@@ -13098,9 +12545,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get keyboardShortcutsGroupFileBrowser => 'ファイルマネージャー';
 
   @override
-  String get keyboardShortcutsGroupMediaViewer => 'メディアビューアー';
-
-  @override
   String get keyboardShortcutsGroupTextEditor => 'テキストエディター';
 
   @override
@@ -13113,76 +12557,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get keyboardShortcutsGroupImageEditor => '画像エディター';
 
   @override
-  String get keyboardShortcutsGroupAuthenticator => '認証ツール';
-
-  @override
-  String get shortcutAppOpenSettings => '設定を開く';
-
-  @override
   String get shortcutAppShowShortcuts => 'キーボードショートカットを表示';
 
   @override
-  String get shortcutAppNewWindow => '新しいウィンドウ';
+  String get nextTabLabel => '次のタブ';
 
   @override
-  String get shortcutTabNew => '新しいタブ';
-
-  @override
-  String get shortcutTabClose => 'タブを閉じる';
-
-  @override
-  String get shortcutTabNext => '次のタブ';
-
-  @override
-  String get shortcutTabPrevious => '前のタブ';
+  String get previousTabLabel => '前のタブ';
 
   @override
   String get shortcutTabJump => 'タブ 1–8 / 最後のタブへ移動';
 
   @override
-  String get shortcutBrowserBack => '戻る';
-
-  @override
-  String get shortcutBrowserForward => '進む';
-
-  @override
   String get shortcutBrowserUp => '1つ上のフォルダーへ';
-
-  @override
-  String get shortcutBrowserEditPath => 'パスを編集';
 
   @override
   String get shortcutBrowserSearch => 'フォルダー内を検索';
 
   @override
-  String get shortcutBrowserRefresh => '更新';
-
-  @override
-  String get shortcutBrowserNewFolder => '新しいフォルダー';
-
-  @override
-  String get shortcutBrowserSelectAll => 'すべて選択';
-
-  @override
-  String get shortcutBrowserCopy => 'コピー';
-
-  @override
-  String get shortcutBrowserCut => '切り取り';
-
-  @override
-  String get shortcutBrowserPaste => '貼り付け';
-
-  @override
-  String get shortcutBrowserRename => '名前の変更';
-
-  @override
-  String get shortcutBrowserDelete => '削除';
+  String get refreshLabel => '更新';
 
   @override
   String get shortcutBrowserOpen => '選択した項目を開く';
-
-  @override
-  String get shortcutBrowserClearSelection => '選択を解除';
 
   @override
   String get shortcutBrowserJumpFirst => '最初の項目へ移動';
@@ -13254,25 +12650,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shortcutMediaCopyImage => '画像をクリップボードにコピー';
 
   @override
-  String get shortcutMediaRotate => '90°回転';
-
-  @override
   String get shortcutMediaFileInfo => 'ファイル情報';
-
-  @override
-  String get shortcutMediaBookmark => 'ブックマーク';
 
   @override
   String get shortcutMediaThumbnails => 'サムネイルカルーセル';
 
   @override
   String get shortcutMediaOpenWith => '別のアプリで開く';
-
-  @override
-  String get shortcutMediaRename => '名前の変更';
-
-  @override
-  String get shortcutMediaDelete => '削除';
 
   @override
   String get shortcutMediaToggleUi => 'コントロールの表示 / 非表示';
@@ -13287,28 +12671,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shortcutMediaJumpPercent => '動画の 0%–90% へ移動';
 
   @override
-  String get shortcutEditorSave => '保存';
-
-  @override
-  String get shortcutEditorFind => '検索';
+  String get findLabel => '検索';
 
   @override
   String get shortcutEditorFindNext => '次を検索（リッチテキスト）';
 
   @override
   String get shortcutEditorFindPrevious => '前を検索（リッチテキスト）';
-
-  @override
-  String get shortcutEditorGoToLine => '指定行へ移動';
-
-  @override
-  String get shortcutEditorUndo => '元に戻す';
-
-  @override
-  String get shortcutEditorRedo => 'やり直す';
-
-  @override
-  String get shortcutEditorSelectAll => 'すべて選択';
 
   @override
   String get shortcutEditorToggleComment => 'コメントの切り替え';
@@ -13323,24 +12692,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shortcutEditorMoveLineDown => '行を下へ移動';
 
   @override
-  String get shortcutEditorIndent => 'インデント';
-
-  @override
-  String get shortcutEditorOutdent => 'インデント解除';
-
-  @override
-  String get shortcutEditorCloseTab => 'タブを閉じる';
-
-  @override
-  String get shortcutEditorNextTab => '次のタブ';
-
-  @override
-  String get shortcutEditorPreviousTab => '前のタブ';
-
-  @override
-  String get shortcutPdfFind => '検索';
-
-  @override
   String get shortcutPdfFindNext => '次を検索';
 
   @override
@@ -13350,19 +12701,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shortcutPdfPrint => '印刷';
 
   @override
-  String get shortcutPdfZoomIn => '拡大';
-
-  @override
-  String get shortcutPdfZoomOut => '縮小';
-
-  @override
   String get shortcutPdfFitZoom => 'ウィンドウに合わせる';
 
   @override
   String get shortcutPdfCopy => '選択範囲をコピー';
-
-  @override
-  String get shortcutPdfSelectAll => 'すべて選択';
 
   @override
   String get shortcutPdfPageNext => '次の画面';
@@ -13371,10 +12713,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shortcutPdfPagePrevious => '前の画面';
 
   @override
-  String get shortcutPdfFirstPage => '最初のページ';
+  String get firstPageLabel => '最初のページ';
 
   @override
-  String get shortcutPdfLastPage => '最後のページ';
+  String get lastPageLabel => '最後のページ';
 
   @override
   String get shortcutPdfScroll => '縦方向にスクロール';
@@ -13398,31 +12740,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shortcutComicScrollUp => '上へスクロール';
 
   @override
-  String get shortcutComicFirstPage => '最初のページ';
-
-  @override
-  String get shortcutComicLastPage => '最後のページ';
-
-  @override
   String get shortcutComicTurnDirection => 'ページをめくる（読み方向に追従）';
 
   @override
   String get shortcutComicClose => 'リーダーを閉じる';
 
   @override
-  String get shortcutImageEditorUndo => '元に戻す';
-
-  @override
-  String get shortcutImageEditorSave => '保存';
-
-  @override
   String get shortcutImageEditorClose => 'ツールをキャンセルまたは閉じる';
 
   @override
   String get shortcutAuthSearch => '検索にフォーカス';
-
-  @override
-  String get shortcutAuthRefresh => '更新';
 
   @override
   String get rootFolderFull =>
@@ -13433,7 +12760,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get externalReadCompatSubtitle =>
-      'ストリーミングに失敗する端末で、外部アプリの黒い画面や再生エラーを修正します。開くのに時間がかかります：まずファイル全体を復号し、ファイルサイズ + 256 MB の空き容量が必要で、リンク解除された一時コピーをアプリ専用ストレージに書き込みます（保管庫のロック時に消去）。';
+      'ストリーミングに失敗する場合の、外部アプリの黒画面や再生エラーを修正します。開くのは遅くなります：先にファイル全体をアプリ専用ストレージの一時コピーへ復号します（ファイルサイズ+256 MBの空きが必要、保管庫ロック時に消去）。';
 
   @override
   String get externalReadCompatUpdateErrorMessage => '外部アプリ互換モードを更新できませんでした';
@@ -13458,9 +12785,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get externalReadCacheSubtitle =>
       '保管庫のロックを解除したままでもキャッシュ済みのコピーを消去します。現在読み込んでいる外部アプリは停止し、再度開く必要があります。';
-
-  @override
-  String get externalReadCacheClearButton => '消去';
 
   @override
   String get externalReadCacheLoadFailed => '使用量を取得できません';

@@ -190,8 +190,8 @@ class _ContainerRepairSheetState extends ConsumerState<ContainerRepairSheet> {
                 ),
                 SheetOptionTile(
                   icon: Icons.folder_outlined,
-                  title: l10n.repairTargetFolderVaultOption,
-                  subtitle: l10n.repairTargetFolderVaultSubtitle,
+                  title: l10n.vaultKindFolderVault,
+                  subtitle: l10n.folderVaultFormatsList,
                   onTap: _pickFolderVault,
                 ),
               ],
@@ -208,7 +208,7 @@ class _ContainerRepairSheetState extends ConsumerState<ContainerRepairSheet> {
                         padding: const EdgeInsets.symmetric(vertical: 20),
                         child: Center(
                           child: Text(
-                            l10n.repairNoMountedVolumes,
+                            l10n.noVaultsMountedMessage,
                             style: textTheme.bodyMedium?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),
@@ -325,8 +325,8 @@ class _ContainerRepairSheetState extends ConsumerState<ContainerRepairSheet> {
               Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.25)),
               SheetOptionTile(
                 icon: Icons.folder_outlined,
-                title: context.l10n.repairTargetFolderVaultOption,
-                subtitle: context.l10n.repairTargetFolderVaultSubtitle,
+                title: context.l10n.vaultKindFolderVault,
+                subtitle: context.l10n.folderVaultFormatsList,
                 onTap: _pickFolderVault,
               ),
             ],
@@ -356,7 +356,7 @@ class _ContainerRepairSheetState extends ConsumerState<ContainerRepairSheet> {
                 ),
                 child: Center(
                   child: Text(
-                    context.l10n.repairNoMountedVolumes,
+                    context.l10n.noVaultsMountedMessage,
                     style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ),
@@ -915,13 +915,13 @@ class _PasswordPromptDialogState extends State<_PasswordPromptDialog> {
   Widget build(BuildContext context) {
     final materialL10n = MaterialLocalizations.of(context);
     return AlertDialog(
-      title: Text(context.l10n.passwordFieldLabel),
+      title: Text(context.l10n.passwordLabel),
       content: TextField(
         controller: _controller,
         obscureText: _obscure,
         autofocus: true,
         decoration: InputDecoration(
-          labelText: context.l10n.passwordFieldLabel,
+          labelText: context.l10n.passwordLabel,
           suffixIcon: IconButton(
             icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
             onPressed: () => setState(() => _obscure = !_obscure),

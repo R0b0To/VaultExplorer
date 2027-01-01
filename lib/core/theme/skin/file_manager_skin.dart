@@ -12,7 +12,7 @@ enum SkinIconFamily {
   sharp;
 
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
-        SkinIconFamily.classic => l10n.fileSkinIconFamilyDefault,
+        SkinIconFamily.classic => l10n.defaultLabel,
         SkinIconFamily.filled => l10n.fileSkinContainerFilled,
         SkinIconFamily.rounded => l10n.fileSkinIconFamilyRounded,
         SkinIconFamily.outlined => l10n.fileSkinContainerOutlined,
@@ -73,10 +73,10 @@ enum SkinIconColorMode {
   custom;
 
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
-        SkinIconColorMode.auto => l10n.fileSkinColorAuto,
+        SkinIconColorMode.auto => l10n.automaticLabel,
         SkinIconColorMode.primary => l10n.fileSkinColorAccent,
         SkinIconColorMode.neutral => l10n.fileSkinColorNeutral,
-        SkinIconColorMode.custom => l10n.fileSkinColorCustom,
+        SkinIconColorMode.custom => l10n.customLabel,
       };
 
   String toJson() => name;

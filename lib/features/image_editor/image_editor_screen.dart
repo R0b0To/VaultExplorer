@@ -1141,7 +1141,7 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
       EditorTool.crop => [
         _EditorToolActionItem(
           icon: Icons.auto_fix_high_rounded,
-          label: l10n.imageEditorActionAuto,
+          label: l10n.autoLabel,
           onTap: () {
             _controlsController.setCropRotationAngle(0.0);
             final notifier = _cropRectNotifier;
@@ -1170,7 +1170,7 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
       EditorTool.tuneImage => [
         _EditorToolActionItem(
           icon: Icons.auto_fix_high_rounded,
-          label: l10n.imageEditorActionAuto,
+          label: l10n.autoLabel,
           onTap: _autoTune,
         ),
         _EditorToolActionItem(

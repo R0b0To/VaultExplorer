@@ -496,7 +496,7 @@ class _OperationCardState extends State<_OperationCard> {
   /// (import). Shown when hovering the card's first line.
   String _summary(BuildContext context) {
     final l10n = context.l10n;
-    final items = l10n.fileOpItemsCount(_op.items.length);
+    final items = l10n.itemsCount(_op.items.length);
     final verb = _op.verbIng;
     if (_op.isTransfer) {
       return l10n.fileOpWinFromTo(

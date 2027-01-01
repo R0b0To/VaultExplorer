@@ -348,7 +348,7 @@ class SavedContainerCard extends StatelessWidget {
           isUsb
               ? context.l10n.usbDriveLockedLabel
               : inAppStorage
-                  ? '${context.l10n.lockedContainerLabel} · ${context.l10n.storageLocationAppStorage}'
+                  ? '${context.l10n.lockedContainerLabel} · ${context.l10n.appStorageLabel}'
                   : context.l10n.lockedContainerLabel,
           style: textTheme.bodySmall?.copyWith(
             color: cs.onSurfaceVariant,

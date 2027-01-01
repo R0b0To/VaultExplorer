@@ -1035,7 +1035,7 @@ class _SecuritySettingsScreenState
 
   String _credentialName(BuildContext ctx, MasterUnlockMethod method) =>
       switch (method) {
-        MasterUnlockMethod.password => ctx.l10n.masterCredentialPassword,
+        MasterUnlockMethod.password => ctx.l10n.passwordLabel,
         MasterUnlockMethod.pin => ctx.l10n.fieldPin,
         MasterUnlockMethod.pattern => ctx.l10n.masterCredentialPattern,
         MasterUnlockMethod.biometrics => method.getLocalizedLabel(ctx.l10n),
@@ -2343,7 +2343,7 @@ class StorageServicesSettingsScreen extends ConsumerWidget {
                 options: [
                   SelectOption(
                     value: kMemoryProfileAuto,
-                    label: context.l10n.memoryProfileAuto,
+                    label: context.l10n.autoLabel,
                   ),
                   SelectOption(
                     value: kMemoryProfileLow,
@@ -2612,7 +2612,7 @@ class _ExternalReadCopyCacheRowState
       context,
       message: freed == null
           ? context.l10n.mirrorCacheClearFailedMessage
-          : context.l10n.mirrorCacheClearedMessage(formatBytes(freed)),
+          : context.l10n.freedSizeMessage(formatBytes(freed)),
       tone: freed == null ? AppBannerTone.error : AppBannerTone.success,
     );
     if (freed != null) await _load();
@@ -2655,7 +2655,7 @@ class _ExternalReadCopyCacheRowState
             )
           : TextButton(
               onPressed: hasCopies ? _clear : null,
-              child: Text(l10n.externalReadCacheClearButton),
+              child: Text(l10n.clear),
             ),
     );
   }
@@ -3173,7 +3173,7 @@ class AppearanceSettingsScreen extends ConsumerWidget {
           const SizedBox(height: 16),
 
           // Dashboard Layout & Cards
-          SectionHeader(context.l10n.navBarVaultsLabel),
+          SectionHeader(context.l10n.vaultsLabel),
           SectionCard(
             children: [
               CompactSwitchListTile(

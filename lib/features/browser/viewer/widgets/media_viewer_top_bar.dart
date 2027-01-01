@@ -147,7 +147,7 @@ class MediaViewerTopBar extends StatelessWidget {
   Widget _buildBackButton(BuildContext context) => MediaViewerActionButton(
     action: MediaViewerAction.playPause,
     customIcon: Icons.arrow_back_rounded,
-    customTooltip: context.l10n.backTooltip,
+    customTooltip: context.l10n.backLabel,
     size: _buttonSize,
     iconSize: _iconSize,
     flat: inTitleBar,

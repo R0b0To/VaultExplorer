@@ -452,7 +452,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
             enableIMEPersonalizedLearning: false,
             decoration: InputDecoration(
               isDense: true,
-              labelText: l10n.cryptoTextNameLabel,
+              labelText: l10n.nameLabel,
               hintText: 'note',
               floatingLabelBehavior: FloatingLabelBehavior.always,
               suffixText: '.txt',
@@ -611,7 +611,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
 
     String? batchNote;
     if (state.busy && _itemCount(state) > 1) {
-      batchNote = l10n.singleFileCryptoBatchProgressLabel(
+      batchNote = l10n.batchFileProgressLabel(
         state.currentIndex,
         _itemCount(state),
       );
@@ -799,7 +799,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: state.busy ? null : _clearSources,
-                child: Text(l10n.singleFileCryptoClearFilesButton),
+                child: Text(l10n.clear),
               ),
             ),
         ],
@@ -812,7 +812,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
   }
 
   String _countLabel(SingleFileCryptoState state) => _boxOpen(state)
-      ? context.l10n.cryptoItemsSelectedCount(_itemCount(state))
+      ? context.l10n.selectedItemsCount(_itemCount(state))
       : context.l10n.singleFileCryptoFilesQueuedCount(state.sources.length);
 
   // ── PORTRAIT SINGLE-COLUMN LAYOUT ──────────────────────────────────────────
@@ -964,7 +964,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
                   ),
                   onPressed: state.busy ? null : _clearSources,
                   child: Text(
-                    context.l10n.singleFileCryptoClearFilesButton,
+                    context.l10n.clear,
                     style: const TextStyle(fontSize: 11),
                   ),
                 ),
@@ -1080,7 +1080,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
             onSubmitted: (_) => isEncrypt && _obscure ? _confirmFocus.requestFocus() : _run(),
             decoration: InputDecoration(
               isDense: isCompact,
-              labelText: context.l10n.passwordFieldLabel,
+              labelText: context.l10n.passwordLabel,
               prefixIcon: Icon(Icons.key_rounded, size: 20, color: cs.primary),
               suffixIcon: PasswordVisibilityToggle(
                 obscured: _obscure,
@@ -1197,7 +1197,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
         if (state.busy && _itemCount(state) > 1) ...[
           const SizedBox(height: 4),
           Text(
-            context.l10n.singleFileCryptoBatchProgressLabel(state.currentIndex, _itemCount(state)),
+            context.l10n.batchFileProgressLabel(state.currentIndex, _itemCount(state)),
             style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
         ],

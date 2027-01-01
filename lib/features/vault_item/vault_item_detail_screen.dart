@@ -132,7 +132,7 @@ class VaultItemDetailScreen extends ConsumerWidget {
       if (!context.mounted) return;
       showAppSnackBar(
         context,
-        message: context.l10n.attachmentSaved(name),
+        message: context.l10n.savedNameMessage(name),
         tone: AppBannerTone.success,
       );
     } catch (_) {
@@ -325,7 +325,7 @@ class VaultItemDetailScreen extends ConsumerWidget {
               )
             else ...[
               if (fields.isNotEmpty) ...[
-                SectionLabel(context.l10n.sectionLabelDetails),
+                SectionLabel(context.l10n.detailsLabel),
                 fieldRows(fields),
               ],
               if (customFields.isNotEmpty) ...[
@@ -345,12 +345,12 @@ class VaultItemDetailScreen extends ConsumerWidget {
               ],
             ],
             const SizedBox(height: 20),
-            SectionLabel(context.l10n.sectionLabelInfo),
+            SectionLabel(context.l10n.infoLabel),
             AppCard.rows(
               dividerIndent: 16,
               children: [
                 _MetaRow(
-                  label: context.l10n.metaLabelType,
+                  label: context.l10n.typeLabel,
                   value: currentItem.type.label(context.l10n),
                 ),
                 _MetaRow(
@@ -358,7 +358,7 @@ class VaultItemDetailScreen extends ConsumerWidget {
                   value: _formatDate(context, currentItem.createdAt),
                 ),
                 _MetaRow(
-                  label: context.l10n.metaLabelModified,
+                  label: context.l10n.modifiedLabel,
                   value: _formatDate(context, currentItem.updatedAt),
                 ),
               ],

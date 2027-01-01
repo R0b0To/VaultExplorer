@@ -1304,7 +1304,7 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
   }
 
   String _segmentLabel(BuildContext context, int minutes) => minutes <= 0
-      ? context.l10n.cameraSegmentLengthOff
+      ? context.l10n.offLabel
       : context.l10n.cameraSegmentLengthMinutes(minutes);
 
   /// The "split into parts" pill in the app bar: a menu before recording
@@ -1610,8 +1610,8 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
                   child: isActive
                       ? IconButton.filledTonal(
                           tooltip: isPaused
-                              ? l10n.audioRecordingResumeTooltip
-                              : l10n.audioRecordingPauseTooltip,
+                              ? l10n.resumeLabel
+                              : l10n.pauseLabel,
                           iconSize: 28,
                           icon: Icon(
                             isPaused

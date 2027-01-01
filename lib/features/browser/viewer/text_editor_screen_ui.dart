@@ -470,7 +470,7 @@ extension _TextEditorUi on _TextEditorScreenState {
                                         Text(
                                           context
                                               .l10n
-                                              .textEditorSelectAllMenuItem,
+                                              .actionSelectAll,
                                         ),
                                       ],
                                     ),
@@ -1432,7 +1432,7 @@ extension _TextEditorUi on _TextEditorScreenState {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  context.l10n.textEditorReadOnlyIndicatorLabel,
+                  context.l10n.readOnlyBadge,
                   style: TextStyle(
                     color: cs.onSurfaceVariant,
                     fontSize: 12,

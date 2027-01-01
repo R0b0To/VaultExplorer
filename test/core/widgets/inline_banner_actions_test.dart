@@ -95,8 +95,8 @@ void main() {
                     dismissTooltip: l10n.fileOpsDismissTooltip,
                     onDismiss: () {},
                     actions: [
-                      InlineBannerAction(l10n.vaultSyncOpenFolderAction, () {}),
-                      InlineBannerAction(l10n.autoSyncReviewAction, () {}),
+                      InlineBannerAction(l10n.openFolderAction, () {}),
+                      InlineBannerAction(l10n.reviewAction, () {}),
                       InlineBannerAction(l10n.retryButton, () {}),
                     ],
                   );

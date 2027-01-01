@@ -256,7 +256,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
           ? context.l10n.compositeBadgeMultipleCarriers(state.compositeCarrierCount)
           : (state.compositeCarrierCount == 1
                 ? context.l10n.compositeBadgeSingleCarrier
-                : context.l10n.compositeBadgeDefault);
+                : context.l10n.toolCompositeContainerTitle);
     }
     if (state.isLuks) return context.l10n.formatContainerLabel('LUKS');
     if (state.isCryptomator) return context.l10n.formatVaultLabel('Cryptomator');
@@ -309,7 +309,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
       action: hasAllFilesAccess
           ? null
           : SnackBarAction(
-              label: l10n.localStorageGrantAccess,
+              label: l10n.grantAccessButton,
               onPressed: () => lifecycle.requestAllFilesAccess(openSettings: true),
             ),
     );
@@ -747,7 +747,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
                 onSubmitted: (_) => _onUnlock(),
                 decoration: unlockWindowFieldDecoration(
                   context,
-                  label: l10n.passwordFieldLabel,
+                  label: l10n.passwordLabel,
                   icon: Icons.lock_outline_rounded,
                   suffix: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1559,7 +1559,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
                       decoration: InputDecoration(
                         filled: true,
                         fillColor: cs.surfaceContainerHighest,
-                        labelText: context.l10n.passwordFieldLabel,
+                        labelText: context.l10n.passwordLabel,
                         prefixIcon: Icon(Icons.lock_outline_rounded, size: 20, color: cs.primary),
                         suffixIcon: Row(
                           mainAxisSize: MainAxisSize.min,

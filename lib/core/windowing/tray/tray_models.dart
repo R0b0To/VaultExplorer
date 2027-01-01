@@ -39,7 +39,7 @@ class TrayLabels {
     return TrayLabels(
       tooltip: kTrayTooltip,
       show: l10n.trayMenuShow,
-      newWindow: l10n.trayMenuNewWindow,
+      newWindow: l10n.newWindowLabel,
       quit: l10n.trayMenuQuit,
     );
   }

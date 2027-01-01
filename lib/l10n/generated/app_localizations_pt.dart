@@ -48,9 +48,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pdfViewerPageLabel => 'Página';
 
   @override
-  String get pdfViewerGoButton => 'Ir';
-
-  @override
   String get pdfViewerPrintTooltip => 'Imprimir documento';
 
   @override
@@ -88,9 +85,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get clipboardDefaultSourceName => 'Cofre';
-
-  @override
   String clipboardHeaderCount(String verb, num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -120,9 +114,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get hashAlgorithmLabel => 'Algoritmo de hash';
-
-  @override
-  String get clipboardVerbCopying => 'Copiando';
 
   @override
   String clipboardFromSourceSuffix(String source) {
@@ -384,9 +375,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'As credenciais do volume oculto (senha, PIM, arquivos-chave) não podem ser iguais às do volume externo.';
 
   @override
-  String get vaultItemTypePassword => 'Senha';
-
-  @override
   String get vaultItemTypePaymentCard => 'Cartão de Pagamento';
 
   @override
@@ -405,16 +393,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fieldUsernameEmail => 'Usuário / E-mail';
 
   @override
-  String get fieldPassword => 'Senha';
-
-  @override
   String get fieldWebsiteUrl => 'URL do Site';
 
   @override
   String get fieldTotpSecret => 'Segredo TOTP (2FA)';
 
   @override
-  String get fieldNotes => 'Notas';
+  String get notesLabel => 'Notas';
 
   @override
   String get fieldCardholderName => 'Nome do Titular';
@@ -531,7 +516,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get titleSectionLabel => 'Título';
+  String get titleLabel => 'Título';
 
   @override
   String get fieldsSectionLabel => 'Campos';
@@ -589,19 +574,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum campo preenchido.\nToque em Editar para adicionar detalhes.';
 
   @override
-  String get sectionLabelDetails => 'Detalhes';
+  String get detailsLabel => 'Detalhes';
 
   @override
-  String get sectionLabelInfo => 'Informações';
+  String get infoLabel => 'Informações';
 
   @override
-  String get metaLabelType => 'Tipo';
+  String get typeLabel => 'Tipo';
 
   @override
   String get metaLabelCreated => 'Criado';
-
-  @override
-  String get metaLabelModified => 'Modificado';
 
   @override
   String copyFieldTooltip(String fieldLabel) {
@@ -647,9 +629,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get newItemTooltip => 'Novo item';
 
   @override
-  String get camera => 'Câmera';
-
-  @override
   String get importFiles => 'Importar Arquivos';
 
   @override
@@ -665,11 +644,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appNameZipExplorer => 'Archive Explorer';
 
   @override
-  String get archiveExplorerPermissionTitle =>
-      'Acesso ao armazenamento necessário';
-
-  @override
-  String get archiveExplorerGrantAccess => 'Conceder Acesso';
+  String get storageAccessNeededTitle => 'Acesso ao armazenamento necessário';
 
   @override
   String get fileAssocInAppTextEditor => 'Editor de Texto Integrado';
@@ -772,7 +747,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get closeToTraySubtitle =>
-      'Ao fechar a janela, o app fica oculto na bandeja do sistema em vez de sair. Use o menu da bandeja para sair.';
+      'Fechar a janela oculta o app na bandeja; saia pelo menu da bandeja.';
 
   @override
   String get trayMenuShow => 'Mostrar VaultExplorer';
@@ -818,7 +793,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lightModeSubtitle =>
-      'Libera memória fechando a interface do app depois que ele permanece em segundo plano pelo tempo escolhido. Reabrir leva um instante e as alterações não salvas são perdidas.';
+      'Fecha a interface após o tempo escolhido em segundo plano para liberar memória. Reabrir leva um instante; o que não foi salvo é perdido.';
 
   @override
   String get lightModeDelayLabel => 'Fechar a interface após';
@@ -829,11 +804,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lightModeStatusScreenLock =>
-      'Inativo: um cofre desbloqueado se bloqueia após um período de inatividade, o que exige a interface. Defina o fechamento automático dele como “Nunca” ou “Apenas bloqueio de tela”, ou o bloqueio automático geral como “Apenas bloqueio de tela” ou “Imediatamente”.';
+      'Inativo: um cofre desbloqueado se bloqueia por inatividade, o que exige a interface. Defina o fechamento automático dele como “Nunca” ou “Apenas bloqueio de tela”, ou o bloqueio automático geral como “Apenas bloqueio de tela” ou “Imediatamente”.';
 
   @override
   String get lightModeStatusKeepRunning =>
-      'Inativo: ative “Manter Cofres Ativos em Segundo Plano” (ou compartilhe um cofre com outros apps) para que os cofres desbloqueados continuem disponíveis.';
+      'Inativo: ative “Manter Cofres Ativos em Segundo Plano” ou compartilhe um cofre com outros apps.';
 
   @override
   String get lightModeStatusUsb => 'Inativo: um cofre USB está desbloqueado.';
@@ -850,7 +825,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Níveis mais baixos liberam memória, mas recarregam as imagens com mais frequência. Automático escolhe um nível de acordo com o dispositivo.';
 
   @override
-  String get memoryProfileAuto => 'Automático';
+  String get autoLabel => 'Automático';
 
   @override
   String get memoryProfileLow => 'Baixo';
@@ -1246,9 +1221,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enterPasswordSubtitle => 'Digite sua senha mestra para continuar';
 
   @override
-  String get masterPasswordFieldLabelTitleCase => 'Senha Mestra';
-
-  @override
   String get unlock => 'Desbloquear';
 
   @override
@@ -1289,7 +1261,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum PIN configurado. Digite a senha manualmente.';
 
   @override
-  String pinLockedForSeconds(int seconds) {
+  String lockedAfterFailedAttempts(int seconds) {
     return 'Muitas tentativas malsucedidas. Bloqueado por ${seconds}s.';
   }
 
@@ -1413,9 +1385,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'O contêiner foi movido ou excluído, ou seu armazenamento está desconectado.';
 
   @override
-  String get retryButtonLabel => 'Tentar novamente';
-
-  @override
   String get locateFileButtonLabel => 'Localizar Arquivo';
 
   @override
@@ -1462,7 +1431,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get decryptingDriveLabel => 'Descriptografando unidade…';
 
   @override
-  String reconnectUsbDriveTitle(String label) {
+  String reconnectDriveTitle(String label) {
     return 'Reconectar \"$label\"';
   }
 
@@ -1480,11 +1449,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get noPatternConfiguredMessage =>
       'Nenhum padrão configurado. Digite a senha manualmente.';
-
-  @override
-  String patternLockedForSeconds(int seconds) {
-    return 'Muitas tentativas malsucedidas. Bloqueado por ${seconds}s.';
-  }
 
   @override
   String get initSecureCredsBiometricMessage =>
@@ -1645,16 +1609,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get openAsDialogTitle => 'Abrir Como';
 
   @override
-  String get mimeTypeText => 'Texto';
-
-  @override
   String get mimeTypeImage => 'Imagem';
 
   @override
   String get mimeTypeVideo => 'Vídeo';
-
-  @override
-  String get mimeTypeAudio => 'Áudio';
 
   @override
   String get mimeTypeArchive => 'Arquivo Compactado';
@@ -1806,9 +1764,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get archiveSelectionAction => 'Compactar';
-
-  @override
   String get createArchiveTitle => 'Criar arquivo compactado';
 
   @override
@@ -1910,9 +1865,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get unitLabel => 'Unidade';
 
   @override
-  String get passwordFieldLabel => 'Senha';
-
-  @override
   String get confirmPasswordFieldLabelTitleCase => 'Confirmar Senha';
 
   @override
@@ -1951,17 +1903,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get vaultFormatLabel => 'Formato do Cofre';
 
   @override
-  String get gocryptfsCipherLabel => 'Cifra de Conteúdo';
-
-  @override
   String get gocryptfsNamesRandomIvOption => 'Aleatório por pasta (padrão)';
 
   @override
   String get gocryptfsNamesDeterministicOption =>
       'Determinístico (para pastas sincronizadas)';
-
-  @override
-  String get cryfsCipherLabel => 'Cifra de Conteúdo';
 
   @override
   String get cryfsBlockSizeLabel => 'Tamanho do Bloco';
@@ -2076,10 +2022,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get eraseAndCreateContainerButton => 'Apagar e Criar Contêiner';
 
   @override
-  String get usbContainerCreationInProgressWait =>
-      'Criação do contêiner em andamento. Aguarde.';
-
-  @override
   String get formatUsbDriveScreenTitle => 'Formatar Unidade USB';
 
   @override
@@ -2124,7 +2066,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get bitlockerToolsExpandNote =>
-      'Faça backup do contêiner primeiro. Isso reescreve os metadados do BitLocker para cobrir o espaço adicionado; teste antes em uma cópia. Funciona com volumes BitLocker totalmente criptografados (Windows 7 ou posterior), como arquivo bruto ou dentro de um VHD/VHDX fixo ou dinâmico. Em imagens de disco, informe o novo tamanho total; o disco virtual e sua última partição (MBR ou GPT) também crescem, então a partição BitLocker deve ser a última. BitLocker To Go e criptografia apenas do espaço usado não são compatíveis. O NTFS pode ser expandido no local; FAT e exFAT não. O espaço adicionado pode ser preenchido com zeros criptografados. Desbloqueie com a senha ou a chave de recuperação de 48 dígitos.';
+      'Faça backup e teste em uma cópia antes: os metadados do BitLocker são reescritos. Exige um volume totalmente criptografado (Windows 7+), como arquivo bruto ou em VHD/VHDX fixo ou dinâmico. Em imagens de disco, informe o novo tamanho total; a partição BitLocker deve ser a última (MBR ou GPT). BitLocker To Go e criptografia só do espaço usado não são compatíveis. O NTFS cresce no local; FAT e exFAT não. O espaço adicionado pode ser preenchido com zeros criptografados. Desbloqueie com a senha ou a chave de recuperação de 48 dígitos.';
 
   @override
   String get bitlockerToolsPasswordLabel => 'Senha ou chave de recuperação';
@@ -2143,9 +2085,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get vcToolsPasswordLabel => 'Senha do volume';
 
   @override
-  String get vcToolsPimLabel => 'PIM (opcional)';
-
-  @override
   String get vcToolsInitFreeSpace => 'Inicializar novo espaço';
 
   @override
@@ -2157,7 +2096,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vcToolsExpandNote =>
-      'O contêiner é ampliado primeiro; depois o sistema de arquivos ocupa o novo espaço, quando possível (NTFS, ext2/3/4). FAT e exFAT não podem ser expandidos no local; o novo espaço fica não alocado. Faça backup antes.';
+      'Faça backup antes. NTFS e ext2/3/4 ocupam o novo espaço quando possível. FAT e exFAT não se expandem no local; o espaço fica não alocado.';
 
   @override
   String get vcToolsExpandDone => 'Volume expandido';
@@ -2182,7 +2121,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vcToolsFsUnsupported =>
-      'Este sistema de arquivos não pode ser expandido no local (FAT, exFAT). O novo espaço fica não alocado até você reformatar; faça backup dos arquivos antes.';
+      'FAT e exFAT não se expandem no local. O novo espaço fica não alocado até reformatar; faça backup dos arquivos antes.';
 
   @override
   String get vcToolsFsBusy =>
@@ -2257,7 +2196,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mediaDiagnosticsTitle => 'Diagnóstico de Mídia';
 
   @override
-  String get textEditorReadOnlyIndicatorLabel => 'Somente leitura';
+  String get readOnlyBadge => 'Somente leitura';
 
   @override
   String get textEditorCaretScrubberLabel =>
@@ -2265,12 +2204,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get textEditorFindTooltip => 'Localizar no arquivo';
-
-  @override
-  String get textEditorFindHint => 'Localizar';
-
-  @override
-  String get textEditorReplaceHint => 'Substituir';
 
   @override
   String get textEditorToggleReplaceTooltip => 'Alternar substituir';
@@ -2290,9 +2223,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get textEditorCloseFindTooltip => 'Fechar busca';
-
-  @override
-  String get textEditorNoMatches => 'Nenhum resultado';
 
   @override
   String get textEditorReplaceAllButton => 'Substituir tudo';
@@ -2320,7 +2250,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível formatar este arquivo — verifique primeiro se ele é válido';
 
   @override
-  String get textEditorGoToLineDialogTitle => 'Ir para a linha';
+  String get goToLineTitle => 'Ir para a linha';
 
   @override
   String get textEditorGoToLineFieldLabel => 'Número da linha';
@@ -2336,18 +2266,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get goToLineButton => 'Ir';
-
-  @override
-  String selectionBarSelectedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count itens selecionados',
-      one: '1 item selecionado',
-    );
-    return '$_temp0';
-  }
+  String get goLabel => 'Ir';
 
   @override
   String get selectAll => 'Selecionar Tudo';
@@ -2378,7 +2297,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sortContainersModeNameZA => 'Nome (Z–A)';
 
   @override
-  String get sortContainersModeNewest => 'Mais recentes primeiro';
+  String get newestFirstLabel => 'Mais recentes primeiro';
 
   @override
   String get sortContainersModeOldest => 'Mais antigos primeiro';
@@ -2398,7 +2317,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Armazenadas dentro do contêiner criptografado. Protegido, mas as gravações são mais lentas.';
 
   @override
-  String get thumbnailCacheHiddenFolderLabel => 'Pasta oculta';
+  String get hiddenFolderLabel => 'Pasta oculta';
 
   @override
   String get thumbnailCacheHiddenFolderDesc =>
@@ -2435,9 +2354,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get unlockDriveButton => 'Desbloquear Unidade';
 
   @override
-  String get selectAllAction => 'Selecionar Tudo';
-
-  @override
   String get clearSelectionAction => 'Limpar Seleção';
 
   @override
@@ -2451,9 +2367,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get moveAction => 'Mover';
-
-  @override
-  String get renameAction => 'Renomear';
 
   @override
   String get exportToDeviceAction => 'Exportar para o dispositivo';
@@ -2486,9 +2399,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get searchInThisFolderHint => 'Pesquisar nesta pasta…';
-
-  @override
-  String get clearTooltip => 'Limpar';
 
   @override
   String get backToDashboardTooltip => 'Voltar ao painel';
@@ -2535,9 +2445,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lockContainerTooltip => 'Bloquear contêiner';
 
   @override
-  String get renameTooltip => 'Renomear';
-
-  @override
   String get cancelUpdatingPasswordTooltip => 'Cancelar atualização da senha';
 
   @override
@@ -2571,9 +2478,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get unsavedChangesMessage =>
       'Alterações não salvas. Salvar antes de fechar?';
-
-  @override
-  String get discardButton => 'Descartar';
 
   @override
   String get decryptingFileContent =>
@@ -2619,16 +2523,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get markdownEmptyPreviewMessage => 'Nada para pré-visualizar ainda.';
 
   @override
-  String get backTooltip => 'Voltar';
-
-  @override
   String get forwardTooltip => 'Avançar';
 
   @override
   String get reloadTooltip => 'Recarregar';
-
-  @override
-  String get optionsTooltip => 'Opções';
 
   @override
   String get htmlViewerErrorTitle => 'Não é possível exibir esta página';
@@ -2914,7 +2812,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cacheModeLabel => 'Modo de Cache';
 
   @override
-  String get useGlobalDefaultSubtitle => 'Usar padrão global';
+  String get useGlobalDefaultLabel => 'Usar padrão global';
 
   @override
   String get thumbnailQualityLabel => 'Qualidade das Miniaturas';
@@ -2962,9 +2860,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get vaultInfoSectorSizeLabel => 'Tamanho do Setor';
 
   @override
-  String get vaultInfoVaultFormatLabel => 'Formato do Cofre';
-
-  @override
   String get vaultInfoCipherComboLabel => 'Combinação de Cifras';
 
   @override
@@ -2975,7 +2870,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get vaultInfoFormatVersionLabel => 'Versão do Formato';
 
   @override
-  String get vaultInfoContentCipherLabel => 'Cifra de Conteúdo';
+  String get contentCipherLabel => 'Cifra de Conteúdo';
 
   @override
   String get vaultInfoFilenameEncryptionLabel => 'Nomes de Arquivos';
@@ -3088,13 +2983,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Monte um contêiner VeraCrypt, conecte uma unidade USB ou crie um novo cofre.';
 
   @override
-  String get sortFieldName => 'Nome';
+  String get nameLabel => 'Nome';
 
   @override
   String get sortFieldSize => 'Tamanho';
-
-  @override
-  String get sortFieldType => 'Tipo';
 
   @override
   String get sortFieldDate => 'Data';
@@ -3115,10 +3007,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get galleryModeTooltip => 'Modo galeria';
 
   @override
-  String get optionsAction => 'Opções';
-
-  @override
-  String get optionsActionTooltip => 'Opções';
+  String get optionsLabel => 'Opções';
 
   @override
   String get dateToday => 'Hoje';
@@ -3176,7 +3065,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get filteredLabel => 'filtrado';
 
   @override
-  String statsFolderCount(num count) {
+  String folderCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -3187,7 +3076,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String statsFileCount(num count) {
+  String fileCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -3201,13 +3090,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get filterAllFilesOption => 'Todos os Arquivos';
 
   @override
-  String get filterImagesOption => 'Imagens';
+  String get imagesLabel => 'Imagens';
 
   @override
-  String get filterVideosOption => 'Vídeos';
+  String get videosLabel => 'Vídeos';
 
   @override
-  String get filterAudioOption => 'Áudio';
+  String get audioLabel => 'Áudio';
 
   @override
   String get filterDocumentsOption => 'Documentos';
@@ -3438,7 +3327,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get playlistScrollVerticalContinuousLabel => 'Vertical Contínuo';
 
   @override
-  String get redoTooltip => 'Refazer';
+  String get redo => 'Refazer';
 
   @override
   String get autosavingLabel => 'Salvando automaticamente…';
@@ -3640,9 +3529,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aboutCommunitySectionHeader => 'Comunidade e Código Aberto';
 
   @override
-  String get aboutReportIssueTitle => 'Relatar um Problema';
-
-  @override
   String get aboutReportIssueSubtitle =>
       'Encontrou um bug? Envie um relato no GitHub';
 
@@ -3714,18 +3600,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyPointNoNetworkBodyDesktop =>
-      'O VaultExplorer não possui análise nem telemetria. A reprodução de mídia chega ao reprodutor integrado por uma conexão exclusivamente local neste computador, protegida por um token aleatório.';
+      'Sem análise nem telemetria. O reprodutor integrado recebe a mídia por uma conexão apenas local neste computador, protegida por um token aleatório.';
 
   @override
   String get privacyPointNoDiskLeaksBodyDesktop =>
-      'A descriptografia e a recriptografia acontecem na memória. Algumas ações colocam dados legíveis neste computador: exportar, abrir um arquivo em outro app e pré-visualizar um arquivo de dentro de um pacote compactado. As pré-visualizações de arquivos compactados usam uma pasta privada que só a sua conta pode abrir; ela é esvaziada quando você bloqueia o cofre ou fecha o app. Edições grandes em cofres CryFS ficam na memória ou em um arquivo temporário criptografado.';
+      'A descriptografia e a recriptografia acontecem na memória. Exportar, abrir em outro app e pré-visualizar arquivos dentro de pacotes compactados deixam dados legíveis neste computador. As pré-visualizações usam uma pasta que só a sua conta abre, esvaziada ao bloquear o cofre ou fechar o app. Edições grandes no CryFS ficam na memória ou em um temporário criptografado.';
 
   @override
   String get privacyPointSavedVaultsTitleDesktop => 'Lista de cofres salvos';
 
   @override
   String get privacyPointSavedVaultsBodyDesktop =>
-      'Os nomes, caminhos e métodos de desbloqueio dos cofres que você escolhe lembrar ficam em um arquivo criptografado na pasta local de dados de aplicativos da sua conta, e não em Documentos nem em qualquer pasta sincronizada. Ative \"Não salvar a lista de cofres\" nas Configurações para mantê-los apenas na memória. Versões anteriores salvavam essa lista sem criptografia em Documentos; se essa pasta estiver sincronizada na nuvem, exclua o antigo arquivo containers_v2.json de lá.';
+      'Nomes, caminhos e métodos de desbloqueio dos cofres lembrados ficam criptografados na sua pasta local de dados de aplicativos, não em Documentos nem em pastas sincronizadas. Ative \"Não salvar a lista de cofres\" nas Configurações para mantê-los só na memória. Versões anteriores salvavam a lista sem criptografia em Documentos; se essa pasta é sincronizada na nuvem, exclua de lá o antigo containers_v2.json.';
 
   @override
   String get privacyPointOsLimitsTitleDesktop =>
@@ -3733,14 +3619,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyPointOsLimitsBodyDesktop =>
-      'Tudo o que você exportar, abrir em outro app, montar ou copiar para fora sai da proteção do VaultExplorer: o app de destino pode manter uma cópia, e o sistema operacional pode guardar listas de arquivos recentes, despejos de falha ou de memória e rastros de instalação. Use essas ações apenas para o que precisar.';
+      'O que você exporta, abre em outro app, monta ou copia para fora deixa de ser protegido: o app de destino pode manter uma cópia, e o sistema pode guardar listas de arquivos recentes, despejos de falha ou memória e rastros de instalação. Faça isso só quando necessário.';
 
   @override
   String get privacyPointNoDiskLeaksTitle => 'Descriptografado na memória';
 
   @override
   String get privacyPointNoDiskLeaksBody =>
-      'A descriptografia e a recriptografia acontecem na memória. As poucas operações que precisam de um arquivo temporário, como gravar vídeo ou exportar, o mantêm no armazenamento privado do app e o zeram ao terminar.';
+      'A descriptografia e a recriptografia acontecem na memória. Operações que precisam de um arquivo temporário, como gravar vídeo ou exportar, o mantêm no armazenamento privado do app e depois o zeram.';
 
   @override
   String get privacyPointNoAnalyticsTitle => 'Sem análises ou telemetria';
@@ -3779,10 +3665,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyPointScreenClipboardBody =>
-      'Bloqueio de prévia no alternador de tarefas, bloqueio opcional de capturas de tela (FLAG_SECURE), além de sanitização automática de área de transferência corrompida ao focar a janela. Senhas copiadas do Cofre de Itens são marcadas como sensíveis no Android 13+ e apagadas automaticamente após 30 segundos se não forem usadas.';
-
-  @override
-  String get privacyPointMaskModeTitle => 'Modo Disfarce';
+      'Bloqueia a prévia no alternador de tarefas e, opcionalmente, capturas de tela (FLAG_SECURE), e limpa a área de transferência corrompida ao focar a janela. Senhas do Cofre de Itens são marcadas como sensíveis no Android 13+ e apagadas após 30 segundos se não usadas.';
 
   @override
   String get privacyPointMaskModeBody =>
@@ -3883,13 +3766,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get libraryTabTracks => 'Faixas';
 
   @override
-  String get libraryTabFolders => 'Pastas';
+  String get foldersLabel => 'Pastas';
 
   @override
   String get nowPlayingQueue => 'Fila de reprodução';
 
   @override
-  String get nowPlayingShuffle => 'Ordem aleatória';
+  String get shuffleLabel => 'Ordem aleatória';
 
   @override
   String get nowPlayingRepeatOff => 'Repetição desativada';
@@ -3905,17 +3788,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nowPlayingCollapse => 'Minimizar reprodutor';
-
-  @override
-  String libraryFolderCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pastas',
-      one: '1 pasta',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get librarySearchHint => 'Buscar música';
@@ -3984,12 +3856,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get libraryPlayAll => 'Reproduzir';
-
-  @override
-  String get libraryShuffleAll => 'Ordem aleatória';
-
-  @override
   String get libraryMenuRescan => 'Procurar alterações';
 
   @override
@@ -4017,22 +3883,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get librarySortTooltip => 'Ordenar';
+  String get sortLabel => 'Ordenar';
 
   @override
   String get librarySortTitle => 'Título';
-
-  @override
-  String get librarySortArtist => 'Artista';
 
   @override
   String get librarySortYear => 'Ano';
 
   @override
   String get librarySortRecentlyAdded => 'Adicionados recentemente';
-
-  @override
-  String get librarySortName => 'Nome';
 
   @override
   String get librarySortTrackCount => 'Número de faixas';
@@ -4084,9 +3944,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get musicScopePickerAdd => 'Adicionar esta pasta';
-
-  @override
-  String get musicScopePickerEmpty => 'Nenhuma subpasta aqui';
 
   @override
   String get musicScopePickerRoot => 'Nível superior';
@@ -4143,12 +4000,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get musicMiniNext => 'Próxima';
 
   @override
-  String get musicMiniPlay => 'Reproduzir';
-
-  @override
-  String get musicMiniPause => 'Pausar';
-
-  @override
   String get musicMiniStop => 'Parar reprodução';
 
   @override
@@ -4171,9 +4022,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get unlockMethodRememberPassword => 'Lembrar Senha';
-
-  @override
-  String get unlockMethodBiometrics => 'Desbloqueio Biométrico';
 
   @override
   String get unlockMethodPattern => 'Desbloqueio por Padrão';
@@ -4244,7 +4092,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get verbDeleting => 'Excluindo';
 
   @override
-  String fileOpItemsCount(num count) {
+  String itemsCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -4271,7 +4119,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String fileOpSummaryFailed(num count) {
+  String failedCountLabel(num count) {
     return '$count com falha';
   }
 
@@ -4426,7 +4274,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bookmarkTargetMissing => 'O item favoritado não existe mais';
 
   @override
-  String get navBarVaultsLabel => 'Cofres';
+  String get vaultsLabel => 'Cofres';
 
   @override
   String get navBarToolsLabel => 'Ferramentas';
@@ -4518,7 +4366,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String hashVerifierBatchProgressLabel(Object current, Object total) {
+  String batchFileProgressLabel(Object current, Object total) {
     return 'Arquivo $current de $total';
   }
 
@@ -4560,7 +4408,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get hashVerifierLoadManifestButton => 'Carregar Manifesto';
 
   @override
-  String get hashVerifierChangeManifestButton => 'Alterar';
+  String get changeButton => 'Alterar';
 
   @override
   String get hashVerifierManifestLabel => 'Arquivo de Manifesto';
@@ -4657,16 +4505,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get hashVerifierModeVault => 'Cofre';
-
-  @override
-  String get hashVerifierVaultPickerLabel => 'Cofre';
-
-  @override
-  String get hashVerifierVaultNoVaultsMessage =>
-      'Nenhum cofre está montado no momento';
-
-  @override
   String get hashVerifierCheckEntireVaultButton => 'Verificar Cofre Inteiro';
 
   @override
@@ -4686,17 +4524,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get hashVerifierVaultConfirmTitle => 'Verificar todo o cofre?';
-
-  @override
-  String hashVerifierVaultConfirmFilesLabel(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count arquivos',
-      one: '1 arquivo',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get hashVerifierVaultStartButton => 'Iniciar Verificação';
@@ -4812,9 +4639,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get duplicateFinderSelectRedundant => 'Selecionar Redundantes';
-
-  @override
-  String get duplicateFinderSelectAll => 'Selecionar Tudo';
 
   @override
   String get duplicateFinderOriginalLabel => 'Original';
@@ -4963,9 +4787,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cryptoPasteFieldLabel => 'Texto criptografado';
 
   @override
-  String get cryptoTextNameLabel => 'Nome';
-
-  @override
   String get cryptoRemoveTextTooltip => 'Remover texto';
 
   @override
@@ -4973,7 +4794,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Fica na memória. Apenas o resultado criptografado é salvo.';
 
   @override
-  String cryptoItemsSelectedCount(num count) {
+  String selectedItemsCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -5029,7 +4850,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Grande demais para mostrar. Desative “Mostrar na tela” para salvar como arquivo.';
 
   @override
-  String get cryptoCopiedMessage => 'Copiado';
+  String get copiedMessage => 'Copiado';
 
   @override
   String cryptoPaperSizeFits(Object size, Object max) {
@@ -5052,12 +4873,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get cryptoCipherNoteAge =>
       'Formato padrão age: também abre com age, rage e outras ferramentas age. Pode ser impresso como backup em papel.';
-
-  @override
-  String get paperBackupTitleLabel => 'Título';
-
-  @override
-  String get paperBackupNotesLabel => 'Observações';
 
   @override
   String get paperBackupClearTextWarning =>
@@ -5128,9 +4943,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get singleFileCryptoAddFilesButton => 'Adicionar Arquivos';
 
   @override
-  String get singleFileCryptoClearFilesButton => 'Limpar';
-
-  @override
   String singleFileCryptoFilesQueuedCount(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5140,11 +4952,6 @@ class AppLocalizationsPt extends AppLocalizations {
       zero: 'Nenhum arquivo selecionado',
     );
     return '$_temp0';
-  }
-
-  @override
-  String singleFileCryptoBatchProgressLabel(Object current, Object total) {
-    return 'Arquivo $current de $total';
   }
 
   @override
@@ -5162,7 +4969,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Executar uma verificação do sistema de arquivos em um cofre já aberto';
 
   @override
-  String get repairNoMountedVolumes => 'Nenhum cofre está montado no momento';
+  String get noVaultsMountedMessage => 'Nenhum cofre está montado no momento';
 
   @override
   String get repairScanButton => 'Executar Verificação de Diagnóstico';
@@ -5221,22 +5028,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storageAnalyzerNoFilesFound => 'Nenhum arquivo encontrado';
 
   @override
-  String get storageCategoryImages => 'Imagens';
-
-  @override
-  String get storageCategoryVideos => 'Vídeos';
-
-  @override
-  String get storageCategoryAudio => 'Áudio';
-
-  @override
   String get storageCategoryArchives => 'Arquivos Compactados';
 
   @override
   String get storageAnalyzerTabMap => 'Mapa';
-
-  @override
-  String get storageAnalyzerTabFolders => 'Pastas';
 
   @override
   String get storageAnalyzerTabTypes => 'Tipos';
@@ -5247,28 +5042,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String storageAnalyzerFreeSpace(String free) {
     return '$free livre';
-  }
-
-  @override
-  String storageAnalyzerFileCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count arquivos',
-      one: '1 arquivo',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String storageAnalyzerItemCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count itens',
-      one: '1 item',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -5291,9 +5064,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storageAnalyzerUpOneLevel => 'Um nível acima';
-
-  @override
-  String get storageAnalyzerEmptyFolder => 'Esta pasta está vazia.';
 
   @override
   String get storageAnalyzerMapHint =>
@@ -5327,9 +5097,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storageAnalyzerCleanupEmpty => 'Pastas vazias';
 
   @override
-  String get storageAnalyzerCleanupReview => 'Revisar';
-
-  @override
   String get storageAnalyzerCleanupNothing =>
       'Nada óbvio para limpar. Este volume parece organizado.';
 
@@ -5359,7 +5126,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String storageAnalyzerDeleteDone(String size) {
+  String freedSizeMessage(String size) {
     return '$size liberados';
   }
 
@@ -5387,9 +5154,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storageAnalyzerSelectAllHere => 'Selecionar tudo nesta pasta';
-
-  @override
-  String get storageAnalyzerOpenFolder => 'Abrir pasta';
 
   @override
   String get keyfilePassphraseGeneratorTitle =>
@@ -5553,9 +5317,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dicewareCasingLowercase => 'minúsculas';
-
-  @override
-  String get dicewareCasingTitleCase => 'Primeira Letra Maiúscula';
 
   @override
   String get dicewareCasingUppercase => 'MAIÚSCULAS';
@@ -5953,9 +5714,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Adicione uma pasta ou provedor com +, ou monte um cofre.';
 
   @override
-  String get vaultSyncReadOnlyBadge => 'Somente leitura';
-
-  @override
   String get vaultSyncReadOnlyTooltip =>
       'Cofre somente leitura — não é possível copiar arquivos para ele';
 
@@ -5996,9 +5754,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get defaultFolderLayoutLabel => 'Layout padrão da pasta';
 
   @override
-  String get fileInfoAction => 'Info';
-
-  @override
   String get goToLocationAction => 'Ir para o local';
 
   @override
@@ -6037,9 +5792,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get automationNewPasswordFieldLabel => 'Nova senha';
-
-  @override
-  String get automationPasswordFieldLabel => 'Senha';
 
   @override
   String get automationClearPasswordButton => 'Apagar senha armazenada';
@@ -6111,9 +5863,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get automationActionUnlockLabel => 'Desbloquear cofre';
 
   @override
-  String get automationActionLockLabel => 'Bloquear cofre';
-
-  @override
   String get automationActionImportLabel => 'Importar arquivo';
 
   @override
@@ -6169,7 +5918,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteAfterImportLabel => 'Excluir arquivos após a importação';
 
   @override
-  String get deleteAfterImportModeAsk => 'Perguntar sempre';
+  String get askEveryTimeLabel => 'Perguntar sempre';
 
   @override
   String get deleteAfterImportModeAskSubtitle =>
@@ -6202,9 +5951,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get deleteAfterImportVaultAsk => 'Perguntar sempre';
-
-  @override
   String get deleteAfterImportVaultKeep =>
       'Sempre manter os arquivos de origem';
 
@@ -6213,7 +5959,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sempre excluir os arquivos de origem';
 
   @override
-  String get wizardBackButton => 'Voltar';
+  String get backLabel => 'Voltar';
 
   @override
   String get wizardNextButton => 'Próximo';
@@ -6237,9 +5983,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get wizardSummaryTitle => 'Resumo';
 
   @override
-  String get wizardSummaryPasswordLabel => 'Senha';
-
-  @override
   String get wizardPasswordSetValue => 'Definida';
 
   @override
@@ -6250,7 +5993,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get wizardSummaryKeyfilesLabel => 'Arquivos-chave';
 
   @override
-  String get wizardSummaryPimDefaultValue => 'Padrão';
+  String get defaultLabel => 'Padrão';
 
   @override
   String get wizardSummaryPimLabel => 'PIM';
@@ -6303,7 +6046,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get subtitlePositionLabel => 'Posição';
 
   @override
-  String get subtitlePositionBottom => 'Inferior';
+  String get bottomLabel => 'Inferior';
 
   @override
   String get subtitlePositionLower => 'Inferior baixo';
@@ -6312,7 +6055,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get subtitlePositionCenter => 'Centro';
 
   @override
-  String get subtitlePositionTop => 'Superior';
+  String get topLabel => 'Superior';
 
   @override
   String get editImageAction => 'Editar Imagem';
@@ -6328,7 +6071,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get drawToolLabel => 'Desenhar';
 
   @override
-  String get textToolLabel => 'Texto';
+  String get textLabel => 'Texto';
 
   @override
   String get redactToolLabel => 'Ocultar';
@@ -6502,7 +6245,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get advancedRenameNoChange => 'Sem alteração';
 
   @override
-  String get advancedRenameTitleCase => 'Iniciais Maiúsculas';
+  String get titleCaseLabel => 'Iniciais Maiúsculas';
 
   @override
   String get advancedRenameCapitalize => 'Capitalizar';
@@ -6540,9 +6283,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get advancedRenameDeselect => 'Desmarcar';
-
-  @override
-  String get advancedRenameSelectAll => 'Selecionar tudo';
 
   @override
   String get advancedRenameNoFilesSelected => 'Nenhum arquivo selecionado';
@@ -6845,12 +6585,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get headerBackupTargetContainerSubtitle => 'VeraCrypt, LUKS1 ou LUKS2';
 
   @override
-  String get headerBackupTargetFolderSubtitle =>
-      'gocryptfs, CryFS ou Cryptomator';
-
-  @override
   String get headerBackupExportInfoBanner =>
-      'O cabeçalho de um contêiner guarda o material de chaves. Se for perdido (setores defeituosos, gravação com falha), os dados ficam irrecuperáveis mesmo que estejam intactos. Cofres de pasta guardam isso em um pequeno arquivo de configuração na raiz. Guarde o backup separado do contêiner.';
+      'O cabeçalho guarda as chaves do contêiner: se for perdido (setores defeituosos, falha de gravação), os dados ficam irrecuperáveis mesmo intactos. Cofres de pasta guardam isso em um pequeno arquivo de configuração na raiz. Guarde o backup separado do contêiner.';
 
   @override
   String get headerBackupRestoreInfoBanner =>
@@ -6953,23 +6689,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Criptografia e sistema de arquivos';
 
   @override
-  String get compositeEncryptionAlgorithmLabel => 'Algoritmo de criptografia';
-
-  @override
   String get compositeHashAlgorithmLabel => 'Algoritmo de hash (KDF)';
 
   @override
   String get compositeFilesystemTypeLabel => 'Tipo de sistema de arquivos';
 
   @override
-  String get compositeQuickFormatTitle => 'Formatação rápida';
-
-  @override
   String get compositeQuickFormatSubtitle =>
       'Pula o preenchimento com zeros do espaço alocado no portador';
-
-  @override
-  String get compositeCreateContainerButton => 'Criar contêiner';
 
   @override
   String get compositeCreateSuccessMessage =>
@@ -6991,9 +6718,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get compositeBadgeSingleCarrier => 'Portador composto (1 selecionado)';
-
-  @override
-  String get compositeBadgeDefault => 'Contêiner composto';
 
   @override
   String get compositeSingleCarrierWarningBanner =>
@@ -7351,11 +7075,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Credenciais incorretas ou contêiner inválido';
 
   @override
-  String get repairTargetFolderVaultOption => 'Cofre de pasta';
-
-  @override
-  String get repairTargetFolderVaultSubtitle =>
-      'gocryptfs, CryFS ou Cryptomator';
+  String get folderVaultFormatsList => 'gocryptfs, CryFS ou Cryptomator';
 
   @override
   String get repairFolderVaultHealthyDeepScan =>
@@ -7562,7 +7282,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storageLocationSelfReferenceError =>
-      'Este é o armazenamento de cofres do próprio app e não pode ser adicionado como local externo. Abra-o pela lista de cofres.';
+      'Este é o armazenamento de cofres do próprio app. Abra-o pela lista de cofres.';
 
   @override
   String get internalStorageSubtitle => 'Armazenamento interno';
@@ -7587,9 +7307,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get resumePlaybackTitle => 'Retomar reprodução';
-
-  @override
-  String get resumePlaybackAskEveryTime => 'Perguntar sempre';
 
   @override
   String get resumePlaybackNever => 'Nunca';
@@ -7698,9 +7415,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mover para configurações avançadas';
 
   @override
-  String get vaultsSectionTitle => 'Cofres';
-
-  @override
   String get lockVaultTooltip => 'Bloquear cofre';
 
   @override
@@ -7769,9 +7483,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get defaultAspectRatioTitle => 'Proporção padrão';
 
   @override
-  String get aspectRatioModeLabel => 'Proporção';
-
-  @override
   String get aspectRatioBestFit => 'Melhor ajuste';
 
   @override
@@ -7810,7 +7521,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get autoSyncPickerSideLabel => 'Destino de sincronização';
 
   @override
-  String get autoSyncDirectionSection => 'Direção';
+  String get directionLabel => 'Direção';
 
   @override
   String get autoSyncDirectionTwoWay => 'Nos dois sentidos';
@@ -7863,9 +7574,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get autoSyncConflictTargetWinsHint =>
       'A versão do cofre é substituída.';
-
-  @override
-  String get autoSyncOptionsSection => 'Opções';
 
   @override
   String get autoSyncOnUnlockTitle => 'Sincronizar ao desbloquear o cofre';
@@ -7985,10 +7693,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get autoSyncBannerAttention =>
-      'Algumas pastas não foram totalmente sincronizadas. Veja os detalhes nas configurações de sincronização automática da pasta.';
-
-  @override
   String autoSyncAttentionOne(String folder) {
     return 'Sincronização incompleta: $folder';
   }
@@ -7999,7 +7703,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get autoSyncReviewAction => 'Revisar';
+  String get reviewAction => 'Revisar';
 
   @override
   String get autoSyncNotificationTitle => 'Sincronizando pastas';
@@ -8073,9 +7777,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get toolsSectionPasswordManager => 'Gerenciador de senhas';
 
   @override
-  String get passwordInterchangeExportTab => 'Exportar';
-
-  @override
   String get passwordInterchangeImportTab => 'Importar';
 
   @override
@@ -8091,13 +7792,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get passwordInterchangeFormatLabel => 'Formato do arquivo';
 
   @override
-  String get passwordInterchangeConfirmPassword => 'Confirmar senha';
-
-  @override
   String get passwordInterchangePasswordsDontMatch => 'As senhas não coincidem';
-
-  @override
-  String get passwordInterchangeRunExport => 'Exportar';
 
   @override
   String passwordInterchangeExportReady(int count) {
@@ -8117,9 +7812,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get passwordInterchangeSaved => 'Salvo.';
 
   @override
-  String get passwordInterchangeFileHeader => 'Arquivo';
-
-  @override
   String get passwordInterchangeChooseFile => 'Escolha um arquivo…';
 
   @override
@@ -8135,9 +7827,6 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get passwordInterchangeSelectAll => 'Selecionar tudo';
 
   @override
   String get passwordInterchangeSelectNone => 'Limpar seleção';
@@ -8301,12 +7990,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Posição da barra de pesquisa';
 
   @override
-  String get authenticatorPlacementBottom => 'Inferior';
-
-  @override
-  String get authenticatorPlacementTop => 'Superior';
-
-  @override
   String get authenticatorInterchangeSection => 'Importar e exportar';
 
   @override
@@ -8380,9 +8063,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textEditorBackgroundSepia => 'Sépia';
 
   @override
-  String get textEditorSyntaxThemeAuto => 'Automático';
-
-  @override
   String get textEditorSyntaxThemeOneDark => 'One Dark';
 
   @override
@@ -8450,9 +8130,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textEditorProjectFilesTitle => 'Arquivos do projeto';
 
   @override
-  String get textEditorResetToDefault => 'Restaurar padrões';
-
-  @override
   String get textEditorLivePreviewTitle => 'Pré-visualização ao vivo';
 
   @override
@@ -8479,9 +8156,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get textEditorCustomizeActionsTitle => 'Personalizar ações';
-
-  @override
-  String get actionRedo => 'Refazer';
 
   @override
   String get actionCursorLeft => 'Mover cursor para a esquerda';
@@ -8581,9 +8255,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get actionSelectAll => 'Selecionar tudo';
 
   @override
-  String get textEditorSelectAllMenuItem => 'Selecionar tudo';
-
-  @override
   String get textEditorShowCaretScrubberLabel =>
       'Mostrar barra de navegação do cursor';
 
@@ -8612,9 +8283,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textEditorRevertToSaved => 'Reverter para o salvo';
 
   @override
-  String get textEditorRevertDialogTitle => 'Descartar alterações?';
-
-  @override
   String get textEditorRevertDialogMessage =>
       'Descartar as edições não salvas e recarregar o arquivo do cofre?';
 
@@ -8622,16 +8290,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get revertButton => 'Reverter';
 
   @override
-  String get textEditorNewFolderTooltip => 'Nova pasta';
-
-  @override
-  String get textEditorNewFolderFieldLabel => 'Nome da pasta';
-
-  @override
-  String get textEditorRenameMenuItem => 'Renomear';
-
-  @override
-  String get textEditorRenameDialogTitle => 'Renomear';
+  String get newFolderTooltip => 'Nova pasta';
 
   @override
   String get textEditorMoveToMenuItem => 'Mover para...';
@@ -8656,9 +8315,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get videoEditorEditAction => 'Editar vídeo';
 
   @override
-  String get videoEditorExportAction => 'Exportar';
-
-  @override
   String get videoEditorTimelineLabel => 'Linha do tempo do vídeo';
 
   @override
@@ -8666,9 +8322,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get videoEditorSetEnd => 'Definir fim';
-
-  @override
-  String get videoEditorAddSegment => 'Adicionar';
 
   @override
   String get videoEditorSplit => 'Dividir';
@@ -8714,10 +8367,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get videoEditorZoomIn => 'Aproximar';
+  String get zoomInLabel => 'Aproximar';
 
   @override
-  String get videoEditorZoomOut => 'Afastar';
+  String get zoomOutLabel => 'Afastar';
 
   @override
   String get videoEditorZoomFit => 'Ajustar à tela';
@@ -8746,9 +8399,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get videoEditorCuttingOne => 'Cortando…';
 
   @override
-  String get videoEditorSaving => 'Salvando…';
-
-  @override
   String videoEditorSaved(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8772,7 +8422,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get videoEditorExportCancelled => 'Exportação cancelada';
 
   @override
-  String get videoEditorExportTitle => 'Exportar';
+  String get exportLabel => 'Exportar';
 
   @override
   String videoEditorExportSummary(int count, String duration) {
@@ -8793,7 +8443,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get videoEditorLosslessNote =>
-      'Os cortes são sem perdas: nada é recodificado. Cada clipe começa no quadro-chave anterior ao ponto inicial e termina no quadro-chave após o ponto final. As barras sob a linha do tempo mostram o que será salvo.';
+      'Os cortes são sem perdas (sem recodificação), então cada clipe começa no quadro-chave antes do início e termina no quadro-chave após o fim. As barras sob a linha do tempo mostram o que será salvo.';
 
   @override
   String get videoEditorAnalyzing => 'Analisando vídeo…';
@@ -8804,9 +8454,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get videoEditorDiscardMessage =>
       'Alterações não salvas. Descartá-las?';
-
-  @override
-  String get videoEditorDiscardAction => 'Descartar';
 
   @override
   String get videoEditorPreviewCut => 'Pré-visualizar corte';
@@ -8843,12 +8490,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fileSkinPresetsHeader => 'Temas';
 
   @override
-  String get fileSkinFoldersHeader => 'Pastas';
-
-  @override
-  String get fileSkinTextHeader => 'Texto';
-
-  @override
   String get fileSkinIconStyleLabel => 'Estilo do ícone';
 
   @override
@@ -8874,9 +8515,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Usar uma fonte de largura fixa nos nomes de arquivos e pastas';
 
   @override
-  String get fileSkinIconFamilyDefault => 'Padrão';
-
-  @override
   String get fileSkinIconFamilyRounded => 'Arredondado';
 
   @override
@@ -8892,19 +8530,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fileSkinContainerNone => 'Nenhum';
 
   @override
-  String get fileSkinColorAuto => 'Automático';
-
-  @override
   String get fileSkinColorAccent => 'Destaque do tema';
 
   @override
   String get fileSkinColorNeutral => 'Neutro';
 
   @override
-  String get fileSkinColorCustom => 'Personalizado';
-
-  @override
-  String get fileSkinColorDefault => 'Padrão';
+  String get customLabel => 'Personalizado';
 
   @override
   String get fileSkinPresetClassic => 'Clássico';
@@ -9037,9 +8669,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get audioDecoderTitle => 'Decodificador de áudio';
 
   @override
-  String get decoderAutoOption => 'Automático';
-
-  @override
   String get decoderHardwareOption => 'Hardware';
 
   @override
@@ -9108,10 +8737,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoSyncExactAlarmAccessMessage =>
-      'O Android exige acesso a \"Alarmes e lembretes\" para iniciar uma sincronização diária com o app fechado. Permita na próxima tela, volte aqui e ative a sincronização agendada novamente.';
+      'A sincronização diária com o app fechado exige o acesso \"Alarmes e lembretes\" do Android. Permita na próxima tela, volte e ative a sincronização agendada novamente.';
 
   @override
-  String get autoSyncExactAlarmAccessOpen => 'Abrir configurações';
+  String get openSettingsLabel => 'Abrir configurações';
 
   @override
   String get autoSyncExactAlarmAccessUnavailable =>
@@ -9122,7 +8751,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Permitir acesso ao armazenamento local';
 
   @override
-  String get localStorageGrantAccess => 'Conceder acesso';
+  String get grantAccessButton => 'Conceder acesso';
 
   @override
   String get hideStorageLocationsTitle => 'Ocultar locais de armazenamento?';
@@ -9671,7 +9300,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get skinTheCustomSkinIsActive971ce3 =>
-      'A skin personalizada fica ativa imediatamente, enquanto o Gerenciador de Arquivos e o Editor estão configurados para seguir a skin do app.';
+      'A skin personalizada vale na hora enquanto o Gerenciador de Arquivos e o Editor seguirem a skin do app.';
 
   @override
   String get skinEditorBackground => 'Fundo do editor';
@@ -10092,7 +9721,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fileSkinManagedByAppSkinDescription =>
-      'Alterar uma predefinição ou um estilo abaixo salva um tema independente para o gerenciador de arquivos e desativa “Seguir o tema do app”.';
+      'Alterar uma predefinição ou estilo salva um tema separado do gerenciador de arquivos e desativa “Seguir o tema do app”.';
 
   @override
   String get skinFileManagerIndependentTitle =>
@@ -10168,9 +9797,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equalizerTitle => 'Equalizador';
 
   @override
-  String get equalizerPresetCustom => 'Personalizado';
-
-  @override
   String get equalizerPreampLabel => 'Pré-amplificação';
 
   @override
@@ -10230,12 +9856,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get audioRecordingStopTooltip => 'Parar gravação';
 
   @override
-  String get audioRecordingPauseTooltip => 'Pausar';
-
-  @override
-  String get audioRecordingResumeTooltip => 'Retomar';
-
-  @override
   String get audioRecordingDiscardTitle => 'Descartar gravação?';
 
   @override
@@ -10256,9 +9876,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get skinResetPageColors => 'Redefinir cores da página';
-
-  @override
-  String get inPlaceEditDone => 'Concluído';
 
   @override
   String get inPlaceEditTitle => 'Organizar controles';
@@ -10290,9 +9907,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get inPlaceEditMoveToMore => 'Mover para o menu Mais';
-
-  @override
-  String get inPlaceEditMoveToAdvanced => 'Mover para Configurações avançadas';
 
   @override
   String get inPlaceEditHideAction => 'Ocultar ação';
@@ -10340,10 +9954,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get audioEditorCompressTitle => 'Tamanho do arquivo';
-
-  @override
-  String get audioEditorCompressOriginal => 'Original';
+  String get originalLabel => 'Original';
 
   @override
   String audioEditorCompressEstimate(String size) {
@@ -10359,7 +9970,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get entropyIntro =>
-      'Arraste o dedo pelo pad com traços variados e imprevisíveis. Seus movimentos são misturados às chaves de criptografia e aos salts junto com o gerador aleatório seguro do dispositivo, sem nunca substituí-lo.';
+      'Faça traços variados e imprevisíveis no pad. Eles são misturados às chaves e salts junto com o gerador aleatório seguro do dispositivo, sem nunca substituí-lo.';
 
   @override
   String get entropyPadHint => 'Desenhe aqui com o dedo';
@@ -10409,7 +10020,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get automationPermissionsIntro =>
-      'São permissões do Android, então valem para o app inteiro, não só para este cofre. Apenas as que a configuração deste cofre pode usar são listadas, com o status de cada uma.';
+      'Permissões do Android valem para o app inteiro, não só para este cofre. Só aparecem as que este cofre pode usar.';
 
   @override
   String get automationPermSetupNeededTitle => 'Configuração necessária';
@@ -10434,7 +10045,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get automationPermTagRequired => 'Obrigatório';
 
   @override
-  String get automationPermTagRecommended => 'Recomendado';
+  String get recommendedLabel => 'Recomendado';
 
   @override
   String get automationPermTagOptional => 'Opcional';
@@ -10469,9 +10080,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Permite que ações de importação e exportação usem caminhos de arquivo simples como /storage/emulated/0/…. Não é necessário para links content://.';
 
   @override
-  String get automationPermCameraTitle => 'Câmera';
-
-  @override
   String get automationPermCameraDescription =>
       'Fotos e vídeos capturados pela automação.';
 
@@ -10484,7 +10092,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get automationPermOverlayDescription =>
-      'Necessário apenas se o seu app de automação iniciar a captura de fotos ou vídeos por Broadcast no Android 14+. Não é necessário ao direcionar a atividade de captura diretamente.';
+      'Necessário apenas no Android 14+ se o seu app de automação inicia a captura de fotos ou vídeos por Broadcast, em vez de chamar a atividade de captura.';
 
   @override
   String automationPermSetupNeededMessage(int count) {
@@ -10492,9 +10100,8 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Faltam $count permissões necessárias. Algumas ações de automação falham até que sejam concedidas.',
-      one:
-          'Falta 1 permissão necessária. Algumas ações de automação falham até que seja concedida.',
+          'Faltam $count permissões necessárias; algumas ações de automação falharão.',
+      one: 'Falta 1 permissão necessária; algumas ações de automação falharão.',
     );
     return '$_temp0';
   }
@@ -10505,9 +10112,9 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count configurações recomendadas estão desativadas. A automação funciona, mas pode ser menos confiável.',
+          '$count configurações recomendadas desativadas; a automação pode ser menos confiável.',
       one:
-          '1 configuração recomendada está desativada. A automação funciona, mas pode ser menos confiável.',
+          '1 configuração recomendada desativada; a automação pode ser menos confiável.',
     );
     return '$_temp0';
   }
@@ -10590,9 +10197,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get scanOutputPdf => 'PDF';
 
   @override
-  String get scanOutputImages => 'Imagens';
-
-  @override
   String get scanPdfFailed => 'Não foi possível criar o PDF';
 
   @override
@@ -10635,9 +10239,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get createArchivePasswordLabel => 'Senha (opcional)';
 
   @override
-  String get createArchiveConfirmPasswordLabel => 'Confirmar senha';
-
-  @override
   String get passphraseStrengthFair => 'Razoável';
 
   @override
@@ -10647,7 +10248,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get createArchiveSplitVolumes => 'Dividir em volumes';
 
   @override
-  String get createArchiveSplitVolumeNone => 'Nenhum';
+  String get noneLabel => 'Nenhum';
 
   @override
   String get createArchiveCustomVolumeSizeLabel =>
@@ -10685,7 +10286,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get browserTabNew => 'Nova aba';
 
   @override
-  String get browserTabClose => 'Fechar aba';
+  String get closeTabLabel => 'Fechar aba';
 
   @override
   String get browserTabCloseOthers => 'Fechar outras abas';
@@ -10793,7 +10394,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appBarAtBottomDesc =>
-      'Move a barra superior do alto da tela para a parte de baixo, onde o polegar alcança com mais facilidade.';
+      'Move a barra do app para baixo, ao alcance do polegar.';
 
   @override
   String get sectionNavigation => 'Navegação';
@@ -10810,14 +10411,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get selectByIconDesc =>
-      'Na visualização em lista, tocar no ícone de um arquivo ou pasta o seleciona. Desativado, tocar no ícone não faz nada.';
+      'Na visualização em lista, toque no ícone de um arquivo ou pasta para selecioná-lo.';
 
   @override
   String get doubleClickToOpenLabel => 'Clique duplo para abrir';
 
   @override
   String get doubleClickToOpenDesc =>
-      'Um clique seleciona um item e um clique duplo o abre, como em um gerenciador de arquivos de desktop. Se desativado, um único toque ou clique o abre.';
+      'Clique para selecionar, clique duplo para abrir. Desativado, um clique ou toque abre.';
 
   @override
   String get showFileExtensionsLabel => 'Mostrar extensões de arquivo';
@@ -10886,9 +10487,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get skinEditStatusInherited => 'Herdada';
 
   @override
-  String get skinEditReset => 'Redefinir';
-
-  @override
   String get skinEditMoreOptions => 'Todas as cores e opções';
 
   @override
@@ -10910,14 +10508,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get skinEditEditorIndependent =>
-      'O editor de texto usa cores próprias, então as alterações não aparecerão nele até que siga a skin do app.';
+      'O editor de texto tem cores próprias; as alterações só aparecem nele se seguir a skin do app.';
 
   @override
   String get cameraKeepShootingTooltip =>
       'Continuar capturando após cada disparo';
-
-  @override
-  String get cameraSegmentLengthOff => 'Desativado';
 
   @override
   String cameraSegmentLengthMinutes(int minutes) {
@@ -10927,9 +10522,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get cameraSegmentLengthTooltip =>
       'Dividir a gravação em partes salvas continuamente';
-
-  @override
-  String get cameraFrameRateAuto => 'Automático';
 
   @override
   String get cameraSegmentSpaceMessage =>
@@ -10961,9 +10553,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get segmentRetrySave => 'Tentar novamente';
-
-  @override
-  String get imageEditorActionAuto => 'Automático';
 
   @override
   String get imageEditorActionFlip => 'Virar';
@@ -11060,7 +10649,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get keepScreenOnImagesIdleNeverSubtitle =>
-      'A tela fica ligada enquanto uma imagem estiver aberta, então um bloqueio que espera a tela desligar não será acionado';
+      'A tela fica ligada com uma imagem aberta, então o bloqueio ao desligar a tela não será acionado';
 
   @override
   String get floatingPlayerExpandTooltip => 'Expandir';
@@ -11084,9 +10673,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get masterLockBackupMessage =>
       'O desbloqueio biométrico precisa de uma senha, PIN ou padrão como alternativa. Configure um também.';
-
-  @override
-  String get masterCredentialPassword => 'Senha';
 
   @override
   String get masterCredentialPattern => 'Padrão';
@@ -11130,9 +10716,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get skinTokenGroupFloating => 'Elementos flutuantes';
-
-  @override
-  String get skinTokenSurfacePage => 'Fundo da página';
 
   @override
   String get skinTokenSurfaceCard => 'Cartões e linhas';
@@ -11267,9 +10850,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get skinTokenAccentPrimary => 'Destaque';
 
   @override
-  String get skinTokenAccentSecondary => 'Destaque secundário';
-
-  @override
   String get skinTokenAccentTertiary => 'Destaque terciário';
 
   @override
@@ -11282,9 +10862,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get skinTokenStatusDanger => 'Erros e exclusão';
-
-  @override
-  String get skinTokenStatusOnDanger => 'Texto na cor de erro';
 
   @override
   String get skinTokenStatusDangerContainer =>
@@ -11318,18 +10895,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get epubTextSize => 'Tamanho do texto';
 
   @override
-  String get epubThemeOriginal => 'Original';
-
-  @override
   String epubChapterFallbackTitle(int number) {
     return 'Capítulo $number';
   }
 
   @override
   String get bookReaderSettingsTitle => 'Configurações do leitor';
-
-  @override
-  String get bookReaderTextSection => 'Texto';
 
   @override
   String get bookReaderReadingModeTitle => 'Modo de leitura';
@@ -11413,9 +10984,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Um dos dois armazenamentos não pôde ser listado. Verifique se ambos estão desbloqueados e conectados e tente novamente.';
 
   @override
-  String get vaultSyncFilterAll => 'Todos';
-
-  @override
   String get vaultSyncFilterDifferences => 'Diferenças';
 
   @override
@@ -11432,25 +11000,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum item corresponde a este filtro.';
 
   @override
-  String get vaultSyncSortTooltip => 'Ordenar';
-
-  @override
   String get vaultSyncSortPath => 'Caminho';
 
   @override
   String get vaultSyncSortSize => 'Maiores primeiro';
 
   @override
-  String get vaultSyncSortModified => 'Mais recentes primeiro';
-
-  @override
   String get vaultSyncSortStatus => 'Status';
 
   @override
   String get vaultSyncStatusInSync => 'Sincronizado';
-
-  @override
-  String get vaultSyncStatusFolder => 'Pasta';
 
   @override
   String vaultSyncDeletionsQueuedLabel(num count) {
@@ -11489,7 +11048,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncOpenFolderAction => 'Abrir pasta';
+  String get openFolderAction => 'Abrir pasta';
 
   @override
   String get vaultSyncShowInFolderAction => 'Mostrar na pasta';
@@ -11524,9 +11083,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncCopyDoneMessage => 'Copiado';
-
-  @override
   String get vaultSyncCopyFailedMessage =>
       'Alguns itens não puderam ser copiados. Veja a lista de transferências para detalhes.';
 
@@ -11537,9 +11093,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vaultSyncDetailsNotOnThisSide => 'Não está neste armazenamento';
-
-  @override
-  String get vaultSyncDetailsFolder => 'Pasta';
 
   @override
   String vaultSyncStatusNewerIn(String storage) {
@@ -11607,9 +11160,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get vaultSyncChooseSecondStorage => 'Escolha o segundo armazenamento';
 
   @override
-  String get vaultSyncChangeButton => 'Alterar';
-
-  @override
   String get vaultSyncChooseButton => 'Escolher';
 
   @override
@@ -11628,9 +11178,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncDirectionSectionTitle => 'Direção';
-
-  @override
   String get vaultSyncDirectionMirrorWarning => 'Exclui arquivos';
 
   @override
@@ -11641,9 +11188,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vaultSyncDirectionSwapButton => 'Inverter';
-
-  @override
-  String get vaultSyncDirectionRecommendedLabel => 'Recomendado';
 
   @override
   String get categoriesSectionTitle => 'Categorias';
@@ -11748,9 +11292,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get vaultListingDetails => 'Detalhes';
-
-  @override
   String get vaultListingSymbolicLinksTitle => 'Atalhos';
 
   @override
@@ -11762,16 +11303,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vaultListingHiddenEntriesBody =>
-      'Estas entradas existem no cofre, mas não puderam ser listadas. Isso costuma acontecer quando um app de sincronização cria cópias em conflito (por exemplo, \"name (1)\") ou quando um envio ainda não terminou. O Cryptomator em um computador pode resolver cópias em conflito. Nada foi alterado nem excluído aqui.';
+      'Não foi possível listar estas entradas, geralmente por cópias em conflito de sincronização (como \"name (1)\") ou envios incompletos. O Cryptomator em um computador resolve cópias em conflito. Nada foi alterado nem excluído.';
 
   @override
   String get vaultListingTargetUnreadable => '(destino ilegível)';
 
   @override
   String get vaultListingLinkTargetCopied => 'Destino do link copiado';
-
-  @override
-  String get galleryFilterTooltip => 'Filtrar';
 
   @override
   String get galleryFilterMenuOpen => 'Filtrar…';
@@ -11830,31 +11368,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get galleryFilterShowFewer => 'Menos';
 
   @override
-  String get galleryGroupNone => 'Nenhum';
-
-  @override
   String get galleryGroupDay => 'Dia';
 
   @override
   String get galleryGroupMonth => 'Mês';
 
   @override
-  String get galleryGroupYear => 'Ano';
-
-  @override
-  String get galleryGroupFolder => 'Pasta';
-
-  @override
-  String get galleryGroupType => 'Tipo';
-
-  @override
   String get galleryGroupPlace => 'Local';
-
-  @override
-  String get galleryGroupCamera => 'Câmera';
-
-  @override
-  String get galleryFilterSectionType => 'Tipo';
 
   @override
   String get galleryFilterSectionTags => 'Tags';
@@ -11869,19 +11389,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get galleryFilterSectionRating => 'Avaliação';
 
   @override
-  String get galleryFilterSectionSize => 'Tamanho do arquivo';
-
-  @override
-  String get galleryFilterSectionFolders => 'Pastas';
+  String get fileSizeLabel => 'Tamanho do arquivo';
 
   @override
   String get galleryFilterSectionMissing => 'Ausentes';
 
   @override
   String get galleryTypePhotos => 'Fotos';
-
-  @override
-  String get galleryTypeVideos => 'Vídeos';
 
   @override
   String get galleryTypeAnimated => 'Animados';
@@ -11946,7 +11460,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cryptomatorUpgradeWarning =>
-      'A atualização converte este cofre para o formato 8. Não é possível desfazê-la, e versões do Cryptomator anteriores à 1.6 não conseguirão mais abrir o cofre.\n\nUma cópia do arquivo de chave atual é mantida como masterkey.cryptomator.<id>.bkup. Se outro aplicativo sincroniza este cofre, deixe-o terminar a sincronização antes.';
+      'A conversão para o formato 8 não pode ser desfeita, e o Cryptomator anterior à 1.6 não abrirá o cofre.\n\nO arquivo de chave atual é mantido como masterkey.cryptomator.<id>.bkup. Se outro app sincroniza este cofre, deixe-o terminar antes.';
 
   @override
   String get cryptomatorUpgradeConfirm => 'Entendo que não é possível desfazer';
@@ -12147,11 +11661,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String metadataResultFailed(int count) {
-    return '$count com falha';
-  }
-
-  @override
   String get showNoMediaFoldersLabel => 'Mostrar pastas .nomedia';
 
   @override
@@ -12165,9 +11674,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get galleryMetadataIndexStorageLabel =>
       'Gallery metadata index storage';
-
-  @override
-  String get galleryMetadataAppStorageOption => 'App storage';
 
   @override
   String get galleryMetadataSectionHeader => 'Gallery Metadata Index';
@@ -12187,13 +11693,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Use app-wide music index setting';
 
   @override
-  String get musicIndexAppStorageOption => 'App storage';
-
-  @override
   String get musicIndexInVaultOption => 'Inside vault';
-
-  @override
-  String get musicIndexHiddenFolderOption => 'Hidden folder';
 
   @override
   String get libraryStorageHiddenFolder =>
@@ -12279,9 +11779,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String vcToolsNewSizePreviewWithAdded(String size, String added) {
     return 'Novo tamanho: $size (+$added)';
   }
-
-  @override
-  String get vcToolsFileSize => 'Tamanho do ficheiro';
 
   @override
   String get vcToolsCurrentSize => 'Tamanho atual';
@@ -12373,9 +11870,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get editPathTooltip => 'Editar caminho';
 
   @override
-  String get goToPathTooltip => 'Ir';
-
-  @override
   String get pathOutsideStorage => 'Esse caminho está fora deste armazenamento';
 
   @override
@@ -12393,11 +11887,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storageLocationPicked => 'Escolher local';
 
   @override
-  String get storageLocationAppStorage => 'Armazenamento do app';
+  String get appStorageLabel => 'Armazenamento do app';
 
   @override
   String get appStorageCreateNote =>
-      'Fica no armazenamento privado do app, que só ele acessa. Desinstalar o app ou limpar seus dados o exclui, então faça backup de tudo que for importante.';
+      'Só este app tem acesso. Desinstalar o app ou limpar seus dados o exclui, então faça backup do que for importante.';
 
   @override
   String get vaultNameLabel => 'Nome do cofre';
@@ -12571,14 +12065,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Unlock a BitLocker, VeraCrypt or LUKS disk or partition';
 
   @override
-  String get unlockDriveTitle => 'Unlock Drive';
-
-  @override
-  String reconnectDriveTitle(String label) {
-    return 'Reconnect \"$label\"';
-  }
-
-  @override
   String get noDrivesDetectedTitle => 'No drives found';
 
   @override
@@ -12698,14 +12184,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get quickCaptureSaveTargetTitle => 'Onde salvar isto?';
 
   @override
-  String get quickCaptureSaveTargetVaultTitle => 'Cofre';
-
-  @override
   String get quickCaptureSaveTargetVaultSubtitle =>
       'Desbloqueie um cofre e salve nele.';
-
-  @override
-  String get quickCaptureSaveTargetAppStorageTitle => 'Armazenamento do app';
 
   @override
   String get quickCaptureSaveTargetAppStorageSubtitle =>
@@ -12811,9 +12291,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get animatedThumbnailsLabel => 'Miniaturas animadas';
 
   @override
-  String get animatedThumbnailsOffOption => 'Desativado';
-
-  @override
   String get animatedThumbnailsGifsOption => 'GIFs';
 
   @override
@@ -12838,7 +12315,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get quickCaptureStashToggleSubtitle =>
-      'Sem revisão e sem perguntas: cada foto ou vídeo concluído é criptografado e guardado no armazenamento do app na hora, para você continuar fotografando. Requer o armazenamento do app.';
+      'Cada foto ou vídeo concluído é selado na hora no armazenamento do app, sem revisão, para você continuar fotografando. Requer o armazenamento do app.';
 
   @override
   String get quickCaptureStashSavedToast => 'Salvo no armazenamento do app';
@@ -12875,7 +12352,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Interrompida quando o app foi fechado';
 
   @override
-  String get transferResumeButton => 'Retomar';
+  String get resumeLabel => 'Retomar';
 
   @override
   String get transferRetryFailedButton => 'Tentar novamente arquivos com falha';
@@ -12897,9 +12374,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get transferFileDone => 'Concluído';
-
-  @override
-  String get transferFileFailed => 'Falha';
 
   @override
   String get transferFilePending => 'Aguardando';
@@ -12955,16 +12429,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get transferDiscardIncompleteBody =>
-      'Os arquivos já copiados permanecem onde estão. Alguns arquivos no destino estão incompletos e não serão limpos depois que você descartar isto. Nada mais será copiado nem removido.';
+      'Os arquivos copiados permanecem, inclusive os incompletos no destino, que não serão limpos. Nada mais será copiado nem removido.';
 
   @override
   String get transferDiscardConfirm => 'Descartar';
 
   @override
   String get transferReasonSourceChanged => 'Original alterado';
-
-  @override
-  String get transferReasonAccessDenied => 'Acesso ao armazenamento necessário';
 
   @override
   String transferStorageUnavailable(String name) {
@@ -13000,7 +12471,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      'Digite uma senha. Todo cofre do armazenamento do app que ela abrir é adicionado de volta à sua lista. Se nenhum abrir, nada acontece e nada é exibido.';
+      'Digite uma senha: todo cofre do armazenamento do app que ela abrir volta à sua lista. Se nenhum abrir, nada é exibido.';
 
   @override
   String get appStorageRecoverAction => 'Procurar e adicionar cofre';
@@ -13033,7 +12504,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoSyncScheduledSubtitleDesktop =>
-      'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.';
+      'Roda no horário abaixo se o cofre estiver desbloqueado e o app aberto; caso contrário, a execução é ignorada.';
 
   @override
   String get autoSyncScheduledTimeSubtitleDesktop =>
@@ -13057,7 +12528,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoSyncIncludeHelper =>
-      'Deixe vazio para sincronizar tudo. Um padrão por linha: *.pdf escolhe esses arquivos em qualquer lugar; Photos escolhe tudo o que estiver em pastas com esse nome; Projects/2024 escolhe esse caminho a partir da raiz da sincronização. A lista de exclusão abaixo continua tendo prioridade.';
+      'Vazio sincroniza tudo. Um padrão por linha: *.pdf (esses arquivos em qualquer lugar), Photos (tudo em pastas com esse nome), Projects/2024 (esse caminho a partir da raiz da sincronização). A lista de exclusão abaixo tem prioridade.';
 
   @override
   String get autoSyncDeleteSourceAfterExportTitle =>
@@ -13073,7 +12544,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoSyncDeleteAfterExportWarningMessage =>
-      'Com esta opção ativada, cada arquivo que esta regra copiar para fora do cofre é excluído do cofre depois que a cópia na pasta for verificada por SHA-256. A cópia na pasta passa a ser a única, e o VaultExplorer não a criptografa. Continue somente se quiser remover as cópias do cofre.';
+      'Cada arquivo que esta regra copiar para fora é excluído do cofre depois que a cópia na pasta passa na verificação SHA-256. Essa cópia passa a ser a única, sem criptografia. Continue somente se quiser remover as cópias do cofre.';
 
   @override
   String get autoSyncDeleteUnavailableWhileMoving =>
@@ -13130,7 +12601,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mountLocationTitle => 'Local de montagem';
 
   @override
-  String get mountLocationAutomatic => 'Automático';
+  String get automaticLabel => 'Automático';
 
   @override
   String get mountLocationAutomaticWindows =>
@@ -13146,9 +12617,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get mountLocationDriveLetterHint =>
       'O primeiro cofre recebe esta letra; os seguintes usam as letras livres depois dela';
-
-  @override
-  String get mountLocationFolder => 'Pasta';
 
   @override
   String get mountLocationFolderHint =>
@@ -13177,9 +12645,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get desktopDefaultExposeLinuxSubtitle =>
       'Montar cofres automaticamente como pastas, salvo configuração por cofre';
-
-  @override
-  String get mountLocationUseGlobalDefault => 'Usar padrão global';
 
   @override
   String mountLocationInheritSummary(String effective) {
@@ -13237,18 +12702,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os arquivos são baixados novamente quando necessário';
 
   @override
-  String mirrorCacheClearedMessage(String size) {
-    return '$size liberados';
-  }
-
-  @override
   String get mirrorCacheClearFailedMessage => 'Não foi possível limpar o cache';
 
   @override
   String get mirrorCacheLimitSection => 'Limite de tamanho';
-
-  @override
-  String get mirrorCacheLimitAuto => 'Automático';
 
   @override
   String get mirrorCacheLimitAutoSubtitle => 'Ajusta-se ao espaço livre';
@@ -13257,7 +12714,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mirrorCacheLoadFailed => 'Informações do cache indisponíveis';
 
   @override
-  String get trayMenuNewWindow => 'Nova janela';
+  String get newWindowLabel => 'Nova janela';
 
   @override
   String get sectionMusicPlayer => 'Reprodutor de música';
@@ -13429,9 +12886,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get credentialsAutofillTitle => 'Preenchimento automático';
 
   @override
-  String get credentialsPasskeysTitle => 'Chaves de acesso';
-
-  @override
   String get credentialsPasskeysSubtitle => 'Definir nos ajustes do Android';
 
   @override
@@ -13470,7 +12924,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get authenticatorTabItems => 'Todos';
 
   @override
-  String get itemsFilterAll => 'Todos';
+  String get allFilterLabel => 'Todos';
 
   @override
   String get itemsAllVaults => 'Todos os cofres';
@@ -13534,9 +12988,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get qrResultContact => 'Contato';
 
   @override
-  String get qrResultText => 'Texto';
-
-  @override
   String get qrActionCopyPassword => 'Copiar senha';
 
   @override
@@ -13562,7 +13013,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String qrFileSaved(String name) {
+  String savedNameMessage(String name) {
     return '$name salvo';
   }
 
@@ -13636,11 +13087,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get attachmentSaveCopy => 'Salvar uma cópia';
 
   @override
-  String attachmentSaved(String name) {
-    return '$name salvo';
-  }
-
-  @override
   String get attachmentSaveFailed => 'Não foi possível salvar o arquivo.';
 
   @override
@@ -13657,9 +13103,8 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count anexos não foram incluídos: só exportações KeePass (.kdbx) podem conter arquivos.',
-      one:
-          '1 anexo não foi incluído: só exportações KeePass (.kdbx) podem conter arquivos.',
+          '$count anexos omitidos: só exportações KeePass (.kdbx) incluem arquivos.',
+      one: '1 anexo omitido: só exportações KeePass (.kdbx) incluem arquivos.',
     );
     return '$_temp0';
   }
@@ -13718,9 +13163,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get keyboardShortcutsResetOneTooltip => 'Restaurar padrão';
 
   @override
-  String get keyboardShortcutsModifiedLabel => 'Modificado';
-
-  @override
   String get keyboardShortcutsUnboundLabel => 'Não atribuído';
 
   @override
@@ -13735,9 +13177,8 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count conflitos de atalho detectados. Reatribua ou limpe as teclas destacadas.',
-      one:
-          '1 conflito de atalho detectado. Reatribua ou limpe a tecla destacada.',
+          '$count conflitos de atalho. Reatribua ou limpe as teclas destacadas.',
+      one: '1 conflito de atalho. Reatribua ou limpe a tecla destacada.',
     );
     return '$_temp0';
   }
@@ -13766,13 +13207,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get keyboardShortcutsClearButton => 'Limpar';
-
-  @override
   String get keyboardShortcutsUseEscapeButton => 'Usar Esc';
 
   @override
-  String get keyboardShortcutsReplaceButton => 'Substituir';
+  String get replaceLabel => 'Substituir';
 
   @override
   String keyboardShortcutsAlreadyUsedMessage(
@@ -13798,9 +13236,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get keyboardShortcutsGroupFileBrowser => 'Gerenciador de arquivos';
 
   @override
-  String get keyboardShortcutsGroupMediaViewer => 'Visualizador de mídia';
-
-  @override
   String get keyboardShortcutsGroupTextEditor => 'Editor de texto';
 
   @override
@@ -13814,76 +13249,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get keyboardShortcutsGroupImageEditor => 'Editor de imagens';
 
   @override
-  String get keyboardShortcutsGroupAuthenticator => 'Autenticador';
-
-  @override
-  String get shortcutAppOpenSettings => 'Abrir configurações';
-
-  @override
   String get shortcutAppShowShortcuts => 'Mostrar atalhos de teclado';
 
   @override
-  String get shortcutAppNewWindow => 'Nova janela';
+  String get nextTabLabel => 'Próxima aba';
 
   @override
-  String get shortcutTabNew => 'Nova aba';
-
-  @override
-  String get shortcutTabClose => 'Fechar aba';
-
-  @override
-  String get shortcutTabNext => 'Próxima aba';
-
-  @override
-  String get shortcutTabPrevious => 'Aba anterior';
+  String get previousTabLabel => 'Aba anterior';
 
   @override
   String get shortcutTabJump => 'Ir para a aba 1–8 / última aba';
 
   @override
-  String get shortcutBrowserBack => 'Voltar';
-
-  @override
-  String get shortcutBrowserForward => 'Avançar';
-
-  @override
   String get shortcutBrowserUp => 'Subir uma pasta';
-
-  @override
-  String get shortcutBrowserEditPath => 'Editar caminho';
 
   @override
   String get shortcutBrowserSearch => 'Pesquisar na pasta';
 
   @override
-  String get shortcutBrowserRefresh => 'Atualizar';
-
-  @override
-  String get shortcutBrowserNewFolder => 'Nova pasta';
-
-  @override
-  String get shortcutBrowserSelectAll => 'Selecionar tudo';
-
-  @override
-  String get shortcutBrowserCopy => 'Copiar';
-
-  @override
-  String get shortcutBrowserCut => 'Recortar';
-
-  @override
-  String get shortcutBrowserPaste => 'Colar';
-
-  @override
-  String get shortcutBrowserRename => 'Renomear';
-
-  @override
-  String get shortcutBrowserDelete => 'Excluir';
+  String get refreshLabel => 'Atualizar';
 
   @override
   String get shortcutBrowserOpen => 'Abrir item selecionado';
-
-  @override
-  String get shortcutBrowserClearSelection => 'Limpar seleção';
 
   @override
   String get shortcutBrowserJumpFirst => 'Ir para o primeiro item';
@@ -13958,25 +13345,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Copiar imagem para a área de transferência';
 
   @override
-  String get shortcutMediaRotate => 'Girar 90°';
-
-  @override
   String get shortcutMediaFileInfo => 'Informações do arquivo';
-
-  @override
-  String get shortcutMediaBookmark => 'Favorito';
 
   @override
   String get shortcutMediaThumbnails => 'Carrossel de miniaturas';
 
   @override
   String get shortcutMediaOpenWith => 'Abrir com aplicativo';
-
-  @override
-  String get shortcutMediaRename => 'Renomear';
-
-  @override
-  String get shortcutMediaDelete => 'Excluir';
 
   @override
   String get shortcutMediaToggleUi => 'Mostrar / ocultar controles';
@@ -13991,10 +13366,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shortcutMediaJumpPercent => 'Ir para 0%–90% do vídeo';
 
   @override
-  String get shortcutEditorSave => 'Salvar';
-
-  @override
-  String get shortcutEditorFind => 'Localizar';
+  String get findLabel => 'Localizar';
 
   @override
   String get shortcutEditorFindNext => 'Localizar próximo (texto formatado)';
@@ -14002,18 +13374,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get shortcutEditorFindPrevious =>
       'Localizar anterior (texto formatado)';
-
-  @override
-  String get shortcutEditorGoToLine => 'Ir para a linha';
-
-  @override
-  String get shortcutEditorUndo => 'Desfazer';
-
-  @override
-  String get shortcutEditorRedo => 'Refazer';
-
-  @override
-  String get shortcutEditorSelectAll => 'Selecionar tudo';
 
   @override
   String get shortcutEditorToggleComment => 'Alternar comentário';
@@ -14028,24 +13388,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shortcutEditorMoveLineDown => 'Mover linha para baixo';
 
   @override
-  String get shortcutEditorIndent => 'Aumentar recuo';
-
-  @override
-  String get shortcutEditorOutdent => 'Diminuir recuo';
-
-  @override
-  String get shortcutEditorCloseTab => 'Fechar aba';
-
-  @override
-  String get shortcutEditorNextTab => 'Próxima aba';
-
-  @override
-  String get shortcutEditorPreviousTab => 'Aba anterior';
-
-  @override
-  String get shortcutPdfFind => 'Localizar';
-
-  @override
   String get shortcutPdfFindNext => 'Localizar próximo';
 
   @override
@@ -14055,19 +13397,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shortcutPdfPrint => 'Imprimir';
 
   @override
-  String get shortcutPdfZoomIn => 'Ampliar';
-
-  @override
-  String get shortcutPdfZoomOut => 'Reduzir';
-
-  @override
   String get shortcutPdfFitZoom => 'Ajustar à janela';
 
   @override
   String get shortcutPdfCopy => 'Copiar seleção';
-
-  @override
-  String get shortcutPdfSelectAll => 'Selecionar tudo';
 
   @override
   String get shortcutPdfPageNext => 'Próxima tela';
@@ -14076,10 +13409,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shortcutPdfPagePrevious => 'Tela anterior';
 
   @override
-  String get shortcutPdfFirstPage => 'Primeira página';
+  String get firstPageLabel => 'Primeira página';
 
   @override
-  String get shortcutPdfLastPage => 'Última página';
+  String get lastPageLabel => 'Última página';
 
   @override
   String get shortcutPdfScroll => 'Rolar verticalmente';
@@ -14103,12 +13436,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shortcutComicScrollUp => 'Rolar para cima';
 
   @override
-  String get shortcutComicFirstPage => 'Primeira página';
-
-  @override
-  String get shortcutComicLastPage => 'Última página';
-
-  @override
   String get shortcutComicTurnDirection =>
       'Virar página (segue a direção de leitura)';
 
@@ -14116,19 +13443,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shortcutComicClose => 'Fechar leitor';
 
   @override
-  String get shortcutImageEditorUndo => 'Desfazer';
-
-  @override
-  String get shortcutImageEditorSave => 'Salvar';
-
-  @override
   String get shortcutImageEditorClose => 'Cancelar ferramenta ou fechar';
 
   @override
   String get shortcutAuthSearch => 'Focar pesquisa';
-
-  @override
-  String get shortcutAuthRefresh => 'Atualizar';
 
   @override
   String get rootFolderFull =>
@@ -14140,7 +13458,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get externalReadCompatSubtitle =>
-      'Corrige telas pretas ou falhas de reprodução em apps externos em dispositivos nos quais o streaming falha. Abertura mais lenta: descriptografa o arquivo inteiro primeiro, exige espaço livre igual ao tamanho do arquivo + 256 MB e grava uma cópia temporária desvinculada no armazenamento privado do app (apagada ao bloquear o cofre).';
+      'Corrige telas pretas ou falhas de reprodução em apps externos quando o streaming falha. Abre mais devagar: o arquivo inteiro é antes descriptografado em uma cópia temporária no armazenamento privado (exige o tamanho do arquivo + 256 MB livres; apagada ao bloquear o cofre).';
 
   @override
   String get externalReadCompatUpdateErrorMessage =>
@@ -14166,9 +13484,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get externalReadCacheSubtitle =>
       'Apaga as cópias em cache mesmo com os cofres desbloqueados. Apps externos que estiverem lendo uma cópia vão parar e precisarão abri-la novamente.';
-
-  @override
-  String get externalReadCacheClearButton => 'Limpar';
 
   @override
   String get externalReadCacheLoadFailed => 'Uso indisponível';

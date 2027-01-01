@@ -414,7 +414,7 @@ class _VaultSyncFolderScreenState extends ConsumerState<VaultSyncFolderScreen> {
 
   Widget _filterRow(BuildContext context, VaultSyncNames names) {
     String label(_ExplorerFilter f) => switch (f) {
-      _ExplorerFilter.all => context.l10n.vaultSyncFilterAll,
+      _ExplorerFilter.all => context.l10n.allFilterLabel,
       _ExplorerFilter.differences => context.l10n.vaultSyncFilterDifferences,
       _ExplorerFilter.onlyLeft => context.l10n.vaultSyncFilterOnlyIn(names.left),
       _ExplorerFilter.onlyRight => context.l10n.vaultSyncFilterOnlyIn(

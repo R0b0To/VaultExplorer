@@ -158,7 +158,7 @@ class _BottomSearchBarState extends State<BottomSearchBar> {
                   if (value.text.isEmpty) return const SizedBox.shrink();
                   return IconButton(
                     icon: const Icon(Icons.clear_rounded, size: 18),
-                    tooltip: context.l10n.clearTooltip,
+                    tooltip: context.l10n.clear,
                     visualDensity: VisualDensity.compact,
                     onPressed: () {
                       _ctrl.clear();

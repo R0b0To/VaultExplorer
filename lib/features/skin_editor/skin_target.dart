@@ -280,10 +280,10 @@ final class FileItemTarget extends SkinTarget {
     final l10n = context.l10n;
     return switch (part) {
       FileItemPart.folderIcon => l10n.skinIconColorForItem(
-        l10n.fileSkinFoldersHeader,
+        l10n.foldersLabel,
       ),
       FileItemPart.folderName => l10n.skinNameColorForItem(
-        l10n.fileSkinFoldersHeader,
+        l10n.foldersLabel,
       ),
       FileItemPart.fileIcon => l10n.skinIconColorForItem(l10n.filesTabLabel),
       FileItemPart.fileName => l10n.skinNameColorForItem(l10n.filesTabLabel),

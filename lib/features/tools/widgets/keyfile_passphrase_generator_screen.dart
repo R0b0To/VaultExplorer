@@ -532,7 +532,7 @@ class KeyfilePassphraseGeneratorScreen extends ConsumerWidget {
             ),
             DropdownMenuItem(
               value: PasswordCasing.titleCase,
-              child: Text(l10n.dicewareCasingTitleCase),
+              child: Text(l10n.titleCaseLabel),
             ),
             DropdownMenuItem(
               value: PasswordCasing.uppercase,
@@ -1154,7 +1154,7 @@ class KeyfilePassphraseGeneratorScreen extends ConsumerWidget {
                       ),
                       DropdownMenuItem(
                         value: PasswordCasing.titleCase,
-                        child: Text(context.l10n.dicewareCasingTitleCase),
+                        child: Text(context.l10n.titleCaseLabel),
                       ),
                       DropdownMenuItem(
                         value: PasswordCasing.uppercase,

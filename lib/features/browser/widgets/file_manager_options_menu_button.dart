@@ -195,7 +195,7 @@ class _FileManagerOptionsMenuButtonState
        builder: (context, controller, child) {
         return IconButton(
           icon: const Icon(Icons.tune_rounded),
-          tooltip: l10n.optionsActionTooltip,
+          tooltip: l10n.optionsLabel,
           onPressed: () {
             if (controller.isOpen) {
               controller.close();

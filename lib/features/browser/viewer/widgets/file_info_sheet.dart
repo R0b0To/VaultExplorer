@@ -485,7 +485,7 @@ class _FileInfoSheetState extends ConsumerState<FileInfoSheet> {
                                 if (audioTags?.title != null)
                                   _buildInfoTile(
                                     context,
-                                    context.l10n.titleSectionLabel,
+                                    context.l10n.titleLabel,
                                     audioTags!.title!,
                                   ),
                                 if (audioTags?.artist != null)

@@ -250,7 +250,7 @@ class _JetpackTopBar extends StatelessWidget {
         children: [
           IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
-            tooltip: context.l10n.backTooltip,
+            tooltip: context.l10n.backLabel,
             onPressed: () {
               HapticFeedback.lightImpact();
               Navigator.of(context).maybePop();

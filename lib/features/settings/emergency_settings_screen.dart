@@ -147,7 +147,7 @@ class _EmergencySettingsScreenState
                   obscureText: true,
                   autofocus: true,
                   decoration: InputDecoration(
-                    labelText: context.l10n.passwordFieldLabel,
+                    labelText: context.l10n.passwordLabel,
                   ),
                 ),
                 const SizedBox(height: 12),

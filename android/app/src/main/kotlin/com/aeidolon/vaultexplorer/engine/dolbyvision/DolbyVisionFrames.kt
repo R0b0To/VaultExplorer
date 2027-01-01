@@ -101,7 +101,23 @@ class DolbyVisionFrames {
             } else {
                 ByteArray(0)
             }
-            return FfmpegStillDecoder.hevc(width, height, parameterSets)
+            val colorTransfer = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N &&
+                format.containsKey(MediaFormat.KEY_COLOR_TRANSFER)
+            ) {
+                format.getInteger(MediaFormat.KEY_COLOR_TRANSFER)
+            } else 0
+            // Pass BT.2020/LIMITED/ST.2084 for non-Profile-5 PQ streams so NextLib always
+            // applies its single sws_scale_frame tone-map to limited-range SDR BT.709.
+            val colorInfo = if (!isProfile5(format) && colorTransfer == MediaFormat.COLOR_TRANSFER_ST2084) {
+                ColorInfo.Builder()
+                    .setColorSpace(C.COLOR_SPACE_BT2020)
+                    .setColorRange(C.COLOR_RANGE_LIMITED)
+                    .setColorTransfer(C.COLOR_TRANSFER_ST2084)
+                    .build()
+            } else {
+                null
+            }
+            return FfmpegStillDecoder.hevc(width, height, parameterSets, colorInfo)
         }
 
         /** Allocates a reusable sample buffer sized from [format]'s max input size hint. */
@@ -153,9 +169,14 @@ class DolbyVisionFrames {
 
         /**
          * Turns an 8-bit 4:2:0 frame of a backwards-compatible HEVC Dolby Vision
-         * track (e.g. profile 8.1 PQ or profile 8.4 HLG) decoded by
-         * [FfmpegStillDecoder] into an SDR BT.709 bitmap, sampled down to roughly
-         * [maxEdge] on its long side.
+         * or HDR10/HLG track decoded by [FfmpegStillDecoder] into an SDR BT.709
+         * bitmap, sampled down to roughly [maxEdge] on its long side.
+         *
+         * NextLib's `ffvideo.cpp` already tone-maps ST.2084/PQ frames to
+         * limited-range SDR BT.709 via `sws_scale_frame`, so PQ is converted
+         * directly with [limitedBt709Argb] to avoid double tone-mapping and
+         * oversaturated colors. NextLib does not tone-map HLG, so HLG still
+         * runs through [DolbyVisionColor.hlgToSdrArgb].
          */
         fun yuvPictureToBitmap(
             picture: FfmpegStillDecoder.Picture,
@@ -179,8 +200,6 @@ class DolbyVisionFrames {
                 val cb = cbBuf.get(cbStart + cy * cbStride + cx).toInt() and 0xFF
                 val cr = crBuf.get(crStart + cy * crStride + cx).toInt() and 0xFF
                 when (colorTransfer) {
-                    MediaFormat.COLOR_TRANSFER_ST2084 ->
-                        DolbyVisionColor.pqToSdrArgb(luma, cb, cr, limitedRange)
                     MediaFormat.COLOR_TRANSFER_HLG ->
                         DolbyVisionColor.hlgToSdrArgb(luma, cb, cr, limitedRange)
                     else -> limitedBt709Argb(luma, cb, cr)

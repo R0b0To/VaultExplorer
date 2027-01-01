@@ -100,14 +100,25 @@ class FfmpegStillDecoder private constructor(
         /**
          * A decoder for an HEVC stream whose parameter sets (Annex B) are [parameterSets],
          * or null when nextlib's native library or HEVC decoder is not usable.
+         *
+         * Pass [colorInfo] for PQ/HDR10 streams so NextLib's `ffvideo.cpp` knows to
+         * tone-map them to limited-range SDR BT.709 even if the SPS VUI omits transfer metadata.
          */
-        fun hevc(width: Int, height: Int, parameterSets: ByteArray): FfmpegStillDecoder? {
+        fun hevc(
+            width: Int,
+            height: Int,
+            parameterSets: ByteArray,
+            colorInfo: ColorInfo? = null,
+        ): FfmpegStillDecoder? {
             if (!FfmpegLibrary.supportsFormat(MimeTypes.VIDEO_H265)) return null
             val format = Format.Builder()
                 .setSampleMimeType(MimeTypes.VIDEO_H265)
                 .setWidth(width)
                 .setHeight(height)
                 .apply {
+                    if (colorInfo != null) {
+                        setColorInfo(colorInfo)
+                    }
                     if (parameterSets.isNotEmpty()) {
                         setInitializationData(listOf(parameterSets))
                     }

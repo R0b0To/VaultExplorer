@@ -1,9 +1,13 @@
 package com.aeidolon.vaultexplorer.engine
 
 import androidx.media3.common.C
+import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.ParserException
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.TrackGroup
+import androidx.media3.common.Tracks
 import androidx.media3.extractor.ExtractorInput
 import androidx.media3.extractor.PositionHolder
 import org.junit.Assert.assertEquals
@@ -11,12 +15,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import java.io.ByteArrayOutputStream
 import java.io.EOFException
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
+@RunWith(RobolectricTestRunner::class)
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class FfmpegFallbackProbeTest {
 
@@ -211,6 +218,46 @@ class FfmpegFallbackProbeTest {
                 isContainerParseError = true,
             ),
         )
+    }
+
+    @Test
+    fun detectsAudioOnlyTracksWithUnsupportedVideoGroup() {
+        val unsupportedVideo = Tracks.Group(
+            TrackGroup(
+                Format.Builder()
+                    .setSampleMimeType(MimeTypes.VIDEO_DOLBY_VISION)
+                    .setCodecs("dav1.10.08")
+                    .build(),
+            ),
+            /* adaptiveSupported= */ false,
+            intArrayOf(C.FORMAT_UNSUPPORTED_SUBTYPE),
+            booleanArrayOf(false),
+        )
+        val supportedVideo = Tracks.Group(
+            TrackGroup(
+                Format.Builder()
+                    .setSampleMimeType(MimeTypes.VIDEO_AV1)
+                    .build(),
+            ),
+            /* adaptiveSupported= */ false,
+            intArrayOf(C.FORMAT_HANDLED),
+            booleanArrayOf(true),
+        )
+        val supportedAudio = Tracks.Group(
+            TrackGroup(
+                Format.Builder()
+                    .setSampleMimeType(MimeTypes.AUDIO_E_AC3)
+                    .build(),
+            ),
+            /* adaptiveSupported= */ false,
+            intArrayOf(C.FORMAT_HANDLED),
+            booleanArrayOf(true),
+        )
+
+        assertTrue(FfmpegFallbackProbe.hasNoSupportedVideoTrack(Tracks(listOf(unsupportedVideo, supportedAudio))))
+        assertFalse(FfmpegFallbackProbe.hasNoSupportedVideoTrack(Tracks(listOf(supportedVideo, supportedAudio))))
+        assertFalse(FfmpegFallbackProbe.hasNoSupportedVideoTrack(Tracks(listOf(supportedAudio))))
+        assertFalse(FfmpegFallbackProbe.hasNoSupportedVideoTrack(Tracks.EMPTY))
     }
 
     private fun buildAvi(vararg chunks: ByteArray): ByteArray {

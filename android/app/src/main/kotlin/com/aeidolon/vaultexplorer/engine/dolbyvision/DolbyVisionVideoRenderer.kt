@@ -93,7 +93,7 @@ internal open class DolbyVisionVideoRenderer(
                 .setColorInfo(null)
                 .build()
             isAv1DolbyVisionProfile10(format) -> format.buildUpon()
-                .setSampleMimeType(MimeTypes.VIDEO_AV01)
+                .setSampleMimeType(MimeTypes.VIDEO_AV1)
                 // Clear codecs so MediaCodecSelector matches AV1 decoders that
                 // advertise Main10HDR10 rather than plain Main10 when colorInfo is unset.
                 .setCodecs(null)
@@ -251,6 +251,12 @@ internal open class DolbyVisionVideoRenderer(
                 codecs.startsWith("dvhe.05") || codecs.startsWith("dvh1.05") ||
                 codecs.startsWith("dvhe.07") || codecs.startsWith("dvh1.07") ||
                 codecs.startsWith("dvhe.08") || codecs.startsWith("dvh1.08")
+        }
+
+        private fun isAv1DolbyVisionProfile10(format: Format): Boolean {
+            if (format.sampleMimeType != MimeTypes.VIDEO_DOLBY_VISION) return false
+            val codecs = format.codecs ?: return false
+            return codecs.startsWith("dav1.10")
         }
     }
 }

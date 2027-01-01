@@ -16,6 +16,8 @@ MountedContainer _testContainer() => MountedContainer(
     );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late ProviderContainer container;
 
   setUp(() {

@@ -363,51 +363,73 @@ extension _DirectoryArchiveActions on _DirectoryContentViewState {
     final suggestedName = entries.length == 1
         ? '${stem(entries.first)}.zip'
         : '${currentDirPath.isEmpty ? source.displayName : currentDirPath.split('/').last}.zip';
+    final envContainers = FileManagerEnvironment.instance.mountedContainers();
+    final primaryLocal = FileManagerEnvironment.instance.primaryLocalContainer();
+    final locationsNotifier = ref.read(
+      externalStorageLocationsProvider.notifier,
+    );
+    final externalContainers = <MountedContainer>[
+      for (final loc in ref.read(externalStorageLocationsProvider))
+        ?locationsNotifier.resolveContainer(loc.volId),
+    ];
+    final seenVolIds = <int>{};
+    final availableContainers = <MountedContainer>[
+      for (final c in [
+        source,
+        ...envContainers,
+        ?primaryLocal,
+        ...externalContainers,
+      ])
+        if (!c.readOnly && seenVolIds.add(c.volId)) c,
+    ];
     exitSelectionMode();
     if (!mounted) return;
     BrowserDialogs.showCreateArchive(
       context,
-      container: widget.container,
+      container: source,
       currentDirPath: currentDirPath,
       existingEntries: existingEntries,
       suggestedName: suggestedName,
       selectedEntries: entries,
-      freeSpace: _freeSpace,
+      availableContainers: availableContainers,
+      freeSpace: source.volId == widget.container.volId
+          ? (source.isLocalStorage && (_freeSpace == null || _freeSpace! <= 0)
+              ? null
+              : _freeSpace)
+          : (!source.isLocalStorage && source.freeSpace >= 0
+              ? source.freeSpace
+              : null),
       readOnly: _isReadOnly,
-      onCreate:
-          (
-            destPath,
-            format,
-            passphrase,
-            encryptFilenames,
-            compressionLevel,
-            compressionMethod,
-          ) async {
-            final clipItems = selected.map((item) {
-              final entry = item.entry;
-              final path = fullPathOf(entry, item.currentDirPath);
-              return ClipboardItem(
-                path: path,
-                isDir: entry.isDir,
-                sizeBytes: entry.isDir ? 0 : entry.sizeBytes,
-                modifiedSecs: entry.modifiedSecs,
-              );
-            }).toList();
+      onCreate: (request) async {
+        final clipItems = selected.map((item) {
+          final entry = item.entry;
+          final path = fullPathOf(entry, item.currentDirPath);
+          return ClipboardItem(
+            path: path,
+            isDir: entry.isDir,
+            sizeBytes: entry.isDir ? 0 : entry.sizeBytes,
+            modifiedSecs: entry.modifiedSecs,
+          );
+        }).toList();
 
-            final archiveName = destPath.split('/').last;
-            _clip.setArchiveCreate(
-              volId: source.volId,
-              displayName: source.displayName,
-              clipItems: clipItems,
-              archiveName: archiveName,
-              format: format,
-              passphrase: passphrase,
-              encryptFilenames: encryptFilenames,
-              compressionLevel: compressionLevel,
-              compressionMethod: compressionMethod,
-            );
-            _setStatus('${context.l10n.verbArchiving}: $archiveName');
-          },
+        final op = _opSvc.enqueueArchiveCreate(
+          source: source,
+          dest: request.destContainer,
+          destDirPath: request.destDirPath,
+          archiveName: request.archiveName,
+          items: clipItems,
+          format: request.format,
+          passphrase: request.passphrase,
+          encryptFilenames: request.encryptFilenames,
+          deleteSourceAfter: request.deleteSourceAfter,
+          compressionLevel: request.compressionLevel,
+          compressionMethod: request.compressionMethod,
+          splitSizeBytes: request.splitSizeBytes,
+          l10n: context.l10n,
+        );
+        _bindOpListener(op);
+        _setStatus('${context.l10n.verbArchiving}: ${request.archiveName}');
+      },
     );
   }
 
@@ -454,6 +476,9 @@ extension _DirectoryArchiveActions on _DirectoryContentViewState {
         selectedEntryPaths: selectedPaths,
         stagedItems: clipItems,
       );
+      if (PlatformFeatures.isDesktop) {
+        unawaited(DesktopTransferService.instance.markInternalNonOsClipboard());
+      }
       exitSelectionMode();
 
       _setStatus(
@@ -532,6 +557,9 @@ extension _DirectoryArchiveActions on _DirectoryContentViewState {
       archiveContext: archiveContext,
       selectedEntryPaths: null, // Full archive
     );
+    if (PlatformFeatures.isDesktop) {
+      unawaited(DesktopTransferService.instance.markInternalNonOsClipboard());
+    }
     if (mounted) {
       _setStatus(
         'Archive "${entry.name}" staged. Navigate to destination and paste.',

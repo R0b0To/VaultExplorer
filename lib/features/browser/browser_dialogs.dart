@@ -16,7 +16,6 @@ import 'package:vaultexplorer/core/filesystem/path_components.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
-import 'package:vaultexplorer/core/models/archive_models.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/features/browser/advanced_rename_screen.dart';
@@ -175,15 +174,9 @@ abstract class BrowserDialogs {
     required List<RawEntry> existingEntries,
     required String suggestedName,
     List<RawEntry> selectedEntries = const [],
+    List<MountedContainer> availableContainers = const [],
     int? freeSpace,
-   required Future<void> Function(
-      String destPathInContainer,
-      ArchiveFormatType format,
-      String? passphrase,
-      bool encryptFilenames,
-      ArchiveCompressionLevel compressionLevel,
-      ArchiveCompressionMethod compressionMethod,
-    ) onCreate,
+    required Future<void> Function(CreateArchiveRequest request) onCreate,
     bool readOnly = false,
   }) {
     if (readOnly) {
@@ -197,6 +190,7 @@ abstract class BrowserDialogs {
       existingEntries: existingEntries,
       suggestedName: suggestedName,
       selectedEntries: selectedEntries,
+      availableContainers: availableContainers,
       freeSpace: freeSpace,
       onCreate: onCreate,
     );

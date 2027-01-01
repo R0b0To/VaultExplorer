@@ -1,12 +1,18 @@
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/entry_conflict.dart';
 import 'package:vaultexplorer/core/filesystem/filesystem_type.dart';
 import 'package:vaultexplorer/core/filesystem/illegal_char_input_formatter.dart';
+import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/filesystem/mounted_container_filesystem.dart';
 import 'package:vaultexplorer/core/filesystem/name_validation.dart';
 import 'package:vaultexplorer/core/filesystem/path_components.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
+import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
@@ -14,6 +20,7 @@ import 'package:vaultexplorer/core/widgets/inputs/password_visibility_toggle.dar
 import 'package:vaultexplorer/core/models/archive_models.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
+import 'package:vaultexplorer/features/tools/widgets/vault_folder_picker_sheet.dart';
 
 extension ArchiveCompressionLevelL10n on ArchiveCompressionLevel {
   String localizedTitle(AppLocalizations l10n) => switch (this) {
@@ -27,23 +34,48 @@ extension ArchiveCompressionLevelL10n on ArchiveCompressionLevel {
 extension ArchiveCompressionMethodL10n on ArchiveCompressionMethod {
 }
 
+/// Parameters confirmed by [CreateArchiveBottomSheet] to create an archive
+/// immediately without routing through the clipboard.
+class CreateArchiveRequest {
+  final MountedContainer destContainer;
+  final String destDirPath;
+  final String archiveName;
+  final String destPathInContainer;
+  final ArchiveFormatType format;
+  final String? passphrase;
+  final bool encryptFilenames;
+  final ArchiveCompressionLevel compressionLevel;
+  final ArchiveCompressionMethod compressionMethod;
+  final int splitSizeBytes;
+  final bool deleteSourceAfter;
+
+  const CreateArchiveRequest({
+    required this.destContainer,
+    required this.destDirPath,
+    required this.archiveName,
+    required this.destPathInContainer,
+    required this.format,
+    this.passphrase,
+    this.encryptFilenames = false,
+    required this.compressionLevel,
+    this.compressionMethod = ArchiveCompressionMethod.auto,
+    this.splitSizeBytes = 0,
+    this.deleteSourceAfter = false,
+  });
+}
+
 /// A modal bottom sheet for creating archives with modern layout, decoupled
-/// name/extension, dynamic security options, and a compression level picker.
+/// name/extension, destination picker, security options, compression picker,
+/// split volumes, and delete-original option.
 class CreateArchiveBottomSheet extends ConsumerStatefulWidget {
   final MountedContainer container;
   final String currentDirPath;
   final List<RawEntry> existingEntries;
   final String suggestedName;
   final List<RawEntry> selectedEntries;
+  final List<MountedContainer> availableContainers;
   final int? freeSpace;
-  final Future<void> Function(
-    String destPathInContainer,
-    ArchiveFormatType format,
-    String? passphrase,
-    bool encryptFilenames,
-    ArchiveCompressionLevel compressionLevel,
-    ArchiveCompressionMethod compressionMethod,
-  ) onCreate;
+  final Future<void> Function(CreateArchiveRequest request) onCreate;
 
   const CreateArchiveBottomSheet({
     super.key,
@@ -52,6 +84,7 @@ class CreateArchiveBottomSheet extends ConsumerStatefulWidget {
     required this.existingEntries,
     required this.suggestedName,
     this.selectedEntries = const [],
+    this.availableContainers = const [],
     this.freeSpace,
     required this.onCreate,
   });
@@ -63,15 +96,9 @@ class CreateArchiveBottomSheet extends ConsumerStatefulWidget {
     required List<RawEntry> existingEntries,
     required String suggestedName,
     List<RawEntry> selectedEntries = const [],
+    List<MountedContainer> availableContainers = const [],
     int? freeSpace,
-    required Future<void> Function(
-      String destPathInContainer,
-      ArchiveFormatType format,
-      String? passphrase,
-      bool encryptFilenames,
-      ArchiveCompressionLevel compressionLevel,
-      ArchiveCompressionMethod compressionMethod,
-    ) onCreate,
+    required Future<void> Function(CreateArchiveRequest request) onCreate,
   }) {
     return showAdaptiveSheet<void>(
       context: context,
@@ -86,6 +113,7 @@ class CreateArchiveBottomSheet extends ConsumerStatefulWidget {
         existingEntries: existingEntries,
         suggestedName: suggestedName,
         selectedEntries: selectedEntries,
+        availableContainers: availableContainers,
         freeSpace: freeSpace,
         onCreate: onCreate,
       ),
@@ -108,10 +136,23 @@ class _CreateArchiveBottomSheetState
     ArchiveFormatType.tarZstd,
   ];
 
+  static const _mb = 1024 * 1024;
+  static const _fat32PartMb = 4095;
+  static const _splitPresetsMb = [100, 500];
+
   late final TextEditingController _nameCtrl;
   final TextEditingController _passwordCtrl = TextEditingController();
   final TextEditingController _confirmPasswordCtrl = TextEditingController();
-  late final FilesystemType _fsType;
+  final TextEditingController _splitCustomCtrl = TextEditingController();
+
+  late MountedContainer _destContainer;
+  late String _destDirPath;
+  late List<RawEntry> _destExistingEntries;
+  int? _destFreeSpace;
+  bool _loadingDestination = false;
+  int _destLoadGeneration = 0;
+
+  late FilesystemType _fsType;
   ArchiveFormatType _format = ArchiveFormatType.zip;
   ArchiveCompressionLevel _compressionLevel = ArchiveCompressionLevel.normal;
   ArchiveCompressionMethod _method =
@@ -120,6 +161,9 @@ class _CreateArchiveBottomSheetState
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _encryptFilenames = false;
+  bool _deleteSourceAfter = false;
+  int _splitSizeBytes = 0;
+  bool _splitCustom = false;
 
   List<NameValidationIssue> _issues = [];
   EntryConflictResult _conflict =
@@ -147,24 +191,60 @@ class _CreateArchiveBottomSheetState
   ArchiveCompressionMethod get _effectiveMethod =>
       _canPickMethod ? _method : ArchiveCompressionMethod.auto;
 
+  bool get _supportsSplit => _format.supportsSplit;
+
+  int? get _customSplitMb {
+    final mb = int.tryParse(_splitCustomCtrl.text.trim());
+    if (mb == null || mb < 1 || mb > _fat32PartMb) return null;
+    return mb;
+  }
+
+  int get _effectiveSplitBytes {
+    if (!_supportsSplit) return 0;
+    if (_splitCustom) return (_customSplitMb ?? 0) * _mb;
+    return _splitSizeBytes;
+  }
+
+  bool get _splitValid =>
+      !_splitCustom || !_supportsSplit || _customSplitMb != null;
+
   bool get _hasEnoughSpace {
-    if (widget.freeSpace == null || widget.freeSpace! < 0) return true;
-    return widget.freeSpace! >= _totalSelectedBytes;
+    if (_destFreeSpace == null || _destFreeSpace! < 0) return true;
+    return _destFreeSpace! >= _totalSelectedBytes;
+  }
+
+  List<MountedContainer> get _pickableContainers {
+    final seen = <int>{};
+    final result = <MountedContainer>[];
+    for (final c in widget.availableContainers) {
+      if (!c.readOnly && seen.add(c.volId)) result.add(c);
+    }
+    if (!widget.container.readOnly && seen.add(widget.container.volId)) {
+      result.insert(0, widget.container);
+    }
+    return result;
   }
 
   bool get _canCreate {
     final stem = _nameCtrl.text.trim();
     if (stem.isEmpty) return false;
+    if (_loadingDestination) return false;
+    if (_destContainer.readOnly) return false;
     if (!_isValidName) return false;
     if (!_hasEnoughSpace) return false;
     if (!_passwordMatchesConfirm) return false;
+    if (!_splitValid) return false;
     return true;
   }
 
   @override
   void initState() {
     super.initState();
-    _fsType = resolveFilesystemType(widget.container);
+    _destContainer = widget.container;
+    _destDirPath = widget.currentDirPath;
+    _destExistingEntries = widget.existingEntries;
+    _destFreeSpace = widget.freeSpace;
+    _fsType = resolveFilesystemType(_destContainer);
 
     final initialSuggested = widget.suggestedName;
     final dotIdx = initialSuggested.lastIndexOf('.');
@@ -185,6 +265,7 @@ class _CreateArchiveBottomSheetState
     _nameCtrl.dispose();
     _passwordCtrl.dispose();
     _confirmPasswordCtrl.dispose();
+    _splitCustomCtrl.dispose();
     super.dispose();
   }
 
@@ -205,7 +286,7 @@ class _CreateArchiveBottomSheetState
         : checkEntryConflict(
             candidateName: fullName,
             candidateIsDir: false,
-            existingEntries: widget.existingEntries,
+            existingEntries: _destExistingEntries,
             caseSensitive: FilesystemRules.of(_fsType).caseSensitive,
           );
 
@@ -213,6 +294,100 @@ class _CreateArchiveBottomSheetState
       _issues = nameResult.issues;
       _conflict = conflictResult;
     });
+  }
+
+  Future<void> _pickDestination() async {
+    final pickable = _pickableContainers;
+    if (pickable.isEmpty) return;
+
+    final picker = VaultFolderPickerSheet(
+      mountedContainers: pickable,
+      initialContainer: _destContainer,
+      initialPath: _destDirPath,
+      selectorLabel: (ctx) => ctx.l10n.storageLocationLabel,
+    );
+
+    final CryptoDestination? picked;
+    if (prefersSheetDialog(context)) {
+      final windowSize = MediaQuery.sizeOf(context);
+      final dialogWidth = math.min(680.0, math.max(320.0, windowSize.width - 48));
+      final dialogHeight =
+          math.min(640.0, math.max(360.0, windowSize.height - 48));
+      picked = await showDialog<CryptoDestination>(
+        context: context,
+        builder: (dialogContext) => Dialog(
+          clipBehavior: Clip.antiAlias,
+          insetPadding: const EdgeInsets.all(24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sheet),
+          ),
+          child: SizedBox(
+            width: dialogWidth,
+            height: dialogHeight,
+            child: MediaQuery(
+              data: MediaQuery.of(dialogContext).copyWith(
+                size: Size(dialogWidth, dialogHeight),
+                padding: EdgeInsets.zero,
+                viewPadding: EdgeInsets.zero,
+              ),
+              child: picker,
+            ),
+          ),
+        ),
+      );
+    } else {
+      picked = await Navigator.of(context).push<CryptoDestination>(
+        MaterialPageRoute(builder: (_) => picker),
+      );
+    }
+    if (picked == null || !mounted) return;
+    final destContainer = picked.container;
+    if (destContainer == null) return;
+    final relativePath = picked.relativePath ?? '';
+
+    final generation = ++_destLoadGeneration;
+    final isOriginal =
+        destContainer.volId == widget.container.volId &&
+        relativePath == widget.currentDirPath;
+
+    setState(() {
+      _destContainer = destContainer;
+      _destDirPath = relativePath;
+      _fsType = resolveFilesystemType(destContainer);
+      if (isOriginal) {
+        _destExistingEntries = widget.existingEntries;
+        _destFreeSpace = widget.freeSpace;
+        _loadingDestination = false;
+      } else {
+        _destExistingEntries = const [];
+        _destFreeSpace =
+            !destContainer.isLocalStorage && destContainer.freeSpace >= 0
+                ? destContainer.freeSpace
+                : null;
+        _loadingDestination = true;
+      }
+    });
+    _revalidate();
+    if (isOriginal) return;
+
+    try {
+      final raw = await ref
+          .read(vaultFileIoApiProvider)
+          .listDirectory(destContainer, relativePath);
+      if (!mounted || generation != _destLoadGeneration) return;
+      setState(() {
+        _destExistingEntries = RawEntry.parseAll(raw ?? const []);
+        _loadingDestination = false;
+      });
+      _revalidate();
+    } catch (_) {
+      if (!mounted || generation != _destLoadGeneration) return;
+      setState(() {
+        _destExistingEntries = const [];
+        _loadingDestination = false;
+      });
+      _revalidate();
+    }
   }
 
   void _onFormatChanged(ArchiveFormatType format) {
@@ -226,6 +401,10 @@ class _CreateArchiveBottomSheetState
       if (!format.supportsFilenameEncryption) {
         _encryptFilenames = false;
       }
+      if (!format.supportsSplit) {
+        _splitSizeBytes = 0;
+        _splitCustom = false;
+      }
     });
     _revalidate();
   }
@@ -235,9 +414,8 @@ class _CreateArchiveBottomSheetState
     final stem = _nameCtrl.text.trim();
     final fullName = '$stem.${_format.fileExtension}';
     final l10n = context.l10n;
-    final parentSegments = widget.currentDirPath.isEmpty
-        ? <String>[]
-        : widget.currentDirPath.split('/');
+    final parentSegments =
+        _destDirPath.isEmpty ? <String>[] : _destDirPath.split('/');
 
     final built = PathComponents(
       parentSegments: parentSegments,
@@ -248,18 +426,26 @@ class _CreateArchiveBottomSheetState
     if (built is! PathBuildSuccess) return;
 
     final passphrase = _hasPassword ? _passwordCtrl.text : null;
-    final encryptFilenames =
-        passphrase != null && _format.supportsFilenameEncryption && _encryptFilenames;
+    final encryptFilenames = passphrase != null &&
+        _format.supportsFilenameEncryption &&
+        _encryptFilenames;
+
+    final request = CreateArchiveRequest(
+      destContainer: _destContainer,
+      destDirPath: _destDirPath,
+      archiveName: fullName,
+      destPathInContainer: built.path,
+      format: _format,
+      passphrase: passphrase,
+      encryptFilenames: encryptFilenames,
+      compressionLevel: _compressionLevel,
+      compressionMethod: _effectiveMethod,
+      splitSizeBytes: _effectiveSplitBytes,
+      deleteSourceAfter: _deleteSourceAfter,
+    );
 
     Navigator.pop(context);
-    widget.onCreate(
-      built.path,
-      _format,
-      passphrase,
-      encryptFilenames,
-      _compressionLevel,
-      _effectiveMethod,
-    );
+    widget.onCreate(request);
   }
 
   @override
@@ -300,6 +486,8 @@ class _CreateArchiveBottomSheetState
                       ],
                       _buildNameAndFormatRow(cs, textTheme),
                       _buildValidationIssues(cs),
+                      const SizedBox(height: 12),
+                      _buildDestinationRow(cs, textTheme),
                       if (_format.supportsPassword) ...[
                         const SizedBox(height: 12),
                         _buildSecuritySection(cs, textTheme),
@@ -312,6 +500,12 @@ class _CreateArchiveBottomSheetState
                           _buildCompressionMethodSection(cs, textTheme),
                         ],
                       ],
+                      if (_supportsSplit) ...[
+                        const SizedBox(height: 12),
+                        _buildSplitSection(cs, textTheme),
+                      ],
+                      const SizedBox(height: 12),
+                      _buildDeleteSourceTile(cs, textTheme),
                     ],
                   ),
                 ),
@@ -393,7 +587,7 @@ class _CreateArchiveBottomSheetState
 
   Widget _buildInsufficientSpaceBanner(ColorScheme cs, TextTheme textTheme) {
     final requiredStr = formatBytes(_totalSelectedBytes);
-    final freeStr = formatBytes(widget.freeSpace ?? 0);
+    final freeStr = formatBytes(_destFreeSpace ?? 0);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -760,6 +954,182 @@ class _CreateArchiveBottomSheetState
           },
         ),
       ],
+    );
+  }
+
+  Widget _buildDestinationRow(ColorScheme cs, TextTheme textTheme) {
+    final l10n = context.l10n;
+    final folderLabel =
+        _destDirPath.isEmpty ? l10n.rootFolderLabel : _destDirPath;
+    final canPick = _pickableContainers.isNotEmpty;
+
+    return Material(
+      color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3)),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: canPick ? _pickDestination : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              Icon(Icons.folder_outlined, color: cs.primary, size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.destinationFolderLabel,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      '${_destContainer.displayName} / $folderLabel',
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              if (_loadingDestination)
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else if (canPick)
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: cs.onSurfaceVariant,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  static String _splitPresetLabel(int mb) {
+    if (mb == _fat32PartMb) return '4 GB (FAT32)';
+    return mb % 1024 == 0 ? '${mb ~/ 1024} GB' : '$mb MB';
+  }
+
+  Widget _buildSplitSection(ColorScheme cs, TextTheme textTheme) {
+    final l10n = context.l10n;
+    final active = _splitCustom || _splitSizeBytes > 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.createArchiveSplitVolumes,
+          style: textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: cs.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            ChoiceChip(
+              showCheckmark: false,
+              label: Text(l10n.noneLabel),
+              selected: !active,
+              onSelected: (_) => setState(() {
+                _splitSizeBytes = 0;
+                _splitCustom = false;
+              }),
+            ),
+            for (final mb in _splitPresetsMb)
+              ChoiceChip(
+                showCheckmark: false,
+                label: Text(_splitPresetLabel(mb)),
+                selected: !_splitCustom && _splitSizeBytes == mb * _mb,
+                onSelected: (_) => setState(() {
+                  _splitSizeBytes = mb * _mb;
+                  _splitCustom = false;
+                }),
+              ),
+            ChoiceChip(
+              showCheckmark: false,
+              label: Text(l10n.splitChunkSizeCustom),
+              selected: _splitCustom,
+              onSelected: (_) => setState(() {
+                _splitCustom = true;
+                _splitSizeBytes = 0;
+              }),
+            ),
+          ],
+        ),
+        if (_splitCustom) ...[
+          const SizedBox(height: 8),
+          TextField(
+            enableIMEPersonalizedLearning: false,
+            controller: _splitCustomCtrl,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.5),
+              labelText: l10n.createArchiveCustomVolumeSizeLabel,
+              hintText: l10n.createArchiveCustomVolumeSizeHint,
+              errorText:
+                  _splitCustomCtrl.text.isNotEmpty && _customSplitMb == null
+                      ? '1 – $_fat32PartMb'
+                      : null,
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildDeleteSourceTile(ColorScheme cs, TextTheme textTheme) {
+    return Material(
+      color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        child: Row(
+          children: [
+            Icon(
+              Icons.delete_outline_rounded,
+              color: _deleteSourceAfter ? cs.primary : cs.onSurfaceVariant,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                context.l10n.deleteOriginalButton,
+                style: textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Switch(
+              value: _deleteSourceAfter,
+              onChanged: (v) => setState(() => _deleteSourceAfter = v),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

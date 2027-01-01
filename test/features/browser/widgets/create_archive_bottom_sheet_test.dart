@@ -13,15 +13,9 @@ Widget _buildTestApp({
   required List<RawEntry> existingEntries,
   required String suggestedName,
   List<RawEntry> selectedEntries = const [],
+  List<MountedContainer> availableContainers = const [],
   int? freeSpace,
-  required Future<void> Function(
-    String destPathInContainer,
-    ArchiveFormatType format,
-    String? passphrase,
-    bool encryptFilenames,
-    ArchiveCompressionLevel compressionLevel,
-    ArchiveCompressionMethod compressionMethod,
-  ) onCreate,
+  required Future<void> Function(CreateArchiveRequest request) onCreate,
 }) {
   return ProviderScope(
     child: MaterialApp(
@@ -42,6 +36,7 @@ Widget _buildTestApp({
                 existingEntries: existingEntries,
                 suggestedName: suggestedName,
                 selectedEntries: selectedEntries,
+                availableContainers: availableContainers,
                 freeSpace: freeSpace,
                 onCreate: onCreate,
               );
@@ -90,12 +85,15 @@ Future<void> _openAndSwitchFormat(WidgetTester tester, String extension) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _submit(WidgetTester tester) async {
-  await tester.ensureVisible(find.widgetWithText(FilledButton, 'Create'));
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(FilledButton, 'Create'));
+  await tester.tap(finder);
   await tester.pumpAndSettle();
 }
+
+Future<void> _submit(WidgetTester tester) =>
+    _tapVisible(tester, find.widgetWithText(FilledButton, 'Create'));
 
 void main() {
   testWidgets('Renders bottom sheet with decoupled name and extension pill',
@@ -124,7 +122,7 @@ void main() {
         suggestedName: 'documents.zip',
         selectedEntries: selected,
         freeSpace: 100 * 1024 * 1024,
-        onCreate: (a, b, c, d, e, f) async {},
+        onCreate: (_) async {},
       ),
     );
 
@@ -182,7 +180,7 @@ void main() {
         suggestedName: 'media.zip',
         selectedEntries: selected,
         freeSpace: 200 * 1024 * 1024,
-        onCreate: (a, b, c, d, e, f) async {},
+        onCreate: (_) async {},
       ),
     );
 
@@ -204,7 +202,7 @@ void main() {
         suggestedName: 'backup.zip',
         selectedEntries: [],
         freeSpace: 100 * 1024 * 1024,
-        onCreate: (a, b, c, d, e, f) async {},
+        onCreate: (_) async {},
       ),
     );
 
@@ -259,7 +257,7 @@ void main() {
         suggestedName: 'test.zip',
         selectedEntries: selected,
         freeSpace: 100 * 1024 * 1024, // Only 100 MB free
-        onCreate: (a, b, c, d, e, f) async {},
+        onCreate: (_) async {},
       ),
     );
 
@@ -291,12 +289,12 @@ void main() {
         suggestedName: 'archive.zip',
         selectedEntries: [],
         freeSpace: 1000 * 1024 * 1024,
-        onCreate: (path, fmt, pass, encFilenames, lvl, method) async {
-          createdPath = path;
-          createdFormat = fmt;
-          createdPassphrase = pass;
-          createdEncryptFilenames = encFilenames;
-          createdLvl = lvl;
+        onCreate: (request) async {
+          createdPath = request.destPathInContainer;
+          createdFormat = request.format;
+          createdPassphrase = request.passphrase;
+          createdEncryptFilenames = request.encryptFilenames;
+          createdLvl = request.compressionLevel;
         },
       ),
     );
@@ -307,10 +305,12 @@ void main() {
     // The toggle is gone and the picker is visible without any tap.
     expect(find.text('Advanced Options'), findsNothing);
     expect(_compressionPicker, findsOneWidget);
-    // Split into volumes, Exclude system files, and Delete original files should NOT be present in this sheet
-    expect(find.text('Split into volumes'), findsNothing);
+    // Destination, split volumes, and delete-original now live right in this sheet.
+    expect(find.text('Destination Folder'), findsOneWidget);
+    expect(find.text('Test Vault / my_folder'), findsOneWidget);
+    expect(find.text('Split into volumes'), findsOneWidget);
+    expect(find.text('Delete original'), findsOneWidget);
     expect(find.text('Exclude system files'), findsNothing);
-    expect(find.text('Delete original files after archiving'), findsNothing);
 
     // Submit Create
     await tester.ensureVisible(find.widgetWithText(FilledButton, 'Create'));
@@ -336,8 +336,8 @@ void main() {
         suggestedName: 'archive.zip',
         selectedEntries: [],
         freeSpace: 1000 * 1024 * 1024,
-         onCreate: (path, fmt, pass, encFilenames, lvl, method) async {
-          createdLvl = lvl;
+        onCreate: (request) async {
+          createdLvl = request.compressionLevel;
         },
       ),
     );
@@ -351,8 +351,7 @@ void main() {
     await tester.tap(find.text('Ultra (9) — Smallest size').last);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Create'));
-    await tester.pumpAndSettle();
+    await _submit(tester);
 
     expect(createdLvl, ArchiveCompressionLevel.ultra);
   });
@@ -367,7 +366,7 @@ void main() {
         suggestedName: 'archive.zip',
         selectedEntries: [],
         freeSpace: 1000 * 1024 * 1024,
-        onCreate: (a, b, c, d, e, f) async {},
+        onCreate: (_) async {},
       ),
     );
 
@@ -429,7 +428,7 @@ void main() {
         suggestedName: 'archive.zip',
         selectedEntries: [],
         freeSpace: 100 * 1024 * 1024,
-        onCreate: (a, b, c, d, e, f) async {},
+        onCreate: (_) async {},
       ),
     );
 
@@ -463,8 +462,12 @@ void main() {
           suggestedName: 'archive.zip',
           selectedEntries: [],
           freeSpace: 1000 * 1024 * 1024,
-          onCreate: (path, fmt, pass, encFilenames, lvl, method) async {
-            onCreated(fmt, lvl, method);
+          onCreate: (request) async {
+            onCreated(
+              request.format,
+              request.compressionLevel,
+              request.compressionMethod,
+            );
           },
         );
 
@@ -484,8 +487,7 @@ void main() {
       );
       expect(find.text('LZMA2'), findsOneWidget);
 
-      await tester.tap(_methodPicker);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, _methodPicker);
       expect(find.text('LZMA2'), findsWidgets);
       expect(find.text('LZMA'), findsOneWidget);
       expect(find.text('Deflate'), findsOneWidget);
@@ -502,8 +504,7 @@ void main() {
       await tester.pumpWidget(app((_, _, m) => created = m));
       await _openAndSwitchFormat(tester, '.7z');
 
-      await tester.tap(_methodPicker);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, _methodPicker);
       await tester.tap(find.text('LZMA').last);
       await tester.pumpAndSettle();
       await _submit(tester);
@@ -515,8 +516,7 @@ void main() {
       await tester.pumpWidget(app((_, _, m) => created = m));
       await _openAndSwitchFormat(tester, '.7z');
 
-      await tester.tap(_methodPicker);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, _methodPicker);
       await tester.tap(find.text('Deflate').last);
       await tester.pumpAndSettle();
       await _submit(tester);
@@ -577,13 +577,11 @@ void main() {
       await _openAndSwitchFormat(tester, '.7z');
 
       // Pick LZMA first, so it's clear Store overrides a real choice.
-      await tester.tap(_methodPicker);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, _methodPicker);
       await tester.tap(find.text('LZMA').last);
       await tester.pumpAndSettle();
 
-      await tester.tap(_compressionPicker);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, _compressionPicker);
       await tester.tap(find.text('Store (0) — No compression').last);
       await tester.pumpAndSettle();
 
@@ -602,19 +600,16 @@ void main() {
       await tester.pumpWidget(app((_, _, m) => created = m));
       await _openAndSwitchFormat(tester, '.7z');
 
-      await tester.tap(_methodPicker);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, _methodPicker);
       await tester.tap(find.text('Deflate').last);
       await tester.pumpAndSettle();
 
-      await tester.tap(_compressionPicker);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, _compressionPicker);
       await tester.tap(find.text('Store (0) — No compression').last);
       await tester.pumpAndSettle();
       expect(_methodPicker, findsNothing);
 
-      await tester.tap(_compressionPicker);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, _compressionPicker);
       await tester.tap(find.text('Normal (5) — Balanced').last);
       await tester.pumpAndSettle();
 
@@ -631,14 +626,12 @@ void main() {
         created = m;
       }));
       await _openAndSwitchFormat(tester, '.7z');
-      await tester.tap(_methodPicker);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, _methodPicker);
       await tester.tap(find.text('LZMA').last);
       await tester.pumpAndSettle();
 
       // Back to ZIP: ZIP can only write Deflate, so it must not get LZMA.
-      await tester.tap(find.text('.7z'));
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, find.text('.7z'));
       await tester.tap(find.text('.zip').last);
       await tester.pumpAndSettle();
 
@@ -686,5 +679,174 @@ void main() {
       expect(ArchiveCompressionMethod.lzma.code, 2);
       expect(ArchiveCompressionMethod.lzma2.code, 3);
     });
+  });
+
+  group('Single-step archive options', () {
+    testWidgets('Submits selected split volume size and delete original',
+        (tester) async {
+      CreateArchiveRequest? created;
+      await tester.pumpWidget(
+        _buildTestApp(
+          container: _mockContainer(),
+          currentDirPath: 'docs',
+          existingEntries: [],
+          suggestedName: 'bundle.zip',
+          selectedEntries: [],
+          freeSpace: 1000 * 1024 * 1024,
+          onCreate: (request) async => created = request,
+        ),
+      );
+
+      await tester.tap(find.text('Open Sheet'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('100 MB'));
+      await tester.tap(find.text('100 MB'));
+      await tester.pumpAndSettle();
+
+      final deleteSwitch = find.byType(Switch).last;
+      await tester.ensureVisible(deleteSwitch);
+      await tester.tap(deleteSwitch);
+      await tester.pumpAndSettle();
+
+      await _submit(tester);
+
+      expect(created, isNotNull);
+      expect(created!.destDirPath, 'docs');
+      expect(created!.archiveName, 'bundle.zip');
+      expect(created!.destPathInContainer, 'docs/bundle.zip');
+      expect(created!.splitSizeBytes, 100 * 1024 * 1024);
+      expect(created!.deleteSourceAfter, isTrue);
+    });
+
+    testWidgets('Switching to TAR hides split volumes and resets split size',
+        (tester) async {
+      CreateArchiveRequest? created;
+      await tester.pumpWidget(
+        _buildTestApp(
+          container: _mockContainer(),
+          currentDirPath: '',
+          existingEntries: [],
+          suggestedName: 'bundle.zip',
+          selectedEntries: [],
+          freeSpace: 1000 * 1024 * 1024,
+          onCreate: (request) async => created = request,
+        ),
+      );
+
+      await tester.tap(find.text('Open Sheet'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('500 MB'));
+      await tester.tap(find.text('500 MB'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('.zip'));
+      await tester.tap(find.text('.zip'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('.tar').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Split into volumes'), findsNothing);
+
+      await _submit(tester);
+
+      expect(created, isNotNull);
+      expect(created!.format, ArchiveFormatType.tar);
+      expect(created!.splitSizeBytes, 0);
+    });
+
+    testWidgets(
+      'Destination picker opens in a Dialog on wide screens and shows drives with Storage location label',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final vault = _mockContainer(volId: 1, displayName: 'gg');
+        final drive = MountedContainer(
+          volId: -100,
+          displayName: 'Data (D:)',
+          uri: r'D:\',
+          rootFiles: const [],
+          mountedAt: DateTime(2026, 1, 1),
+          totalSpace: 0,
+          freeSpace: 0,
+          readOnly: false,
+          containerFormat: 'local_storage',
+        );
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            container: vault,
+            currentDirPath: '',
+            existingEntries: [],
+            suggestedName: 'bundle.zip',
+            selectedEntries: [],
+            availableContainers: [vault, drive],
+            freeSpace: 1000 * 1024 * 1024,
+            onCreate: (_) async {},
+          ),
+        );
+
+        await tester.tap(find.text('Open Sheet'));
+        await tester.pumpAndSettle();
+
+        final destRow = find.text('Destination Folder');
+        await tester.ensureVisible(destRow);
+        await tester.pumpAndSettle();
+        await tester.tap(destRow);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        // Opens as a constrained Dialog, not a full-screen MaterialPageRoute.
+        expect(find.byType(Dialog), findsNWidgets(2));
+        expect(find.text('Storage location'), findsOneWidget);
+        expect(find.text('Vault'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Destination picker inside a subfolder offers a Close button to dismiss without traversing up',
+      (tester) async {
+        final vault = _mockContainer(volId: 1, displayName: 'gg');
+        await tester.pumpWidget(
+          _buildTestApp(
+            container: vault,
+            currentDirPath: 'a/b/c',
+            existingEntries: [],
+            suggestedName: 'bundle.zip',
+            selectedEntries: [],
+            availableContainers: [vault],
+            freeSpace: 1000 * 1024 * 1024,
+            onCreate: (_) async {},
+          ),
+        );
+
+        await tester.tap(find.text('Open Sheet'));
+        await tester.pumpAndSettle();
+
+        final destRow = find.text('Destination Folder');
+        await tester.ensureVisible(destRow);
+        await tester.pumpAndSettle();
+        await tester.tap(destRow);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        // Leading back navigates up; trailing close dismisses the picker immediately.
+        expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+
+        await tester.tap(find.byIcon(Icons.close_rounded));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.byType(CreateArchiveBottomSheet), findsOneWidget);
+        expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+      },
+    );
   });
 }

@@ -61,6 +61,7 @@ import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/models/vault_delete_after_import_mode.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
+import 'package:vaultexplorer/data/providers/external_storage_locations_provider.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/archive_service.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
@@ -5143,7 +5144,9 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
                 children: [
                   if (hasClipboardFab)
                     ClipboardFab(
-                      onPaste: _isReadOnly ? null : _paste,
+                      onPaste: _isReadOnly
+                          ? null
+                          : () => unawaited(_paste(preferInternal: true)),
                       heroTag:
                           'browser_clipboard_fab_${widget.container.volId}',
                     ),

@@ -332,7 +332,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String couldntCreateItemWriteFailed(String name) {
-    return 'Couldn\'t create \"$name\" — writing to the container failed';
+    return 'Не вдалося створити \"$name\" — помилка запису в контейнер';
   }
 
   @override
@@ -11031,7 +11031,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get bookReaderFontFaceLabel => 'Шрифт';
 
   @override
-  String get bookReaderFontPublisherDefault => 'За замовчуванням видавця';
+  String get bookReaderFontPublisherDefault => 'Типовий видавця';
 
   @override
   String get bookReaderFontSerif => 'З засічками';
@@ -11373,7 +11373,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get categoryIndexInVaultsSubtitle =>
-      'Зберігається зашифрованим у папці конфігурації кожного сховища, коли ви відкриваєте категорію, тож файли з\'являються миттєво наступного разу. На телефоні нічого не зберігається.';
+      'Зберігається зашифрованим у папці конфігурації кожного сховища.';
 
   @override
   String get categoryIndexClear => 'Очистити індекси категорій';
@@ -11788,42 +11788,42 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get galleryMetadataIndexStorageLabel =>
-      'Gallery metadata index storage';
+      'Місце збереження індексу метаданих галереї';
 
   @override
-  String get galleryMetadataSectionHeader => 'Gallery Metadata Index';
+  String get galleryMetadataSectionHeader => 'Індекс метаданих галереї';
 
   @override
   String get galleryMetadataUseGlobalDefaultTitle =>
-      'Use app-wide gallery index setting';
+      'Загальне налаштування індексу галереї';
 
   @override
-  String get musicIndexSectionHeader => 'Music Index';
+  String get musicIndexSectionHeader => 'Музичний індекс';
 
   @override
-  String get musicIndexStorageLabel => 'Music index storage';
+  String get musicIndexStorageLabel => 'Місце збереження музичного індексу';
 
   @override
   String get musicIndexUseGlobalDefaultTitle =>
-      'Use app-wide music index setting';
+      'Загальне налаштування музичного індексу';
 
   @override
-  String get musicIndexInVaultOption => 'Inside vault';
+  String get musicIndexInVaultOption => 'Усередині сховища';
 
   @override
   String get libraryStorageHiddenFolder =>
-      'Index saved in an unencrypted hidden folder';
+      'Індекс збережено в незашифрованій прихованій папці';
 
   @override
   String get libraryStorageDisabled =>
-      'Saved music index is disabled; tracks are rescanned each time.';
+      'Збереження музичного індексу вимкнено; треки щоразу скануються заново.';
 
   @override
-  String get galleryMetadataClearAction => 'Clear saved gallery index';
+  String get galleryMetadataClearAction => 'Очистити збережений індекс галереї';
 
   @override
   String get galleryMetadataClearConfirmTitle =>
-      'Clear gallery metadata index?';
+      'Очистити індекс метаданих галереї?';
 
   @override
   String get galleryMetadataClearConfirmMessage =>
@@ -11831,23 +11831,24 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get galleryMetadataIndexClearedMessage =>
-      'Gallery metadata index cleared.';
+      'Індекс метаданих галереї очищено.';
 
   @override
-  String get musicIndexClearAction => 'Clear saved music index';
+  String get musicIndexClearAction => 'Очистити збережений музичний індекс';
 
   @override
-  String get musicIndexClearConfirmTitle => 'Clear saved music index?';
+  String get musicIndexClearConfirmTitle =>
+      'Очистити збережений музичний індекс?';
 
   @override
   String get musicIndexClearConfirmMessage =>
       'Видаляє збережені відомості про треки. Музичний режим відновить індекс під час наступного відкриття.';
 
   @override
-  String get musicIndexClearedMessage => 'Music index cleared.';
+  String get musicIndexClearedMessage => 'Музичний індекс очищено.';
 
   @override
-  String get clearSavedIndexButton => 'Clear index';
+  String get clearSavedIndexButton => 'Очистити індекс';
 
   @override
   String get appIndexClearedUnlockMessage =>
@@ -11855,11 +11856,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get savedIndexClearFailedMessage =>
-      'Could not clear all saved index data.';
+      'Не вдалося очистити всі збережені дані індексу.';
 
   @override
   String get libraryStorageReadOnly =>
-      'Vault is read-only; the music index is not saved.';
+      'Сховище доступне лише для читання; музичний індекс не зберігається.';
 
   @override
   String get clearLocalStorageThumbnailCacheMessage =>
@@ -12177,24 +12178,24 @@ class AppLocalizationsUk extends AppLocalizations {
       'Відкрито лише для читання, оскільки Android надав для цього файлу тільки доступ на читання.';
 
   @override
-  String get mountDriveTitle => 'Mount drive';
+  String get mountDriveTitle => 'Змонтувати диск';
 
   @override
   String get mountDriveSubtitle =>
-      'Unlock a BitLocker, VeraCrypt or LUKS disk or partition';
+      'Розблокувати диск або розділ BitLocker, VeraCrypt чи LUKS';
 
   @override
-  String get noDrivesDetectedTitle => 'No drives found';
+  String get noDrivesDetectedTitle => 'Диски не знайдено';
 
   @override
   String get drivesNeedAccessNote =>
       'Деякі диски є в списку, але їх не можна відкрити. Для прямого читання диска потрібні root або група «disk» у Linux чи права адміністратора у Windows.';
 
   @override
-  String get driveInUseLabel => 'Mounted by the system';
+  String get driveInUseLabel => 'Змонтовано системою';
 
   @override
-  String get driveSystemLabel => 'System drive';
+  String get driveSystemLabel => 'Системний диск';
 
   @override
   String fileOpWinPercentComplete(int percent) {
@@ -12269,7 +12270,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'Запис уже триває. Зупиніть його, перш ніж почати новий.';
 
   @override
-  String get homeTitle => 'Home';
+  String get homeTitle => 'Головна';
 
   @override
   String get homeArrangeTitle => 'Налаштувати головну';
@@ -12598,15 +12599,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get appStorageRecoverSearching => 'Пошук у пам\'яті застосунку…';
 
   @override
-  String get lockAppOnSessionLockTitle => 'Lock App When the Computer Locks';
+  String get lockAppOnSessionLockTitle =>
+      'Блокувати програму під час блокування комп\'ютера';
 
   @override
   String get lockAppOnSessionLockSubtitle =>
-      'Show the lock screen as soon as you lock your computer or it goes to sleep';
+      'Показувати екран блокування, щойно ви блокуєте комп\'ютер або він переходить у режим сну';
 
   @override
   String get screenLockOnlyAutoLockOptionSubtitleDesktop =>
-      'Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded';
+      'Блокується лише коли ви блокуєте комп\'ютер або він переходить у режим сну — а не коли програма переходить у фоновий режим';
 
   @override
   String get transferDiscardDeleteTitle => 'Скасувати це видалення?';
@@ -12617,15 +12619,15 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoSyncScheduledTitleDesktop =>
-      'Run daily while the vault is unlocked';
+      'Запускати щодня, поки сховище розблоковано';
 
   @override
   String get autoSyncScheduledSubtitleDesktop =>
-      'Запускається в указаний нижче час, якщо сховище розблоковане й застосунок відкритий; інакше запуск пропускається.';
+      'Запускається у вказаний нижче час, поки це сховище розблоковано, а програма відкрита. Якщо в цей час сховище заблоковане або програму закрито, запуск пропускається.';
 
   @override
   String get autoSyncScheduledTimeSubtitleDesktop =>
-      'Your computer\'s local time. The run starts within a minute of it.';
+      'Місцевий час вашого комп\'ютера. Запуск починається протягом хвилини після нього.';
 
   @override
   String get transferPickFolderAgain => 'Виберіть папку ще раз';
@@ -12695,7 +12697,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sectionMessages => 'Повідомлення';
 
   @override
-  String get toastModeLabel => 'Спливні повідомлення';
+  String get toastModeLabel => 'Спливаючі повідомлення';
 
   @override
   String get toastModeAll => 'Усі';

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/utils/sort_mixin.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
@@ -194,7 +195,10 @@ class _VaultBrowserScaffoldState extends ConsumerState<VaultBrowserScaffold> {
     );
 
     final atRoot = state.pathStack.length <= 1;
-    final canPop = atRoot && widget.onRootBack == null && !_searching;
+    final showBackLeading = !atRoot || widget.onRootBack != null;
+    final canPop =
+        !_searching &&
+        (PlatformFeatures.isDesktop || (atRoot && widget.onRootBack == null));
 
     return PopScope(
       canPop: canPop,
@@ -211,13 +215,22 @@ class _VaultBrowserScaffoldState extends ConsumerState<VaultBrowserScaffold> {
       child: Scaffold(
         appBar: AppBar(
           title: widget.wrapAppBarTitle?.call(titleText) ?? titleText,
-          actions: widget.actions?.call(context),
+          actions: [
+            ...?widget.actions?.call(context),
+            if (showBackLeading)
+              IconButton(
+                icon: const Icon(Icons.close_rounded),
+                tooltip: context.l10n.close,
+                onPressed: () => Navigator.pop(context),
+              ),
+          ],
           leading: IconButton(
             icon: Icon(
-              !atRoot || widget.onRootBack != null
+              showBackLeading
                   ? Icons.arrow_back_rounded
                   : Icons.close_rounded,
             ),
+            tooltip: showBackLeading ? null : context.l10n.close,
             onPressed: !atRoot
                 ? notifier.navigateUp
                 : widget.onRootBack ?? () => Navigator.pop(context),

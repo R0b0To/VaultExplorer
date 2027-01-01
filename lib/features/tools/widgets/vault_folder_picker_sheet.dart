@@ -15,6 +15,11 @@ class VaultFolderPickerSheet extends ConsumerWidget {
   final MountedContainer? initialContainer;
   final String initialPath;
 
+  /// Optional label and subtitle builders for the built-in storage selector.
+  final String Function(BuildContext context)? selectorLabel;
+  final String? Function(BuildContext context, MountedContainer container)?
+      containerSubtitle;
+
   /// See `VaultBrowserScaffold.wrapAppBarTitle` -- passed straight
   /// through.
   final Widget Function(Widget title)? wrapAppBarTitle;
@@ -24,6 +29,8 @@ class VaultFolderPickerSheet extends ConsumerWidget {
     required this.mountedContainers,
     this.initialContainer,
     this.initialPath = '',
+    this.selectorLabel,
+    this.containerSubtitle,
     this.wrapAppBarTitle,
   });
 
@@ -39,6 +46,8 @@ class VaultFolderPickerSheet extends ConsumerWidget {
 
     return VaultBrowserScaffold(
       params: params,
+      selectorLabel: selectorLabel,
+      containerSubtitle: containerSubtitle,
       wrapAppBarTitle: wrapAppBarTitle,
       actions: (ctx) => [
         IconButton(

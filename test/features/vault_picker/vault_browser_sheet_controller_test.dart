@@ -113,5 +113,34 @@ void main() {
       expect(state.currentPath, '');
       expect(state.pathStack, ['']);
     });
+
+    test('expands nested initialPath into full ancestor stack for breadcrumbs and navigation', () {
+      final nestedParams = VaultBrowserParams(
+        mountedContainers: [vault1, vault2],
+        initialContainer: vault1,
+        initialPath: 'Docs/Work/2026',
+      );
+      final nestedProvider = vaultBrowserControllerProvider(nestedParams);
+      final nestedSub = container.listen(nestedProvider, (_, _) {});
+      addTearDown(nestedSub.close);
+
+      final initialState = container.read(nestedProvider);
+      expect(initialState.currentPath, 'Docs/Work/2026');
+      expect(
+        initialState.pathStack,
+        ['', 'Docs', 'Docs/Work', 'Docs/Work/2026'],
+      );
+
+      final nestedController = container.read(nestedProvider.notifier);
+      nestedController.jumpTo(0);
+      expect(container.read(nestedProvider).currentPath, '');
+      expect(container.read(nestedProvider).pathStack, ['']);
+    });
+
+    test('normalizes leading and trailing slashes in initialPath', () {
+      expect(buildInitialPathStack('/aaa/'), ['', 'aaa']);
+      expect(buildInitialPathStack(''), ['']);
+      expect(buildInitialPathStack('/'), ['']);
+    });
   });
 }

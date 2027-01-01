@@ -209,7 +209,7 @@ extension _DirectoryFileOperations on _DirectoryContentViewState {
     op.addListener(listener);
   }
 
-  Future<void> _paste() async {
+  Future<void> _paste({bool preferInternal = false}) async {
     if (_archiveContext != null) return;
     if (_isReadOnly) {
       _setStatus(context.l10n.readOnlyCantPaste, error: true);
@@ -219,7 +219,7 @@ extension _DirectoryFileOperations on _DirectoryContentViewState {
     final returnToTabId = clip.returnToTabId;
     final returnToFilter = clip.returnToFilter;
 
-    if (PlatformFeatures.isDesktop) {
+    if (!preferInternal && PlatformFeatures.isDesktop) {
       final osClip = await DesktopTransferService.instance.inspectOsClipboard();
       if (!mounted) return;
       final osHasExternal =

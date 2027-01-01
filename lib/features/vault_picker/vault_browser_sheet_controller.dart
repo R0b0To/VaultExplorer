@@ -62,18 +62,36 @@ class VaultBrowserState {
   );
 }
 
+/// Expands a relative [initialPath] (such as `'Docs/Work'`) into the full
+/// breadcrumb stack starting at the container root (`['', 'Docs', 'Docs/Work']`).
+List<String> buildInitialPathStack(String initialPath) {
+  final parts = initialPath
+      .split('/')
+      .where((segment) => segment.isNotEmpty)
+      .toList();
+  final stack = <String>[''];
+  var current = '';
+  for (final part in parts) {
+    current = current.isEmpty ? part : '$current/$part';
+    stack.add(current);
+  }
+  return stack;
+}
+
 @riverpod
 class VaultBrowserController extends _$VaultBrowserController {
   final Map<String, List<RawEntry>> _cache = {};
 
   @override
   VaultBrowserState build(VaultBrowserParams params) {
+    final pathStack = buildInitialPathStack(params.initialPath);
+    final initialPath = pathStack.last;
     final state = VaultBrowserState(
       selectedContainer: params.initialContainer,
-      pathStack: [params.initialPath],
+      pathStack: pathStack,
       loading: true,
     );
-    Future.microtask(() => loadDirectory(params.initialPath));
+    Future.microtask(() => loadDirectory(initialPath));
     return state;
   }
 

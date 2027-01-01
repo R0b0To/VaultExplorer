@@ -510,6 +510,24 @@ extension _CategoryActions on _CategoryContentViewState {
     final suggestedName = eligible.length == 1
         ? '${stem(selectedEntries.first)}.zip'
         : '${parent.isEmpty ? source.displayName : parent.split('/').last}.zip';
+    final primaryLocal = widget.primaryLocalContainer;
+    final locationsNotifier = ref.read(
+      externalStorageLocationsProvider.notifier,
+    );
+    final externalContainers = <MountedContainer>[
+      for (final loc in ref.read(externalStorageLocationsProvider))
+        ?locationsNotifier.resolveContainer(loc.volId),
+    ];
+    final seenVolIds = <int>{};
+    final availableContainers = <MountedContainer>[
+      for (final c in [
+        source,
+        ..._containers.values,
+        ?primaryLocal,
+        ...externalContainers,
+      ])
+        if (!c.readOnly && seenVolIds.add(c.volId)) c,
+    ];
     _clearSelection();
     BrowserDialogs.showCreateArchive(
       context,
@@ -518,46 +536,59 @@ extension _CategoryActions on _CategoryContentViewState {
       existingEntries: RawEntry.parseAll(listing),
       suggestedName: suggestedName,
       selectedEntries: selectedEntries,
+      availableContainers: availableContainers,
+      freeSpace: !source.isLocalStorage && source.freeSpace >= 0
+          ? source.freeSpace
+          : null,
       readOnly: source.readOnly,
-      onCreate:
-          (
-            destPath,
-            format,
-            passphrase,
-            encryptFilenames,
-            compressionLevel,
-            compressionMethod,
-          ) async {
-            ref
-                .read(crossContainerClipboardProvider.notifier)
-                .setArchiveCreate(
-                  volId: source.volId,
-                  displayName: source.displayName,
-                  clipItems: [
-                    for (final entry in eligible)
-                      ClipboardItem(
-                        path: entry.path,
-                        isDir: entry.isDir,
-                        sizeBytes: entry.isDir ? 0 : entry.sizeBytes,
-                        modifiedSecs: entry.modifiedSecs,
-                      ),
-                  ],
-                  archiveName: destPath.split('/').last,
-                  format: format,
-                  passphrase: passphrase,
-                  encryptFilenames: encryptFilenames,
-                  compressionLevel: compressionLevel,
-                  compressionMethod: compressionMethod,
-                  returnToTabId: widget.tabId.value,
-                  returnToFilter: _scoped ? widget.category.filterKey : null,
-                );
-            if (mounted) {
-              _notify(
-                '${context.l10n.verbArchiving}: ${destPath.split('/').last}',
-              );
-              _openFileManagerForStagedItems(eligible);
-            }
-          },
+      onCreate: (request) async {
+        final opService = ref.read(fileOperationServiceProvider);
+        final op = opService.enqueueArchiveCreate(
+          source: source,
+          dest: request.destContainer,
+          destDirPath: request.destDirPath,
+          archiveName: request.archiveName,
+          items: [
+            for (final entry in eligible)
+              ClipboardItem(
+                path: entry.path,
+                isDir: entry.isDir,
+                sizeBytes: entry.isDir ? 0 : entry.sizeBytes,
+                modifiedSecs: entry.modifiedSecs,
+              ),
+          ],
+          format: request.format,
+          passphrase: request.passphrase,
+          encryptFilenames: request.encryptFilenames,
+          deleteSourceAfter: request.deleteSourceAfter,
+          compressionLevel: request.compressionLevel,
+          compressionMethod: request.compressionMethod,
+          splitSizeBytes: request.splitSizeBytes,
+          l10n: context.l10n,
+        );
+        void listener() {
+          if (!mounted) {
+            op.removeListener(listener);
+            return;
+          }
+          if (op.status == FileOperationStatus.running ||
+              op.status == FileOperationStatus.pending) {
+            return;
+          }
+          op.removeListener(listener);
+          final keepVisible =
+              op.status == FileOperationStatus.failed ||
+              op.status == FileOperationStatus.completedWithErrors ||
+              op.status == FileOperationStatus.diskFull ||
+              op.status == FileOperationStatus.interrupted;
+          if (!keepVisible) opService.dismiss(op.id);
+        }
+
+        op.addListener(listener);
+        if (mounted) {
+          _notify('${context.l10n.verbArchiving}: ${request.archiveName}');
+        }
+      },
     );
   }
 

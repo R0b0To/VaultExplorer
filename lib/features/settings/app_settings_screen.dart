@@ -42,6 +42,7 @@ import 'package:vaultexplorer/features/lock/widgets/pin_setup_sheet.dart';
 import 'package:vaultexplorer/data/services/secure_screen_policy.dart';
 import 'package:vaultexplorer/data/services/settings_backup_service.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/quick_password_generator_sheet.dart';
+import 'package:vaultexplorer/features/decoy/widgets/mask_unlock_practice_dialog.dart';
 import 'package:vaultexplorer/features/authenticator/authenticator_settings_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_toolbar_settings_screen.dart';
 import 'package:vaultexplorer/features/settings/about_screen.dart';
@@ -1520,16 +1521,15 @@ class _SecuritySettingsScreenState
   }
 
   Future<void> _setDiscreteMode(bool enable) async {
-    final confirmed = await showAppConfirmDialog(
-      context,
-      title: enable
-          ? context.l10n.enableDiscreteModeTitle
-          : context.l10n.disableDiscreteModeTitle,
-      message: enable
-          ? context.l10n.enableDiscreteModeMessage
-          : context.l10n.disableDiscreteModeMessage,
-      confirmLabel: enable ? context.l10n.enable : context.l10n.disable,
-    );
+    // Turning it on takes a practice run of the hold that gets back out.
+    final confirmed = enable
+        ? await showMaskUnlockPracticeDialog(context)
+        : await showAppConfirmDialog(
+            context,
+            title: context.l10n.disableDiscreteModeTitle,
+            message: context.l10n.disableDiscreteModeMessage,
+            confirmLabel: context.l10n.disable,
+          );
     if (!confirmed || !mounted) return;
 
     final targetMode = enable ? DisguiseMode.decoy : DisguiseMode.vault;

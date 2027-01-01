@@ -817,7 +817,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      '应用图标和名称将变为“Archive Explorer”（zip浏览与解压工具）。\n\n要打开保险库，请长按标题2秒。';
+      '应用图标和名称将变为“Archive Explorer”（zip浏览与解压工具）。';
+
+  @override
+  String maskPracticePrompt(String label) {
+    return '要打开保险库，请长按顶部的“$label”2秒。现在试一试。';
+  }
+
+  @override
+  String get maskPracticeNote => '实际界面不会显示进度条。请一直按住直到有反应。';
+
+  @override
+  String get maskPracticeDone => '完成。打开保险库就是这样操作的。';
 
   @override
   String get disableDiscreteModeMessage => '图标和名称将恢复为“Vault Explorer”。';

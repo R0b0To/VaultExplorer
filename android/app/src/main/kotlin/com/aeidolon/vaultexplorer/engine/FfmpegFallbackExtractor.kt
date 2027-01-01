@@ -5,6 +5,7 @@ import androidx.media3.common.C
 import androidx.media3.common.ParserException
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.extractor.Extractor
 import androidx.media3.extractor.ExtractorInput
 import androidx.media3.extractor.ExtractorOutput
@@ -175,6 +176,21 @@ object FfmpegFallbackProbe {
         (playbackState == Player.STATE_READY || playbackState == Player.STATE_ENDED) &&
             mediaItemCount > 0 &&
             trackGroupCount == 0
+
+    /**
+     * True when [tracks] contains at least one video group and none of them are
+     * supported by any registered renderer (for example AV1 DV Profile 10 or an
+     * unsupported codec paired with a playable audio track).
+     */
+    fun hasNoSupportedVideoTrack(tracks: Tracks): Boolean {
+        var sawVideo = false
+        for (group in tracks.groups) {
+            if (group.type != C.TRACK_TYPE_VIDEO) continue
+            sawVideo = true
+            if (group.isSupported) return false
+        }
+        return sawVideo
+    }
 
     /**
      * Extracts the FFmpeg codec name when NextLib rejected an unsupported stream

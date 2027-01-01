@@ -7,6 +7,8 @@ import android.media.MediaCodecInfo.CodecCapabilities
 import android.media.MediaCodecInfo.CodecProfileLevel
 import android.media.MediaCodecList
 import android.media.MediaFormat
+import androidx.media3.common.C
+import androidx.media3.common.ColorInfo
 import com.aeidolon.vaultexplorer.util.GrowableSampleBuffer
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegStillDecoder
 import java.nio.ByteBuffer

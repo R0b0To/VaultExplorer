@@ -878,7 +878,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      'Иконка приложения и изменение имени на «Archive Explorer», браузер ZIP-архивов и экстрактор.\n\nЧтобы открыть хранилище, держите название в течение 2 секунд.';
+      'Иконка приложения и изменение имени на «Archive Explorer», браузер ZIP-архивов и экстрактор.';
+
+  @override
+  String maskPracticePrompt(String label) {
+    return 'Чтобы открыть хранилище, удерживайте «$label» вверху экрана 2 секунды. Попробуйте сейчас.';
+  }
+
+  @override
+  String get maskPracticeNote =>
+      'На настоящем экране нет индикатора. Удерживайте, пока он не отреагирует.';
+
+  @override
+  String get maskPracticeDone => 'Готово. Так открывается ваше хранилище.';
 
   @override
   String get disableDiscreteModeMessage =>

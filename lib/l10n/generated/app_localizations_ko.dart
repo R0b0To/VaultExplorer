@@ -825,7 +825,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      '앱 아이콘과 이름이 ZIP 탐색기 및 압축 해제 앱인 \"Archive Explorer\"로 바뀝니다.\n\n볼트를 열려면 제목을 2초간 길게 누르세요.';
+      '앱 아이콘과 이름이 ZIP 탐색기 및 압축 해제 앱인 \"Archive Explorer\"로 바뀝니다.';
+
+  @override
+  String maskPracticePrompt(String label) {
+    return '볼트를 열려면 상단의 \"$label\"을(를) 2초간 길게 누르세요. 지금 해 보세요.';
+  }
+
+  @override
+  String get maskPracticeNote => '실제 화면에는 진행 표시줄이 없습니다. 반응할 때까지 계속 누르세요.';
+
+  @override
+  String get maskPracticeDone => '성공했습니다. 이렇게 볼트를 엽니다.';
 
   @override
   String get disableDiscreteModeMessage =>

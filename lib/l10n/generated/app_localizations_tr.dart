@@ -858,7 +858,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      'Uygulama simgesi ve adı, zip gezgini ve çıkarıcısı olan \"Archive Explorer\" olarak değişir.\n\nKasanızı açmak için başlığa 2 saniye basılı tutun.';
+      'Uygulama simgesi ve adı, zip gezgini ve çıkarıcısı olan \"Archive Explorer\" olarak değişir.';
+
+  @override
+  String maskPracticePrompt(String label) {
+    return 'Kasanızı açmak için üstteki \"$label\" yazısına 2 saniye basılı tutun. Şimdi deneyin.';
+  }
+
+  @override
+  String get maskPracticeNote =>
+      'Gerçek ekranda ilerleme çubuğu görünmez. Tepki verene kadar basılı tutun.';
+
+  @override
+  String get maskPracticeDone => 'Tamam. Kasanızı böyle açacaksınız.';
 
   @override
   String get disableDiscreteModeMessage =>

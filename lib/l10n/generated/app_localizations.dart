@@ -1474,8 +1474,26 @@ abstract class AppLocalizations {
   /// Confirmation dialog body when turning Discrete Mode on
   ///
   /// In en, this message translates to:
-  /// **'The app icon and name change to \"Archive Explorer\", a zip browser and extractor.\n\nTo open your vault, hold the title for 2 seconds.'**
+  /// **'The app icon and name change to \"Archive Explorer\", a zip browser and extractor.'**
   String get enableDiscreteModeMessage;
+
+  /// Practice step shown before Mask Mode is enabled. {label} is the title of the disguise's top bar (filesTabLabel)
+  ///
+  /// In en, this message translates to:
+  /// **'To open your vault, hold \"{label}\" at the top for 2 seconds. Try it now.'**
+  String maskPracticePrompt(String label);
+
+  /// Under the practice control: the real gesture gives no visual progress
+  ///
+  /// In en, this message translates to:
+  /// **'The real screen shows no progress bar. Keep holding until it responds.'**
+  String get maskPracticeNote;
+
+  /// Shown once the practice hold succeeds
+  ///
+  /// In en, this message translates to:
+  /// **'That’s it. This is how you open your vault.'**
+  String get maskPracticeDone;
 
   /// Confirmation dialog body when turning Discrete Mode off
   ///

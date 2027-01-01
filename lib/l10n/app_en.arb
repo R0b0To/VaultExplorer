@@ -1154,9 +1154,26 @@
   "@disableDiscreteModeTitle": {
     "description": "Confirmation dialog title when turning Discrete Mode off"
   },
-  "enableDiscreteModeMessage": "The app icon and name change to \"Archive Explorer\", a zip browser and extractor.\n\nTo open your vault, hold the title for 2 seconds.",
+  "enableDiscreteModeMessage": "The app icon and name change to \"Archive Explorer\", a zip browser and extractor.",
   "@enableDiscreteModeMessage": {
     "description": "Confirmation dialog body when turning Discrete Mode on"
+  },
+  "maskPracticePrompt": "To open your vault, hold \"{label}\" at the top for 2 seconds. Try it now.",
+  "@maskPracticePrompt": {
+    "description": "Practice step shown before Mask Mode is enabled. {label} is the title of the disguise's top bar (filesTabLabel)",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "maskPracticeNote": "The real screen shows no progress bar. Keep holding until it responds.",
+  "@maskPracticeNote": {
+    "description": "Under the practice control: the real gesture gives no visual progress"
+  },
+  "maskPracticeDone": "That’s it. This is how you open your vault.",
+  "@maskPracticeDone": {
+    "description": "Shown once the practice hold succeeds"
   },
   "disableDiscreteModeMessage": "The icon and name change back to \"Vault Explorer\".",
   "@disableDiscreteModeMessage": {

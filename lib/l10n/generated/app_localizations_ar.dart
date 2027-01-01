@@ -889,7 +889,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      'سيتغير رمز التطبيق واسمه إلى \"Archive Explorer\"، وهو متصفح ومستخرج لملفات zip.\n\nلفتح خزنتك، اضغط مطولًا على العنوان لمدة ثانيتين.';
+      'سيتغير رمز التطبيق واسمه إلى \"Archive Explorer\"، وهو متصفح ومستخرج لملفات zip.';
+
+  @override
+  String maskPracticePrompt(String label) {
+    return 'لفتح خزنتك، اضغط مطولًا على \"$label\" في أعلى الشاشة لمدة ثانيتين. جرّب الآن.';
+  }
+
+  @override
+  String get maskPracticeNote =>
+      'لا تعرض الشاشة الحقيقية شريط تقدم. استمر بالضغط حتى تستجيب.';
+
+  @override
+  String get maskPracticeDone => 'أحسنت. هكذا تفتح خزنتك.';
 
   @override
   String get disableDiscreteModeMessage =>

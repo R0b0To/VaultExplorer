@@ -854,7 +854,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      'The app icon and name change to \"Archive Explorer\", a zip browser and extractor.\n\nTo open your vault, hold the title for 2 seconds.';
+      'The app icon and name change to \"Archive Explorer\", a zip browser and extractor.';
+
+  @override
+  String maskPracticePrompt(String label) {
+    return 'To open your vault, hold \"$label\" at the top for 2 seconds. Try it now.';
+  }
+
+  @override
+  String get maskPracticeNote =>
+      'The real screen shows no progress bar. Keep holding until it responds.';
+
+  @override
+  String get maskPracticeDone => 'That’s it. This is how you open your vault.';
 
   @override
   String get disableDiscreteModeMessage =>

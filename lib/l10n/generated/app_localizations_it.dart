@@ -863,7 +863,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      'Icona e nome dell\'app diventeranno \"Archive Explorer\", un browser ed estrattore di zip.\n\nPer aprire il vault, tieni premuto il titolo per 2 secondi.';
+      'Icona e nome dell\'app diventeranno \"Archive Explorer\", un browser ed estrattore di zip.';
+
+  @override
+  String maskPracticePrompt(String label) {
+    return 'Per aprire il vault, tieni premuto \"$label\" in alto per 2 secondi. Prova ora.';
+  }
+
+  @override
+  String get maskPracticeNote =>
+      'La schermata reale non mostra alcuna barra di avanzamento. Tieni premuto finché non risponde.';
+
+  @override
+  String get maskPracticeDone => 'Fatto. È così che apri il tuo vault.';
 
   @override
   String get disableDiscreteModeMessage =>

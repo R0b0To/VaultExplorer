@@ -826,7 +826,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      'アプリのアイコンと名前が「Archive Explorer」（ZIPの閲覧・展開アプリ）に変わります。\n\n保管庫を開くには、タイトルを2秒間長押ししてください。';
+      'アプリのアイコンと名前が「Archive Explorer」（ZIPの閲覧・展開アプリ）に変わります。';
+
+  @override
+  String maskPracticePrompt(String label) {
+    return '保管庫を開くには、画面上部の「$label」を2秒間長押しします。今試してみてください。';
+  }
+
+  @override
+  String get maskPracticeNote => '実際の画面には進行バーは表示されません。反応するまで押し続けてください。';
+
+  @override
+  String get maskPracticeDone => 'できました。これが保管庫の開き方です。';
 
   @override
   String get disableDiscreteModeMessage => 'アイコンと名前が「Vault Explorer」に戻ります。';

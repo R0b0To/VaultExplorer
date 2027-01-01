@@ -859,7 +859,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      'O ícone e o nome do app mudam para \"Archive Explorer\", um navegador e extrator de zip.\n\nPara abrir o cofre, mantenha o título pressionado por 2 segundos.';
+      'O ícone e o nome do app mudam para \"Archive Explorer\", um navegador e extrator de zip.';
+
+  @override
+  String maskPracticePrompt(String label) {
+    return 'Para abrir o cofre, mantenha \"$label\" no topo pressionado por 2 segundos. Tente agora.';
+  }
+
+  @override
+  String get maskPracticeNote =>
+      'A tela real não mostra barra de progresso. Continue pressionando até ela responder.';
+
+  @override
+  String get maskPracticeDone => 'Pronto. É assim que você abre o cofre.';
 
   @override
   String get disableDiscreteModeMessage =>

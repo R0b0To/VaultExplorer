@@ -863,7 +863,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      'L\'icône et le nom de l\'app deviendront « Archive Explorer », un explorateur et extracteur de zip.\n\nPour ouvrir votre coffre, maintenez le titre appuyé 2 secondes.';
+      'L\'icône et le nom de l\'app deviendront « Archive Explorer », un explorateur et extracteur de zip.';
+
+  @override
+  String maskPracticePrompt(String label) {
+    return 'Pour ouvrir votre coffre, maintenez « $label » appuyé en haut pendant 2 secondes. Essayez maintenant.';
+  }
+
+  @override
+  String get maskPracticeNote =>
+      'Le vrai écran n\'affiche pas de barre de progression. Maintenez jusqu\'à ce qu\'il réagisse.';
+
+  @override
+  String get maskPracticeDone =>
+      'C\'est fait. Voilà comment ouvrir votre coffre.';
 
   @override
   String get disableDiscreteModeMessage =>

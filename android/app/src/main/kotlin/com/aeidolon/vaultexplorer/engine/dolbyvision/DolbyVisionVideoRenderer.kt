@@ -74,21 +74,34 @@ internal open class DolbyVisionVideoRenderer(
     }
 
     /**
-     * What the decoder is told about [format]: HEVC-based Dolby Vision streams
-     * being converted by the bridge are opened as HEVC Main 10 so a vendor DV
-     * decoder cannot alter the signal before the shader tone-maps it.
+     * What the decoder is told about [format]:
+     *  - HEVC-based Dolby Vision streams being converted by the bridge are opened
+     *    as HEVC Main 10 so a vendor DV decoder cannot alter the signal before the
+     *    shader tone-maps it.
+     *  - AV1-based Dolby Vision profile 10 streams (`dav1.10`) with an HDR10/HLG
+     *    base layer are opened as plain AV1 so devices without a dedicated DV
+     *    profile 10 decoder can use their hardware or dav1d AV1 decoder while the
+     *    bridge tone-maps the frame.
      */
-    private fun decodable(format: Format): Format =
-        if (conversionMode(format) == null || !isHevcDolbyVision(format)) {
-            format
-        } else {
-            format.buildUpon()
+    private fun decodable(format: Format): Format {
+        if (conversionMode(format) == null) return format
+        return when {
+            isHevcDolbyVision(format) -> format.buildUpon()
                 .setSampleMimeType(MimeTypes.VIDEO_H265)
                 // Only the profile matters; size and rate are checked separately.
                 .setCodecs("hvc1.2.4.L93.B0")
                 .setColorInfo(null)
                 .build()
+            isAv1DolbyVisionProfile10(format) -> format.buildUpon()
+                .setSampleMimeType(MimeTypes.VIDEO_AV01)
+                // Clear codecs so MediaCodecSelector matches AV1 decoders that
+                // advertise Main10HDR10 rather than plain Main10 when colorInfo is unset.
+                .setCodecs(null)
+                .setColorInfo(null)
+                .build()
+            else -> format
         }
+    }
 
     override fun supportsFormat(mediaCodecSelector: MediaCodecSelector, format: Format): Int =
         super.supportsFormat(mediaCodecSelector, decodable(format))

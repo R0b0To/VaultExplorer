@@ -873,7 +873,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      'Значок і назва застосунку зміняться на \"Archive Explorer\" — переглядач і розпакувальник zip.\n\nЩоб відкрити сховище, утримуйте заголовок 2 секунди.';
+      'Значок і назва застосунку зміняться на \"Archive Explorer\" — переглядач і розпакувальник zip.';
+
+  @override
+  String maskPracticePrompt(String label) {
+    return 'Щоб відкрити сховище, утримуйте «$label» угорі екрана 2 секунди. Спробуйте зараз.';
+  }
+
+  @override
+  String get maskPracticeNote =>
+      'На справжньому екрані немає індикатора. Утримуйте, доки він не відреагує.';
+
+  @override
+  String get maskPracticeDone => 'Готово. Саме так відкривається ваше сховище.';
 
   @override
   String get disableDiscreteModeMessage =>

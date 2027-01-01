@@ -861,7 +861,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      'Symbol und Name der App ändern sich zu „Archiv-Explorer“, einem ZIP-Browser und -Entpacker.\n\nZum Öffnen des Tresors den Titel 2 Sekunden lang gedrückt halten.';
+      'Symbol und Name der App ändern sich zu „Archiv-Explorer“, einem ZIP-Browser und -Entpacker.';
+
+  @override
+  String maskPracticePrompt(String label) {
+    return 'Zum Öffnen des Tresors „$label“ oben 2 Sekunden lang gedrückt halten. Jetzt ausprobieren.';
+  }
+
+  @override
+  String get maskPracticeNote =>
+      'Auf dem echten Bildschirm gibt es keinen Fortschrittsbalken. Gedrückt halten, bis er reagiert.';
+
+  @override
+  String get maskPracticeDone =>
+      'Geschafft. Genau so wird der Tresor geöffnet.';
 
   @override
   String get disableDiscreteModeMessage =>

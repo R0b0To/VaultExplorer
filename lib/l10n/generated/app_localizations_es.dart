@@ -858,7 +858,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      'El icono y el nombre de la app cambiarán a \"Archive Explorer\", un explorador y extractor de zip.\n\nPara abrir tu bóveda, mantén pulsado el título durante 2 segundos.';
+      'El icono y el nombre de la app cambiarán a \"Archive Explorer\", un explorador y extractor de zip.';
+
+  @override
+  String maskPracticePrompt(String label) {
+    return 'Para abrir tu bóveda, mantén pulsado \"$label\" arriba durante 2 segundos. Pruébalo ahora.';
+  }
+
+  @override
+  String get maskPracticeNote =>
+      'La pantalla real no muestra barra de progreso. Mantén pulsado hasta que responda.';
+
+  @override
+  String get maskPracticeDone => 'Listo. Así se abre tu bóveda.';
 
   @override
   String get disableDiscreteModeMessage =>

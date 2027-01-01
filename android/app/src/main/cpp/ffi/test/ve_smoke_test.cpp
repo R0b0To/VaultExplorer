@@ -340,6 +340,90 @@ static void runFilesystem(const char* fs, int64_t sizeBytes) {
     std::remove(path.c_str());
 }
 
+// A fresh VeraCrypt container with the given file system, unlocked in slot `vol`.
+static bool makeVolume(const char* fs, const std::string& path, int vol) {
+    std::remove(path.c_str());
+    const char* password = "correct horse battery staple";
+    ve_create_params cp;
+    std::memset(&cp, 0, sizeof(cp));
+    cp.struct_size = sizeof(cp);
+    cp.fd = ve_create_file(path.c_str());
+    cp.password = reinterpret_cast<const uint8_t*>(password);
+    cp.password_len = static_cast<int32_t>(std::strlen(password));
+    cp.size_bytes = 32ll << 20;
+    cp.file_system = fs;
+    cp.cipher_id = 255;
+    cp.hash_id = 255;
+    cp.quick_format = 1;
+    return ve_create_container(&cp) == VE_OK && unlock(path, password, vol) == VE_OK;
+}
+
+static int32_t put(int vol, const std::string& path, const std::string& data) {
+    return ve_write_file_chunk(vol, path.c_str(), 0, reinterpret_cast<const uint8_t*>(data.data()), data.size());
+}
+
+// Regressions: long names, repair on a healthy volume, and transfers that must not destroy anything.
+static void runSafety(const char* fs) {
+    std::printf("== safety: %s ==\n", fs);
+    const std::string path = tempPath((std::string("ve_safety_") + fs + ".hc").c_str());
+    CHECK(makeVolume(fs, path, 0));
+    const bool isFat = std::strcmp(fs, "fat") == 0 || std::strcmp(fs, "exfat") == 0;
+
+    // More than 255 bytes of UTF-8 on FAT / exFAT (ext4 stops at 255 bytes).
+    std::string stem;
+    for (int i = 0; i < (std::strcmp(fs, "ext4") == 0 ? 80 : 100); ++i) stem += "\xE6\x97\xA5";
+    const std::string folder = stem, file = stem + ".txt";
+    CHECK_RC(put(0, file, "data"), VE_OK);
+    CHECK_RC(ve_create_directory(0, folder.c_str()), VE_OK);
+    CHECK_RC(put(0, folder + "/inside.txt", "inside"), VE_OK);
+    CHECK(listContains(listDir(0, ""), file.c_str()));
+    int32_t repaired = 0;
+    CHECK_RC(ve_repair_check_mounted(0, 0, &repaired), VE_OK);
+    CHECK(readAll(0, file.c_str()) == "data");
+    CHECK(readAll(0, (folder + "/inside.txt").c_str()) == "inside");
+
+    // Copying a file onto itself is refused and leaves it alone.
+    CHECK_RC(put(0, "Case.txt", "keep me"), VE_OK);
+    CHECK(ve_copy_file(0, "Case.txt", 0, "Case.txt", 0) != VE_OK);
+    if (isFat) CHECK(ve_copy_file(0, "Case.txt", 0, "case.TXT", 0) != VE_OK);
+    CHECK(readAll(0, "Case.txt") == "keep me");
+
+    // A folder cannot be moved into itself, however the path is spelled.
+    CHECK_RC(ve_create_directory(0, "My Folder"), VE_OK);
+    CHECK_RC(ve_create_directory(0, "My Folder/sub"), VE_OK);
+    CHECK_RC(put(0, "My Folder/keep", "keep"), VE_OK);
+    CHECK(ve_rename_file(0, "My Folder", "My Folder/sub/x") != VE_OK);
+    if (isFat) CHECK(ve_rename_file(0, "My Folder", "MY FOLDER/sub/x") != VE_OK);
+    CHECK(readAll(0, "My Folder/keep") == "keep");
+
+    // An import whose source cannot be read (a directory) fails and leaves nothing behind.
+    CHECK(ve_import_file(0, "partial.bin", tempPath("").c_str(), 0) != VE_OK);
+    CHECK(ve_get_file_size(0, "partial.bin") < 0);
+
+    ve_lock(0);
+    std::remove(path.c_str());
+}
+
+static void runCrossFilesystemCopy() {
+    std::printf("== safety: fat <-> ext4 copies ==\n");
+    const std::string a = tempPath("ve_cross_fat.hc"), b = tempPath("ve_cross_ext.hc");
+    CHECK(makeVolume("fat", a, 0));
+    CHECK(makeVolume("ext4", b, 1));
+    CHECK_RC(put(0, "empty", ""), VE_OK);
+    CHECK_RC(ve_copy_file(0, "empty", 1, "empty", 0), VE_OK);
+    CHECK(ve_get_file_size(1, "empty") == 0);
+    // A folder in the way is not replaced, and certainly not deleted with its contents.
+    CHECK_RC(put(1, "file", "x"), VE_OK);
+    CHECK_RC(ve_create_directory(0, "dir"), VE_OK);
+    CHECK_RC(put(0, "dir/precious", "precious"), VE_OK);
+    CHECK(ve_copy_file(1, "file", 0, "dir", 0) != VE_OK);
+    CHECK(readAll(0, "dir/precious") == "precious");
+    ve_lock(0);
+    ve_lock(1);
+    std::remove(a.c_str());
+    std::remove(b.c_str());
+}
+
 // Creates a container in a file that does not exist yet (ve_create_file), with an embedded hidden
 // volume, then checks that each password opens its own volume and the contents stay separate.
 static void runHidden() {
@@ -2468,7 +2552,9 @@ int main(int argc, char** argv) {
         // ext/ntfs need more room than a tiny FAT volume.
         const int64_t size = (fs == "fat" || fs == "exfat") ? 8ll << 20 : 32ll << 20;
         runFilesystem(fs.c_str(), size);
+        runSafety(fs.c_str());
     }
+    runCrossFilesystemCopy();
     if (fsOnly) {
         std::printf("\n%d checks, %d failed\n", g_checks, g_failures);
         return g_failures == 0 ? 0 : 1;

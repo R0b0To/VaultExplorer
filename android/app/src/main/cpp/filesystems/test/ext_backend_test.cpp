@@ -386,6 +386,80 @@ static void test_write_offset_rules() {
     v.fsckClean("write offsets");
 }
 
+static void test_failed_transfers_leave_no_damage() {
+    Vol v;
+    CHECK(v.format("ext4", 32));
+    const Bytes keep = pseudoRandom(4096, 31);
+    const std::string src = g_tmp + "/ok.src";
+    CHECK(writeHostFile(src, pseudoRandom(100, 32)));
+    CHECK(putFile(0, "keep.bin", keep));
+
+    // A source that cannot be opened leaves the destination as it was.
+    CHECK(!extWriteBackFile(0, "keep.bin", g_tmp + "/does-not-exist"));
+    CHECK(getFile(0, "keep.bin") == keep);
+
+    // A failed or cancelled import leaves no partial file. (A directory opens, but every read() of it fails.)
+    CHECK(!extWriteBackFile(0, "partial.bin", g_tmp));
+    CHECK(extGetFileSize(0, "partial.bin") < 0);
+    CHECK(!extWriteBackFile(0, "cancelled.bin", src, [](uint64_t) { return false; }));
+    CHECK(extGetFileSize(0, "cancelled.bin") < 0);
+
+    // Exporting through a descriptor over a longer file leaves no tail.
+    const std::string out = g_tmp + "/longer.out";
+    CHECK(writeHostFile(out, pseudoRandom(20000, 33)));
+    const int fd = open(out.c_str(), O_RDWR);
+    CHECK(fd >= 0);
+    CHECK(extExtractFile(0, "keep.bin", "/proc/self/fd/" + std::to_string(fd)));
+    close(fd);
+    CHECK(readHostFile(out) == keep);
+
+    // A cancelled export leaves no partial host file.
+    const std::string half = g_tmp + "/half.out";
+    CHECK(!extExtractFile(0, "keep.bin", half, [](uint64_t) { return false; }));
+    CHECK(access(half.c_str(), F_OK) != 0);
+    v.fsckClean("failed transfers");
+}
+
+// Overwrites the first block of a directory with zeros, so iterating it fails.
+static bool zeroFirstDirectoryBlock(int vol, const std::string& path) {
+    ext2_filsys fs = volumes[vol].extFs;
+    ext2_ino_t ino = 0;
+    blk64_t block = 0;
+    if (ext2fs_namei(fs, EXT2_ROOT_INO, EXT2_ROOT_INO, path.c_str(), &ino) != 0 ||
+        ext2fs_bmap2(fs, ino, nullptr, nullptr, 0, 0, nullptr, &block) != 0) {
+        return false;
+    }
+    const Bytes zeros(fs->blocksize, 0);
+    return io_channel_write_blk64(fs->io, block, 1, zeros.data()) == 0 && io_channel_flush(fs->io) == 0;
+}
+
+static void test_unreadable_folder_is_not_an_empty_one() {
+    Vol v;
+    CHECK(v.format("ext4", 32));
+    CHECK(extCreateDirectory(0, "d"));
+    CHECK(putFile(0, "d/inside", pseudoRandom(10, 41)));
+    std::vector<std::string> raw;
+    // Not there, or not a folder: empty, as before.
+    CHECK(extListDirectory(0, "missing", raw) && raw.empty());
+    CHECK(extListDirectory(0, "d/inside", raw) && raw.empty());
+    CHECK(zeroFirstDirectoryBlock(0, "d"));
+    CHECK(!extListDirectory(0, "d", raw));
+}
+
+// A same-size edit in place has to show in the time: that is all Vault Sync and the read cache have to go on.
+static void test_in_place_write_changes_the_time() {
+    Vol v;
+    CHECK(v.format("ext4", 32));
+    CHECK(putFile(0, "f", pseudoRandom(100, 51)));
+    const uint64_t old = 1000000000;
+    CHECK(extSetLastModifiedTime(0, "f", old));
+    const Bytes patch = pseudoRandom(10, 52);
+    CHECK(extWriteFileAt(0, "f", 5, patch.data(), patch.size()));
+    const auto root = list(0, "");
+    CHECK(find(root, "f") && find(root, "f")->size == 100 && find(root, "f")->mtime > old);
+    v.fsckClean("in place write");
+}
+
 static void test_host_file_roundtrip_overwrite_and_cancel() {
     Vol v;
     CHECK(v.format("ext4", 32));
@@ -1545,6 +1619,9 @@ int main() {
         T(test_grow_variants_pass_fsck),
         T(test_grow_images_made_by_system_mkfs),
         T(test_grow_refusals),
+        T(test_failed_transfers_leave_no_damage),
+        T(test_in_place_write_changes_the_time),
+        T(test_unreadable_folder_is_not_an_empty_one),
         T(test_repair_leaves_healthy_volumes_byte_identical),
         T(test_repair_reconnects_lost_files_and_folders),
         T(test_repair_reconnects_more_files_than_lost_found_holds),

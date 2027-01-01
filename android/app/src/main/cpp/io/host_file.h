@@ -17,6 +17,10 @@
 #include <unistd.h>
 
 #if defined(_WIN32)
+#include <io.h>
+#endif
+
+#if defined(_WIN32)
 extern "C" int ve_host_open(const char* utf8_path, int flags, int mode);
 inline int hostOpen(const char* path, int flags, int mode = 0644) { return ve_host_open(path, flags, mode); }
 #else
@@ -38,4 +42,28 @@ inline ssize_t hostRead(int fd, void* buffer, size_t size) {
 inline bool hostReadWasComplete(int fd, uint64_t bytesRead) {
     struct stat st{};
     return fstat(fd, &st) != 0 || st.st_size <= 0 || bytesRead >= static_cast<uint64_t>(st.st_size);
+}
+
+// write() for the export loops: continues after a partial write (pipes and proxy descriptors deliver them).
+inline bool hostWriteAll(int fd, const void* buffer, size_t size) {
+    const auto* from = static_cast<const unsigned char*>(buffer);
+    while (size > 0) {
+        const ssize_t n = write(fd, from, size);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) return false;
+        from += n;
+        size -= static_cast<size_t>(n);
+    }
+    return true;
+}
+
+// Empties a destination the caller handed over as a descriptor, so a longer file it held before leaves no tail.
+// Descriptors that cannot be truncated (pipes, sockets) have no old contents to leave behind.
+inline void hostEmptyDestination(int fd) {
+#if defined(_WIN32)
+    (void)_chsize_s(fd, 0);
+#else
+    if (ftruncate(fd, 0) != 0) {
+    }
+#endif
 }

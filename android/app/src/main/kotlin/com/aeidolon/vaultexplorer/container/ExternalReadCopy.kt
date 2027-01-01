@@ -241,6 +241,21 @@ internal object ExternalReadCopy {
         CacheUsage(usedBytes = kept.keys.sumOf { it.size }, count = kept.size)
     }
 
+    private var retired = 0L
+
+    /**
+     * Stops serving the copies of a file that has just been written to; its size and time alone may not show the
+     * change. They stay tracked, so an app still reading one is not cut off and locking the vault still wipes it.
+     */
+    fun invalidate(volId: Int, path: String) = synchronized(kept) {
+        val stale = kept.keys.filter { it.volId == volId && it.path == path && it.mtime >= 0 }
+        for (key in stale) {
+            val copy = kept.remove(key) ?: continue
+            // A negative time matches no file.
+            kept[key.copy(mtime = -(++retired))] = copy
+        }
+    }
+
     /** Truncates and closes every kept copy immediately; returns the bytes freed. */
     fun wipeAll(reason: String = "setting disabled"): Long {
         var freedBytes = 0L

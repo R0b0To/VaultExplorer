@@ -141,7 +141,7 @@ bool BlockVolume::deleteFile(const std::string& path) {
 
 int64_t BlockVolume::getFileSize(const std::string& path) {
     Access a(id_, epoch_, closed_);
-    return a.ok ? fsGetFileSize(id_, path) : -1;
+    return a.ok && !fsIsDirectory(id_, path) ? fsGetFileSize(id_, path) : -1;
 }
 
 int64_t BlockVolume::getFolderSize(const std::string& path) {

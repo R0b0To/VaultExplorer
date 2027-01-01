@@ -482,17 +482,35 @@ class ContainerDocumentsProvider : DocumentsProvider() {
             throw FileNotFoundException("Container is mounted read-only")
         }
         
-        val fileName  = displayName?.replace("/", "_") ?: throw FileNotFoundException("No file name provided")
-        if (fileName == "." || fileName == "..") throw FileNotFoundException("Invalid file name")
-        val cleanPath = if (parentFatPath.isEmpty()) fileName else "$parentFatPath/$fileName"
+        val requested = displayName?.replace("/", "_") ?: throw FileNotFoundException("No file name provided")
+        if (requested == "." || requested == "..") throw FileNotFoundException("Invalid file name")
         val isDirectory = mimeType == DocumentsContract.Document.MIME_TYPE_DIR
 
+        fun pathOf(name: String) = if (parentFatPath.isEmpty()) name else "$parentFatPath/$name"
+        var cleanPath = pathOf(requested)
+
         val success = try {
-            if (isDirectory) {
-                ContainerFileSystem.createDirectory(volId, cleanPath)
-            } else {
-                ContainerFileSystem.writeFileChunk(volId, cleanPath, 0L, ByteArray(0)) &&
-                    ContainerFileSystem.finishWrite(volId, cleanPath)
+            // Never reuse a name: writing an empty file over an existing one would wipe it. One write lock, so
+            // nothing takes the name between the check and the creation.
+            ContainerFileSystem.withWriteLock(volId) {
+                val listing = ContainerFileSystem.listDirectory(volId, parentFatPath)
+                    ?: throw FileNotFoundException("Cannot read the folder")
+                // Links are listed separately, and writing through one would empty its target.
+                val taken = (listing + ContainerFileSystem.listSymlinks(volId, parentFatPath))
+                    .filterNot { it.startsWith("System:") }
+                    .map { childNameKey(it.split('|', limit = 4).last()) }
+                    .toHashSet()
+                cleanPath = pathOf(
+                    uniqueChildName(requested, isDirectory) {
+                        childNameKey(it) in taken || ContainerFileSystem.getFileSize(volId, pathOf(it)) >= 0
+                    },
+                )
+                if (isDirectory) {
+                    ContainerFileSystem.createDirectory(volId, cleanPath)
+                } else {
+                    ContainerFileSystem.writeFileChunk(volId, cleanPath, 0L, ByteArray(0)) &&
+                        ContainerFileSystem.finishWrite(volId, cleanPath)
+                }
             }
         } catch (e: Exception) {
             VeLog.e(TAG, e) { "createDocument native failure on $cleanPath" }
@@ -639,7 +657,7 @@ class ContainerDocumentsProvider : DocumentsProvider() {
         val handler = Handler(handlerThread.looper)
 
         return try {
-            val callback = ContainerProxyCallback(context, volId, fatPath, isWrite, handlerThread, ioLease)
+            val callback = ContainerProxyCallback(context, volId, fatPath, isWrite, handlerThread, ioLease, mode ?: "r")
             val parcelMode = ParcelFileDescriptor.parseMode(mode ?: "r")
             storageManager.openProxyFileDescriptor(parcelMode, callback, handler)
         } catch (e: Exception) {

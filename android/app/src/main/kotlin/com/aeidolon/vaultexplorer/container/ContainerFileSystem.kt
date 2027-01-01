@@ -334,6 +334,21 @@ object ContainerFileSystem {
         return withWriteLock(volId) { ContainerEngine.writeFileChunk(fatPath, offset, data, volId) }
     }
 
+    /** Disk images can change a file in place; folder vaults only rewrite it from the start. */
+    fun supportsInPlaceWrites(volId: Int): Boolean = VaultBackendRegistry.get(volId) == null
+
+    /** Writes inside an existing file without truncating it ([offset] at most its size). Disk images only. */
+    fun writeFileAt(volId: Int, fatPath: String, offset: Long, data: ByteArray): Boolean {
+        requireSession(volId)
+        return withWriteLock(volId) { ContainerEngine.writeFileAt(fatPath, offset, data, volId) }
+    }
+
+    /** Cuts or zero-extends an existing file. Disk images only. */
+    fun truncateFile(volId: Int, fatPath: String, size: Long): Boolean {
+        requireSession(volId)
+        return withWriteLock(volId) { ContainerEngine.truncateFile(fatPath, size, volId) }
+    }
+
     fun finishWrite(volId: Int, fatPath: String): Boolean {
         requireSession(volId)
         return writeLockUnlessSelfSynced(volId) { ContainerEngine.finishWrite(fatPath, volId) }

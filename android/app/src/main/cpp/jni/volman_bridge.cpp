@@ -311,6 +311,29 @@ VM_JNI(jboolean, nativeWriteFileChunk)(JNIEnv* env, jclass, jint volId, jstring 
     JNI_CATCH_RETURN(JNI_FALSE)
 }
 
+// Writes inside an existing file without truncating it. Disk images only.
+VM_JNI(jboolean, nativeWriteFileAt)(JNIEnv* env, jclass, jint volId, jstring path, jlong offset, jbyteArray data) {
+    JNI_TRY
+    if (data == nullptr) return JNI_FALSE;
+    const jsize length = env->GetArrayLength(data);
+    if (length > kMaxDiskRequest) return JNI_FALSE;
+    if (refusedReadOnly(env, volId, "writeFileAt")) return JNI_FALSE;
+    const std::string target = jniStringToUtf8(env, path);
+    vm::Bytes plain(static_cast<size_t>(length));
+    if (length > 0) env->GetByteArrayRegion(data, 0, length, reinterpret_cast<jbyte*>(plain.data()));
+    const bool written = vm::ok(manager().writeFileAt(volId, target, offset, plain.data(), plain.size()));
+    vm::secureZero(plain.data(), plain.size());
+    return written ? JNI_TRUE : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+VM_JNI(jboolean, nativeTruncateFile)(JNIEnv* env, jclass, jint volId, jstring path, jlong size) {
+    JNI_TRY
+    if (refusedReadOnly(env, volId, "truncateFile")) return JNI_FALSE;
+    return vm::ok(manager().truncateFile(volId, jniStringToUtf8(env, path), size)) ? JNI_TRUE : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
 // Commits a folder vault's staged writes. A disk image has nothing to commit.
 VM_JNI(jboolean, nativeFinishWrite)(JNIEnv* env, jclass, jint volId, jstring path) {
     JNI_TRY

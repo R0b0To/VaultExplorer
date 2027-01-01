@@ -258,6 +258,15 @@ object ContainerEngine {
             NativeVolumeManager.nativeWriteFileChunk(volId, path, offset, data)
         }
 
+    /** In-place write on a disk image; never truncates. */
+    fun writeFileAt(path: String, offset: Long, data: ByteArray, volId: Int): Boolean =
+        onNativeVolume(volId, "writeFileAt", false) {
+            NativeVolumeManager.nativeWriteFileAt(volId, path, offset, data)
+        }
+
+    fun truncateFile(path: String, size: Long, volId: Int): Boolean =
+        onNativeVolume(volId, "truncateFile", false) { NativeVolumeManager.nativeTruncateFile(volId, path, size) }
+
     /** Commits a folder vault's staged writes. A disk image has nothing to commit, unlocked or not. */
     fun finishWrite(path: String, volId: Int): Boolean =
         if (VaultBackendRegistry.get(volId) == null) true

@@ -1,6 +1,7 @@
 #pragma once
-// Writes what archiveExtractAll decodes straight into a folder vault (gocryptfs / Cryptomator / CryFS), so an
-// extraction needs no plaintext copy on the device: every piece is encrypted as it arrives.
+// Writes what archiveExtractAll decodes straight into a mounted volume. For a folder vault (gocryptfs / Cryptomator /
+// CryFS) that means an extraction needs no plaintext copy on the device: every piece is encrypted as it arrives.
+// Disk images use the same class through a small Store adapter, for the rule below.
 //
 // An existing file is never opened for writing. Its replacement is written next to it under a temporary name and
 // swapped in by commit(), once the archive has been read. So a wrong passphrase or a damaged entry leaves the old
@@ -17,19 +18,23 @@
 
 #include "../foldervault/fv_vault.h"
 
-class ArchiveVaultSink {
+// Store: beginBatchWrite, endBatchWrite, createDirectory (true if already there), writeFileChunk (offset 0 creates
+// or empties), finishWrite, getFileSize (-1 for missing AND for a folder), setLastModifiedTime, deleteFile,
+// renameFile (refuses an existing destination is fine), spaceInfo, closed. fv::Vault is one.
+template <class Store>
+class ArchiveVolumeSink {
 public:
     /// [baseDir] is the destination folder in the vault: '/'-separated, no leading or trailing '/', "" = root.
-    ArchiveVaultSink(fv::Vault& vault, std::string baseDir, uint64_t spaceSlackBytes)
+    ArchiveVolumeSink(Store& vault, std::string baseDir, uint64_t spaceSlackBytes)
         : vault_(vault), base_(std::move(baseDir)), slack_(spaceSlackBytes) {
         vault_.beginBatchWrite();
     }
-    ~ArchiveVaultSink() {
+    ~ArchiveVolumeSink() {
         discard();
         vault_.endBatchWrite();
     }
-    ArchiveVaultSink(const ArchiveVaultSink&) = delete;
-    ArchiveVaultSink& operator=(const ArchiveVaultSink&) = delete;
+    ArchiveVolumeSink(const ArchiveVolumeSink&) = delete;
+    ArchiveVolumeSink& operator=(const ArchiveVolumeSink&) = delete;
 
     /// The engine's makeDir.
     bool makeDir(const std::string& relPath) { return ensureDirs(join(relPath)); }
@@ -192,7 +197,7 @@ private:
         return true;
     }
 
-    fv::Vault& vault_;
+    Store& vault_;
     const std::string base_;
     const uint64_t slack_;
 
@@ -209,3 +214,5 @@ private:
     bool fatal_ = false, outOfSpace_ = false;
     int failuresInARow_ = 0, skipped_ = 0, tempCounter_ = 0;
 };
+
+using ArchiveVaultSink = ArchiveVolumeSink<fv::Vault>;

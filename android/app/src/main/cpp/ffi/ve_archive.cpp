@@ -32,6 +32,7 @@
 #include <vector>
 
 #include "../archive/archive_engine.h"
+#include "../archive/archive_vault_sink.h"
 #include "../platform/engine_hooks.h"
 
 namespace fs = std::filesystem;
@@ -374,6 +375,48 @@ private:
     bool open_ = false;
     std::unordered_set<std::string> dirs_;
 };
+
+// A mounted volume (disk image or folder vault) behind the ABI, as ArchiveVolumeSink's Store. The sink never writes
+// over an existing file: a replacement is written beside it and swapped in once the archive has been read.
+struct VeStore {
+    int32_t vol;
+
+    void beginBatchWrite() {}
+    void endBatchWrite() {}
+    bool createDirectory(const std::string& path) { return ve_create_directory(vol, path.c_str()) == VE_OK; }
+    bool writeFileChunk(const std::string& path, int64_t offset, const uint8_t* data, size_t len) {
+        do {
+            const size_t step = std::min(len, kVaultWriteStep);
+            if (ve_write_file_chunk(vol, path.c_str(), offset, data, step) != VE_OK) return false;
+            offset += static_cast<int64_t>(step);
+            data += step;
+            len -= step;
+        } while (len > 0);
+        return true;
+    }
+    // A folder vault only makes a file valid here; for a block container NOT_UNLOCKED means "nothing to finish".
+    bool finishWrite(const std::string& path) {
+        const int32_t rc = ve_fv_finish_write(vol, path.c_str());
+        return rc == VE_OK || rc == VE_ERR_NOT_UNLOCKED;
+    }
+    int64_t getFileSize(const std::string& path) { return ve_get_file_size(vol, path.c_str()); }
+    bool setLastModifiedTime(const std::string& path, int64_t seconds) {
+        return ve_set_last_modified(vol, path.c_str(), seconds) == VE_OK;
+    }
+    bool deleteFile(const std::string& path) { return ve_delete_file(vol, path.c_str()) == VE_OK; }
+    bool renameFile(const std::string& from, const std::string& to) {
+        return ve_rename_file(vol, from.c_str(), to.c_str()) == VE_OK;
+    }
+    bool spaceInfo(int64_t& total, int64_t& free) {
+        uint64_t t = 0, f = 0;
+        if (ve_get_space_info(vol, &t, &f) != VE_OK) return false;
+        total = static_cast<int64_t>(t);
+        free = static_cast<int64_t>(f);
+        return true;
+    }
+    bool closed() { return false; }
+};
+constexpr uint64_t kSinkSpaceSlackBytes = 1024 * 1024;
 
 std::string joinVaultPath(const std::string& dir, const std::string& rel) {
     return dir.empty() ? rel : dir + "/" + rel;
@@ -730,30 +773,31 @@ extern "C" VE_API int32_t ve_archive_extract_entry(int32_t src_vol, const char* 
 
         // Streamed into a host file or a vault file; a failed or cancelled run leaves nothing behind.
         HostFileWriter host;
-        VaultFileWriter vault(dest_vol);
+        VeStore store{dest_vol};
         const bool toVault = dest_vol >= 0;
-        bool began = false;
-        if (toVault) {
-            began = vault.begin(trimSlashes(dest_path));
-        } else {
-            began = host.begin(toPath(dest_path));
-        }
-        if (!began) {
-            if (toVault) vault.discard(); else host.discard();
+        const std::string vaultPath = toVault ? trimSlashes(dest_path) : std::string();
+        std::unique_ptr<ArchiveVolumeSink<VeStore>> vault;
+        if (toVault) vault = std::make_unique<ArchiveVolumeSink<VeStore>>(store, std::string(), kSinkSpaceSlackBytes);
+        if (!toVault && !host.begin(toPath(dest_path))) {
+            host.discard();
             p.head(ArchiveOpenStatus::IoError, 0, 0, "Could not create the destination file");
             return finishWithRecord(p, result_out);
         }
         uint64_t offset = 0;
         ArchiveExtractResult res = archiveExtractEntryToSink(
             src.source, target_index, pass, [&](const uint8_t* data, size_t length) {
-                const bool ok = toVault ? vault.write(offset, data, length) : host.write(data, length);
+                const bool ok = toVault ? vault->write(vaultPath, offset, data, length) : host.write(data, length);
                 offset += length;
                 return ok;
             });
         bool committed = res.status == ArchiveOpenStatus::Ok;
-        if (committed) committed = toVault ? vault.finish() : host.close();
+        if (committed) committed = toVault ? vault->finish(vaultPath, offset) : host.close();
+        if (toVault) {
+            vault->commit();   // swaps a replacement in; an unfinished file is dropped and the old one stays
+            committed = committed && vault->skipped() == 0;
+        }
         if (!committed) {
-            if (toVault) vault.discard(); else host.discard();
+            if (!toVault) host.discard();
             if (res.status == ArchiveOpenStatus::Ok) {
                 res.status = ArchiveOpenStatus::IoError;
                 res.errorMessage = "Could not write the destination file";
@@ -788,7 +832,9 @@ extern "C" VE_API int32_t ve_archive_extract_all(int32_t src_vol, const char* sr
         const std::string vaultDir = toVault ? trimSlashes(dest_dir) : std::string();
         const fs::path hostDir = toVault ? fs::path() : toPath(dest_dir);
         HostFileWriter host;
-        VaultFileWriter vault(dest_vol);
+        VeStore store{dest_vol};
+        std::unique_ptr<ArchiveVolumeSink<VeStore>> vault;
+        if (toVault) vault = std::make_unique<ArchiveVolumeSink<VeStore>>(store, vaultDir, kSinkSpaceSlackBytes);
         std::string currentRel;
         bool cancelled = false;
 
@@ -803,7 +849,7 @@ extern "C" VE_API int32_t ve_archive_extract_all(int32_t src_vol, const char* sr
 
         auto makeDir = [&](const std::string& rel) -> bool {
             if (toVault) {
-                vault.makeDirectory(joinVaultPath(vaultDir, rel));
+                vault->makeDir(rel);   // a folder that cannot be made shows up as failed files
                 return true;
             }
             std::error_code ec;
@@ -813,22 +859,18 @@ extern "C" VE_API int32_t ve_archive_extract_all(int32_t src_vol, const char* sr
 
         // The engine opens every file with (path, 0, 0 bytes), then sends its data in order.
         auto writeChunk = [&](const std::string& rel, uint64_t offset, const uint8_t* data, size_t length) -> bool {
+            if (toVault) return vault->write(rel, offset, data, length);
             if (offset == 0 && length == 0) {
                 currentRel = rel;
-                if (toVault) {
-                    const std::string full = joinVaultPath(vaultDir, rel);
-                    vault.makeParents(full);
-                    return vault.begin(full);
-                }
                 return host.begin(hostDir / toPath(rel));
             }
             if (rel != currentRel) return false;
-            return toVault ? vault.write(offset, data, length) : host.write(data, length);
+            return host.write(data, length);
         };
 
         // Called after each completed file: that is where a file becomes valid, and where a cancel takes effect.
         auto progress = [&](int32_t count, const std::string&) -> bool {
-            const bool finished = toVault ? vault.finish() : host.close();
+            const bool finished = toVault || host.close();   // the sink is told through finishFile
             if (!finished) return false;
             currentRel.clear();
             if (op_id > 0) {
@@ -845,19 +887,35 @@ extern "C" VE_API int32_t ve_archive_extract_all(int32_t src_vol, const char* sr
         // to (a filesystem without timestamps, a folder vault that is read-only) never fails the extraction.
         auto setModified = [&](const std::string& rel, int64_t epochSeconds) {
             if (toVault) {
-                ve_set_last_modified(dest_vol, joinVaultPath(vaultDir, rel).c_str(), epochSeconds);
+                vault->setModified(rel, epochSeconds);
             } else {
                 setHostMtimeSeconds(hostDir / toPath(rel), epochSeconds);
             }
         };
 
+        ArchiveExtractOptions options;
+        if (toVault) {
+            options.finishFile = [&](const std::string& rel, uint64_t bytes) { return vault->finish(rel, bytes); };
+            options.writeFailedForSpace = [&](size_t) { return vault->outOfSpace(); };
+        }
         ArchiveBulkExtractResult res = archiveExtractAll(src.source, passphraseOf(passphrase),
                                                          passphraseOf(sub_path), makeDir, writeChunk, progress,
-                                                         setModified);
+                                                         setModified, &options);
+        if (toVault) {
+            vault->commit();
+            const int skipped = vault->skipped();
+            if (skipped > 0) {
+                res.extractedCount = res.extractedCount > skipped ? res.extractedCount - skipped : 0;
+                if (res.status == ArchiveOpenStatus::Ok && !cancelled) {
+                    res.status = ArchiveOpenStatus::IoError;
+                    res.errorMessage = std::to_string(skipped) + " file(s) could not be written";
+                }
+            }
+        }
 
         // A file still open here was cut short (error, or the progress hook failed to finish it).
         if (!currentRel.empty()) {
-            if (toVault) vault.discard(); else host.discard();
+            host.discard();
             if (res.status == ArchiveOpenStatus::Ok && !cancelled) {
                 res.status = ArchiveOpenStatus::IoError;
                 res.errorMessage = "Could not write an extracted file";

@@ -27,6 +27,7 @@ constexpr size_t EXT_DIRECTORY_MAX_ENTRIES = 50000;
 struct ExtDirContext {
     ext2_filsys fs;
     std::vector<std::string>* results;
+    bool incomplete = false;  // an entry had to be left out
 };
 
 // Used by extRenameFile: ext2fs_link()/ext2fs_unlink() don't update a
@@ -41,8 +42,10 @@ int extDotDotFixupCallback(ext2_ino_t, int, struct ext2_dir_entry*, int, int, ch
 bool extResolvePath(ext2_filsys fs, const std::string& path, ext2_ino_t* inode);
 int extDirectoryEntry(ext2_ino_t, int, struct ext2_dir_entry*, int, int, char*, void*);
 bool extOpenFile(ext2_filsys fs, const std::string& path, bool write, bool create, ext2_file_t* out);
+// *emptiedDestination (when given) reports that the file at `path` was emptied, so a failure leaves a partial one.
 bool extWriteFromHostFile(ext2_filsys fs, const std::string& path, const char* source,
-                           const CopyProgressCallback& onProgress = nullptr);
+                           const CopyProgressCallback& onProgress = nullptr,
+                           bool* emptiedDestination = nullptr);
 bool extExtractToHostFile(ext2_filsys fs, const std::string& path, const char* destination,
                            const CopyProgressCallback& onProgress = nullptr);
 uint64_t recursiveExtFolderSize(int volumeId, const std::string& path);
@@ -88,10 +91,11 @@ FsHealth extRepairVolume(int volumeId, const FsRepairLog& log);
 // extWriteFromHostFile, extExtractToHostFile); the rest were extracted
 // from what used to be inline `else if (v.fsType == FS_EXT) { ... }`
 // branches in jni/filesystem_bridge.cpp.
-void extListDirectory(int volumeId, const std::string& pathSuffix, std::vector<std::string>& results);
+bool extListDirectory(int volumeId, const std::string& pathSuffix, std::vector<std::string>& results);
 void extListSymlinks(int volumeId, const std::string& pathSuffix, std::vector<std::string>& results);
 bool extReadSymlink(int volumeId, const std::string& path, std::string& outTarget);
 bool extCreateSymlink(int volumeId, const std::string& path, const std::string& target);
+bool extIsDirectoryPath(int volumeId, const std::string& path);
 int64_t extGetFileSize(int volumeId, const std::string& path);
 bool extReadFileChunk(int volumeId, const std::string& path, uint64_t offset, size_t length, std::vector<uint8_t>& outBuffer);
 bool extWriteFileChunk(int volumeId, const std::string& path, uint64_t offset, const uint8_t* data, size_t length);

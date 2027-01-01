@@ -90,7 +90,10 @@ int extDirectoryEntry(ext2_ino_t, int, struct ext2_dir_entry* entry, int, int, c
     std::string name(entry->name, ext2fs_dirent_name_len(entry));
     if (name == "." || name == "..") return 0;
     struct ext2_inode inode{};
-    if (ext2fs_read_inode(context->fs, entry->inode, &inode) != 0) return 0;
+    if (ext2fs_read_inode(context->fs, entry->inode, &inode) != 0) {
+        context->incomplete = true;  // the entry exists but cannot be described
+        return 0;
+    }
     // Symlinks are fetched through fsListSymlinks(), not the ordinary file
     // listing; otherwise generic scanners could treat their target bytes as
     // regular file content.
@@ -208,6 +211,7 @@ int openExtHostDest(const char* destHostPath) {
         int fd = std::atoi(destHostPath + 14);
         int duplicated = dup(fd);
         if (duplicated >= 0) {
+            hostEmptyDestination(duplicated);
             lseek(duplicated, 0, SEEK_SET);
             return duplicated;
         }
@@ -217,16 +221,18 @@ int openExtHostDest(const char* destHostPath) {
 } // namespace
 
 bool extWriteFromHostFile(ext2_filsys fs, const std::string& path, const char* source,
-                           const CopyProgressCallback& onProgress) {
-    ext2_file_t file = nullptr;
-    if (!extOpenFile(fs, path, true, true, &file)) return false;
-    bool ok = ext2fs_file_set_size2(file, 0) == 0;
-    
+                           const CopyProgressCallback& onProgress, bool* emptiedDestination) {
+    if (emptiedDestination) *emptiedDestination = false;
+    // The source first: one that cannot be opened must leave the destination as it was.
     int srcFd = openExtHostSource(source);
-    if (srcFd < 0) {
-        ext2fs_file_close(file);
+    if (srcFd < 0) return false;
+    ext2_file_t file = nullptr;
+    if (!extOpenFile(fs, path, true, true, &file)) {
+        close(srcFd);
         return false;
     }
+    if (emptiedDestination) *emptiedDestination = true;
+    bool ok = ext2fs_file_set_size2(file, 0) == 0;
 
     std::unique_ptr<unsigned char[]> buffer(new unsigned char[kIoBufferSize]);
     bool cancelled = false;
@@ -265,18 +271,18 @@ bool extExtractToHostFile(ext2_filsys fs, const std::string& path, const char* d
         unsigned int got = 0;
         if (ext2fs_file_read(file, buffer.get(), kIoBufferSize, &got) != 0) { ok = false; break; }
         if (!got) break;
-        ssize_t written = write(destFd, buffer.get(), got);
-        if (written != static_cast<ssize_t>(got)) {
+        if (!hostWriteAll(destFd, buffer.get(), got)) {
             ok = false;
             break;
         }
-        if (onProgress && !onProgress(static_cast<uint64_t>(written))) {
+        if (onProgress && !onProgress(static_cast<uint64_t>(got))) {
             cancelled = true;
             break;
         }
     }
     close(destFd);
     ext2fs_file_close(file);
+    if ((!ok || cancelled) && std::strncmp(destination, "/proc/self/fd/", 14) != 0) unlink(destination);
     return ok && !cancelled;
 }
 
@@ -718,21 +724,34 @@ int extDotDotFixupCallback(ext2_ino_t, int, struct ext2_dir_entry* dirent,
     }
     return 0;
 }
-void extListDirectory(int volumeId, const std::string& pathSuffix, std::vector<std::string>& results) {
+bool extListDirectory(int volumeId, const std::string& pathSuffix, std::vector<std::string>& results) {
     auto& v = volumes[volumeId];
-    ext2_ino_t dirInode = 0;
-    if (extResolvePath(v.extFs, pathSuffix, &dirInode)) {
-        struct ext2_inode dirNodeInfo{};
-        const errcode_t readInodeErr = ext2fs_read_inode(v.extFs, dirInode, &dirNodeInfo);
-        EXT_LOGI("extListDirectory: ext dir inode=%u readInodeErr=%lu i_size=%u i_blocks=%u i_links_count=%u",
-             dirInode, (unsigned long)readInodeErr, dirNodeInfo.i_size,
-             dirNodeInfo.i_blocks, dirNodeInfo.i_links_count);
-        ExtDirContext context{v.extFs, &results};
-        const errcode_t iterErr = ext2fs_dir_iterate2(v.extFs, dirInode, 0, nullptr, extDirectoryEntry, &context);
-        EXT_LOGI("extListDirectory: ext2fs_dir_iterate2 return=%lu (%s) entries=%zu",
-             (unsigned long)iterErr, iterErr ? error_message(iterErr) : "OK", results.size());
-        if (results.size() >= EXT_DIRECTORY_MAX_ENTRIES) results.push_back("System:TRUNCATED");
+    if (!v.extFs) return false;
+    std::string relative = pathSuffix;
+    while (!relative.empty() && relative.front() == '/') relative.erase(relative.begin());
+
+    // A folder that is not there (or is a file) reads as empty, as on FAT. A read failure must not: Vault Sync
+    // would take the missing names for deletions.
+    ext2_ino_t dirInode = EXT2_ROOT_INO;
+    if (!relative.empty()) {
+        const errcode_t err =
+            ext2fs_namei_follow(v.extFs, EXT2_ROOT_INO, EXT2_ROOT_INO, relative.c_str(), &dirInode);
+        if (err != 0) return err == EXT2_ET_FILE_NOT_FOUND || err == EXT2_ET_NO_DIRECTORY;
     }
+    struct ext2_inode dirNodeInfo{};
+    if (ext2fs_read_inode(v.extFs, dirInode, &dirNodeInfo) != 0) return false;
+    if (!LINUX_S_ISDIR(dirNodeInfo.i_mode)) return true;
+
+    ExtDirContext context{v.extFs, &results};
+    const errcode_t iterErr = ext2fs_dir_iterate2(v.extFs, dirInode, 0, nullptr, extDirectoryEntry, &context);
+    if (iterErr != 0) {
+        EXT_LOGE("extListDirectory: inode=%u failed: %s", dirInode, error_message(iterErr));
+        context.incomplete = true;
+    }
+    if (context.incomplete && results.empty()) return false;
+    // Some names are missing: say so, exactly as for a folder that is over the entry cap.
+    if (context.incomplete || results.size() >= EXT_DIRECTORY_MAX_ENTRIES) results.push_back("System:TRUNCATED");
+    return true;
 }
 
 namespace {
@@ -826,6 +845,14 @@ bool extCreateSymlink(int volumeId, const std::string& path, const std::string& 
     }
     return ext2fs_flush(v.extFs) == 0;
 }
+bool extIsDirectoryPath(int volumeId, const std::string& path) {
+    auto& v = volumes[volumeId];
+    ext2_ino_t ino = 0;
+    struct ext2_inode inode{};
+    return v.extFs && extResolvePath(v.extFs, path, &ino) && ext2fs_read_inode(v.extFs, ino, &inode) == 0 &&
+           LINUX_S_ISDIR(inode.i_mode);
+}
+
 int64_t extGetFileSize(int volumeId, const std::string& path) {
     auto& v = volumes[volumeId];
     ext2_ino_t ino = 0;
@@ -898,6 +925,7 @@ bool extWriteFileAt(int volumeId, const std::string& path, uint64_t offset, cons
     ensureExtBitmapsLoaded(volumeId);
     ext2_file_t file = nullptr;
     if (extOpenFile(v.extFs, path, true, false, &file)) {
+        const ext2_ino_t ino = ext2fs_file_get_inode_num(file);
         __u64 position = 0;
         unsigned int written = 0;
         if (ext2fs_file_llseek(file, static_cast<__u64>(offset), EXT2_SEEK_SET, &position) == 0 &&
@@ -905,12 +933,33 @@ bool extWriteFileAt(int volumeId, const std::string& path, uint64_t offset, cons
              (ext2fs_file_write(file, data, static_cast<unsigned int>(length), &written) == 0 &&
               written == static_cast<unsigned int>(length))) &&
             ext2fs_file_flush(file) == 0) {
-            ext2fs_flush(v.extFs);
             success = true;
         }
         ext2fs_file_close(file);
+        if (success) {
+            // libext2fs leaves the times to its caller. Vault Sync and the external-read cache go by size and
+            // time, so an edit of the same size must move the time.
+            struct ext2_inode inode{};
+            if (length > 0 && ext2fs_read_inode(v.extFs, ino, &inode) == 0) {
+                inode.i_mtime = inode.i_ctime = static_cast<__u32>(time(nullptr));
+                ext2fs_write_inode(v.extFs, ino, &inode);
+            }
+            ext2fs_flush(v.extFs);
+        }
     }
     return success;
+}
+
+// Removes what a failed import or copy left behind. Only a regular file under that very name: a symbolic link
+// the write went through stays.
+static void extRemovePartial(int volumeId, const std::string& path) {
+    ext2_filsys fs = volumes[volumeId].extFs;
+    ext2_ino_t ino = 0;
+    struct ext2_inode inode{};
+    if (extResolvePathNoFollowFinal(fs, path, &ino) && ext2fs_read_inode(fs, ino, &inode) == 0 &&
+        LINUX_S_ISREG(inode.i_mode)) {
+        extDeleteFile(volumeId, path);
+    }
 }
 
 // Sets the size of an existing file (grown space is a hole and reads back as zeros).
@@ -969,14 +1018,17 @@ bool extCopyFile(int srcVolId, const std::string& srcPath, int destVolId, const 
     ext2fs_file_close(destFile);
     ext2fs_file_close(srcFile);
     if (ok) ok = extFlushOk(destV.extFs, "extCopyFile");
+    if (!ok) extRemovePartial(destVolId, destPath);
     return ok;
 }
 bool extWriteBackFile(int volumeId, const std::string& targetPath, const std::string& sourceHostPath,
                        const CopyProgressCallback& onProgress) {
     auto& v = volumes[volumeId];
     ensureExtBitmapsLoaded(volumeId);
-    bool success = extWriteFromHostFile(v.extFs, targetPath, sourceHostPath.c_str(), onProgress);
+    bool emptied = false;
+    bool success = extWriteFromHostFile(v.extFs, targetPath, sourceHostPath.c_str(), onProgress, &emptied);
     if (success) success = ext2fs_flush(v.extFs) == 0;
+    if (!success && emptied) extRemovePartial(volumeId, targetPath);
     return success;
 }
 

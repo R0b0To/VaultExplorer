@@ -390,6 +390,54 @@ static void test_write_offset_rules() {
     v.fsckClean("write offsets");
 }
 
+static void test_failed_transfers_leave_no_damage() {
+    Vol v;
+    CHECK(v.format(48));
+    const Bytes keep = pseudoRandom(4096, 31);
+    const std::string src = g_tmp + "/ok.src";
+    CHECK(writeHostFile(src, pseudoRandom(100, 32)));
+    CHECK(putFile(0, "keep.bin", keep));
+
+    // A source that cannot be opened leaves the destination as it was.
+    CHECK(!ntfsWriteBackFile(0, "keep.bin", g_tmp + "/does-not-exist"));
+    CHECK(getFile(0, "keep.bin") == keep);
+
+    // A failed or cancelled import leaves no partial file. (A directory opens, but every read() of it fails.)
+    CHECK(!ntfsWriteBackFile(0, "partial.bin", g_tmp));
+    CHECK(ntfsGetFileSize(0, "partial.bin") < 0);
+    CHECK(!ntfsWriteBackFile(0, "cancelled.bin", src, [](uint64_t) { return false; }));
+    CHECK(ntfsGetFileSize(0, "cancelled.bin") < 0);
+
+    // Exporting through a descriptor over a longer file leaves no tail.
+    const std::string out = g_tmp + "/longer.out";
+    CHECK(writeHostFile(out, pseudoRandom(20000, 33)));
+    const int fd = open(out.c_str(), O_RDWR);
+    CHECK(fd >= 0);
+    CHECK(ntfsExtractFile(0, "keep.bin", "/proc/self/fd/" + std::to_string(fd)));
+    close(fd);
+    CHECK(readHostFile(out) == keep);
+
+    // A cancelled export leaves no partial host file.
+    const std::string half = g_tmp + "/half.out";
+    CHECK(!ntfsExtractFile(0, "keep.bin", half, [](uint64_t) { return false; }));
+    CHECK(access(half.c_str(), F_OK) != 0);
+    v.fsckClean("failed transfers");
+}
+
+// A same-size edit in place has to show in the time: that is all Vault Sync and the read cache have to go on.
+static void test_in_place_write_changes_the_time() {
+    Vol v;
+    CHECK(v.format(48));
+    CHECK(putFile(0, "f", pseudoRandom(100, 51)));
+    const uint64_t old = 1000000000;
+    CHECK(ntfsSetLastModifiedTime(0, "f", old));
+    const Bytes patch = pseudoRandom(10, 52);
+    CHECK(ntfsWriteFileAt(0, "f", 5, patch.data(), patch.size()));
+    const auto root = list(0, "");
+    CHECK(find(root, "f") && find(root, "f")->size == 100 && find(root, "f")->mtime > old);
+    v.fsckClean("in place write");
+}
+
 static void test_host_file_roundtrip_overwrite_and_cancel() {
     Vol v;
     CHECK(v.format(48));
@@ -1074,6 +1122,8 @@ int main() {
         T(test_fd_sync_reports_a_failed_writebehind_flush),
         T(test_grow_variants),
         T(test_grow_refusals),
+        T(test_failed_transfers_leave_no_damage),
+        T(test_in_place_write_changes_the_time),
         T(test_repair_keeps_every_name_and_clears_the_flag),
         T(test_repair_leaves_damage_for_chkdsk),
     };

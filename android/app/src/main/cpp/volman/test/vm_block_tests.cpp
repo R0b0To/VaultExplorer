@@ -134,6 +134,7 @@ int64_t fsGetFileSize(int id, const std::string& p) {
     auto& f = fake::g_fs[id]; std::lock_guard<std::mutex> g(f.mu);
     auto it = f.files.find(fake::norm(p)); return it == f.files.end() ? -1 : (int64_t)it->second.size();
 }
+bool fsIsDirectory(int, const std::string&) { return false; }
 uint64_t fsGetFolderSize(int id, const std::string&) {
     auto& f = fake::g_fs[id]; std::lock_guard<std::mutex> g(f.mu);
     uint64_t t = 0; for (auto& x : f.files) t += x.second.size(); return t;

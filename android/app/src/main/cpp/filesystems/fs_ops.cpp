@@ -9,8 +9,8 @@
 bool fsListDirectory(int volId, const std::string& pathSuffix, std::vector<std::string>& outResults) {
     switch (volumes[volId].fsType) {
         case VolumeState::FS_FATFS: return fatListDirectory(volId, pathSuffix, outResults);
-        case VolumeState::FS_NTFS:  listNtfsDirectory(volId, pathSuffix, outResults); return true;
-        case VolumeState::FS_EXT:   extListDirectory(volId, pathSuffix, outResults); return true;
+        case VolumeState::FS_NTFS:  return listNtfsDirectory(volId, pathSuffix, outResults);
+        case VolumeState::FS_EXT:   return extListDirectory(volId, pathSuffix, outResults);
         default: return true;
     }
 }
@@ -38,6 +38,15 @@ bool fsCreateSymlink(int volId, const std::string& path, const std::string& targ
         case VolumeState::FS_NTFS: return ntfsCreateSymlink(volId, path, target);
         case VolumeState::FS_EXT:  return extCreateSymlink(volId, path, target);
         case VolumeState::FS_FATFS: default: return false;
+    }
+}
+
+bool fsIsDirectory(int volId, const std::string& path) {
+    switch (volumes[volId].fsType) {
+        case VolumeState::FS_FATFS: return fatIsDirectory(volId, path);
+        case VolumeState::FS_NTFS:  return ntfsIsDirectory(volId, path);
+        case VolumeState::FS_EXT:   return extIsDirectoryPath(volId, path);
+        default: return false;
     }
 }
 
@@ -164,9 +173,18 @@ bool fsCopyFile(int srcVolId, const std::string& srcPath, int destVolId, const s
             default: break;
         }
     }
+    const int64_t size = fsGetFileSize(srcVolId, srcPath);
+    if (size < 0) return false;
+    const uint64_t fileSize = static_cast<uint64_t>(size);
     void* stream = fsOpenStream(srcVolId, srcPath);
     if (!stream) return false;
-    uint64_t fileSize = fsGetFileSize(srcVolId, srcPath);
+    // Create (or empty) the destination first. This also covers an empty source, and if it is refused (the path
+    // is a folder, say) nothing of ours is there, so the clean-up below must not run.
+    const uint8_t nothing = 0;
+    if (!fsWriteFileChunk(destVolId, destPath, 0, &nothing, 0)) {
+        fsCloseStream(srcVolId, stream);
+        return false;
+    }
     constexpr size_t kBufSize = 2097152;
     std::unique_ptr<uint8_t[]> buf(new uint8_t[kBufSize]);
     uint64_t offset = 0;

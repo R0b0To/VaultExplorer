@@ -281,6 +281,25 @@ static void scenario(const char* label, Vault& v) {
     // delete, including a populated tree
     CHECK(v.deleteFile("empty.bin")); CHECK(!has(v, "", "F:empty.bin")); CHECK(!v.deleteFile("empty.bin"));
     CHECK(v.deleteFile("a")); CHECK(!has(v, "", "D:a")); { std::vector<DirEntry> gone; CHECK(!v.listDirectory("a", gone)); }
+    // Long names (shortened on disk): renaming over another file replaces it and leaves ONE entry of that name,
+    // and a refused folder move leaves both sides as they were.
+    {
+        const std::string one(180, 'p'), two(180, 'q');
+        const auto entries = [&](const std::string& name) {
+            std::vector<DirEntry> es;
+            CHECK(v.listDirectory("", es));
+            return std::count_if(es.begin(), es.end(), [&](const DirEntry& e) { return e.name == name; });
+        };
+        CHECK(put(v, one, small)); CHECK(put(v, two, odd));
+        CHECK(v.renameFile(one, two)); CHECK(get(v, two) == small);
+        CHECK_EQ(entries(one), 0); CHECK_EQ(entries(two), 1);
+        CHECK(v.createDirectory(one)); CHECK(put(v, one + "/x", odd));
+        CHECK(v.createDirectory("full")); CHECK(put(v, "full/y", odd));
+        CHECK(!v.renameFile(one, "full")); CHECK_EQ(entries(one), 1); CHECK(get(v, one + "/x") == odd);
+        CHECK(put(v, "plain", small));
+        CHECK(!v.renameFile("plain", one)); CHECK_EQ(entries(one), 1); CHECK(get(v, "plain") == small);
+        CHECK(v.deleteFile(one)); CHECK(v.deleteFile(two)); CHECK(v.deleteFile("full")); CHECK(v.deleteFile("plain"));
+    }
     // a missing parent must not be silently created
     CHECK(!put(v, "ghost/dir/file", small));
     // extract

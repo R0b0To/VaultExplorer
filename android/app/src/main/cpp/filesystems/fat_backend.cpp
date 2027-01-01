@@ -152,6 +152,7 @@ int openHostDest(const std::string& destHostPath) {
         int fd = std::atoi(destHostPath.c_str() + 14);
         int duplicated = dup(fd);
         if (duplicated >= 0) {
+            hostEmptyDestination(duplicated);
             lseek(duplicated, 0, SEEK_SET);
             return duplicated;
         }
@@ -292,6 +293,13 @@ bool fatListDirectory(int volumeId, const std::string& pathSuffix, std::vector<s
         return false;
     }
     return true;
+}
+
+bool fatIsDirectory(int volumeId, const std::string& path) {
+    ensureFatFsValid(volumeId);
+    FILINFO info{};
+    const std::string fatPath = std::string(drivePaths[volumeId]) + "/" + path;
+    return f_stat(fatPath.c_str(), &info) == FR_OK && (info.fattrib & AM_DIR);
 }
 
 int64_t fatGetFileSize(int volumeId, const std::string& path) {
@@ -611,22 +619,24 @@ bool fatExtractFile(int volumeId, const std::string& targetPath, const std::stri
     bool success = false;
     std::string fatPath = std::string(drivePaths[volumeId]) + "/" + targetPath;
 
-    int destFd = openHostDest(destHostPath);
-    if (destFd < 0) return false;
-
+    // The source first: one that cannot be opened must not empty an existing destination.
     if (f_open(&f, fatPath.c_str(), FA_READ) == FR_OK) {
+        int destFd = openHostDest(destHostPath);
+        if (destFd < 0) {
+            f_close(&f);
+            return false;
+        }
         std::unique_ptr<unsigned char[]> buf(new unsigned char[kIoBufferSize]);
         UINT br;
         bool readError = false;
         bool cancelled = false;
         FRESULT readRes = FR_OK;
         while ((readRes = f_read(&f, buf.get(), kIoBufferSize, &br)) == FR_OK && br > 0) {
-            ssize_t written = write(destFd, buf.get(), br);
-            if (written != static_cast<ssize_t>(br)) {
+            if (!hostWriteAll(destFd, buf.get(), br)) {
                 readError = true;
                 break;
             }
-            if (onProgress && !onProgress(static_cast<uint64_t>(written))) {
+            if (onProgress && !onProgress(static_cast<uint64_t>(br))) {
                 cancelled = true;
                 break;
             }
@@ -642,8 +652,8 @@ bool fatExtractFile(int volumeId, const std::string& targetPath, const std::stri
         if (!success && destHostPath.rfind("/proc/self/fd/", 0) != 0) {
             unlink(destHostPath.c_str());
         }
+        close(destFd);
     }
-    close(destFd);
     return success;
 }
 

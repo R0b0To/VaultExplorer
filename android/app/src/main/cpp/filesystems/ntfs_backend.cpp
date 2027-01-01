@@ -376,6 +376,7 @@ int recursiveSizeEntry(void* directory, const ntfschar* name, const int nameLeng
 struct NtfsFilldirContext {
     std::vector<std::string>* results;
     ntfs_volume* vol;
+    bool incomplete = false;
 };
 
 int ntfsFilldir(void* dirent, const ntfschar* name, const int nameLength,
@@ -386,7 +387,11 @@ int ntfsFilldir(void* dirent, const ntfschar* name, const int nameLength,
     if (context->results->size() >= NTFS_DIRECTORY_MAX_ENTRIES) return 0;
     char* utf8Name = nullptr;
     const int utf8Length = ntfs_ucstombs(name, nameLength, &utf8Name, 0);
-    if (utf8Length < 0 || !utf8Name) { if (utf8Name) free(utf8Name); return 0; }
+    if (utf8Length < 0 || !utf8Name) {
+        if (utf8Name) free(utf8Name);
+        context->incomplete = true;
+        return 0;
+    }
     std::string nameStr(utf8Name, utf8Length);
     free(utf8Name);
     if (nameStr == "." || nameStr == "..") return 0;
@@ -401,7 +406,10 @@ int ntfsFilldir(void* dirent, const ntfschar* name, const int nameLength,
         return 0;
     }
     ntfs_inode* ni = ntfs_inode_open(context->vol, reference);
-    if (!ni) return 0;
+    if (!ni) {
+        context->incomplete = true;  // the entry exists but cannot be described
+        return 0;
+    }
     if (ntfsIsSymlinkInode(ni)) { ntfs_inode_close(ni); return 0; }
     uint64_t size = 0;
     uint64_t ts = 0;
@@ -894,13 +902,18 @@ bool listNtfsDirectory(int volumeId, const std::string& pathSuffix,
     if (volumeId < 0 || volumeId >= kMaxVolumes) return false;
     ntfs_volume* volume = volumes[volumeId].ntfsVol;
     if (!volume) return false;
+    // A folder that is not there (or is a file) reads as empty, as on FAT. A read failure must not.
+    errno = 0;
     ntfs_inode* dirInode = ntfsResolvePath(volume, pathSuffix, true);
-    if (!dirInode) return false;
+    if (!dirInode) return errno == ENOENT || errno == ENOTDIR;
     s64 position = 0;
     NtfsFilldirContext context{&results, volume};
-    ntfs_readdir(dirInode, &position, &context, ntfsFilldir);
+    if (ntfs_readdir(dirInode, &position, &context, ntfsFilldir) != 0 && errno != ENOTDIR) {
+        context.incomplete = true;
+    }
     ntfs_inode_close(dirInode);
-    if (results.size() >= NTFS_DIRECTORY_MAX_ENTRIES) results.push_back("System:TRUNCATED");
+    if (context.incomplete && results.empty()) return false;
+    if (context.incomplete || results.size() >= NTFS_DIRECTORY_MAX_ENTRIES) results.push_back("System:TRUNCATED");
     return true;
 }
 
@@ -1026,6 +1039,15 @@ extern "C" const char *ntfs_libntfs_version(void) {
     return "vaultexplorer-ntfs3g-edge";
 }
 
+bool ntfsIsDirectory(int volumeId, const std::string& path) {
+    auto& v = volumes[volumeId];
+    ntfs_inode* ni = v.ntfsVol ? ntfsResolvePath(v.ntfsVol, path, true) : nullptr;
+    if (!ni) return false;
+    const bool directory = ntfsIsDirectoryInode(ni);
+    ntfs_inode_close(ni);
+    return directory;
+}
+
 int64_t ntfsGetFileSize(int volumeId, const std::string& path) {
     auto& v = volumes[volumeId];
     int64_t size = -1;
@@ -1115,6 +1137,8 @@ bool ntfsWriteFileAt(int volumeId, const std::string& path, uint64_t offset, con
             if (bw == static_cast<s64>(length)) success = true;
             ntfs_attr_close(na);
         }
+        // ntfs-3g leaves the times to its caller. Vault Sync and the external-read cache go by size and time.
+        if (success && length > 0) ntfs_inode_update_times(ni, static_cast<ntfs_time_update_flags>(NTFS_UPDATE_MCTIME));
         ntfs_inode_close(ni);
     }
     return success;
@@ -1169,6 +1193,15 @@ bool ntfsTruncateFile(int volumeId, const std::string& path, uint64_t newSize) {
     return ok;
 }
 
+// Removes what a failed import or copy left behind. A symbolic link the write went through stays.
+static void ntfsRemovePartial(int volumeId, const std::string& path) {
+    ntfs_inode* ni = ntfsResolvePath(volumes[volumeId].ntfsVol, path, false);
+    if (!ni) return;
+    const bool removable = !ntfsIsSymlinkInode(ni) && !ntfsIsDirectoryInode(ni);
+    ntfs_inode_close(ni);
+    if (removable) ntfsDeleteFile(volumeId, path);
+}
+
 bool ntfsCopyFile(int srcVolId, const std::string& srcPath, int destVolId, const std::string& destPath,
                    const CopyProgressCallback& onProgress) {
     auto& srcV = volumes[srcVolId];
@@ -1199,13 +1232,15 @@ bool ntfsCopyFile(int srcVolId, const std::string& srcPath, int destVolId, const
         dest_na = ntfs_attr_open(dest_ni, AT_DATA, NULL, 0);
     }
     bool ok = false;
+    bool emptied = false;
     if (src_na && dest_na) {
-        ntfs_attr_truncate(dest_na, 0);
+        emptied = true;
+        const bool truncated = ntfs_attr_truncate(dest_na, 0) == 0;
         constexpr size_t kBufSize = 2097152;
         std::unique_ptr<unsigned char[]> buf(new unsigned char[kBufSize]);
         s64 offset = 0;
-        ok = true;
-        while (true) {
+        ok = truncated;
+        while (ok) {
             s64 br = ntfs_attr_pread(src_na, offset, kBufSize, buf.get());
             if (br <= 0) {
                 // A read error, or an end before the source's size, is not a finished copy.
@@ -1225,6 +1260,7 @@ bool ntfsCopyFile(int srcVolId, const std::string& srcPath, int destVolId, const
     if (dest_na) ntfs_attr_close(dest_na);
     ntfs_inode_close(src_ni);
     ntfs_inode_close(dest_ni);
+    if (!ok && emptied) ntfsRemovePartial(destVolId, destPath);
     return ok;
 }
 
@@ -1246,6 +1282,7 @@ int openNtfsHostDest(const std::string& destHostPath) {
         int fd = std::atoi(destHostPath.c_str() + 14);
         int duplicated = dup(fd);
         if (duplicated >= 0) {
+            hostEmptyDestination(duplicated);
             lseek(duplicated, 0, SEEK_SET);
             return duplicated;
         }
@@ -1260,7 +1297,11 @@ bool ntfsWriteBackFile(int volumeId, const std::string& targetPath, const std::s
     auto& v = volumes[volumeId];
     if (v.readOnly) return false;
     bool success = false;
+    bool emptied = false;
     std::string fullPath = "/" + targetPath;
+    // The source first: one that cannot be opened must leave the destination as it was.
+    int srcFd = openNtfsHostSource(sourceHostPath);
+    if (srcFd < 0) return false;
     ntfs_inode* ni = ntfsResolvePath(v.ntfsVol, targetPath, true);
     if (!ni) {
         ni = createNtfsFile(v.ntfsVol, fullPath);
@@ -1276,9 +1317,8 @@ bool ntfsWriteBackFile(int volumeId, const std::string& targetPath, const std::s
             na = ntfs_attr_open(ni, AT_DATA, NULL, 0);
         }
         if (na) {
-            ntfs_attr_truncate(na, 0);
-            int srcFd = openNtfsHostSource(sourceHostPath);
-            if (srcFd >= 0) {
+            emptied = true;
+            if (ntfs_attr_truncate(na, 0) == 0) {
                 std::unique_ptr<char[]> buf(new char[kIoBufferSize]);
                 s64 offset = 0;
                 bool writeError = false;
@@ -1302,12 +1342,13 @@ bool ntfsWriteBackFile(int volumeId, const std::string& targetPath, const std::s
                     hostReadWasComplete(srcFd, static_cast<uint64_t>(offset))) {
                     success = true;
                 }
-                close(srcFd);
             }
             ntfs_attr_close(na);
         }
         ntfs_inode_close(ni);
     }
+    close(srcFd);
+    if (!success && emptied) ntfsRemovePartial(volumeId, targetPath);
     return success;
 }
 
@@ -1329,19 +1370,20 @@ bool ntfsExtractFile(int volumeId, const std::string& targetPath, const std::str
                 while (!writeError && !cancelled) {
                     s64 br = ntfs_attr_pread(na, offset, kIoBufferSize, buf.get());
                     if (br <= 0) break;
-                    ssize_t written = write(destFd, buf.get(), br);
-                    if (written != static_cast<ssize_t>(br)) {
+                    if (!hostWriteAll(destFd, buf.get(), static_cast<size_t>(br))) {
                         writeError = true;
                         break;
                     }
                     offset += br;
-                    if (onProgress && !onProgress(static_cast<uint64_t>(written))) {
+                    if (onProgress && !onProgress(static_cast<uint64_t>(br))) {
                         cancelled = true;
                         break;
                     }
                 }
                 close(destFd);
-                success = !writeError && !cancelled;
+                // A read error ends the loop like end of file does, so check that everything arrived.
+                success = !writeError && !cancelled && offset >= na->data_size;
+                if (!success && destHostPath.rfind("/proc/self/fd/", 0) != 0) unlink(destHostPath.c_str());
             }
             ntfs_attr_close(na);
         }

@@ -845,6 +845,43 @@ static void testRealVaults() {
     SpaceInfo sp; m.spaceInfo(ig, sp);
     std::vector<InfoItem> info; CHECK(ok(m.info(ig, info))); CHECK(!info.empty());
 
+    // An existing destination is refused, on every format, so a rename can never destroy a file.
+    for (const int vault : {ig, ic, iy}) {
+        const Bytes first = rnd(100, 31), second = rnd(200, 32);
+        BytesSource one(first), two(second);
+        CHECK(ok(m.importStream(vault, "r1", one)));
+        CHECK(ok(m.importStream(vault, "r2", two)));
+        CHECK(ok(m.createDirectory(vault, "rd")));
+        CHECK_EQ(m.renameFile(vault, "r1", "r2"), Status::Failed);
+        CHECK_EQ(m.renameFile(vault, "r1", "rd"), Status::Failed);
+        Bytes kept;
+        CHECK(readAll(m, vault, "r2", kept));
+        CHECK(kept == second);
+        CHECK(ok(m.renameFile(vault, "r1", "/r1")));   // the same name is not a collision
+        CHECK(ok(m.renameFile(vault, "r1", "r3")));
+        CHECK(ok(m.deleteFile(vault, "r2")));
+        CHECK(ok(m.deleteFile(vault, "r3")));
+        CHECK(ok(m.deleteFile(vault, "rd")));
+    }
+
+    // A copy onto itself or onto a folder fails without touching either.
+    for (const int vault : {ig, ic, iy}) {
+        const Bytes content = rnd(300, 33);
+        BytesSource self(content), inner(content);
+        CHECK(ok(m.importStream(vault, "same", self)));
+        CHECK(ok(m.createDirectory(vault, "folder")));
+        CHECK(ok(m.importStream(vault, "folder/inner", inner)));
+        CHECK(!ok(m.copyFile(vault, "same", vault, "/same")));
+        CHECK(!ok(m.copyFile(vault, "same", vault, "folder")));
+        Bytes kept;
+        CHECK(readAll(m, vault, "same", kept));
+        CHECK(kept == content);
+        CHECK(readAll(m, vault, "folder/inner", kept));
+        CHECK(kept == content);
+        CHECK(ok(m.deleteFile(vault, "same")));
+        CHECK(ok(m.deleteFile(vault, "folder")));
+    }
+
     // gocryptfs -> cryptomator, several chunks, content verified on the far side
     const Bytes big = rnd(5 * 1024 * 1024 + 777, 22);
     BytesSource bs(big);

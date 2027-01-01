@@ -28,6 +28,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/filesystem/rename_order.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
+import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_pins_bookmarks_controller.dart';
  
@@ -164,7 +165,8 @@ class AdvancedRenameForm extends _$AdvancedRenameForm {
     Future<bool> rename(String from, String to) async {
       try {
         return await api.renameFile(container, from, to);
-      } catch (_) {
+      } catch (e) {
+        VeLog.w('AdvancedRename', 'Rename failed', e);
         return false;
       }
     }

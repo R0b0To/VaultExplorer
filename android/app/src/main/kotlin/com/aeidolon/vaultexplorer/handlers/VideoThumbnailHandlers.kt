@@ -31,6 +31,7 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.container.ContainerMediaDataSource
 import com.aeidolon.vaultexplorer.container.VideoThumbnailCoordinator
@@ -487,6 +488,58 @@ class VideoThumbnailHandlers(
         val srcHeight: Int,
     )
 
+    private sealed interface DoviFrameOutcome {
+        data class Handled(val result: VideoFrameResult?) : DoviFrameOutcome
+        data object NotDolbyVision : DoviFrameOutcome
+    }
+
+    private fun tryExtractDolbyVisionFrame(
+        fileName: String,
+        volId: Int,
+        targetSize: Int,
+        quality: Int,
+        isLocalStorage: Boolean,
+        localFile: java.io.File?,
+        explicitTimeUs: Long?,
+        strategy: String,
+        framePosition: Double,
+    ): DoviFrameOutcome {
+        // Handle HEVC-based Dolby Vision tracks (profile 4/5/7/8, including
+        // dvhe.05 and dvhe.08.05) purely in software via FFmpeg before
+        // MediaMetadataRetriever or ExoPlayer can claim the hardware decoder.
+        if (!VideoThumbnailCoordinator.mayContainDolbyVision(fileName)) {
+            return DoviFrameOutcome.NotDolbyVision
+        }
+        val doviResult = VideoThumbnailCoordinator.extractDolbyVisionThumbnail(
+            targetSize = targetSize,
+            explicitTimeUs = explicitTimeUs,
+            strategy = strategy,
+            framePosition = framePosition,
+        ) { extractor ->
+            if (isLocalStorage && localFile != null) {
+                extractor.setDataSource(localFile.absolutePath)
+            } else {
+                extractor.setDataSource(ContainerMediaDataSource(fileName, volId))
+            }
+        }
+        return when (doviResult) {
+            is VideoThumbnailCoordinator.DolbyVisionThumbnailResult.Decoded ->
+                DoviFrameOutcome.Handled(
+                    compressFrame(
+                        doviResult.bitmap,
+                        targetSize,
+                        quality,
+                        overrideSourceWidth = doviResult.sourceWidth,
+                        overrideSourceHeight = doviResult.sourceHeight,
+                    ).copy(pathTag = "dovi_ff"),
+                )
+            VideoThumbnailCoordinator.DolbyVisionThumbnailResult.Failed ->
+                DoviFrameOutcome.Handled(null)
+            VideoThumbnailCoordinator.DolbyVisionThumbnailResult.NotDolbyVision ->
+                DoviFrameOutcome.NotDolbyVision
+        }
+    }
+
     private fun extractVideoFrame(
         fileName: String,
         volId: Int,
@@ -498,34 +551,11 @@ class VideoThumbnailHandlers(
         strategy: String = "hybrid",
         framePosition: Double = 0.12,
     ): VideoFrameResult? {
-        // Handle HEVC-based Dolby Vision tracks (profile 4/5/7/8, including
-        // dvhe.05 and dvhe.08.05) purely in software via FFmpeg before
-        // MediaMetadataRetriever or ExoPlayer can claim the hardware decoder.
-        if (VideoThumbnailCoordinator.mayContainDolbyVision(fileName)) {
-            val doviResult = VideoThumbnailCoordinator.extractDolbyVisionThumbnail(
-                targetSize = targetSize,
-                explicitTimeUs = explicitTimeUs,
-                strategy = strategy,
-                framePosition = framePosition,
-            ) { extractor ->
-                if (isLocalStorage && localFile != null) {
-                    extractor.setDataSource(localFile.absolutePath)
-                } else {
-                    extractor.setDataSource(ContainerMediaDataSource(fileName, volId))
-                }
-            }
-            when (doviResult) {
-                is VideoThumbnailCoordinator.DolbyVisionThumbnailResult.Decoded ->
-                    return compressFrame(
-                        doviResult.bitmap,
-                        targetSize,
-                        quality,
-                        overrideSourceWidth = doviResult.sourceWidth,
-                        overrideSourceHeight = doviResult.sourceHeight,
-                    ).copy(pathTag = "dovi_ff")
-                VideoThumbnailCoordinator.DolbyVisionThumbnailResult.Failed -> return null
-                VideoThumbnailCoordinator.DolbyVisionThumbnailResult.NotDolbyVision -> Unit
-            }
+        val doviOutcome = tryExtractDolbyVisionFrame(
+            fileName, volId, targetSize, quality, isLocalStorage, localFile, explicitTimeUs, strategy, framePosition,
+        )
+        if (doviOutcome is DoviFrameOutcome.Handled) {
+            return doviOutcome.result
         }
 
         if (isPlaybackActive) {
@@ -540,7 +570,7 @@ class VideoThumbnailHandlers(
             return null
         }
 
-       var triedSwFirst = false
+        var triedSwFirst = false
         var swMs = 0L
         val swTrace = SwTrace()
         if (fileName.endsWith(".webm", ignoreCase = true)) {
@@ -555,82 +585,60 @@ class VideoThumbnailHandlers(
             }
         }
 
-        var rawFrame: RawVideoFrame? = null
-        var codecResourceHit = false
-        var playbackStartedWhileWaiting = false
-        var retrReason = "ok"
-        var lockWaitMs = 0L
-        var retrMs = 0L
-
-       val retrTrace = RetrTrace()
-        val lockT0 = System.nanoTime()
-        val lockStart = PerfLog.begin()
-      val gotImmediateLock = if (triedSwFirst) {
-            videoDecoderLock.lock()
-            true
-        } else {
+        val retrTrace = RetrTrace()
+        val firstLockStart = PerfLog.begin()
+        val firstAttempt = runLockedRetrieverAttempt(
+            lock = videoDecoderLock,
             // Wait up to 100ms for hardware decoder lock before falling back to
             // CPU software decoding, preventing catastrophic lock contention and 680ms SW decodes.
-            try {
-                videoDecoderLock.tryLock(100L, TimeUnit.MILLISECONDS)
-            } catch (_: InterruptedException) {
-                false
+            blockForLock = triedSwFirst,
+            onLockAcquired = { PerfLog.end("thumb.vid.lock_wait", firstLockStart) },
+            isPlaybackActive = { isPlaybackActive },
+            isCodecResourceError = ::isCodecResourceError,
+            extractRaw = {
+                extractRetrieverRawFrame(
+                    fileName, volId, targetSize, isLocalStorage, localFile, explicitTimeUs, strategy, framePosition, retrTrace,
+                )
+            },
+            extractFallback = { extractFrameFallback(fileName, volId, quality, isLocalStorage, localFile) },
+            onCodecError = { e ->
+                VeLog.w(TAG) { "Primary frame extraction hit codec resource limit, retrying at ${FALLBACK_TARGET_SIZE}p: ${e.message}" }
+            },
+            onError = { e ->
+                VeLog.w(TAG) { "Native retriever failed (len=${fileName.length}): ${e.message}" }
+            },
+        )
+        var lockWaitMs: Long
+        var retrMs: Long
+        var retrReason: String
+        var stopAfterSw: Boolean
+        when (firstAttempt) {
+            is RetrieverAttemptResult.Frame -> {
+                // Compress outside videoDecoderLock so the next video can acquire the HW decoder immediately.
+                return compressFrame(
+                    firstAttempt.frame.bitmap,
+                    targetSize,
+                    quality,
+                    overrideSourceWidth = if (firstAttempt.frame.srcWidth > 0) firstAttempt.frame.srcWidth else null,
+                    overrideSourceHeight = if (firstAttempt.frame.srcHeight > 0) firstAttempt.frame.srcHeight else null,
+                ).copy(pathTag = "retr(lock=${firstAttempt.lockWaitMs}ms,retr=${firstAttempt.retrMs}ms,${retrTrace.summary()})")
             }
-        }
-        PerfLog.end("thumb.vid.lock_wait", lockStart)
-        lockWaitMs = (System.nanoTime() - lockT0) / 1_000_000L
-        if (gotImmediateLock) {
-            try {
-                if (isPlaybackActive) {
-                    playbackStartedWhileWaiting = true
-                    retrReason = "playback"
-                } else {
-                    val retrT0 = System.nanoTime()
-                    try {
-                        rawFrame = extractRetrieverRawFrame(
-                            fileName, volId, targetSize, isLocalStorage, localFile, explicitTimeUs, strategy, framePosition, retrTrace,
-                        )
-                        if (rawFrame == null) retrReason = "null"
-                    } catch (e: Exception) {
-                        if (isCodecResourceError(e)) {
-                            codecResourceHit = true
-                            retrReason = "codec_err"
-                            VeLog.w(TAG) { "Primary frame extraction hit codec resource limit, retrying at ${FALLBACK_TARGET_SIZE}p: ${e.message}" }
-                            val fallbackResult = extractFrameFallback(fileName, volId, quality, isLocalStorage, localFile)
-                            if (fallbackResult != null) {
-                                retrMs = (System.nanoTime() - retrT0) / 1_000_000L
-                                return fallbackResult.copy(pathTag = "fallback(lock=${lockWaitMs}ms,retr=${retrMs}ms,${retrTrace.summary()})")
-                            }
-                        } else {
-                            retrReason = "err:${e.javaClass.simpleName}"
-                            VeLog.w(TAG) { "Native retriever failed (len=${fileName.length}): ${e.message}" }
-                        }
-                    } finally {
-                        retrMs = (System.nanoTime() - retrT0) / 1_000_000L
-                    }
-                }
-            } finally {
-                videoDecoderLock.unlock()
+            is RetrieverAttemptResult.Fallback -> {
+                return firstAttempt.result.copy(
+                    pathTag = "fallback(lock=${firstAttempt.lockWaitMs}ms,retr=${firstAttempt.retrMs}ms,${retrTrace.summary()})",
+                )
             }
-        } else {
-            retrReason = "lock_busy"
-        }
-
-        // Compress outside videoDecoderLock so the next video can acquire the HW decoder immediately.
-        if (rawFrame != null) {
-            return compressFrame(
-                rawFrame.bitmap,
-                targetSize,
-                quality,
-                overrideSourceWidth = if (rawFrame.srcWidth > 0) rawFrame.srcWidth else null,
-                overrideSourceHeight = if (rawFrame.srcHeight > 0) rawFrame.srcHeight else null,
-            ).copy(pathTag = "retr(lock=${lockWaitMs}ms,retr=${retrMs}ms,${retrTrace.summary()})")
+            is RetrieverAttemptResult.Missed -> {
+                lockWaitMs = firstAttempt.lockWaitMs
+                retrMs = firstAttempt.retrMs
+                retrReason = firstAttempt.reason
+                stopAfterSw = firstAttempt.stopAfterSw
+            }
         }
 
         // Software MediaCodec path (c2.android.* / OMX.google.*): handles 4K VP9/AV1
         // and busy HW lock overflow in parallel across CPU cores without blocking on videoDecoderLock.
-       if (!triedSwFirst) {
-            triedSwFirst = true
+        if (!triedSwFirst) {
             val swT0 = System.nanoTime()
             val swStart = PerfLog.begin()
             val swResult = extractVideoFrameSoftware(fileName, volId, targetSize, quality, isLocalStorage, localFile, explicitTimeUs, strategy, framePosition, swTrace)
@@ -641,57 +649,50 @@ class VideoThumbnailHandlers(
             }
         }
 
-        if (playbackStartedWhileWaiting || isPlaybackActive || codecResourceHit) {
+        if (stopAfterSw || isPlaybackActive) {
             return null
         }
 
         if (retrReason == "lock_busy") {
-            val lock2T0 = System.nanoTime()
-            val lock2Start = PerfLog.begin()
-            videoDecoderLock.lock()
-            PerfLog.end("thumb.vid.lock_wait", lock2Start)
-            lockWaitMs += (System.nanoTime() - lock2T0) / 1_000_000L
-            try {
-                if (isPlaybackActive) {
-                    playbackStartedWhileWaiting = true
-                    retrReason = "playback"
-                } else {
-                    val retrT0 = System.nanoTime()
-                    try {
-                        rawFrame = extractRetrieverRawFrame(
-                            fileName, volId, targetSize, isLocalStorage, localFile, explicitTimeUs, strategy, framePosition, retrTrace,
-                        )
-                        if (rawFrame == null) retrReason = "null"
-                    } catch (e: Exception) {
-                        if (isCodecResourceError(e)) {
-                            codecResourceHit = true
-                            retrReason = "codec_err"
-                            val fallbackResult = extractFrameFallback(fileName, volId, quality, isLocalStorage, localFile)
-                            if (fallbackResult != null) {
-                                retrMs = (System.nanoTime() - retrT0) / 1_000_000L
-                                return fallbackResult.copy(pathTag = "fallback(lock=${lockWaitMs}ms,retr=${retrMs}ms,${retrTrace.summary()})")
-                            }
-                        } else {
-                            retrReason = "err:${e.javaClass.simpleName}"
-                        }
-                    } finally {
-                        retrMs = (System.nanoTime() - retrT0) / 1_000_000L
+            val retryLockStart = PerfLog.begin()
+            val retryAttempt = runLockedRetrieverAttempt(
+                lock = videoDecoderLock,
+                blockForLock = true,
+                onLockAcquired = { PerfLog.end("thumb.vid.lock_wait", retryLockStart) },
+                isPlaybackActive = { isPlaybackActive },
+                isCodecResourceError = ::isCodecResourceError,
+                extractRaw = {
+                    extractRetrieverRawFrame(
+                        fileName, volId, targetSize, isLocalStorage, localFile, explicitTimeUs, strategy, framePosition, retrTrace,
+                    )
+                },
+                extractFallback = { extractFrameFallback(fileName, volId, quality, isLocalStorage, localFile) },
+            )
+            when (retryAttempt) {
+                is RetrieverAttemptResult.Frame -> {
+                    val totalLockMs = lockWaitMs + retryAttempt.lockWaitMs
+                    return compressFrame(
+                        retryAttempt.frame.bitmap,
+                        targetSize,
+                        quality,
+                        overrideSourceWidth = if (retryAttempt.frame.srcWidth > 0) retryAttempt.frame.srcWidth else null,
+                        overrideSourceHeight = if (retryAttempt.frame.srcHeight > 0) retryAttempt.frame.srcHeight else null,
+                    ).copy(pathTag = "sw_null->retr(lock=${totalLockMs}ms,retr=${retryAttempt.retrMs}ms,${retrTrace.summary()},sw=${swMs}ms)")
+                }
+                is RetrieverAttemptResult.Fallback -> {
+                    val totalLockMs = lockWaitMs + retryAttempt.lockWaitMs
+                    return retryAttempt.result.copy(
+                        pathTag = "fallback(lock=${totalLockMs}ms,retr=${retryAttempt.retrMs}ms,${retrTrace.summary()})",
+                    )
+                }
+                is RetrieverAttemptResult.Missed -> {
+                    lockWaitMs += retryAttempt.lockWaitMs
+                    retrMs = retryAttempt.retrMs
+                    retrReason = retryAttempt.reason
+                    if (retryAttempt.stopAfterSw || isPlaybackActive) {
+                        return null
                     }
                 }
-            } finally {
-                videoDecoderLock.unlock()
-            }
-            if (rawFrame != null) {
-                return compressFrame(
-                    rawFrame.bitmap,
-                    targetSize,
-                    quality,
-                    overrideSourceWidth = if (rawFrame.srcWidth > 0) rawFrame.srcWidth else null,
-                    overrideSourceHeight = if (rawFrame.srcHeight > 0) rawFrame.srcHeight else null,
-                ).copy(pathTag = "sw_null->retr(lock=${lockWaitMs}ms,retr=${retrMs}ms,${retrTrace.summary()},sw=${swMs}ms)")
-            }
-            if (playbackStartedWhileWaiting || isPlaybackActive || codecResourceHit) {
-                return null
             }
         }
 
@@ -1353,4 +1354,78 @@ class VideoThumbnailHandlers(
 
     private fun isCodecResourceError(e: Throwable): Boolean =
         VideoThumbnailCoordinator.isCodecResourceError(e)
+}
+
+internal sealed interface RetrieverAttemptResult<out F, out R> {
+    data class Frame<F>(val frame: F, val lockWaitMs: Long, val retrMs: Long) : RetrieverAttemptResult<F, Nothing>
+    data class Fallback<R>(val result: R, val lockWaitMs: Long, val retrMs: Long) : RetrieverAttemptResult<Nothing, R>
+    data class Missed(
+        val reason: String,
+        val lockWaitMs: Long,
+        val retrMs: Long,
+        val stopAfterSw: Boolean,
+    ) : RetrieverAttemptResult<Nothing, Nothing>
+}
+
+internal fun <F, R> runLockedRetrieverAttempt(
+    lock: ReentrantLock,
+    blockForLock: Boolean,
+    tryLockTimeoutMs: Long = 100L,
+    onLockAcquired: () -> Unit = {},
+    isPlaybackActive: () -> Boolean,
+    isCodecResourceError: (Throwable) -> Boolean,
+    extractRaw: () -> F?,
+    extractFallback: () -> R?,
+    onCodecError: (Exception) -> Unit = {},
+    onError: (Exception) -> Unit = {},
+): RetrieverAttemptResult<F, R> {
+    val lockT0 = System.nanoTime()
+    val gotLock = if (blockForLock) {
+        lock.lock()
+        true
+    } else {
+        try {
+            lock.tryLock(tryLockTimeoutMs, TimeUnit.MILLISECONDS)
+        } catch (_: InterruptedException) {
+            false
+        }
+    }
+    onLockAcquired()
+    val lockWaitMs = (System.nanoTime() - lockT0) / 1_000_000L
+    if (!gotLock) {
+        return RetrieverAttemptResult.Missed("lock_busy", lockWaitMs, 0L, stopAfterSw = false)
+    }
+    return try {
+        if (isPlaybackActive()) {
+            RetrieverAttemptResult.Missed("playback", lockWaitMs, 0L, stopAfterSw = true)
+        } else {
+            val retrT0 = System.nanoTime()
+            try {
+                val raw = extractRaw()
+                val retrMs = (System.nanoTime() - retrT0) / 1_000_000L
+                if (raw != null) {
+                    RetrieverAttemptResult.Frame(raw, lockWaitMs, retrMs)
+                } else {
+                    RetrieverAttemptResult.Missed("null", lockWaitMs, retrMs, stopAfterSw = false)
+                }
+            } catch (e: Exception) {
+                if (isCodecResourceError(e)) {
+                    onCodecError(e)
+                    val fallback = extractFallback()
+                    val retrMs = (System.nanoTime() - retrT0) / 1_000_000L
+                    if (fallback != null) {
+                        RetrieverAttemptResult.Fallback(fallback, lockWaitMs, retrMs)
+                    } else {
+                        RetrieverAttemptResult.Missed("codec_err", lockWaitMs, retrMs, stopAfterSw = true)
+                    }
+                } else {
+                    onError(e)
+                    val retrMs = (System.nanoTime() - retrT0) / 1_000_000L
+                    RetrieverAttemptResult.Missed("err:${e.javaClass.simpleName}", lockWaitMs, retrMs, stopAfterSw = false)
+                }
+            }
+        }
+    } finally {
+        lock.unlock()
+    }
 }

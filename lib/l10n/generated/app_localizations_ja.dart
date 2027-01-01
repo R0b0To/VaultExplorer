@@ -6945,7 +6945,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mediaViewerActionLockControls => '操作をロック';
 
   @override
-  String get mediaViewerActionSphericalView => '360° view';
+  String get mediaViewerActionSphericalView => '360°';
 
   @override
   String get mediaViewerHoldToUnlock => '長押しでロック解除';

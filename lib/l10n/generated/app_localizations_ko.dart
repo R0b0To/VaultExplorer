@@ -6935,7 +6935,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mediaViewerActionLockControls => '컨트롤 잠금';
 
   @override
-  String get mediaViewerActionSphericalView => '360° view';
+  String get mediaViewerActionSphericalView => '360°';
 
   @override
   String get mediaViewerHoldToUnlock => '길게 눌러 잠금 해제';

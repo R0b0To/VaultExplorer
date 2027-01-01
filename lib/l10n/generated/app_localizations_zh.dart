@@ -6822,7 +6822,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mediaViewerActionLockControls => '锁定控件';
 
   @override
-  String get mediaViewerActionSphericalView => '360° view';
+  String get mediaViewerActionSphericalView => '360°';
 
   @override
   String get mediaViewerHoldToUnlock => '长按解锁';

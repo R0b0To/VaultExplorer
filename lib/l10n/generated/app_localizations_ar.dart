@@ -7407,7 +7407,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mediaViewerActionLockControls => 'قفل عناصر التحكم';
 
   @override
-  String get mediaViewerActionSphericalView => '360° view';
+  String get mediaViewerActionSphericalView => '360°';
 
   @override
   String get mediaViewerHoldToUnlock => 'اضغط مطولًا لإلغاء القفل';

@@ -90,7 +90,7 @@ extension _TextEditorEditing on _TextEditorScreenState {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(ctx.l10n.textEditorRevertDialogTitle),
+        title: Text(ctx.l10n.discardChangesTitle),
         content: Text(ctx.l10n.textEditorRevertDialogMessage),
         actions: [
           TextButton(

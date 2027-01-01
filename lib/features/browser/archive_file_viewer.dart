@@ -16,11 +16,15 @@ class ArchiveFileViewer extends StatelessWidget {
   /// it is called.
   final bool sniffText;
 
+  /// Buttons for the app bar.
+  final List<Widget> actions;
+
   const ArchiveFileViewer({
     super.key,
     required this.bytes,
     required this.fileName,
     this.sniffText = false,
+    this.actions = const [],
   });
 
   @override
@@ -44,6 +48,7 @@ class ArchiveFileViewer extends StatelessWidget {
         elevation: 0,
         backgroundColor: isImage ? Colors.black : null,
         foregroundColor: isImage ? Colors.white : null,
+        actions: actions,
       ),
       // The picture fills the body so its zoom can use the whole screen; the
       // other previews are small and stay centred.

@@ -184,7 +184,7 @@ class _AddressSearchFieldState extends State<AddressSearchField> {
                         width: 28,
                         height: 28,
                       ),
-                      tooltip: context.l10n.clearTooltip,
+                      tooltip: context.l10n.clear,
                       onPressed: _clear,
                     ),
             ),

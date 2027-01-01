@@ -155,8 +155,10 @@ class _VaultTransferBackend implements TransferBackend {
         exists = false;
       }
       if (!exists) {
-        throw const TransferException(
-          TransferFailureReason.destinationWriteFailed,
+        throw TransferException(
+          await _io.isRootDirectoryFull(_dest)
+              ? TransferFailureReason.rootFolderFull
+              : TransferFailureReason.destinationWriteFailed,
         );
       }
     }

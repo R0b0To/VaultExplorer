@@ -113,6 +113,6 @@ ${CXX:-g++} -std=c++17 -O1 -g -Wall -Wno-unused-result -D_GNU_SOURCE \
     -I "$CACHE" -I "$GEN" -I "$SRC/lib" -I "$SRC/lib/ext2fs" \
     -I "$HERE/host_stubs" -I "$CPP" -I "$CPP/filesystems" -I "$CPP/containers" \
     -I "$CPP/session" -I "$CPP/io" -I "$CPP/crypto" -I "$CPP/Common" -I "$CPP/jni" \
-    "$HERE/ext_backend_test.cpp" "$CPP/filesystems/ext_backend.cpp" \
+    "$HERE/ext_backend_test.cpp" "$CPP/filesystems/ext_backend.cpp" "$CPP/filesystems/ext_repair.cpp" \
     "$LIB" -o "$OUT"
 "$OUT"

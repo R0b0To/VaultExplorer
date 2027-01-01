@@ -570,7 +570,7 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
         children: [
           _PdfChromeButton(
             icon: Icons.arrow_back_rounded,
-            tooltip: context.l10n.backTooltip,
+            tooltip: context.l10n.backLabel,
             onPressed: () {
               HapticFeedback.lightImpact();
               Navigator.of(context).maybePop();
@@ -1252,7 +1252,7 @@ class _GoToPageDialogState extends State<PdfGoToPageDialog> {
         ),
         TextButton(
           onPressed: _submit,
-          child: Text(context.l10n.pdfViewerGoButton),
+          child: Text(context.l10n.goLabel),
         ),
       ],
     );

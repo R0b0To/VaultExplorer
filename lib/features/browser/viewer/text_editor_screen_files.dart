@@ -7,51 +7,9 @@ part of 'text_editor_screen.dart';
 /// class did.
 extension _TextEditorFiles on _TextEditorScreenState {
   Future<void> _showEncodingPicker(EditorTab tab) async {
-    final encodings = await EditorTextEncoding.available();
-    if (!mounted) return;
-    final activeIndex = encodings.indexWhere(
-      (e) => e.name == tab.encoding.name,
-    );
-    final activeKey = GlobalKey();
-    var scrolledToActive = false;
-    final encoding = await showDialog<EditorTextEncoding>(
-      context: context,
-      builder: (dialogContext) {
-        final cs = Theme.of(dialogContext).colorScheme;
-        if (!scrolledToActive) {
-          scrolledToActive = true;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            final activeContext = activeKey.currentContext;
-            if (activeContext != null) {
-              Scrollable.ensureVisible(activeContext, alignment: 0.5);
-            }
-          });
-        }
-        return SimpleDialog(
-          title: Text(dialogContext.l10n.textEditorEncodingTooltip),
-          children: [
-            for (var i = 0; i < encodings.length; i++)
-              ListTile(
-                key: i == activeIndex ? activeKey : null,
-                dense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                selected: i == activeIndex,
-                selectedColor: cs.onPrimaryContainer,
-                selectedTileColor: cs.primaryContainer,
-                title: Text(
-                  encodings[i].label,
-                  style: i == activeIndex
-                      ? const TextStyle(fontWeight: FontWeight.w600)
-                      : null,
-                ),
-                trailing: i == activeIndex
-                    ? const Icon(Icons.check_rounded, size: 18)
-                    : null,
-                onTap: () => Navigator.of(dialogContext).pop(encodings[i]),
-              ),
-          ],
-        );
-      },
+    final encoding = await showEditorEncodingPicker(
+      context,
+      currentEncodingName: tab.encoding.name,
     );
     if (encoding != null) await _changeEncoding(tab, encoding);
   }
@@ -111,7 +69,7 @@ extension _TextEditorFiles on _TextEditorScreenState {
           TextButton(
             onPressed: () => Navigator.of(context).pop('discard'),
             child: Text(
-              context.l10n.discardButton,
+              context.l10n.discard,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),

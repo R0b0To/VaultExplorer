@@ -67,7 +67,7 @@ class ThumbnailSettingsTiles extends StatelessWidget {
             value: inherit,
             onChanged: onUseGlobalDefaultChanged,
             title: Text(
-              l10n.useGlobalDefaultSubtitle,
+              l10n.useGlobalDefaultLabel,
               style: textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),

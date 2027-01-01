@@ -167,6 +167,11 @@ VE_API int32_t ve_create_directory(int32_t, const char* path) {
     return VE_OK;
 }
 
+// Unknown free space: a failed write is reported as a failed write, not as a full volume.
+VE_API int32_t ve_get_space_info(int32_t, uint64_t*, uint64_t*) {
+    return VE_ERR_UNSUPPORTED;
+}
+
 VE_API void ve_buffer_free(ve_buffer* buf) {
     if (!buf) return;
     std::free(buf->data);
@@ -495,6 +500,42 @@ void testFailureLeavesNothingBehind(const Bytes& zip) {
     CHECK(V.streamsOpened == V.streamsClosed);
 }
 
+// An existing file survives a replacement that cannot be written.
+void testFailureKeepsExistingFiles(const Fixture& fx, const Bytes& zip) {
+    for (const bool folderVault : {true, false}) {
+        const Bytes old{'o', 'l', 'd'};
+        V.reset();
+        V.folderVault = folderVault;
+        V.files["in/test.zip"] = zip;
+        for (const auto& [name, content] : fx.files) V.files["out/" + name] = old;
+        V.failWriteAfter = 0;  // every write is refused
+        Record r = extractAll(kVol, "in/test.zip", nullptr, kVol, "out");
+        CHECK(r.status != 0);
+        for (const auto& [name, content] : fx.files) CHECK(V.files["out/" + name] == old);
+
+        // And a run that succeeds replaces them, leaving no temporary files behind.
+        V.failWriteAfter = -1;
+        r = extractAll(kVol, "in/test.zip", nullptr, kVol, "out");
+        CHECK(r.status == 0);
+        for (const auto& [name, content] : fx.files) CHECK(V.files["out/" + name] == content);
+        CHECK(V.files.size() == fx.files.size() + 1);
+    }
+}
+
+// ':' cannot be part of a destination path: the other entries are extracted and the result says one was not.
+void testUnsupportedNamesAreReported() {
+    Fixture fx;
+    fx.files["plain.txt"] = Bytes{'p'};
+    fx.files["at 12:30.log"] = Bytes{'q'};
+    std::vector<size_t> offsets;
+    V.reset();
+    V.files["in/test.zip"] = makeZip(fx);
+    const Record r = extractAll(kVol, "in/test.zip", nullptr, kVol, "out");
+    CHECK(r.status != 0 && r.count == 1);
+    CHECK(r.message.find("':'") != std::string::npos);
+    CHECK(V.files.count("out/plain.txt") == 1 && V.files.size() == 2);
+}
+
 void testCancel(const fs::path& tmp, const Fixture& fx, const Bytes& zip) {
     V.reset();
     V.files["in/test.zip"] = zip;
@@ -791,6 +832,8 @@ int main() {
     testVaultSinkFolderVault(fx, zip);
     testVaultSinkContainer(fx, zip);
     testFailureLeavesNothingBehind(zip);
+    testFailureKeepsExistingFiles(fx, zip);
+    testUnsupportedNamesAreReported();
     testCancel(tmp, fx, zip);
     testSplitSet(tmp, fx);
     testCreateArguments();

@@ -32,8 +32,8 @@
 
 // ── Directory listing ──────────────────────────────────────────────────
 // Returns false when the listing failed and outResults can't be trusted (so an
-// unreadable folder isn't mistaken for an empty one). Only the FAT backend
-// reports failures today; NTFS/ext always return true.
+// unreadable folder isn't mistaken for an empty one). A listing that could only
+// be read in part ends with "System:TRUNCATED".
 bool fsListDirectory(int volId, const std::string& pathSuffix,
                       std::vector<std::string>& outResults);
 // Symlinks are kept out of ordinary listings and surfaced through a separate
@@ -46,6 +46,8 @@ bool fsCreateSymlink(int volId, const std::string& path, const std::string& targ
 // ── Size queries ───────────────────────────────────────────────────────
 // fsGetFileSize returns the size in bytes, or -1 on any failure (e.g. path not found).
 int64_t fsGetFileSize(int volId, const std::string& path);
+// True for an existing folder. (fsGetFileSize reports a size for one on NTFS/ext.)
+bool fsIsDirectory(int volId, const std::string& path);
 uint64_t fsGetFolderSize(int volId, const std::string& path);
 
 // ── Whole/partial file I/O ─────────────────────────────────────────────

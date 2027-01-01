@@ -36,6 +36,8 @@ class ContainerProxyCallback(
     private val isWrite: Boolean,
     private val handlerThread: HandlerThread,
     private val ioLease: ContainerDocumentIoRegistry.HandleLease,
+    /** The mode the document was opened with ("r", "w", "wt", "wa", "rw", "rwt"). */
+    private val mode: String = if (isWrite) "w" else "r",
 ) : ProxyFileDescriptorCallback() {
 
     companion object {
@@ -61,6 +63,27 @@ class ContainerProxyCallback(
     private var writeCacheOffset: Long = -1L
     private var writeCacheLength: Int = 0
 
+    // Null for a read-only descriptor. Set once in the constructor.
+    private var writer: ProxyWriter? = null
+
+    private inner class ContainerStore : ProxyStore {
+        override fun size(): Long = ContainerFileSystem.getFileSize(volId, fatPath)
+
+        override fun read(offset: Long, length: Int): ByteArray? =
+            ContainerFileSystem.readFileChunk(volId, fatPath, offset, length)
+
+        override fun writeChunk(offset: Long, data: ByteArray): Boolean =
+            ContainerFileSystem.writeFileChunk(volId, fatPath, offset, data)
+
+        override fun writeAt(offset: Long, data: ByteArray): Boolean =
+            ContainerFileSystem.writeFileAt(volId, fatPath, offset, data)
+
+        override fun truncate(size: Long): Boolean = ContainerFileSystem.truncateFile(volId, fatPath, size)
+
+        override fun finish(): Boolean =
+            ContainerFileSystem.withWriteLock(volId) { ContainerEngine.finishWrite(fatPath, volId) }
+    }
+
     init {
         try {
             ContainerFileSystem.withReadLock(volId) {
@@ -68,6 +91,8 @@ class ContainerProxyCallback(
                 if (fileSizeCached < 0) fileSizeCached = 0L
                 if (!isWrite) {
                     streamPtr = ContainerFileSystem.openStream(volId, fatPath)
+                } else {
+                    writer = ProxyWriter(ContainerStore(), ContainerFileSystem.supportsInPlaceWrites(volId), mode)
                 }
             }
             VeLog.d(TAG) { "ContainerProxyCallback initialized for $fatPath (isWrite=$isWrite, initialSize=$fileSizeCached)" }
@@ -82,29 +107,48 @@ class ContainerProxyCallback(
         }
     }
 
+    private fun <T> asErrno(operation: String, block: () -> T): T = try {
+        block()
+    } catch (e: ProxyWriteException) {
+        VeLog.w(TAG) { "$operation refused for $fatPath (mode=$mode): ${e.error}" }
+        throw ErrnoException(
+            operation,
+            when (e.error) {
+                ProxyWriteError.NOT_SEQUENTIAL -> OsConstants.ESPIPE
+                ProxyWriteError.TOO_LARGE_TO_EDIT -> OsConstants.EFBIG
+                ProxyWriteError.IO -> OsConstants.EIO
+            },
+        )
+    }
+
+    private val bufferedEnd: Long?
+        get() = if (writeCacheLength > 0) writeCacheOffset + writeCacheLength else null
+
     private fun flushWriteCache() {
+        val target = writer ?: return
         if (writeCache != null && writeCacheLength > 0) {
-            val chunk = if (writeCacheLength == writeCacheCapacity) writeCache else writeCache.copyOf(writeCacheLength)
-            val written = ContainerFileSystem.withWriteLock(volId) {
-                ContainerFileSystem.writeFileChunk(volId, fatPath, writeCacheOffset, chunk)
+            val chunk = writeCache.copyOf(writeCacheLength)
+            try {
+                asErrno("flushWriteCache") { target.write(writeCacheOffset, chunk) }
+            } finally {
+                chunk.fill(0)
             }
-            if (!written) throw ErrnoException("flushWriteCache", OsConstants.EIO)
-
-            val endOffset = writeCacheOffset + writeCacheLength
-            if (endOffset > fileSizeCached) fileSizeCached = endOffset
-
             writeCacheLength = 0
             writeCacheOffset = -1L
         }
     }
 
     override fun onGetSize(): Long {
-        val pendingSize = if (writeCacheOffset >= 0) writeCacheOffset + writeCacheLength else 0L
-        return maxOf(fileSizeCached, pendingSize)
+        val target = writer ?: return fileSizeCached
+        return maxOf(target.size, bufferedEnd ?: 0L)
     }
 
     override fun onRead(offset: Long, size: Int, data: ByteArray): Int {
         requireOpen("onRead")
+        writer?.let { target ->
+            flushWriteCache()
+            return asErrno("onRead") { target.read(offset, size, data) }
+        }
         if (offset >= fileSizeCached || streamPtr == 0L) return 0
         val readSize = minOf(size.toLong(), fileSizeCached - offset).toInt()
         if (readSize <= 0) return 0
@@ -142,23 +186,25 @@ class ContainerProxyCallback(
     }
 
     override fun onWrite(offset: Long, size: Int, data: ByteArray): Int {
-        if (!isWrite || writeCache == null) throw ErrnoException("onWrite", OsConstants.EBADF)
+        val target = writer
+        if (target == null || writeCache == null) throw ErrnoException("onWrite", OsConstants.EBADF)
         requireOpen("onWrite")
         ioLease.noteWrite()
+
+        // Refuse here, while the app can still be told: a failure on release would be silent.
+        asErrno("onWrite") { target.requireWritable(offset, size, bufferedEnd) }
 
         if (writeCacheLength > 0 && (offset != writeCacheOffset + writeCacheLength || writeCacheLength + size > writeCacheCapacity)) {
             flushWriteCache()
         }
 
-        if (size >= writeCacheCapacity) {
-            val chunkData = if (data.size == size) data else data.copyOf(size)
-            val success = ContainerFileSystem.withWriteLock(volId) {
-                ContainerFileSystem.writeFileChunk(volId, fatPath, offset, chunkData)
+        if (size >= writeCacheCapacity || target.editsInMemory) {
+            val chunkData = data.copyOf(size)
+            try {
+                asErrno("onWrite") { target.write(offset, chunkData) }
+            } finally {
+                chunkData.fill(0)
             }
-            if (!success) throw ErrnoException("onWrite", OsConstants.EIO)
-
-            val endOffset = offset + size
-            if (endOffset > fileSizeCached) fileSizeCached = endOffset
         } else {
             if (writeCacheLength == 0) writeCacheOffset = offset
             System.arraycopy(data, 0, writeCache, writeCacheLength, size)
@@ -174,6 +220,7 @@ class ContainerProxyCallback(
         requireOpen("onFsync")
         ioLease.noteWrite()
         flushWriteCache()
+        asErrno("onFsync") { writer?.sync() }
         ioLease.noteWrite()
     }
 
@@ -220,15 +267,10 @@ class ContainerProxyCallback(
             VeLog.w(TAG, e) { "Error flushing write cache on release for $fatPath" }
         }
 
-        if (isWrite) {
-            try {
-                val finished = ContainerFileSystem.withWriteLock(volId) {
-                    ContainerEngine.finishWrite(fatPath, volId)
-                }
-                if (!finished) throw ErrnoException("finishWrite", OsConstants.EIO)
-            } catch (e: Exception) {
-                VeLog.e(TAG, e) { "Error finishing write on release for $fatPath" }
-            }
+        try {
+            writer?.close()
+        } catch (e: Exception) {
+            VeLog.e(TAG, e) { "Error finishing write on release for $fatPath" }
         }
 
         try {
@@ -243,7 +285,8 @@ class ContainerProxyCallback(
         }
 
         try {
-            if (isWrite && hasChanges) {
+            if (isWrite && (hasChanges || mode.contains('t'))) {
+            ExternalReadCopy.invalidate(volId, fatPath)
                 val parentPath = if (fatPath.contains("/")) fatPath.substringBeforeLast("/") else ""
                 val parentDocId = DocumentId(volId, "dir", parentPath).toString()
 

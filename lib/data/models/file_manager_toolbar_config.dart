@@ -23,7 +23,7 @@ enum FileDetailColumn {
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
     FileDetailColumn.date => l10n.sortFieldDate,
     FileDetailColumn.size => l10n.sortFieldSize,
-    FileDetailColumn.type => l10n.sortFieldType,
+    FileDetailColumn.type => l10n.typeLabel,
   };
 
   IconData get icon => switch (this) {

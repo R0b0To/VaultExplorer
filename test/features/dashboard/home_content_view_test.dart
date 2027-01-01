@@ -142,7 +142,7 @@ void main() {
       final l10n = tester.element(find.byType(HomeContentView)).l10n;
 
       expect(find.byKey(vaultsKey), findsOneWidget);
-      expect(find.text(l10n.vaultsSectionTitle.toUpperCase()), findsOneWidget);
+      expect(find.text(l10n.vaultsLabel.toUpperCase()), findsOneWidget);
       expect(
         find.text(l10n.storageLocationsTitle.toUpperCase()),
         findsOneWidget,
@@ -294,7 +294,7 @@ void main() {
     final l10n = tester.element(find.byType(HomeContentView)).l10n;
 
     expect(find.byKey(vaultsKey), findsNothing);
-    expect(find.text(l10n.vaultsSectionTitle.toUpperCase()), findsNothing);
+    expect(find.text(l10n.vaultsLabel.toUpperCase()), findsNothing);
     expect(find.text(l10n.storageLocationsTitle.toUpperCase()), findsNothing);
     expect(
       find.text(l10n.drawerBookmarksSectionTitle.toUpperCase()),
@@ -335,7 +335,7 @@ void main() {
         .getTopLeft(find.text(l10n.storageLocationsTitle.toUpperCase()))
         .dy;
     final vaultsY = tester
-        .getTopLeft(find.text(l10n.vaultsSectionTitle.toUpperCase()))
+        .getTopLeft(find.text(l10n.vaultsLabel.toUpperCase()))
         .dy;
 
     expect(categoriesY, lessThan(bookmarksY));

@@ -275,7 +275,7 @@ class _FileDetailsHeaderState extends State<FileDetailsHeader> {
                 child: KeyedSubtree(
                   key: _nameKey,
                   child: _HeaderCell(
-                    label: l10n.sortFieldName,
+                    label: l10n.nameLabel,
                     sorted: widget.sortBy == SortBy.name,
                     ascending: widget.sortAscending,
                     alignEnd: false,

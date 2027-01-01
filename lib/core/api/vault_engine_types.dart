@@ -228,6 +228,8 @@ IncomingShareItem? incomingShareItemFromWire(Map<Object?, Object?> map) {
 
 typedef SplitJoinProgress = ({int opId, int bytesDone, int bytesTotal});
 
+typedef ExternalReadCopyProgress = ({int opId, int bytesDone, int bytesTotal});
+
 /// One tick of a Video Editor export. [phase] is `'cutting'` or `'saving'`;
 /// [fraction] is 0..1 within that phase for output [outputIndex] (0-based)
 /// of [outputCount].

@@ -262,7 +262,7 @@ class _AdvancedSettingsSheetState extends ConsumerState<AdvancedSettingsSheet> {
                   _buildHeader(
                     context,
                     cs,
-                    context.l10n.aspectRatioModeLabel,
+                    context.l10n.aspectRatioLabel,
                     () => ref
                         .read(advancedSettingsControllerProvider(params).notifier)
                         .setSheetPage('main'),
@@ -439,7 +439,7 @@ class _AdvancedSettingsSheetState extends ConsumerState<AdvancedSettingsSheet> {
         return ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.aspect_ratio_rounded),
-          title: Text(context.l10n.aspectRatioModeLabel),
+          title: Text(context.l10n.aspectRatioLabel),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -546,7 +546,7 @@ class _AdvancedSettingsSheetState extends ConsumerState<AdvancedSettingsSheet> {
         final equalizerStatus = !equalizer.enabled
             ? context.l10n.offLabel
             : (equalizer.matchingPreset?.getLocalizedLabel(context.l10n) ??
-                  context.l10n.equalizerPresetCustom);
+                  context.l10n.customLabel);
         return ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.equalizer_rounded),
@@ -574,7 +574,7 @@ class _AdvancedSettingsSheetState extends ConsumerState<AdvancedSettingsSheet> {
             .mediaViewerToolbarConfig;
         final currentMode = toolbarConfig.videoDecoderMode;
         final label = switch (currentMode) {
-          MediaDecoderMode.auto => context.l10n.decoderAutoOption,
+          MediaDecoderMode.auto => context.l10n.automaticLabel,
           MediaDecoderMode.hardware => context.l10n.decoderHardwareOption,
           MediaDecoderMode.software => context.l10n.decoderSoftwareOption,
           MediaDecoderMode.ffmpeg => context.l10n.decoderFfmpegOption,
@@ -988,10 +988,10 @@ class _AdvancedSettingsSheetState extends ConsumerState<AdvancedSettingsSheet> {
     ];
 
     final positionOptions = [
-      (0.0, context.l10n.subtitlePositionBottom),
+      (0.0, context.l10n.bottomLabel),
       (0.33, context.l10n.subtitlePositionLower),
       (0.66, context.l10n.subtitlePositionCenter),
-      (1.0, context.l10n.subtitlePositionTop),
+      (1.0, context.l10n.topLabel),
     ];
 
     return Column(

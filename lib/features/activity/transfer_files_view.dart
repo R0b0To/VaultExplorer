@@ -48,11 +48,13 @@ String transferFailureText(AppLocalizations l10n, TransferFailureReason? why) {
     case TransferFailureReason.sourceChanged:
       return l10n.transferReasonSourceChanged;
     case TransferFailureReason.accessDenied:
-      return l10n.transferReasonAccessDenied;
+      return l10n.storageAccessNeededTitle;
     case TransferFailureReason.deleteFailed:
       return l10n.fileOpDeleteFailed;
     case TransferFailureReason.invalidName:
       return l10n.transferReasonInvalidName;
+    case TransferFailureReason.rootFolderFull:
+      return l10n.rootFolderFull;
     case TransferFailureReason.unexpected:
     case null:
       return l10n.transferReasonUnexpected;
@@ -207,7 +209,7 @@ class TransferRecoveryBar extends ConsumerWidget {
         : false;
     final label = op.status == FileOperationStatus.completedWithErrors
         ? l10n.transferRetryFailedButton
-        : l10n.transferResumeButton;
+        : l10n.resumeLabel;
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -552,7 +554,7 @@ class _FileRows extends StatelessWidget {
       TransferEntryState.failed => (
         Icons.close_rounded,
         cs.error,
-        l10n.transferFileFailed,
+        l10n.statusFailed,
       ),
       TransferEntryState.running => (
         Icons.sync_rounded,

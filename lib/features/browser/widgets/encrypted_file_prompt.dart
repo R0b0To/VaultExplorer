@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
+import 'package:vaultexplorer/core/utils/sensitive_clipboard.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
@@ -61,7 +63,7 @@ Future<EncryptedFileOutcome> openEncryptedFile(
         await Navigator.push<void>(
           context,
           MaterialPageRoute(
-            builder: (_) => _InMemoryViewer(
+            builder: (_) => InMemoryViewer(
               bytes: bytes,
               fileName: decryptedFileName(name),
             ),
@@ -72,22 +74,8 @@ Future<EncryptedFileOutcome> openEncryptedFile(
   }
 }
 
-/// Image formats the in-memory viewer can decode.
-const _viewableImages = {
-  'jpg', 'jpeg', 'jpe', 'jfif', 'png', 'gif', 'webp', 'bmp', //
-};
-
-/// Largest content shown from memory. Text is far smaller than images because
-/// the viewer lays it out in one piece.
-const _maxImageBytes = 64 * 1024 * 1024;
-const _maxTextBytes = 2 * 1024 * 1024;
-
-bool _isViewableImage(String name) =>
-    name.contains('.') &&
-    _viewableImages.contains(name.split('.').last.toLowerCase());
-
 bool _canView(String innerName) {
-  if (_isViewableImage(innerName)) return true;
+  if (isInMemoryViewableImage(innerName)) return true;
   final lower = innerName.toLowerCase();
   if (lower.endsWith('.csv') || lower.endsWith('.tsv')) return true;
   return switch (fileKindOf(innerName)) {
@@ -121,17 +109,30 @@ class _OpenWith extends _Choice {
 /// Holds the plaintext only while the viewer is on screen. Clearing it in
 /// `dispose` (not when the route is popped) keeps it intact during the exit
 /// transition, and also covers a lock that removes the route.
-class _InMemoryViewer extends StatefulWidget {
-  const _InMemoryViewer({required this.bytes, required this.fileName});
+class InMemoryViewer extends ConsumerStatefulWidget {
+  const InMemoryViewer({super.key, required this.bytes, required this.fileName});
 
+  /// Owned by the viewer: cleared when it goes.
   final Uint8List bytes;
   final String fileName;
 
   @override
-  State<_InMemoryViewer> createState() => _InMemoryViewerState();
+  ConsumerState<InMemoryViewer> createState() => _InMemoryViewerState();
 }
 
-class _InMemoryViewerState extends State<_InMemoryViewer> {
+class _InMemoryViewerState extends ConsumerState<InMemoryViewer> {
+  /// Null when the content is not text.
+  late final String? _text = _decodeText();
+
+  String? _decodeText() {
+    if (isInMemoryViewableImage(widget.fileName) || widget.bytes.contains(0)) return null;
+    try {
+      return utf8.decode(widget.bytes);
+    } on FormatException {
+      return null;
+    }
+  }
+
   @override
   void dispose() {
     unawaited(MemoryImage(widget.bytes).evict());
@@ -143,12 +144,29 @@ class _InMemoryViewerState extends State<_InMemoryViewer> {
     super.dispose();
   }
 
+  Future<void> _copy(String text) async {
+    final message = context.l10n.copiedMessage;
+    await ref.read(sensitiveClipboardProvider).copy(text);
+    if (mounted) showAppSnackBar(context, message: message, tone: AppBannerTone.success);
+  }
+
   @override
-  Widget build(BuildContext context) => ArchiveFileViewer(
-    bytes: widget.bytes,
-    fileName: widget.fileName,
-    sniffText: true,
-  );
+  Widget build(BuildContext context) {
+    final text = _text;
+    return ArchiveFileViewer(
+      bytes: widget.bytes,
+      fileName: widget.fileName,
+      sniffText: true,
+      actions: [
+        if (text != null)
+          IconButton(
+            icon: const Icon(Icons.copy_rounded),
+            tooltip: context.l10n.copy,
+            onPressed: () => _copy(text),
+          ),
+      ],
+    );
+  }
 }
 
 class _DecryptDialog extends ConsumerStatefulWidget {
@@ -242,9 +260,7 @@ class _DecryptDialogState extends ConsumerState<_DecryptDialog> {
             name: widget.name,
             passphrase: _password.text,
             keyfilePaths: keyfiles,
-            maxBytes: _isViewableImage(_innerName)
-                ? _maxImageBytes
-                : _maxTextBytes,
+            maxBytes: inMemoryViewLimit(_innerName),
           ),
         );
       } else {
@@ -333,7 +349,7 @@ class _DecryptDialogState extends ConsumerState<_DecryptDialog> {
                     }
                   },
                   decoration: InputDecoration(
-                    labelText: l10n.passwordFieldLabel,
+                    labelText: l10n.passwordLabel,
                     prefixIcon: const Icon(Icons.key_rounded, size: 20),
                     suffixIcon: PasswordVisibilityToggle(
                       obscured: _obscure,

@@ -74,7 +74,7 @@ class MusicModeMenuButton extends StatelessWidget {
     final l10n = context.l10n;
     final note = _storageNote(context);
     return PopupMenuButton<_BarMenu>(
-      tooltip: l10n.optionsAction,
+      tooltip: l10n.optionsLabel,
       icon: compact ? null : const Icon(Icons.more_vert_rounded),
       padding: compact ? EdgeInsets.zero : const EdgeInsets.all(8),
       constraints: null,
@@ -385,7 +385,7 @@ class MusicModeBar extends StatelessWidget {
       MusicCategory.artists => l10n.libraryTabArtists,
       MusicCategory.genres => l10n.libraryTabGenres,
       MusicCategory.tracks => l10n.libraryTabTracks,
-      MusicCategory.folders => l10n.libraryTabFolders,
+      MusicCategory.folders => l10n.foldersLabel,
     };
   }
 }

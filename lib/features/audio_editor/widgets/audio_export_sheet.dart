@@ -148,7 +148,7 @@ class _AudioExportSheetState extends State<AudioExportSheet> {
 
   String _compressionLabel(AudioCompression c) {
     final total = c.totalBitrate(widget.sourceChannels);
-    if (total == null) return context.l10n.audioEditorCompressOriginal;
+    if (total == null) return context.l10n.originalLabel;
     return '${(total / 1000).round()} kbps';
   }
 
@@ -170,7 +170,7 @@ class _AudioExportSheetState extends State<AudioExportSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(l10n.videoEditorExportTitle, style: text.titleLarge),
+              child: Text(l10n.exportLabel, style: text.titleLarge),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -227,10 +227,7 @@ class _AudioExportSheetState extends State<AudioExportSheet> {
             if (widget.compressionOptions.length > 1) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                child: Text(
-                  l10n.audioEditorCompressTitle,
-                  style: text.titleSmall,
-                ),
+                child: Text(l10n.fileSizeLabel, style: text.titleSmall),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -347,7 +344,7 @@ class _AudioExportSheetState extends State<AudioExportSheet> {
                 child: Text(
                   _replaceOriginal
                       ? l10n.audioEditorReplaceOriginal
-                      : l10n.videoEditorExportAction,
+                      : l10n.exportLabel,
                 ),
               ),
             ),

@@ -349,7 +349,7 @@ class _CreateArchiveBottomSheetState
 
     final summaryText = count > 0
         ? context.l10n.createArchiveCompressingSubtitle(
-            context.l10n.fileOpItemsCount(count),
+            context.l10n.itemsCount(count),
             totalSizeStr,
           )
         : context.l10n.createArchiveTitle;
@@ -593,7 +593,7 @@ class _CreateArchiveBottomSheetState
             controller: _confirmPasswordCtrl,
             obscureText: _obscureConfirmPassword,
             decoration: InputDecoration(
-              labelText: context.l10n.createArchiveConfirmPasswordLabel,
+              labelText: context.l10n.confirmPasswordFieldLabelTitleCase,
               errorText: hasConfirmMismatch ? context.l10n.passwordsDoNotMatch : null,
               filled: true,
               fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.5),

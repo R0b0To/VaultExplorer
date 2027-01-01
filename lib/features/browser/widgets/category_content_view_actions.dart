@@ -774,12 +774,12 @@ extension _CategoryActions on _CategoryContentViewState {
       case CategorySourceKind.device:
         return localStorageDisplayName(effectiveL10n.localStorageCardTitle);
       case CategorySourceKind.vaults:
-        return effectiveL10n.vaultsSectionTitle;
+        return effectiveL10n.vaultsLabel;
       case CategorySourceKind.vault:
         for (final v in mountedVaults) {
           if (v.volId == _source.volId) return v.displayName;
         }
-        return effectiveL10n.vaultsSectionTitle;
+        return effectiveL10n.vaultsLabel;
     }
   }
 

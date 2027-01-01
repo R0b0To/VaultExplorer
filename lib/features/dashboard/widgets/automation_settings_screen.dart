@@ -259,7 +259,7 @@ class _AutomationSettingsScreenState
         item(
           _Perm.camera,
           icon: Icons.photo_camera_outlined,
-          title: l10n.automationPermCameraTitle,
+          title: l10n.cameraLabel,
           description: l10n.automationPermCameraDescription,
           importance: AutomationPermissionImportance.required,
         ),
@@ -481,7 +481,7 @@ class _AutomationSettingsScreenState
             border: const OutlineInputBorder(),
             labelText: state.hasStoredPassword
                 ? l10n.automationNewPasswordFieldLabel
-                : l10n.automationPasswordFieldLabel,
+                : l10n.passwordLabel,
             suffixIcon: PasswordVisibilityToggle(
               obscured: _passwordObscured,
               onToggle: () => setState(
@@ -667,7 +667,7 @@ class _AutomationSettingsScreenState
             onCopy: _copy,
           ),
           _CopyRow(
-            label: l10n.automationActionLockLabel,
+            label: l10n.lockVaultTooltip,
             value: _actionLock,
             onCopy: _copy,
           ),

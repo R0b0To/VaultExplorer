@@ -78,7 +78,7 @@ class GlobalThumbnailDefaultsTiles extends ConsumerWidget {
           options: [
             SelectOption<AnimatedThumbnailMode>(
               value: AnimatedThumbnailMode.off,
-              label: context.l10n.animatedThumbnailsOffOption,
+              label: context.l10n.offLabel,
             ),
             SelectOption<AnimatedThumbnailMode>(
               value: AnimatedThumbnailMode.gifs,
@@ -99,8 +99,7 @@ class GlobalThumbnailDefaultsTiles extends ConsumerWidget {
                 (mode) => SelectOption<ThumbnailCacheMode>(
                   value: mode,
                   label: switch (mode) {
-                    ThumbnailCacheMode.appCache =>
-                      context.l10n.galleryMetadataAppStorageOption,
+                    ThumbnailCacheMode.appCache => context.l10n.appStorageLabel,
                     ThumbnailCacheMode.inContainer =>
                       context.l10n.musicIndexInVaultOption,
                     ThumbnailCacheMode.disabled => mode.getLocalizedLabel(
@@ -120,8 +119,7 @@ class GlobalThumbnailDefaultsTiles extends ConsumerWidget {
                 (mode) => SelectOption<ThumbnailCacheMode>(
                   value: mode,
                   label: switch (mode) {
-                    ThumbnailCacheMode.appCache =>
-                      context.l10n.musicIndexAppStorageOption,
+                    ThumbnailCacheMode.appCache => context.l10n.appStorageLabel,
                     ThumbnailCacheMode.inContainer =>
                       context.l10n.musicIndexInVaultOption,
                     ThumbnailCacheMode.disabled => mode.getLocalizedLabel(

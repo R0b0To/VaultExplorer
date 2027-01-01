@@ -644,25 +644,57 @@ public:
             std::string newNodePath = joinPath(newParentPhys, newShort ? shortNameFor(full) : full);
             std::string newContents = newNodePath;
             const std::string oldNodePath = node->nodePath, oldContents = node->contentsPath;
+            if (oldNodePath == newNodePath) return true;   // same name, nothing to do
+
+            // A shortened node records its long name in name.c9s. The node is moved BEFORE that file is rewritten,
+            // so a move that is refused (the destination exists, the storage failed) changes nothing.
+            auto writeName = [&](const std::string& nodeDir, const uint8_t* data, size_t len) {
+                return st_->writeWholeAtomic(joinPath(nodeDir, kNameFile), data, len);
+            };
+            auto moveThenName = [&]() -> bool {
+                Bytes oldName;
+                if (node->shortened && !st_->readWhole(joinPath(oldNodePath, kNameFile), oldName)) return false;
+                if (!st_->rename(oldNodePath, newNodePath)) return false;
+                if (writeName(newNodePath, (const uint8_t*)full.data(), full.size())) return true;
+                if (node->shortened) writeName(newNodePath, oldName.data(), oldName.size());
+                else st_->remove(joinPath(newNodePath, kNameFile));
+                st_->rename(newNodePath, oldNodePath);
+                return false;
+            };
 
             if (!node->shortened && !newShort) {
-                if (oldNodePath != newNodePath && !st_->rename(oldNodePath, newNodePath)) return false;
+                if (!st_->rename(oldNodePath, newNodePath)) return false;
             } else if (node->isDir || node->isSymlink) {   // a symlink node is a folder too: move it as a whole
-                if (node->shortened && !newShort) st_->remove(joinPath(oldNodePath, kNameFile));
-                if (oldNodePath != newNodePath && !st_->rename(oldNodePath, newNodePath)) return false;
-                if (newShort && !st_->writeWhole(joinPath(newNodePath, kNameFile), (const uint8_t*)full.data(), full.size())) return false;
-            } else if (!node->shortened && newShort) {
-                if (!st_->mkdir(newNodePath)) return false;
-                if (!st_->writeWhole(joinPath(newNodePath, kNameFile), (const uint8_t*)full.data(), full.size())) return false;
-                newContents = joinPath(newNodePath, kContentsFile);
-                if (!st_->rename(oldNodePath, newContents)) return false;
-            } else if (node->shortened && !newShort) {
+                if (newShort) {
+                    if (!moveThenName()) return false;
+                } else {
+                    if (!st_->rename(oldNodePath, newNodePath)) return false;
+                    st_->remove(joinPath(newNodePath, kNameFile));
+                }
+            } else if (!newShort) {   // shortened file -> plain
                 if (!st_->rename(oldContents, newNodePath)) return false;
                 st_->remove(oldNodePath);
-            } else {   // shortened -> shortened
-                if (!st_->writeWhole(joinPath(oldNodePath, kNameFile), (const uint8_t*)full.data(), full.size())) return false;
-                if (oldNodePath != newNodePath && !st_->rename(oldNodePath, newNodePath)) return false;
+            } else {   // a file going to a shortened name
                 newContents = joinPath(newNodePath, kContentsFile);
+                const bool replacing = st_->existsNoFollow(newNodePath);
+                // Renaming over a shortened FILE swaps its contents; a folder or link of that name is refused.
+                if (replacing && !st_->existsNoFollow(newContents)) return false;
+                if (replacing || !node->shortened) {
+                    if (!replacing) {
+                        if (!st_->mkdir(newNodePath)) return false;
+                        if (!writeName(newNodePath, (const uint8_t*)full.data(), full.size())) {
+                            st_->remove(newNodePath);
+                            return false;
+                        }
+                    }
+                    if (!st_->rename(node->shortened ? oldContents : oldNodePath, newContents)) {
+                        if (!replacing) st_->remove(newNodePath);
+                        return false;
+                    }
+                    if (node->shortened) st_->remove(oldNodePath);
+                } else if (!moveThenName()) {
+                    return false;
+                }
             }
             remapPending(oldN, newN, oldNodePath, newNodePath, (node->isDir || node->isSymlink) ? std::string() : newContents);
             tree_.invalidate(oldParent);
@@ -689,19 +721,20 @@ public:
             auto node = tree_.resolve(n);
             if (!node) return false;
             dropPending(n);
+            bool removed = false;
             if (node->isDir) {
                 try { deleteDirContents(tree_.readDirId(node->dirIdFile), 0); }
                 catch (const std::exception& e) {
                     logMsg(LogLevel::Warn, TAG, std::string("deleteFile: backing directory already missing or unreadable: ") + e.what());
                 }
-                st_->remove(node->nodePath);
+                removed = st_->remove(node->nodePath);
             } else if (node->isSymlink) {
-                st_->remove(node->nodePath);   // the node folder incl. symlink.c9r (and name.c9s); the target is never touched
+                removed = st_->remove(node->nodePath);   // the node folder incl. symlink.c9r (and name.c9s); the target is never touched
             } else {
-                st_->remove(node->shortened ? node->nodePath : node->contentsPath);
+                removed = st_->remove(node->shortened ? node->nodePath : node->contentsPath);
             }
             if (!batchDelete_ && !batchWrite_) tree_.invalidate(parentOf(n));
-            return true;
+            return removed;
         } catch (const std::exception& e) {
             logMsg(LogLevel::Warn, TAG, std::string("deleteFile failed: ") + e.what());
             return false;

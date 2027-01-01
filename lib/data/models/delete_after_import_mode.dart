@@ -6,7 +6,7 @@ enum DeleteAfterImportMode {
   delete;
 
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
-        DeleteAfterImportMode.ask => l10n.deleteAfterImportModeAsk,
+        DeleteAfterImportMode.ask => l10n.askEveryTimeLabel,
         DeleteAfterImportMode.keep => l10n.deleteAfterImportModeKeep,
         DeleteAfterImportMode.delete => l10n.deleteAfterImportModeDelete,
       };

@@ -231,7 +231,7 @@ UsbCreateResult createUsbContainer(int volId, uint64_t startSector, const char* 
                 memset(&mp, 0, sizeof(mp));
                 mp.fmt = (useExFat ? FM_EXFAT : (FM_FAT | FM_FAT32)) | FM_SFD;
                 mp.n_fat  = useExFat ? 1 : 2;
-                mp.n_root = 512;
+                mp.n_root = vc_fat_root_entries(DATA_SIZE);
                 mp.au_size = useExFat ? 0 : std::max<uint32_t>(vc_fat_cluster_size(DATA_SIZE), sectorSize);
                 mp.align   = 0;
 
@@ -468,7 +468,7 @@ UsbCreateResult createUsbLuksContainer(int volId, uint64_t startSector, const ch
             memset(&mp, 0, sizeof(mp));
             mp.fmt = (useExFat ? FM_EXFAT : (FM_FAT | FM_FAT32)) | FM_SFD;
             mp.n_fat = useExFat ? 1 : 2;
-            mp.n_root = 512;
+            mp.n_root = vc_fat_root_entries(dataAreaLengthBytes);
             mp.au_size = useExFat ? 0 : vc_fat_cluster_size(dataAreaLengthBytes);
             mp.align = 0;
             std::unique_ptr<unsigned char[]> mkfsBuf(new unsigned char[MKFS_WORK_BUF_SIZE]);
@@ -758,7 +758,7 @@ UsbCreateResult createUsbContainerWithHidden(
                 const bool isExFat = (strncasecmp(fs, "exfat", 5) == 0);
                 mp.fmt = (isExFat ? FM_EXFAT : (FM_FAT | FM_FAT32)) | FM_SFD;
                 mp.n_fat = isExFat ? 1 : 2;
-                mp.n_root = 512;
+                mp.n_root = vc_fat_root_entries(dLen);
                 mp.au_size = isExFat ? 0 : std::max<uint32_t>(vc_fat_cluster_size(dLen), sectorSize);
                 mp.align = 0;
                 std::unique_ptr<unsigned char[]> mkfsBuf(new unsigned char[MKFS_WORK_BUF_SIZE]);

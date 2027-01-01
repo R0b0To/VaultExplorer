@@ -160,7 +160,7 @@ class _AudioEqualizerSheetState extends State<AudioEqualizerSheet> {
                       Padding(
                         padding: const EdgeInsets.only(right: AppSpacing.xs),
                         child: ChoiceChip(
-                          label: Text(l10n.equalizerPresetCustom),
+                          label: Text(l10n.customLabel),
                           selected: true,
                           showCheckmark: false,
                           onSelected: (_) {},

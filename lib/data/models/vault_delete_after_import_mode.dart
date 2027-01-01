@@ -20,7 +20,7 @@ enum VaultDeleteAfterImportMode {
 
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
     VaultDeleteAfterImportMode.inherit => l10n.deleteAfterImportInheritGlobal,
-    VaultDeleteAfterImportMode.ask => l10n.deleteAfterImportVaultAsk,
+    VaultDeleteAfterImportMode.ask => l10n.askEveryTimeLabel,
     VaultDeleteAfterImportMode.keep => l10n.deleteAfterImportVaultKeep,
     VaultDeleteAfterImportMode.delete => l10n.deleteAfterImportVaultDelete,
   };

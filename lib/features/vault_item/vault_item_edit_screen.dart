@@ -380,6 +380,7 @@ try {
 
   Future<void> _save() async {
     if (!_validate()) return;
+    final fileIoApi = ref.read(vaultFileIoApiProvider);
 
     final fieldMap = {
       for (final f in _fields) f.key: _ctrls[f.key]?.text.trim() ?? '',
@@ -420,7 +421,13 @@ try {
     if (finalPath != null) {
       Navigator.pop(context, finalPath);
     } else {
-      _showSnack(context.l10n.failedToSaveCheckMounted);
+      final rootFull = await fileIoApi.isRootDirectoryFull(widget.container);
+      if (!mounted) return;
+      _showSnack(
+        rootFull
+            ? context.l10n.rootFolderFull
+            : context.l10n.failedToSaveCheckMounted,
+      );
     }
   }
 
@@ -650,7 +657,7 @@ try {
           padding: AppSpacing.pagePadding,
           children: [
             // ── Title ───────────────────────────────────────────────────────
-            SectionLabel(context.l10n.titleSectionLabel),
+            SectionLabel(context.l10n.titleLabel),
             TextField(
               controller: _titleCtrl,
               autofocus: _isNew,

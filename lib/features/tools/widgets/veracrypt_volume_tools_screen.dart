@@ -474,7 +474,7 @@ class _VeraCryptVolumeToolsScreenState extends ConsumerState<VeraCryptVolumeTool
     return [
       ListTile(
         leading: Icon(Icons.straighten_rounded, color: cs.primary),
-        title: Text(_isBitLockerExpand ? l10n.vcToolsFileSize : l10n.vcToolsCurrentSize),
+        title: Text(_isBitLockerExpand ? l10n.fileSizeLabel : l10n.vcToolsCurrentSize),
         subtitle: _freeBytes != null ? Text(l10n.vcToolsFreeOnDevice(_fmtSize(_freeBytes!))) : null,
         trailing: _sizeLoading
             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -636,7 +636,7 @@ class _VeraCryptVolumeToolsScreenState extends ConsumerState<VeraCryptVolumeTool
                           // BitLocker: password or recovery key only -- no PIM, no keyfiles.
                           if (!_isLuksExpand && !_isBitLockerExpand)
                             Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                              child: _numberField(controller: _pimCtrl, label: l10n.vcToolsPimLabel)),
+                              child: _numberField(controller: _pimCtrl, label: l10n.pimOptionalLabel)),
                           if (!_isBitLockerExpand)
                             Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                               child: KeyfilesPicker(
@@ -684,7 +684,7 @@ class _VeraCryptVolumeToolsScreenState extends ConsumerState<VeraCryptVolumeTool
                                 child: _passwordField(controller: _hiddenConfirmCtrl,
                                   label: l10n.vcToolsHiddenConfirmLabel, limitBytes: true)),
                               Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                                child: _numberField(controller: _hiddenPimCtrl, label: l10n.vcToolsPimLabel)),
+                                child: _numberField(controller: _hiddenPimCtrl, label: l10n.pimOptionalLabel)),
                               Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                                 child: KeyfilesPicker(
                                   keyfiles: _hiddenKeyfiles,

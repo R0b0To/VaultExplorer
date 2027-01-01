@@ -159,7 +159,7 @@ class _CredentialServicesSectionState
             if (status.passkeysSupported)
               tile(
                 Icons.key_rounded,
-                l10n.credentialsPasskeysTitle,
+                l10n.passkeysSectionLabel,
                 l10n.credentialsPasskeysSubtitle,
                 CredentialService.passkeys,
               ),

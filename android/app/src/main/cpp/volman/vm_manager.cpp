@@ -483,7 +483,13 @@ Status VolumeManager::copyFile(int srcVol, const std::string& srcPath, int dstVo
     std::shared_ptr<Volume> src = getLive(srcVol);
     std::shared_ptr<Volume> dst = getLive(dstVol);
     if (!src || !dst) return Status::NotUnlocked;
-    if (srcVol == dstVol && srcPath == dstPath) return Status::Failed;   // would delete the source below
+    // Copying a file onto itself would empty it before it is read. "a" and "/a" are the same file.
+    const auto trimmed = [](const std::string& path) {
+        const size_t first = path.find_first_not_of('/');
+        if (first == std::string::npos) return std::string();
+        return path.substr(first, path.find_last_not_of('/') - first + 1);
+    };
+    if (srcVol == dstVol && trimmed(srcPath) == trimmed(dstPath)) return Status::Failed;
     if (dst->readOnly()) return Status::Failed;
 
     const int64_t total = src->getFileSize(srcPath);
@@ -502,7 +508,8 @@ Status VolumeManager::copyFile(int srcVol, const std::string& srcPath, int dstVo
 
     const bool cancelled = in.wasCancelled() || (obs && obs->cancelled());
     try {
-        dst->deleteFile(dstPath);
+        // Only ever a file: getFileSize answers -1 for a folder, which a failed copy must not remove.
+        if (dst->getFileSize(dstPath) >= 0) dst->deleteFile(dstPath);
     } catch (...) {
     }
     return cancelled ? Status::Cancelled : Status::Failed;

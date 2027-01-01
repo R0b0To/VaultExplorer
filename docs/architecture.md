@@ -1265,7 +1265,7 @@ name here.
 | Archive engine (native libarchive, see §1) | `archiveScanVault`/`archiveScanLocal`, `archiveExtractVaultEntry`/`archiveExtractVaultAll`/`archiveExtractLocalEntry`, `archiveCreate`, `archiveStageBrowseEntry`/`archiveDiscardBrowseFile`, plus `pickArchiveFile`/`pickExtractFolder` |
 | Header backup & repair ("Check & Repair" tool) | `diagnoseUnmountedContainerFile`, `diagnoseMountedVolumeFilesystem`, `runMountedVolumeFilesystemCheck`, `exportContainerHeader`, `restoreBackupHeaderUnmounted`/`restoreContainerHeaderRegion`, `pickFolderVaultForRepair`, `checkFolderVault`, `repairFolderVault`, `resolveFolderVaultConfigFile`/`restoreFolderVaultConfig` |
 | Split & Join | `splitContainer`, `joinContainer`, `cancelSplitJoin`, `unlockSplitContainer` |
-| Single-file crypto ("Encrypt/Decrypt Files" tool) | `encryptSingleFile`, `decryptSingleFile`, `pickCryptoFiles` |
+| Single-file crypto ("Encrypt/Decrypt Files" tool) | `encryptSingleFile`, `encryptSingleFileFromMemory` (typed text, handed over as bytes so that no plaintext file exists), `decryptSingleFile`, `decryptSingleFileToMemory` (shown on screen, not saved), `pickCryptoFiles` |
 | Hash Verifier | `computeExternalFileHash`/`cancelHashCompute`, `hashBytesSha256`/`hashBytesMd5`, `begin/update/finish/discardHashSession`, `readExternalFileBytes`/`writeExternalFileBytes` |
 | Crypto | `hashPassword`/`hashPasswordSha256`, `aesGcmEncrypt`/`aesGcmDecrypt`, `aesCbcDecrypt`, `hmac`, `pbkdf2`, `scrypt`, `argon2id`, `xchacha20Poly1305Open` (the primitives the password-interchange codecs, §1.3, build on), `deriveDerivedKey`, `storeDerivedKey`, `loadDerivedKey`, `clearDerivedKey`, `setDerivedKeyExpiry`/`getDerivedKeyExpiry`, `purgeExpiredDerivedKeys` |
 | Secure storage | `read/write/deleteSecure`, `deleteAllSecure`, `readAllSecure`, `containsKeySecure` |
@@ -1578,6 +1578,12 @@ than take this summary on faith:
   CTest targets on purpose: the `native_host_tests` job builds an explicit
   target list, and the ext test needs the system `libext2fs-dev`/`e2fsprogs`
   rather than the vendored, Android-targeted e2fsprogs build.
+  FAT/exFAT Check & Repair (`filesystems/fat_repair.cpp`) is tested the same
+  way with `fsck.fat` / `fsck.exfat` (`run_fat_repair_test.sh`, the
+  `native_fat_repair_tests` job). Every mounted-volume and folder-vault repair
+  follows one rule (`filesystems/fs_repair.h`): it never removes a name or
+  frees what it cannot prove unused, and writes nothing where the on-disk
+  structures contradict each other.
   Between them they pin behaviours that were broken before the tests existed:
   deleting an ext directory freed neither its inode nor its parent link; a
   directory could be moved into its own subtree (ext and NTFS), detaching it

@@ -173,17 +173,17 @@ flutter {
 }
 
 dependencies {
-    implementation("androidx.autofill:autofill:1.1.0")
+    implementation("androidx.autofill:autofill:1.3.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.documentfile:documentfile:1.1.0")
     // Credential Manager provider API (passkeys). The core artifact only: no Play services.
     implementation("androidx.credentials:credentials:1.6.0")
-    implementation("androidx.media3:media3-exoplayer:1.11.1")
-    implementation("androidx.media3:media3-ui:1.11.1")
-    implementation("androidx.media3:media3-session:1.11.1")
-    implementation("androidx.media3:media3-datasource:1.11.1")
-    implementation("androidx.media3:media3-inspector:1.11.1")
-    implementation("io.github.anilbeesetti:nextlib-media3ext:1.11.1-0.19.0")
+    implementation("androidx.media3:media3-exoplayer:1.12.0-rc02")
+    implementation("androidx.media3:media3-ui:1.12.0-rc02")
+    implementation("androidx.media3:media3-session:1.12.0-rc02")
+    implementation("androidx.media3:media3-datasource:1.12.0-rc02")
+    implementation("androidx.media3:media3-inspector:1.12.0-rc02")
+    implementation("io.github.anilbeesetti:nextlib-media3ext:1.12.0-rc02-0.21.0")
     implementation("androidx.pdf:pdf-viewer-fragment:1.0.0-beta01")
     implementation("androidx.pdf:pdf-core:1.0.0-beta01")
     implementation("com.google.android.material:material:1.14.0")

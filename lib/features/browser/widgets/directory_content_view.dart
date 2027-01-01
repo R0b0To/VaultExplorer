@@ -2914,7 +2914,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       onSubmit: _submitBreadcrumbPath,
       hintText: l10n.pathFieldHint,
       tooltip: l10n.editPathTooltip,
-      goTooltip: l10n.goToPathTooltip,
+      goTooltip: l10n.goLabel,
       cancelTooltip: l10n.cancel,
     );
   }
@@ -5210,7 +5210,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
             IconButton(
               icon: const Icon(Icons.arrow_back_rounded),
               tooltip: withActionShortcut(
-                navContext.l10n.backTooltip,
+                navContext.l10n.backLabel,
                 ShortcutAction.browserBack,
                 isMac: Theme.of(navContext).platform == TargetPlatform.macOS,
               ),
@@ -5557,7 +5557,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
                                                               .isNotEmpty) ...[
                                                             const SizedBox(width: 14),
                                                             Text(
-                                                              context.l10n.selectionBarSelectedCount(
+                                                              context.l10n.selectedItemsCount(
                                                                 localSelection.items.length,
                                                               ),
                                                               style: Theme.of(context)

@@ -120,6 +120,19 @@ jobs:
         working-directory: build-host-tests
         run: ctest --output-on-failure
 
+  native_fat_backend_tests:
+    name: Native FAT backend tests (pinned FatFs, RAM disks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y g++ git libssl-dev
+
+      - name: Build and run fat_backend_test
+        run: sh android/app/src/main/cpp/filesystems/test/run_fat_backend_test.sh
+
   native_ext_backend_tests:
     name: Native ext backend tests (real ext2/3/4 images, e2fsck)
     runs-on: ubuntu-latest
@@ -145,6 +158,19 @@ jobs:
 
       - name: Build and run ntfs_backend_test
         run: sh android/app/src/main/cpp/filesystems/test/run_ntfs_backend_test.sh
+
+  native_fat_repair_tests:
+    name: Native FAT/exFAT repair tests (pinned FatFs, fsck.fat)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install build tools and the checkers used as independent oracles
+        run: sudo apt-get update && sudo apt-get install -y g++ git dosfstools exfatprogs
+
+      - name: Build and run fat_repair_test
+        run: sh android/app/src/main/cpp/filesystems/test/run_fat_repair_test.sh
 
   # Desktop (dart:ffi) engine: nothing above builds it, so a change to ffi/, volman/, the shared engines or the
   # desktop host could break Linux/Windows without any job noticing. These are the safety net the plan's

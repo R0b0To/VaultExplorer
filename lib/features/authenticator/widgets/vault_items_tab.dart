@@ -168,7 +168,7 @@ class _FilterBar extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  chip(l10n.itemsFilterAll, null),
+                  chip(l10n.allFilterLabel, null),
                   for (final t in types) chip(t.label(l10n), t),
                 ],
               ),
@@ -205,7 +205,7 @@ class _FilterBar extends StatelessWidget {
               ),
               PopupMenuItem(
                 value: VaultItemSort.newest,
-                child: Text(l10n.sortContainersModeNewest),
+                child: Text(l10n.newestFirstLabel),
               ),
             ],
           ),

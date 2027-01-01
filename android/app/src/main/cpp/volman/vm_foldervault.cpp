@@ -38,6 +38,26 @@ T guardValue(T failure, F&& f) noexcept {
     }
 }
 
+bool destinationTaken(fv::Vault& vault, const std::string& from, const std::string& to) {
+    const auto trimmed = [](const std::string& path) {
+        const size_t first = path.find_first_not_of('/');
+        if (first == std::string::npos) return std::string();
+        return path.substr(first, path.find_last_not_of('/') - first + 1);
+    };
+    const std::string source = trimmed(from), target = trimmed(to);
+    if (source == target) return false;
+    const size_t slash = target.find_last_of('/');
+    const std::string parent = slash == std::string::npos ? std::string() : target.substr(0, slash);
+    const std::string name = slash == std::string::npos ? target : target.substr(slash + 1);
+    const auto holds = [&](const std::vector<fv::DirEntry>& entries) {
+        return std::any_of(entries.begin(), entries.end(), [&](const fv::DirEntry& e) { return e.name == name; });
+    };
+    std::vector<fv::DirEntry> entries;
+    if (vault.listDirectory(parent, entries) && holds(entries)) return true;
+    entries.clear();
+    return vault.listSymlinks(parent, entries) && holds(entries);
+}
+
 struct SourceBridge final : fv::ByteSource {
     // Qualified: inside a class derived from fv::ByteSource a bare `ByteSource` names the base.
     explicit SourceBridge(vm::ByteSource& s) : src(s) {}
@@ -106,8 +126,10 @@ bool FolderVaultVolume::createDirectory(const std::string& path) {
     return guard([&] { return vault_->createDirectory(path); });
 }
 
+// The engines rename over an existing file, as POSIX does. The app's callers expect what a disk image does: an
+// existing destination is refused, and replacing one means deleting it first.
 bool FolderVaultVolume::renameFile(const std::string& from, const std::string& to) {
-    return guard([&] { return vault_->renameFile(from, to); });
+    return guard([&] { return !destinationTaken(*vault_, from, to) && vault_->renameFile(from, to); });
 }
 
 bool FolderVaultVolume::setLastModifiedTime(const std::string& path, int64_t epochSeconds) {

@@ -3,11 +3,14 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <functional>
 #include <memory>
+#include <optional>
 #include <unordered_set>
 
 #include "fv_check_internal.h"
 #include "fv_cryptomator.h"
+#include "fv_crypto.h"
 #include "fv_json.h"
 #include "fv_util.h"
 
@@ -100,6 +103,101 @@ bool parseCombo(const std::string& s, Combo& out) {
     if (s == "SIV_GCM") { out = Combo::SivGcm; return true; }
     if (s == "SIV_CTRMAC") { out = Combo::SivCtrMac; return true; }
     return false;
+}
+
+// ----------------------------------------------------------------------------- key files and their backups --
+
+std::string asText(const Bytes& b) { return std::string(b.begin(), b.end()); }
+
+// cryptofs (and this app) keep "<name>.<first 4 bytes of SHA-256, hex>.bkup" copies of the key files. Returns one
+// whose content still matches its own name and that [accepts] takes.
+std::optional<Bytes> keyFileBackup(Storage& st, const std::string& name, const std::function<bool(const Bytes&)>& accepts) {
+    std::vector<DirEntry> ents;
+    if (!st.list("", ents)) return std::nullopt;
+    for (const DirEntry& e : ents) {
+        if (e.isDir || e.name.size() != name.size() + 14 || e.name.rfind(name + ".", 0) != 0 || !endsWith(e.name, ".bkup")) continue;
+        Bytes content;
+        if (!st.readWhole(e.name, content)) continue;
+        const Bytes digest = crypto::hash(crypto::Md::Sha256, content.data(), content.size());
+        const std::string hex = toHex(digest.data(), 4);
+        std::string tag = e.name.substr(name.size() + 1, 8);
+        for (char& ch : tag) ch = (char)std::tolower((unsigned char)ch);
+        if (tag == hex && accepts(content)) return content;
+    }
+    return std::nullopt;
+}
+
+bool parsesAsMasterkey(const Bytes& raw) {
+    try {
+        (void)MasterkeyFile::parse(asText(raw));
+        return true;
+    } catch (const std::exception&) {
+        return false;
+    }
+}
+
+// Missing, or no longer a key file at all. One that cannot be read right now is not "damaged".
+bool masterkeyDamaged(Storage& st) {
+    DirEntry de;
+    if (!st.stat(kMasterkeyFile, de)) return true;
+    Bytes raw;
+    return st.readWhole(kMasterkeyFile, raw) && !parsesAsMasterkey(raw);
+}
+
+bool replaceKeyFile(Storage& st, RepairJournal& journal, const std::string& name, const Bytes& content) {
+    DirEntry de;
+    Bytes old;
+    const bool logged = st.stat(name, de) ? st.readWhole(name, old) && journal.saved(name, old) : journal.created(name);
+    return logged && st.writeWholeAtomic(name, content.data(), content.size());
+}
+
+// Puts back a damaged masterkey.cryptomator / vault.cryptomator from a backup the password proves. Returns how many.
+int restoreKeyFiles(Ctx& c, RepairJournal& journal, const Credentials& cr) {
+    if (!cr.password) return 0;  // without it no backup can be trusted
+    Storage& st = c.st;
+    int restored = 0;
+    const auto unlocks = [&cr](const Bytes& raw) {
+        try {
+            (void)unlockMasterkeyCompat(MasterkeyFile::parse(asText(raw)), cr.password, cr.passwordLen);
+            return true;
+        } catch (const std::exception&) {
+            return false;
+        }
+    };
+    if (masterkeyDamaged(st)) {
+        const auto backup = keyFileBackup(st, kMasterkeyFile, unlocks);
+        if (backup && replaceKeyFile(st, journal, kMasterkeyFile, *backup)) {
+            ++restored;
+            c.log("Restored masterkey.cryptomator from its backup.");
+        }
+    }
+    try {
+        Bytes raw;
+        if (!st.readWhole(kMasterkeyFile, raw)) return restored;
+        const MasterkeyFile file = MasterkeyFile::parse(asText(raw));
+        const Masterkey mk = unlockMasterkeyCompat(file, cr.password, cr.passwordLen);
+        const auto verifies = [&mk](const Bytes& jwt) {
+            try {
+                (void)verifyVaultConfig(asText(jwt), mk);
+                return true;
+            } catch (const std::exception&) {
+                return false;
+            }
+        };
+        DirEntry de;
+        Bytes jwt;
+        const bool exists = st.stat(kVaultFile, de);
+        if (exists && (!st.readWhole(kVaultFile, jwt) || verifies(jwt))) return restored;
+        if (!exists && file.version < 8) return restored;  // format 7 never had one
+        const auto backup = keyFileBackup(st, kVaultFile, verifies);
+        if (backup && replaceKeyFile(st, journal, kVaultFile, *backup)) {
+            ++restored;
+            c.log("Restored vault.cryptomator from its backup.");
+        }
+    } catch (const std::exception&) {
+        // wrong password or unusable key file: the normal checks report it
+    }
+    return restored;
 }
 
 // The key material of a run. NameCryptor/ContentFormat keep references to [mk]: never copy or move a Keys.
@@ -418,17 +516,23 @@ int countBackingFolders(Storage& st) {
 
 // ------------------------------------------------------------------------------------------------ repair --
 
+// Nothing is deleted: what cannot be placed back is moved into /LOST+FOUND or left where it is, and every change to
+// an existing entry is journalled first.
 class Repairer {
 public:
-    Repairer(Ctx& c, const Keys& k) : c_(c), st_(c.st), k_(k), nc_(*k.names) {}
+    Repairer(Ctx& c, const Keys& k, RepairJournal& journal)
+        : c_(c), st_(c.st), k_(k), nc_(*k.names), journal_(journal) {}
 
-    int fixed = 0, recovered = 0, removed = 0;
+    int fixed = 0, recovered = 0;
 
     bool run() {
         std::string rootPath;
         if (!ensureDataFolder("", rootPath)) return false;
         c_.log(std::string("Inspecting directory hierarchy") + kEllipsis);
         repairDir("", "");
+        // Damaged nodes come after every intact one, so it is known which folders already have a good pointer. The
+        // list grows while moved folders are walked.
+        for (size_t i = 0; i < deferred_.size(); ++i) repairDamagedDirNode(Damaged(deferred_[i]));
         if (incomplete_) {
             c_.log(std::string("Part of the tree could not be read ") + kDash + " not touching unreferenced data folders.");
         } else {
@@ -439,6 +543,11 @@ public:
     }
 
 private:
+    struct Damaged {
+        Entry node;
+        std::string physName, vdir;
+    };
+
     // ---- small encrypted files (dirid.c9r) -------------------------------------------------------------------
     bool writeDirIdBackup(const std::string& folder, const std::string& ownId) {
         const ContentFormat& fmt = *k_.content;
@@ -492,7 +601,7 @@ private:
                 if ((int)full.size() > k_.shortening) return false;   // never needed for the short names used here
                 const std::string node = joinPath(parentPhys, full);
                 if (st_.existsNoFollow(node)) continue;
-                if (!st_.mkdir(node)) return false;
+                if (!journal_.created(node) || !st_.mkdir(node)) return false;
                 if (!st_.writeWhole(joinPath(node, kDirFile), (const uint8_t*)childId.data(), childId.size())) {
                     st_.remove(node);
                     return false;
@@ -546,7 +655,7 @@ private:
                 if ((int)full.size() > k_.shortening) return false;
                 const std::string dest = joinPath(phys, full);
                 if (st_.existsNoFollow(dest)) continue;
-                return st_.rename(oldPath, dest);
+                return journal_.moved(oldPath, dest) && st_.rename(oldPath, dest);
             }
         } catch (const Error&) {}
         return false;
@@ -570,7 +679,7 @@ private:
         for (const DirEntry& e : ents) {
             Entry en = classify(st_, nc_, phys, e, dirId);
             switch (en.type) {
-                case Entry::Type::Dir: repairDirNode(en, e.name, dirId, vdir); break;
+                case Entry::Type::Dir: repairDirNode(en, e.name, vdir); break;
                 case Entry::Type::File: repairFileNode(en, e.name, vdir); break;
                 case Entry::Type::Broken: repairBrokenNode(en, e.name, vdir); break;
                 default: break;   // ignored, foreign, symlinks and stray .c9s files are left exactly as they are
@@ -578,60 +687,151 @@ private:
         }
     }
 
-    void repairDirNode(const Entry& en, const std::string& physName, const std::string& /*parentId*/, const std::string& vdir) {
+    void repairDirNode(const Entry& en, const std::string& physName, const std::string& vdir) {
         Bytes b;
         if (!st_.readWhole(en.dirFile, b)) {
             c_.log("Could not read dir.c9r in " + reportPath(vchild(vdir, physName)) + "; left alone.");
             incomplete_ = true;
             return;
         }
+        const std::string id = trimmed(b);
+        if (id.empty() || b.size() > kMaxDirPointer || !en.nameOk) {
+            deferred_.push_back({en, physName, vdir});
+            return;
+        }
+        repairDir(id, vchild(vdir, en.clear));
+    }
+
+    // The id a damaged dir.c9r still holds (with something appended to it), or that a sync tool's conflict copy next
+    // to it holds. Only one whose storage folder exists and that nothing else points to.
+    std::optional<std::string> survivingDirId(const std::string& node, const Bytes& damaged) {
+        std::vector<std::string> candidates;
+        const std::string head = trimmed(damaged);
+        if (head.size() > 36) candidates.push_back(head.substr(0, 36));
+        std::vector<DirEntry> inner;
+        if (st_.list(node, inner)) {
+            for (const DirEntry& i : inner) {
+                Bytes b;
+                if (i.isDir || i.name == kDirFile || i.name == kDirIdBackup || i.name.find("dir") == std::string::npos) continue;
+                if (i.size <= (int64_t)kMaxDirPointer && st_.readWhole(joinPath(node, i.name), b) && !trimmed(b).empty())
+                    candidates.push_back(trimmed(b));
+            }
+        }
+        for (const std::string& id : candidates) {
+            DirEntry de;
+            if (!referenced_.count(nc_.hashDirectoryId(id)) && st_.stat(dataPathFor(nc_, id), de) && de.isDir) return id;
+        }
+        return std::nullopt;
+    }
+
+    void repairDamagedDirNode(const Damaged& d) {
+        const Entry& en = d.node;
+        const std::string label = reportPath(vchild(d.vdir, d.physName));
+        Bytes b;
+        if (!st_.readWhole(en.dirFile, b)) { incomplete_ = true; return; }
         std::string id = trimmed(b);
         if (id.empty() || b.size() > kMaxDirPointer) {
-            const std::string fresh = newUuid();
+            const std::optional<std::string> surviving = survivingDirId(en.path, b);
+            id = surviving ? *surviving : newUuid();
             std::string made;
-            if (!ensureDataFolder(fresh, made) || !st_.writeWhole(en.dirFile, (const uint8_t*)fresh.data(), fresh.size())) {
-                c_.log("Could not repair dir.c9r in " + reportPath(vchild(vdir, physName)));
+            if (!ensureDataFolder(id, made) || !journal_.saved(en.dirFile, b) ||
+                !st_.writeWhole(en.dirFile, (const uint8_t*)id.data(), id.size())) {
+                c_.log("Could not repair dir.c9r in " + label + "; left alone.");
                 incomplete_ = true;
                 return;
             }
-            id = fresh;
             fixed++;
-            c_.log("Fixed corrupt dir.c9r in " + reportPath(vchild(vdir, physName)));
+            c_.log(surviving ? "Restored dir.c9r in " + label + " from a surviving copy." : "Replaced the damaged dir.c9r in " + label + ".");
         }
         if (en.nameOk) {
-            repairDir(id, vchild(vdir, en.clear));
+            repairDir(id, vchild(d.vdir, en.clear));
             return;
         }
-        // The directory's name does not decrypt: give it a readable name under /LOST+FOUND (same dir.c9r, so the
-        // whole subtree comes along) and drop the old node.
+        // Two nodes with one id show the same folder, and deleting either would destroy its contents.
+        if (referenced_.count(nc_.hashDirectoryId(id))) {
+            c_.log(label + " is a second entry for a folder that is already listed; left alone.");
+            return;
+        }
+        moveDirNode(d, id);
+    }
+
+    // The name does not decrypt: move the node (and with it the whole subtree) into /LOST+FOUND.
+    void moveDirNode(const Damaged& d, const std::string& id) {
+        const std::string& node = d.node.path;
+        const std::string wanted = "recovered_dir_" + id.substr(0, 8);
         std::string lfId, lfPhys, used;
-        const std::string label = "recovered_dir_" + id.substr(0, 8);
-        if (!lostFound(lfId, lfPhys) || !createDirNode(lfPhys, lfId, label, id, &used)) {
-            c_.log("Could not move " + reportPath(vchild(vdir, physName)) + " into /LOST+FOUND; left alone.");
-            repairDir(id, vchild(vdir, physName));
+        bool moved = false;
+        if (lostFound(lfId, lfPhys)) {
+            try {
+                for (int n = 0; n < 1000 && used.empty(); n++) {
+                    const std::string name = numberedName(wanted, n);
+                    const std::string dest = joinPath(lfPhys, nc_.encryptFilename(name, lfId) + kC9r);
+                    if (st_.existsNoFollow(dest)) continue;
+                    used = name;
+                    moved = journal_.moved(node, dest) && st_.rename(node, dest);
+                }
+            } catch (const Error&) {}
+        }
+        if (!moved) moved = recreateDirNode(node, lfId, lfPhys, wanted, id, used);
+        if (!moved) {
+            c_.log("Could not move " + reportPath(vchild(d.vdir, d.physName)) + " into /LOST+FOUND; left alone.");
+            repairDir(id, vchild(d.vdir, d.physName));
             return;
         }
-        st_.remove(en.path);
         recovered++;
         c_.log("Recovered directory with corrupted name to /LOST+FOUND/" + used);
         repairDir(id, "LOST+FOUND/" + used);
     }
 
+    // For storage that cannot move a folder: a new node with the same id, then the old one goes, but only when it
+    // holds nothing beyond that id and the (journalled) name.
+    bool recreateDirNode(const std::string& node, const std::string& lfId, const std::string& lfPhys,
+                         const std::string& wanted, const std::string& id, std::string& used) {
+        std::vector<DirEntry> inner;
+        if (lfPhys.empty() || !st_.list(node, inner)) return false;
+        for (const DirEntry& i : inner) {
+            Bytes name;
+            if (i.name == kNameFile) {
+                if (!st_.readWhole(joinPath(node, i.name), name) || !journal_.saved(joinPath(node, i.name), name)) return false;
+            } else if (i.name != kDirFile && i.name != kDirIdBackup) {
+                return false;
+            }
+        }
+        if (!createDirNode(lfPhys, lfId, wanted, id, &used)) return false;
+        st_.remove(node);
+        return true;
+    }
+
     void repairFileNode(const Entry& en, const std::string& physName, const std::string& vdir) {
         if (en.nameOk) return;
         const std::string tag = physName.substr(0, 8);
+        const std::string label = reportPath(vchild(vdir, physName));
         if (en.shortened) {
-            // A shortened file node: the contents file is the file, its wrapper carried the unreadable name.
-            if (moveFileToLostFound(en.contents, "recovered_file_" + tag + ".bin")) {
+            // A shortened file node: the contents file is the file, its wrapper carries the unreadable name.
+            const std::string nameFile = joinPath(en.path, kNameFile);
+            DirEntry de;
+            Bytes name;
+            const bool hasName = st_.stat(nameFile, de);
+            if (hasName && !st_.readWhole(nameFile, name)) {
+                c_.log("Could not read the name of " + label + "; left alone.");
+                return;
+            }
+            if (!moveFileToLostFound(en.contents, "recovered_file_" + tag + ".bin")) {
+                c_.log("Could not move " + label + " into /LOST+FOUND; left alone.");
+                return;
+            }
+            recovered++;
+            c_.log("Rescued shortened file with corrupted name to /LOST+FOUND");
+            // The wrapper goes only once nothing but its journalled name is left in it.
+            std::vector<DirEntry> rest;
+            if (st_.list(en.path, rest) &&
+                std::all_of(rest.begin(), rest.end(), [](const DirEntry& i) { return i.name == kNameFile; }) &&
+                (!hasName || journal_.saved(nameFile, name))) {
                 st_.remove(en.path);
-                recovered++;
-                c_.log("Rescued shortened file with corrupted name to /LOST+FOUND");
-            } else {
-                c_.log("Could not move " + reportPath(vchild(vdir, physName)) + " into /LOST+FOUND; left alone.");
             }
             return;
         }
-        // A .c9r file whose name does not decrypt: worth keeping only if its header authenticates.
+        // A .c9r file whose name does not decrypt: worth moving only if its header authenticates.
         const ContentFormat& fmt = *k_.content;
         bool validHeader = false;
         {
@@ -641,52 +841,53 @@ private:
                 try { validHeader = fmt.decodeHeader(hb.data(), hb.size()) != nullptr; } catch (const Error&) {}
             }
         }
-        if (validHeader) {
-            const std::string label = "recovered_file_" + tag + ".bin";
-            if (moveFileToLostFound(en.path, label)) {
-                recovered++;
-                c_.log("Recovered file with damaged filename to /LOST+FOUND/" + label);
-            } else {
-                c_.log("Could not move " + reportPath(vchild(vdir, physName)) + " into /LOST+FOUND; left alone.");
-            }
-        } else if (en.size == 0) {
-            st_.remove(en.path);
-            removed++;
-            c_.log("Removed 0-byte corrupt file: " + physName);
+        if (!validHeader) {
+            c_.log(label + " cannot be recovered from this copy; left in place.");
+            return;
+        }
+        const std::string wanted = "recovered_file_" + tag + ".bin";
+        if (moveFileToLostFound(en.path, wanted)) {
+            recovered++;
+            c_.log("Recovered file with damaged filename to /LOST+FOUND/" + wanted);
+        } else {
+            c_.log("Could not move " + label + " into /LOST+FOUND; left alone.");
         }
     }
 
     void repairBrokenNode(const Entry& en, const std::string& physName, const std::string& vdir) {
         std::vector<DirEntry> inner;
         if (!st_.list(en.path, inner)) return;
-        bool hasContents = false, hasOther = false;
+        bool hasContents = false, hasPointer = false, hasOther = false;
         for (const DirEntry& i : inner) {
             if (i.name == kContentsFile) hasContents = true;
+            else if (i.name == kDirFile || i.name == kSymlinkFile) hasPointer = true;
             else if (i.name != kNameFile) hasOther = true;
         }
-        if (hasContents) return;   // a file node the engine does not recognise; do not guess
+        // A pointer that is listed but could not be stat'ed a moment ago is a failed read, not a missing file.
+        if (hasContents || hasPointer) return;
+        const std::string label = reportPath(vchild(vdir, physName));
         if (!hasOther) {
-            st_.remove(en.path);
-            removed++;
-            c_.log("Removed empty invalid directory node: " + reportPath(vchild(vdir, physName)));
+            c_.log(label + " is empty (it may still be syncing); left in place.");
             return;
         }
         // The node holds something but has lost its dir.c9r: give it a new, empty identity. (If the old directory's
         // storage folder still exists it is picked up as an orphan below.)
         const std::string fresh = newUuid();
+        const std::string pointer = joinPath(en.path, kDirFile);
         std::string made;
-        if (!ensureDataFolder(fresh, made) || !st_.writeWhole(joinPath(en.path, kDirFile), (const uint8_t*)fresh.data(), fresh.size())) {
-            c_.log("Could not restore dir.c9r in " + reportPath(vchild(vdir, physName)));
+        if (!ensureDataFolder(fresh, made) || !journal_.created(pointer) ||
+            !st_.writeWhole(pointer, (const uint8_t*)fresh.data(), fresh.size())) {
+            c_.log("Could not restore dir.c9r in " + label);
             return;
         }
         fixed++;
-        c_.log("Restored missing dir.c9r for directory: " + reportPath(vchild(vdir, physName)));
+        c_.log("Restored missing dir.c9r for directory: " + label);
         repairDir(fresh, vchild(vdir, en.nameOk ? en.clear : physName));
     }
 
     // Backing folders no directory points to. One whose dirid.c9r proves what directory it was is hooked into
-    // /LOST+FOUND with all its names intact; an empty one is deleted; anything else is left where it is (its names
-    // are bound to a directory id we cannot recover, so moving it would only hide it).
+    // /LOST+FOUND with all its names intact; anything else is left where it is (its names are bound to a directory id
+    // we cannot recover, so moving it would only hide it).
     void sweepOrphans() {
         std::vector<DirEntry> l1;
         if (!st_.list(kDataDir, l1)) return;
@@ -705,12 +906,7 @@ private:
                 bool hasContent = false;
                 for (const DirEntry& i : inner)
                     if (i.name != kDirIdBackup && i.name != kDirFile && i.name != kSymlinkFile) { hasContent = true; break; }
-                if (!hasContent) {
-                    st_.remove(phys);
-                    removed++;
-                    c_.log("Removed empty orphaned data folder " + phys);
-                    continue;
-                }
+                if (!hasContent) continue;
                 std::string id;
                 if (!readDirIdBackup(phys, id) || nc_.hashDirectoryId(id) != full) {
                     c_.log("Orphaned data folder " + phys + " has no usable dirid.c9r; left in place.");
@@ -732,6 +928,8 @@ private:
     Storage& st_;
     const Keys& k_;
     const NameCryptor& nc_;
+    RepairJournal& journal_;
+    std::vector<Damaged> deferred_;
     std::unordered_set<std::string> visited_, referenced_;
     bool incomplete_ = false;
     bool lfReady_ = false;
@@ -744,6 +942,27 @@ CheckResult checkCryptomator(Storage& st, const Credentials& cr, const Hooks& ho
     Ctx c(st, hooks);
     CheckResult res;
     c.log(std::string("Reading masterkey.cryptomator") + kEllipsis);
+    // A damaged key file that has a backup is reported as an issue rather than an error, so the host offers Repair.
+    std::string damaged;
+    if (masterkeyDamaged(st) && keyFileBackup(st, kMasterkeyFile, parsesAsMasterkey)) {
+        damaged = kMasterkeyFile;
+    } else {
+        int format = -1;
+        Bytes jwt, raw;
+        DirEntry entry;
+        const bool usable = st.stat(kVaultFile, entry)
+            ? !st.readWhole(kVaultFile, jwt) || looksLikeJwt(asText(jwt), format)
+            : !st.readWhole(kMasterkeyFile, raw) || !parsesAsMasterkey(raw) || MasterkeyFile::parse(asText(raw)).version < 8;
+        const auto isJwt = [](const Bytes& b) { int f = -1; return looksLikeJwt(asText(b), f); };
+        if (!usable && keyFileBackup(st, kVaultFile, isJwt)) damaged = kVaultFile;
+    }
+    if (!damaged.empty()) {
+        c.add(Severity::Critical, "/", damaged + " is missing or damaged. Repair can restore it from its backup.");
+        res.outcome = Outcome::Ok;
+        res.report.format = VaultFormat::Cryptomator;
+        res.report.issues = std::move(c.issues);
+        return res;
+    }
     Preamble pre;
     std::string msg;
     if (!readPreamble(c, pre, /*forRepair*/ false, msg)) { res.message = msg; return res; }
@@ -785,6 +1004,8 @@ RepairResult repairCryptomator(Storage& st, const Credentials& cr, const Hooks& 
     Ctx c(st, hooks);
     RepairResult res;
     c.log(std::string("Starting Cryptomator Vault Repair & Recovery") + kEllipsis);
+    RepairJournal journal(st);
+    const int restored = restoreKeyFiles(c, journal, cr);
     Preamble pre;
     std::string msg;
     if (!readPreamble(c, pre, /*forRepair*/ true, msg)) { res.message = msg; return res; }
@@ -796,7 +1017,7 @@ RepairResult repairCryptomator(Storage& st, const Credentials& cr, const Hooks& 
     DirEntry de;
     if (!st.stat(kDataDir, de) || !de.isDir) { res.message = "Vault missing 'd' data directory."; return res; }
 
-    Repairer rp(c, *keys);
+    Repairer rp(c, *keys, journal);
     if (!rp.run()) { res.message = "Could not create the vault's root storage folder."; return res; }
 
     st.invalidateAll();
@@ -809,12 +1030,12 @@ RepairResult repairCryptomator(Storage& st, const Credentials& cr, const Hooks& 
 
     res.outcome = Outcome::Ok;
     res.report.format = VaultFormat::Cryptomator;
-    res.report.fixed = rp.fixed;
+    res.report.fixed = rp.fixed + restored;
     res.report.recovered = rp.recovered;
-    res.report.removed = rp.removed;
     res.report.remaining = std::move(post.issues);
-    c.log("Repair complete: " + std::to_string(rp.fixed) + " fixed, " + std::to_string(rp.recovered) +
-          " recovered to /LOST+FOUND, " + std::to_string(rp.removed) + " cleaned up.");
+    c.log("Repair complete: " + std::to_string(res.report.fixed) + " fixed, " + std::to_string(rp.recovered) +
+          " recovered to /LOST+FOUND; nothing was deleted.");
+    if (journal.used()) c.log("Every change is listed in .ve-repair-log-*.txt in the vault folder.");
     return res;
 }
 

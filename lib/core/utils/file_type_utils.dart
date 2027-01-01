@@ -22,6 +22,19 @@ String decryptedFileName(String name) {
   return stripped.isEmpty ? name : stripped;
 }
 
+/// Image formats the in-memory viewer can decode.
+const _viewableImages = {
+  'jpg', 'jpeg', 'jpe', 'jfif', 'png', 'gif', 'webp', 'bmp', //
+};
+
+bool isInMemoryViewableImage(String name) =>
+    name.contains('.') && _viewableImages.contains(name.split('.').last.toLowerCase());
+
+/// The most that is shown from memory for a file of this name. Text is far
+/// smaller than images because the viewer lays it out in one piece.
+int inMemoryViewLimit(String name) =>
+    isInMemoryViewableImage(name) ? 64 * 1024 * 1024 : 2 * 1024 * 1024;
+
 /// True for an Android application package (`.apk`) -- used to decide
 /// whether a file-manager tile should attempt to show the app's own
 /// launcher icon instead of a generic file-type icon. See

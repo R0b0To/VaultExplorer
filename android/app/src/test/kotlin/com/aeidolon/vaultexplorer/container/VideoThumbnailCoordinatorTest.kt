@@ -70,4 +70,24 @@ class VideoThumbnailCoordinatorTest {
         assertFalse(VideoThumbnailCoordinator.isCodecResourceError(RuntimeException(null as String?)))
         assertFalse(VideoThumbnailCoordinator.isCodecResourceError(IllegalStateException()))
     }
+
+    // --- mayContainDolbyVision ---
+
+    @Test
+    fun `mayContainDolbyVision matches Dolby Vision container extensions case-insensitively`() {
+        assertTrue(VideoThumbnailCoordinator.mayContainDolbyVision("clip.mp4"))
+        assertTrue(VideoThumbnailCoordinator.mayContainDolbyVision("CLIP.MOV"))
+        assertTrue(VideoThumbnailCoordinator.mayContainDolbyVision("movie.m4v"))
+        assertTrue(VideoThumbnailCoordinator.mayContainDolbyVision("folder/sample.mkv"))
+        assertTrue(VideoThumbnailCoordinator.mayContainDolbyVision("stream.ts"))
+        assertTrue(VideoThumbnailCoordinator.mayContainDolbyVision("disc.m2ts"))
+    }
+
+    @Test
+    fun `mayContainDolbyVision ignores non-matching extensions and extensionless names`() {
+        assertFalse(VideoThumbnailCoordinator.mayContainDolbyVision("clip.webm"))
+        assertFalse(VideoThumbnailCoordinator.mayContainDolbyVision("clip.avi"))
+        assertFalse(VideoThumbnailCoordinator.mayContainDolbyVision("mp4"))
+        assertFalse(VideoThumbnailCoordinator.mayContainDolbyVision("folder/noext"))
+    }
 }

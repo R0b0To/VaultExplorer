@@ -983,7 +983,7 @@ class _PdfDesktopViewerState extends ConsumerState<PdfDesktopViewer> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.remove_rounded),
-                    tooltip: l10n.videoEditorZoomOut,
+                    tooltip: l10n.zoomOutLabel,
                     onPressed: _zoom > _minZoom
                         ? () => _setZoom(_zoom / _zoomFactor)
                         : null,
@@ -997,7 +997,7 @@ class _PdfDesktopViewerState extends ConsumerState<PdfDesktopViewer> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.add_rounded),
-                    tooltip: l10n.videoEditorZoomIn,
+                    tooltip: l10n.zoomInLabel,
                     onPressed: _zoom < _maxZoom
                         ? () => _setZoom(_zoom * _zoomFactor)
                         : null,

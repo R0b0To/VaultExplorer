@@ -406,7 +406,7 @@ class _FolderPickerState extends State<_FolderPicker> {
                 child: Text(
                   _failed
                       ? l10n.libraryIncompleteNote
-                      : l10n.musicScopePickerEmpty,
+                      : l10n.vaultFolderPickerEmptyMessage,
                   textAlign: TextAlign.center,
                 ),
               )

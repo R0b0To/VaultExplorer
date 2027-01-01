@@ -178,6 +178,12 @@ class MediaPlayerWidget extends ConsumerStatefulWidget {
   final ThumbnailGenerationStrategy thumbnailGenerationStrategy;
   final ValueChanged<bool>? onEdgeTap;
 
+  /// Optional parent-controlled 360° spherical view state (for the manual
+  /// toggle in the More menu). When null, 360° mode is managed locally via
+  /// the on-screen pill.
+  final bool? sphericalMode;
+  final ValueChanged<bool>? onSphericalModeChanged;
+
   const MediaPlayerWidget({
     super.key,
     required this.container,
@@ -231,6 +237,8 @@ class MediaPlayerWidget extends ConsumerStatefulWidget {
     this.videoDecoderMode = MediaDecoderMode.auto,
     this.audioDecoderMode = MediaDecoderMode.auto,
     this.onEdgeTap,
+    this.sphericalMode,
+    this.onSphericalModeChanged,
   });
 
   @override
@@ -478,7 +486,7 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
       widget.videoFrameProbe?._attach(this, _measureVideoRect);
     }
     if (oldWidget.fileName != widget.fileName) {
-      _sphericalMode = false;
+      _sphericalMode = widget.sphericalMode ?? false;
       _sphericalSensorEnabled = false;
       // File changed — reset poster for new file
       final newPoster =
@@ -501,6 +509,11 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
         widget.posterBytes != oldWidget.posterBytes) {
       // Same file, but explicit new poster bytes provided
       _localPosterBytes = widget.posterBytes!;
+    }
+    if (oldWidget.fileName == widget.fileName &&
+        widget.sphericalMode != null &&
+        widget.sphericalMode != _sphericalMode) {
+      _setSphericalMode(widget.sphericalMode!, notifyParent: false);
     }
     if (widget.isMuted != oldWidget.isMuted) {
       if (widget.isMuted) {
@@ -941,17 +954,25 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
   }
 
   void _toggleSphericalMode() {
-    if (_boundController?.backend is! NativeMedia3Controller) return;
+    _setSphericalMode(!_sphericalMode, notifyParent: true);
+  }
+
+  void _setSphericalMode(bool entering, {required bool notifyParent}) {
+    if (entering && _boundController?.backend is! NativeMedia3Controller) {
+      if (notifyParent) widget.onSphericalModeChanged?.call(false);
+      return;
+    }
+    if (entering == _sphericalMode) return;
     HapticFeedback.selectionClick();
     _zoomAnimationController?.stop();
     _videoTransformationController.value = Matrix4.identity();
     _videoScale = _baselineZoomScale;
-    final entering = !_sphericalMode;
     setState(() {
       _sphericalMode = entering;
       _sphericalSensorEnabled = false;
     });
     widget.onZoomChanged(!entering);
+    if (notifyParent) widget.onSphericalModeChanged?.call(entering);
   }
 
   Widget _sphericalModePill({

@@ -183,12 +183,6 @@ abstract class AppLocalizations {
   /// **'Page'**
   String get pdfViewerPageLabel;
 
-  /// Confirm button label for the go-to-page dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Go'**
-  String get pdfViewerGoButton;
-
   /// Tooltip for the print action
   ///
   /// In en, this message translates to:
@@ -249,12 +243,6 @@ abstract class AppLocalizations {
   /// **'Source: {source}'**
   String clipboardSourceLabel(String source);
 
-  /// Fallback source name shown when the clipboard source container has no display name
-  ///
-  /// In en, this message translates to:
-  /// **'Vault'**
-  String get clipboardDefaultSourceName;
-
   /// Header showing the clipboard verb and item count
   ///
   /// In en, this message translates to:
@@ -284,12 +272,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hash Algorithm'**
   String get hashAlgorithmLabel;
-
-  /// Progress verb shown while a copy clipboard operation is pending
-  ///
-  /// In en, this message translates to:
-  /// **'Copying'**
-  String get clipboardVerbCopying;
 
   /// Appended to the clipboard pill title to show the source container
   ///
@@ -643,12 +625,6 @@ abstract class AppLocalizations {
   /// **'Hidden volume credentials (password, PIM, keyfiles) can\'t match the outer volume\'s.'**
   String get hiddenVolumeErrorCredentialsMustDiffer;
 
-  /// Vault item type name: a saved password/login
-  ///
-  /// In en, this message translates to:
-  /// **'Password'**
-  String get vaultItemTypePassword;
-
   /// Vault item type name: a saved payment card
   ///
   /// In en, this message translates to:
@@ -688,12 +664,6 @@ abstract class AppLocalizations {
   /// Form field label
   ///
   /// In en, this message translates to:
-  /// **'Password'**
-  String get fieldPassword;
-
-  /// Form field label
-  ///
-  /// In en, this message translates to:
   /// **'Website URL'**
   String get fieldWebsiteUrl;
 
@@ -703,11 +673,11 @@ abstract class AppLocalizations {
   /// **'TOTP Secret (2FA)'**
   String get fieldTotpSecret;
 
-  /// Form field label, shared across several vault item templates
+  /// Shared "Notes" string
   ///
   /// In en, this message translates to:
   /// **'Notes'**
-  String get fieldNotes;
+  String get notesLabel;
 
   /// Form field label
   ///
@@ -925,11 +895,11 @@ abstract class AppLocalizations {
   /// **'{typeLabel} name'**
   String typeNameHint(String typeLabel);
 
-  /// Section header above the vault item title field
+  /// Shared "Title" string
   ///
   /// In en, this message translates to:
   /// **'Title'**
-  String get titleSectionLabel;
+  String get titleLabel;
 
   /// Section header above the vault item's dynamic fields
   ///
@@ -1021,35 +991,29 @@ abstract class AppLocalizations {
   /// **'No fields filled in.\nTap Edit to add details.'**
   String get noFieldsFilledIn;
 
-  /// Section header above a vault item's field details
+  /// Shared "Details" string
   ///
   /// In en, this message translates to:
   /// **'Details'**
-  String get sectionLabelDetails;
+  String get detailsLabel;
 
-  /// Section header above a vault item's metadata (type, created, modified)
+  /// Shared "Info" string
   ///
   /// In en, this message translates to:
   /// **'Info'**
-  String get sectionLabelInfo;
+  String get infoLabel;
 
-  /// Metadata row label for the vault item's type
+  /// Shared "Type" string
   ///
   /// In en, this message translates to:
   /// **'Type'**
-  String get metaLabelType;
+  String get typeLabel;
 
   /// Metadata row label for the vault item's creation date
   ///
   /// In en, this message translates to:
   /// **'Created'**
   String get metaLabelCreated;
-
-  /// Metadata row label for the vault item's last-modified date
-  ///
-  /// In en, this message translates to:
-  /// **'Modified'**
-  String get metaLabelModified;
 
   /// Tooltip for the per-field copy button
   ///
@@ -1123,12 +1087,6 @@ abstract class AppLocalizations {
   /// **'New item'**
   String get newItemTooltip;
 
-  /// Menu item label to capture a photo with the camera
-  ///
-  /// In en, this message translates to:
-  /// **'Camera'**
-  String get camera;
-
   /// Menu item label to import files from outside the vault
   ///
   /// In en, this message translates to:
@@ -1159,17 +1117,11 @@ abstract class AppLocalizations {
   /// **'Archive Explorer'**
   String get appNameZipExplorer;
 
-  /// Title shown on the decoy Archive Explorer screen when file access hasn't been granted yet
+  /// Shared "Storage access needed" string
   ///
   /// In en, this message translates to:
   /// **'Storage access needed'**
-  String get archiveExplorerPermissionTitle;
-
-  /// Button label to request all-files storage access from the decoy Archive Explorer screen
-  ///
-  /// In en, this message translates to:
-  /// **'Grant Access'**
-  String get archiveExplorerGrantAccess;
+  String get storageAccessNeededTitle;
 
   /// File association label: files open in the built-in text editor
   ///
@@ -1330,7 +1282,7 @@ abstract class AppLocalizations {
   /// Subtitle of the close-to-tray switch
   ///
   /// In en, this message translates to:
-  /// **'Closing the window hides the app in the system tray instead of quitting. Use the tray menu to quit.'**
+  /// **'Closing the window hides the app in the system tray; quit from the tray menu.'**
   String get closeToTraySubtitle;
 
   /// System tray menu entry that brings the main window back
@@ -1408,7 +1360,7 @@ abstract class AppLocalizations {
   /// Settings toggle subtitle
   ///
   /// In en, this message translates to:
-  /// **'Frees memory by closing the app\'s interface once it has been in the background for the chosen time. Reopening takes a moment and unsaved edits are lost.'**
+  /// **'Closes the interface after the chosen time in the background to free memory. Reopening takes a moment; unsaved edits are lost.'**
   String get lightModeSubtitle;
 
   /// Settings picker label: how long the app stays in the background before Light mode closes its interface
@@ -1426,13 +1378,13 @@ abstract class AppLocalizations {
   /// Light mode status: blocked because an unlocked vault is governed by the app-wide timed inactivity lock, which needs the interface; Never, Screen Lock Only and Immediately are the names of the auto-lock options
   ///
   /// In en, this message translates to:
-  /// **'Not active: an unlocked vault locks itself after a period of inactivity, which needs the interface. Set its auto-close to “Never” or “Screen Lock Only”, or the app-wide auto-lock to “Screen Lock Only” or “Immediately”.'**
+  /// **'Not active: an unlocked vault auto-locks on inactivity, which needs the interface. Set its auto-close to “Never” or “Screen Lock Only”, or the app-wide auto-lock to “Screen Lock Only” or “Immediately”.'**
   String get lightModeStatusScreenLock;
 
   /// Light mode status: blocked until vaults are kept running in the background; the keep-running setting is replaced by the name of that setting
   ///
   /// In en, this message translates to:
-  /// **'Not active: turn on “Keep Vaults Running in Background” (or share a vault with other apps) so unlocked vaults stay available.'**
+  /// **'Not active: turn on “Keep Vaults Running in Background” or share a vault with other apps.'**
   String get lightModeStatusKeepRunning;
 
   /// Light mode status: blocked because a USB vault is unlocked
@@ -1459,11 +1411,11 @@ abstract class AppLocalizations {
   /// **'Lower settings free memory but reload images more often. Auto picks a level from your device.'**
   String get memoryProfileSubtitle;
 
-  /// Memory profile option: pick a level from the device
+  /// Shared "Auto" string
   ///
   /// In en, this message translates to:
   /// **'Auto'**
-  String get memoryProfileAuto;
+  String get autoLabel;
 
   /// Memory profile option: smallest caches
   ///
@@ -1522,8 +1474,26 @@ abstract class AppLocalizations {
   /// Confirmation dialog body when turning Discrete Mode on
   ///
   /// In en, this message translates to:
-  /// **'The app icon and name change to \"Archive Explorer\", a zip browser and extractor.\n\nTo open your vault, hold the title for 2 seconds.'**
+  /// **'The app icon and name change to \"Archive Explorer\", a zip browser and extractor.'**
   String get enableDiscreteModeMessage;
+
+  /// Practice step shown before Mask Mode is enabled. {label} is the title of the disguise's top bar (filesTabLabel)
+  ///
+  /// In en, this message translates to:
+  /// **'To open your vault, hold \"{label}\" at the top for 2 seconds. Try it now.'**
+  String maskPracticePrompt(String label);
+
+  /// Under the practice control: the real gesture gives no visual progress
+  ///
+  /// In en, this message translates to:
+  /// **'The real screen shows no progress bar. Keep holding until it responds.'**
+  String get maskPracticeNote;
+
+  /// Shown once the practice hold succeeds
+  ///
+  /// In en, this message translates to:
+  /// **'That’s it. This is how you open your vault.'**
+  String get maskPracticeDone;
 
   /// Confirmation dialog body when turning Discrete Mode off
   ///
@@ -2113,12 +2083,6 @@ abstract class AppLocalizations {
   /// **'Enter your master password to continue'**
   String get enterPasswordSubtitle;
 
-  /// Title-case text field label on the lock screen (distinct from the settings screen's sentence-case 'Master password')
-  ///
-  /// In en, this message translates to:
-  /// **'Master Password'**
-  String get masterPasswordFieldLabelTitleCase;
-
   /// Button label to submit the master password and unlock the app
   ///
   /// In en, this message translates to:
@@ -2197,11 +2161,11 @@ abstract class AppLocalizations {
   /// **'No PIN configured. Please enter password manually.'**
   String get noPinConfiguredMessage;
 
-  /// Shown when PIN-unlock lockout is triggered by a failed attempt
+  /// Shared "Too many failed attempts. Locked for {seconds}s." string
   ///
   /// In en, this message translates to:
   /// **'Too many failed attempts. Locked for {seconds}s.'**
-  String pinLockedForSeconds(int seconds);
+  String lockedAfterFailedAttempts(int seconds);
 
   /// Shown when a correct PIN was entered but no cached password/keyfile exists yet to complete the unlock
   ///
@@ -2389,12 +2353,6 @@ abstract class AppLocalizations {
   /// **'The container was moved or deleted, or its storage is disconnected.'**
   String get containerMissingExplanation;
 
-  /// Generic retry button label
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get retryButtonLabel;
-
   /// Button to re-pick the location of a missing container's file
   ///
   /// In en, this message translates to:
@@ -2479,11 +2437,11 @@ abstract class AppLocalizations {
   /// **'Decrypting drive…'**
   String get decryptingDriveLabel;
 
-  /// AppBar title when reconnecting a previously saved USB drive
+  /// Shared "Reconnect "{label}"" string
   ///
   /// In en, this message translates to:
   /// **'Reconnect \"{label}\"'**
-  String reconnectUsbDriveTitle(String label);
+  String reconnectDriveTitle(String label);
 
   /// AppBar title when unlocking a new USB drive
   ///
@@ -2508,12 +2466,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No pattern configured. Please enter password manually.'**
   String get noPatternConfiguredMessage;
-
-  /// Error shown when a new pattern-unlock lockout is triggered
-  ///
-  /// In en, this message translates to:
-  /// **'Too many failed attempts. Locked for {seconds}s.'**
-  String patternLockedForSeconds(int seconds);
 
   /// Message shown when biometric unlock has no saved credentials to use yet, for a local container
   ///
@@ -2743,12 +2695,6 @@ abstract class AppLocalizations {
   /// **'Open As'**
   String get openAsDialogTitle;
 
-  /// MIME type option: plain text
-  ///
-  /// In en, this message translates to:
-  /// **'Text'**
-  String get mimeTypeText;
-
   /// MIME type option: image
   ///
   /// In en, this message translates to:
@@ -2760,12 +2706,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Video'**
   String get mimeTypeVideo;
-
-  /// MIME type option: audio
-  ///
-  /// In en, this message translates to:
-  /// **'Audio'**
-  String get mimeTypeAudio;
 
   /// MIME type option: archive/zip
   ///
@@ -2965,12 +2905,6 @@ abstract class AppLocalizations {
   /// **'Failed to extract: {type}'**
   String failedToExtractGeneric(String type);
 
-  /// Selection-menu item label to compress the current selection into a new .zip archive
-  ///
-  /// In en, this message translates to:
-  /// **'Archive'**
-  String get archiveSelectionAction;
-
   /// Title of the dialog for naming a new archive before it's compressed
   ///
   /// In en, this message translates to:
@@ -3145,12 +3079,6 @@ abstract class AppLocalizations {
   /// **'Unit'**
   String get unitLabel;
 
-  /// Generic title-case Password text field label
-  ///
-  /// In en, this message translates to:
-  /// **'Password'**
-  String get passwordFieldLabel;
-
   /// Title-case Confirm Password text field label
   ///
   /// In en, this message translates to:
@@ -3223,12 +3151,6 @@ abstract class AppLocalizations {
   /// **'Vault Format'**
   String get vaultFormatLabel;
 
-  /// Label above the AES-256-GCM/XChaCha20-Poly1305 cipher picker shown when creating a new gocryptfs vault
-  ///
-  /// In en, this message translates to:
-  /// **'Content Cipher'**
-  String get gocryptfsCipherLabel;
-
   /// Option in the gocryptfs filename picker when creating a vault: every folder gets its own random gocryptfs.diriv (the gocryptfs default)
   ///
   /// In en, this message translates to:
@@ -3240,12 +3162,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deterministic (for synced folders)'**
   String get gocryptfsNamesDeterministicOption;
-
-  /// Label above the XChaCha20-Poly1305/AES-256-GCM cipher picker shown when creating a new CryFS vault
-  ///
-  /// In en, this message translates to:
-  /// **'Content Cipher'**
-  String get cryfsCipherLabel;
 
   /// Label above the on-disk block size picker shown when creating a new CryFS vault
   ///
@@ -3445,12 +3361,6 @@ abstract class AppLocalizations {
   /// **'Erase & Create Container'**
   String get eraseAndCreateContainerButton;
 
-  /// Warning shown when trying to leave the screen while a USB container is being created
-  ///
-  /// In en, this message translates to:
-  /// **'Container creation in progress. Please wait.'**
-  String get usbContainerCreationInProgressWait;
-
   /// AppBar title for the USB drive formatting screen
   ///
   /// In en, this message translates to:
@@ -3532,7 +3442,7 @@ abstract class AppLocalizations {
   /// Explains BitLocker container expansion: what is supported, what is rewritten, and the backup advice
   ///
   /// In en, this message translates to:
-  /// **'Back up the container first. This rewrites BitLocker metadata to cover the added space; test on a copy first. Works with fully encrypted BitLocker volumes (Windows 7+), as a raw file or inside a fixed or dynamic VHD/VHDX. For disk images, enter the new total size; the virtual disk and its last partition (MBR or GPT) grow too, so the BitLocker partition must be last. BitLocker To Go and used-space-only encryption aren\'t supported. NTFS grows in place; FAT and exFAT don\'t. Added space can be filled with encrypted zeros. Unlock with the password or 48-digit recovery key.'**
+  /// **'Back up first and test on a copy: this rewrites BitLocker metadata. Needs a fully encrypted volume (Windows 7+), as a raw file or in a fixed or dynamic VHD/VHDX. For disk images, enter the new total size; the BitLocker partition must be last (MBR or GPT). BitLocker To Go and used-space-only encryption aren\'t supported. NTFS grows in place; FAT and exFAT don\'t. Added space can be filled with encrypted zeros. Unlock with the password or 48-digit recovery key.'**
   String get bitlockerToolsExpandNote;
 
   /// Credential field label for BitLocker tools: a password or the 48-digit recovery key
@@ -3565,12 +3475,6 @@ abstract class AppLocalizations {
   /// **'Volume password'**
   String get vcToolsPasswordLabel;
 
-  /// PIM field
-  ///
-  /// In en, this message translates to:
-  /// **'PIM (optional)'**
-  String get vcToolsPimLabel;
-
   /// Switch: fill the added space with encrypted data
   ///
   /// In en, this message translates to:
@@ -3592,7 +3496,7 @@ abstract class AppLocalizations {
   /// Note about volume expansion
   ///
   /// In en, this message translates to:
-  /// **'The container is enlarged first, then the file system grows into the new space where possible (NTFS, ext2/3/4). FAT and exFAT can\'t grow in place; their new space stays unallocated. Back up first.'**
+  /// **'Back up first. NTFS and ext2/3/4 grow into the new space where possible. FAT and exFAT can\'t grow in place; the new space stays unallocated.'**
   String get vcToolsExpandNote;
 
   /// Success message after expansion
@@ -3634,7 +3538,7 @@ abstract class AppLocalizations {
   /// Result: this file system (FAT/exFAT) cannot be grown in place
   ///
   /// In en, this message translates to:
-  /// **'This file system can\'t grow in place (FAT, exFAT). The new space stays unallocated until you reformat; back up your files first.'**
+  /// **'FAT and exFAT can\'t grow in place. The new space stays unallocated until you reformat, so back up your files first.'**
   String get vcToolsFsUnsupported;
 
   /// Result: file system growth could not run because files remain open
@@ -3769,11 +3673,11 @@ abstract class AppLocalizations {
   /// **'Media Diagnostics'**
   String get mediaDiagnosticsTitle;
 
-  /// Status bar label shown while the text editor is locked to read-only/inspection mode
+  /// Shared "Read-only" string
   ///
   /// In en, this message translates to:
   /// **'Read-only'**
-  String get textEditorReadOnlyIndicatorLabel;
+  String get readOnlyBadge;
 
   /// Accessibility label for the caret scrubber strip in the text editor's accessory key bar
   ///
@@ -3786,18 +3690,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find in file'**
   String get textEditorFindTooltip;
-
-  /// Placeholder text in the text editor's find query field
-  ///
-  /// In en, this message translates to:
-  /// **'Find'**
-  String get textEditorFindHint;
-
-  /// Placeholder text in the text editor's replace field
-  ///
-  /// In en, this message translates to:
-  /// **'Replace'**
-  String get textEditorReplaceHint;
 
   /// Tooltip for the chevron that expands/collapses the replace field in the find panel
   ///
@@ -3834,12 +3726,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close find'**
   String get textEditorCloseFindTooltip;
-
-  /// Shown in the find panel when the current query has zero matches
-  ///
-  /// In en, this message translates to:
-  /// **'No results'**
-  String get textEditorNoMatches;
 
   /// Label for the button that replaces every match
   ///
@@ -3889,11 +3775,11 @@ abstract class AppLocalizations {
   /// **'Couldn\'t format this file -- check it\'s valid first'**
   String get textEditorFormatFailedMessage;
 
-  /// Title of the go-to-line dialog
+  /// Shared "Go to line" string
   ///
   /// In en, this message translates to:
   /// **'Go to line'**
-  String get textEditorGoToLineDialogTitle;
+  String get goToLineTitle;
 
   /// Label for the line-number text field in the go-to-line dialog
   ///
@@ -3913,17 +3799,11 @@ abstract class AppLocalizations {
   /// **'Enter a line number between 1 and {maxLine}'**
   String textEditorGoToLineInvalidNumber(int maxLine);
 
-  /// Confirm button label in the go-to-line dialog
+  /// Shared "Go" string
   ///
   /// In en, this message translates to:
   /// **'Go'**
-  String get goToLineButton;
-
-  /// Plural label for selection app bar
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item selected} other{{count} items selected}}'**
-  String selectionBarSelectedCount(int count);
+  String get goLabel;
 
   /// Action label to select all items in file browser
   ///
@@ -3979,11 +3859,11 @@ abstract class AppLocalizations {
   /// **'Name (Z–A)'**
   String get sortContainersModeNameZA;
 
-  /// Sort option newest first
+  /// Shared "Newest first" string
   ///
   /// In en, this message translates to:
   /// **'Newest first'**
-  String get sortContainersModeNewest;
+  String get newestFirstLabel;
 
   /// Sort option oldest first
   ///
@@ -4015,11 +3895,11 @@ abstract class AppLocalizations {
   /// **'Stored inside the encrypted container. Protected, but writes are slower.'**
   String get thumbnailCacheInContainerDesc;
 
-  /// Local-storage label (decoy's explorer, or the real app's Local Storage card) for the in-container thumbnail mode, shown instead of thumbnailCacheInContainerLabel since there's no container to name in real device storage
+  /// Shared "Hidden folder" string
   ///
   /// In en, this message translates to:
   /// **'Hidden folder'**
-  String get thumbnailCacheHiddenFolderLabel;
+  String get hiddenFolderLabel;
 
   /// Local-storage description (decoy's explorer, or the real app's Local Storage card) for the in-container thumbnail mode, shown instead of thumbnailCacheInContainerDesc since there's no container to name in real device storage
   ///
@@ -4081,12 +3961,6 @@ abstract class AppLocalizations {
   /// **'Unlock Drive'**
   String get unlockDriveButton;
 
-  /// Menu item to select all items
-  ///
-  /// In en, this message translates to:
-  /// **'Select All'**
-  String get selectAllAction;
-
   /// Menu item to clear the selection
   ///
   /// In en, this message translates to:
@@ -4116,12 +3990,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move'**
   String get moveAction;
-
-  /// Action label to rename items
-  ///
-  /// In en, this message translates to:
-  /// **'Rename'**
-  String get renameAction;
 
   /// Menu item to export items to the device
   ///
@@ -4182,12 +4050,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search in this folder…'**
   String get searchInThisFolderHint;
-
-  /// Tooltip for clear text button
-  ///
-  /// In en, this message translates to:
-  /// **'Clear'**
-  String get clearTooltip;
 
   /// Tooltip for the back button in browser app bar
   ///
@@ -4273,12 +4135,6 @@ abstract class AppLocalizations {
   /// **'Lock container'**
   String get lockContainerTooltip;
 
-  /// Tooltip for the rename action button
-  ///
-  /// In en, this message translates to:
-  /// **'Rename'**
-  String get renameTooltip;
-
   /// Tooltip for cancelling password update
   ///
   /// In en, this message translates to:
@@ -4344,12 +4200,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unsaved changes. Save before closing?'**
   String get unsavedChangesMessage;
-
-  /// Button label to discard changes
-  ///
-  /// In en, this message translates to:
-  /// **'Discard'**
-  String get discardButton;
 
   /// Loading message while decrypting a file for the text editor
   ///
@@ -4417,12 +4267,6 @@ abstract class AppLocalizations {
   /// **'Nothing to preview yet.'**
   String get markdownEmptyPreviewMessage;
 
-  /// Generic back navigation tooltip
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
-  String get backTooltip;
-
   /// Forward navigation tooltip for HTML viewer
   ///
   /// In en, this message translates to:
@@ -4434,12 +4278,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reload'**
   String get reloadTooltip;
-
-  /// Options menu tooltip
-  ///
-  /// In en, this message translates to:
-  /// **'Options'**
-  String get optionsTooltip;
 
   /// Error state title shown when the HTML viewer fails to render a page
   ///
@@ -4933,11 +4771,11 @@ abstract class AppLocalizations {
   /// **'Cache Mode'**
   String get cacheModeLabel;
 
-  /// Subtitle shown when a container uses the app's global default thumbnail cache mode
+  /// Shared "Use global default" string
   ///
   /// In en, this message translates to:
   /// **'Use global default'**
-  String get useGlobalDefaultSubtitle;
+  String get useGlobalDefaultLabel;
 
   /// Label for the thumbnail quality tile
   ///
@@ -5023,12 +4861,6 @@ abstract class AppLocalizations {
   /// **'Sector Size'**
   String get vaultInfoSectorSizeLabel;
 
-  /// Row label on the Vault Information screen (Cryptomator) for the vault.cryptomator format number
-  ///
-  /// In en, this message translates to:
-  /// **'Vault Format'**
-  String get vaultInfoVaultFormatLabel;
-
   /// Row label on the Vault Information screen (Cryptomator) for the content/filename cipher combo
   ///
   /// In en, this message translates to:
@@ -5047,11 +4879,11 @@ abstract class AppLocalizations {
   /// **'Format Version'**
   String get vaultInfoFormatVersionLabel;
 
-  /// Row label on the Vault Information screen (gocryptfs) for the file-content cipher
+  /// Shared "Content Cipher" string
   ///
   /// In en, this message translates to:
   /// **'Content Cipher'**
-  String get vaultInfoContentCipherLabel;
+  String get contentCipherLabel;
 
   /// Row label on the Vault Information screen (gocryptfs) for whether filenames are encrypted
   ///
@@ -5251,23 +5083,17 @@ abstract class AppLocalizations {
   /// **'Mount a VeraCrypt container, connect a USB drive, or create a new vault.'**
   String get dashboardEmptyStateMessage;
 
-  /// Sort menu option: sort by file/folder name
+  /// Shared "Name" string
   ///
   /// In en, this message translates to:
   /// **'Name'**
-  String get sortFieldName;
+  String get nameLabel;
 
   /// Sort menu option: sort by file size
   ///
   /// In en, this message translates to:
   /// **'Size'**
   String get sortFieldSize;
-
-  /// Sort menu option: sort by file type/extension
-  ///
-  /// In en, this message translates to:
-  /// **'Type'**
-  String get sortFieldType;
 
   /// Sort menu option: sort by modification date
   ///
@@ -5305,17 +5131,11 @@ abstract class AppLocalizations {
   /// **'Gallery mode'**
   String get galleryModeTooltip;
 
-  /// Label for options overflow toolbar action
+  /// Shared "Options" string
   ///
   /// In en, this message translates to:
   /// **'Options'**
-  String get optionsAction;
-
-  /// Tooltip for options overflow toolbar action
-  ///
-  /// In en, this message translates to:
-  /// **'Options'**
-  String get optionsActionTooltip;
+  String get optionsLabel;
 
   /// Section header for files modified today
   ///
@@ -5407,17 +5227,17 @@ abstract class AppLocalizations {
   /// **'filtered'**
   String get filteredLabel;
 
-  /// Count of folders shown in the stats bar
+  /// Shared "{count, plural, =1{1 folder} other{{count} folders}}" string
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 folder} other{{count} folders}}'**
-  String statsFolderCount(num count);
+  String folderCount(num count);
 
-  /// Count of files shown in the stats bar
+  /// Shared "{count, plural, =1{1 file} other{{count} files}}" string
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 file} other{{count} files}}'**
-  String statsFileCount(num count);
+  String fileCount(num count);
 
   /// Browser file-type filter menu option: show all files
   ///
@@ -5425,23 +5245,23 @@ abstract class AppLocalizations {
   /// **'All Files'**
   String get filterAllFilesOption;
 
-  /// Browser file-type filter menu option: images only
+  /// Shared "Images" string
   ///
   /// In en, this message translates to:
   /// **'Images'**
-  String get filterImagesOption;
+  String get imagesLabel;
 
-  /// Browser file-type filter menu option: videos only
+  /// Shared "Videos" string
   ///
   /// In en, this message translates to:
   /// **'Videos'**
-  String get filterVideosOption;
+  String get videosLabel;
 
-  /// Browser file-type filter menu option: audio only
+  /// Shared "Audio" string
   ///
   /// In en, this message translates to:
   /// **'Audio'**
-  String get filterAudioOption;
+  String get audioLabel;
 
   /// Browser file-type filter menu option: documents only
   ///
@@ -5785,11 +5605,11 @@ abstract class AppLocalizations {
   /// **'Vertical Continuous'**
   String get playlistScrollVerticalContinuousLabel;
 
-  /// Tooltip for the redo button in the text editor
+  /// Shared "Redo" string
   ///
   /// In en, this message translates to:
   /// **'Redo'**
-  String get redoTooltip;
+  String get redo;
 
   /// Status label shown while the text editor is autosaving
   ///
@@ -6115,12 +5935,6 @@ abstract class AppLocalizations {
   /// **'Community & Open Source'**
   String get aboutCommunitySectionHeader;
 
-  /// List tile title on the about screen linking to the GitHub issue tracker
-  ///
-  /// In en, this message translates to:
-  /// **'Report an Issue'**
-  String get aboutReportIssueTitle;
-
   /// List tile subtitle on the about screen for the report-an-issue entry
   ///
   /// In en, this message translates to:
@@ -6244,13 +6058,13 @@ abstract class AppLocalizations {
   /// Privacy sheet point body on desktop: no network use of its own
   ///
   /// In en, this message translates to:
-  /// **'VaultExplorer has no analytics or telemetry. Media playback reaches the built-in player over a local-only connection on this computer that is protected by a random token.'**
+  /// **'No analytics or telemetry. The built-in player gets media over a local-only connection on this computer, protected by a random token.'**
   String get privacyPointNoNetworkBodyDesktop;
 
   /// Privacy sheet point body on desktop: where readable data can end up
   ///
   /// In en, this message translates to:
-  /// **'Decryption and re-encryption happen in memory. A few actions put readable data on this computer: exporting, opening a file in another app, and previewing a file from inside an archive. Archive previews use a private folder that only your account can open; it is emptied when you lock the vault or close the app. Large edits to CryFS vaults are held in memory or in an encrypted scratch file.'**
+  /// **'Decryption and re-encryption happen in memory. Exporting, opening in another app and previewing files inside archives put readable data on this computer. Archive previews use a folder only your account can open, emptied when you lock the vault or close the app. Large CryFS edits are held in memory or an encrypted scratch file.'**
   String get privacyPointNoDiskLeaksBodyDesktop;
 
   /// Privacy sheet point title on desktop: where the list of saved vaults is kept
@@ -6262,7 +6076,7 @@ abstract class AppLocalizations {
   /// Privacy sheet point body on desktop: encrypted private saved vault list
   ///
   /// In en, this message translates to:
-  /// **'The names, paths and unlock methods of vaults you choose to remember are kept in an encrypted file in your account\'s local application data folder, not in Documents or any synced folder. Turn on \"Don\'t save vault list\" in Settings to keep them in memory only. Older versions stored this list unencrypted in Documents; if that folder is synced to the cloud, delete the old containers_v2.json file there.'**
+  /// **'Remembered vaults\' names, paths and unlock methods are stored encrypted in your local app data folder, not in Documents or synced folders. Turn on \"Don\'t save vault list\" in Settings to keep them in memory only. Older versions stored this list unencrypted in Documents; if that folder syncs to the cloud, delete the old containers_v2.json there.'**
   String get privacyPointSavedVaultsBodyDesktop;
 
   /// Privacy sheet point title on desktop: limits of the app's protection
@@ -6274,7 +6088,7 @@ abstract class AppLocalizations {
   /// Privacy sheet point body on desktop: what the OS and other apps may retain
   ///
   /// In en, this message translates to:
-  /// **'Anything you export, open in another app, mount or copy out leaves VaultExplorer\'s protection: the receiving app can keep a copy, and your operating system may keep recent-file lists, crash or memory dumps and installation traces. Use those actions only for what you need.'**
+  /// **'Anything you export, open in another app, mount or copy out is no longer protected: the receiving app may keep a copy, and your system may keep recent-file lists, crash or memory dumps and installation traces. Do this only when needed.'**
   String get privacyPointOsLimitsBodyDesktop;
 
   /// Privacy sheet point title: no unencrypted disk leaks
@@ -6286,7 +6100,7 @@ abstract class AppLocalizations {
   /// Privacy sheet point body: no unencrypted disk leaks
   ///
   /// In en, this message translates to:
-  /// **'Decryption and re-encryption happen in memory. The few operations that need a scratch file, such as recording video or exporting, keep it in private app storage and zero it when done.'**
+  /// **'Decryption and re-encryption happen in memory. Operations that need a scratch file, like video recording or export, keep it in private app storage and zero it afterwards.'**
   String get privacyPointNoDiskLeaksBody;
 
   /// Privacy sheet point title: no analytics or telemetry
@@ -6346,14 +6160,8 @@ abstract class AppLocalizations {
   /// Privacy sheet point body: screen and clipboard protection
   ///
   /// In en, this message translates to:
-  /// **'Task-switcher preview blocking, optional screenshot blocking (FLAG_SECURE), plus automatic corrupt clipboard sanitization upon window focus. Passwords copied from the Item Vault are marked sensitive on Android 13+ and auto-cleared 30 seconds later if untouched.'**
+  /// **'Blocks task-switcher previews and, optionally, screenshots (FLAG_SECURE), and cleans corrupt clipboard data on window focus. Item Vault passwords are marked sensitive on Android 13+ and cleared after 30 seconds if untouched.'**
   String get privacyPointScreenClipboardBody;
-
-  /// Privacy sheet point title: Mask Mode disguise
-  ///
-  /// In en, this message translates to:
-  /// **'Mask Mode'**
-  String get privacyPointMaskModeTitle;
 
   /// Privacy sheet point body: Mask Mode disguise
   ///
@@ -6529,11 +6337,11 @@ abstract class AppLocalizations {
   /// **'Tracks'**
   String get libraryTabTracks;
 
-  /// Music library tab label
+  /// Shared "Folders" string
   ///
   /// In en, this message translates to:
   /// **'Folders'**
-  String get libraryTabFolders;
+  String get foldersLabel;
 
   /// Tooltip and title of the music player's play queue
   ///
@@ -6541,11 +6349,11 @@ abstract class AppLocalizations {
   /// **'Queue'**
   String get nowPlayingQueue;
 
-  /// Tooltip of the shuffle toggle in the music player
+  /// Shared "Shuffle" string
   ///
   /// In en, this message translates to:
   /// **'Shuffle'**
-  String get nowPlayingShuffle;
+  String get shuffleLabel;
 
   /// Tooltip of the repeat button when repeat is off
   ///
@@ -6576,12 +6384,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Minimize player'**
   String get nowPlayingCollapse;
-
-  /// Number of folders that contain music
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 folder} other{{count} folders}}'**
-  String libraryFolderCount(num count);
 
   /// Hint text of the music library search field
   ///
@@ -6661,18 +6463,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 album} other{{count} albums}}'**
   String libraryAlbumCount(num count);
 
-  /// Music library button that plays a list from the start
-  ///
-  /// In en, this message translates to:
-  /// **'Play'**
-  String get libraryPlayAll;
-
-  /// Music library button that plays a list in random order
-  ///
-  /// In en, this message translates to:
-  /// **'Shuffle'**
-  String get libraryShuffleAll;
-
   /// Music library menu item that looks for new, changed and deleted files
   ///
   /// In en, this message translates to:
@@ -6709,23 +6499,17 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 file could not be read} other{{count} files could not be read}}'**
   String libraryReadFailuresNote(num count);
 
-  /// Tooltip of the music library sort button
+  /// Shared "Sort" string
   ///
   /// In en, this message translates to:
   /// **'Sort'**
-  String get librarySortTooltip;
+  String get sortLabel;
 
   /// Music library sort option
   ///
   /// In en, this message translates to:
   /// **'Title'**
   String get librarySortTitle;
-
-  /// Music library sort option
-  ///
-  /// In en, this message translates to:
-  /// **'Artist'**
-  String get librarySortArtist;
 
   /// Music library sort option
   ///
@@ -6738,12 +6522,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recently added'**
   String get librarySortRecentlyAdded;
-
-  /// Music library sort option for artists
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get librarySortName;
 
   /// Music library sort option for artists
   ///
@@ -6841,12 +6619,6 @@ abstract class AppLocalizations {
   /// **'Add this folder'**
   String get musicScopePickerAdd;
 
-  /// Folder picker empty state
-  ///
-  /// In en, this message translates to:
-  /// **'No subfolders here'**
-  String get musicScopePickerEmpty;
-
   /// Folder picker name for the root of a location
   ///
   /// In en, this message translates to:
@@ -6907,18 +6679,6 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get musicMiniNext;
 
-  /// Tooltip of the mini player play button
-  ///
-  /// In en, this message translates to:
-  /// **'Play'**
-  String get musicMiniPlay;
-
-  /// Tooltip of the mini player pause button
-  ///
-  /// In en, this message translates to:
-  /// **'Pause'**
-  String get musicMiniPause;
-
   /// Tooltip of the mini player button that stops the music
   ///
   /// In en, this message translates to:
@@ -6954,12 +6714,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remember Password'**
   String get unlockMethodRememberPassword;
-
-  /// Container unlock method label
-  ///
-  /// In en, this message translates to:
-  /// **'Biometric Unlock'**
-  String get unlockMethodBiometrics;
 
   /// Container unlock method label
   ///
@@ -7087,11 +6841,11 @@ abstract class AppLocalizations {
   /// **'Deleting'**
   String get verbDeleting;
 
-  /// Pluralized count of items in a file operation
+  /// Shared "{count, plural, =1{1 item} other{{count} items}}" string
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 item} other{{count} items}}'**
-  String fileOpItemsCount(num count);
+  String itemsCount(num count);
 
   /// Completion summary count of items processed
   ///
@@ -7105,11 +6859,11 @@ abstract class AppLocalizations {
   /// **'{count} skipped'**
   String fileOpSummarySkipped(num count);
 
-  /// Completion summary count of failed items
+  /// Shared "{count} failed" string
   ///
   /// In en, this message translates to:
   /// **'{count} failed'**
-  String fileOpSummaryFailed(num count);
+  String failedCountLabel(num count);
 
   /// Status label for cancelled operations
   ///
@@ -7333,11 +7087,11 @@ abstract class AppLocalizations {
   /// **'The bookmarked item no longer exists'**
   String get bookmarkTargetMissing;
 
-  /// Bottom navigation bar label for the Vaults dashboard tab
+  /// Shared "Vaults" string
   ///
   /// In en, this message translates to:
   /// **'Vaults'**
-  String get navBarVaultsLabel;
+  String get vaultsLabel;
 
   /// Bottom navigation bar label for the Tools tab
   ///
@@ -7483,11 +7237,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Compute Hash} other{Compute {count} Hashes}}'**
   String hashVerifierComputeButton(num count);
 
-  /// Progress readout while a multi-file Compute run is in flight
+  /// Shared "File {current} of {total}" string
   ///
   /// In en, this message translates to:
   /// **'File {current} of {total}'**
-  String hashVerifierBatchProgressLabel(Object current, Object total);
+  String batchFileProgressLabel(Object current, Object total);
 
   /// Shown after the user cancels an in-flight hash computation or verification run
   ///
@@ -7537,11 +7291,11 @@ abstract class AppLocalizations {
   /// **'Load Manifest'**
   String get hashVerifierLoadManifestButton;
 
-  /// Button to swap out the currently-loaded checksum manifest for a different one
+  /// Shared "Change" string
   ///
   /// In en, this message translates to:
   /// **'Change'**
-  String get hashVerifierChangeManifestButton;
+  String get changeButton;
 
   /// Label above the loaded manifest's filename on the Verify tab
   ///
@@ -7651,24 +7405,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No new files found} =1{Added 1 file from the vault folder} other{Added {count} files from the vault folder}}'**
   String hashVerifierAutoAddedCount(num count);
 
-  /// Segmented-button label for the 'Check entire vault' tab
-  ///
-  /// In en, this message translates to:
-  /// **'Vault'**
-  String get hashVerifierModeVault;
-
-  /// Label on the picker tile used to choose which mounted vault to check
-  ///
-  /// In en, this message translates to:
-  /// **'Vault'**
-  String get hashVerifierVaultPickerLabel;
-
-  /// Placeholder shown on the Vault tab when there are no mounted vaults to check
-  ///
-  /// In en, this message translates to:
-  /// **'No vaults are currently mounted'**
-  String get hashVerifierVaultNoVaultsMessage;
-
   /// Button that starts scanning the selected vault
   ///
   /// In en, this message translates to:
@@ -7692,12 +7428,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check entire vault?'**
   String get hashVerifierVaultConfirmTitle;
-
-  /// File count line on the vault confirmation step
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 file} other{{count} files}}'**
-  String hashVerifierVaultConfirmFilesLabel(num count);
 
   /// Button on the vault confirmation step that begins hashing every discovered file
   ///
@@ -7848,12 +7578,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select Redundant'**
   String get duplicateFinderSelectRedundant;
-
-  /// Action to select all files
-  ///
-  /// In en, this message translates to:
-  /// **'Select All'**
-  String get duplicateFinderSelectAll;
 
   /// Badge for original/keep copy
   ///
@@ -8074,13 +7798,13 @@ abstract class AppLocalizations {
   /// Button that shows an age-encrypted file as a QR code
   ///
   /// In en, this message translates to:
-  /// **'Show as QR code'**
+  /// **'Paper backup (QR / PDF)'**
   String get qrBackupButton;
 
   /// Title of the dialog showing the QR code
   ///
   /// In en, this message translates to:
-  /// **'QR backup'**
+  /// **'Paper backup'**
   String get qrBackupTitle;
 
   /// Explanation under the QR code
@@ -8100,6 +7824,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That QR code doesn’t hold an age file.'**
   String get qrNotAgeError;
+
+  /// Button that opens a text box for text to encrypt
+  ///
+  /// In en, this message translates to:
+  /// **'Add Text'**
+  String get cryptoAddTextButton;
+
+  /// Button that opens a text box for pasting encrypted text to decrypt
+  ///
+  /// In en, this message translates to:
+  /// **'Paste Text'**
+  String get cryptoPasteTextButton;
+
+  /// Heading of the text box for text to encrypt
+  ///
+  /// In en, this message translates to:
+  /// **'Text to encrypt'**
+  String get cryptoTextFieldLabel;
+
+  /// Heading of the text box for pasted encrypted text
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted text'**
+  String get cryptoPasteFieldLabel;
+
+  /// Button that closes the text box and discards its text
+  ///
+  /// In en, this message translates to:
+  /// **'Remove text'**
+  String get cryptoRemoveTextTooltip;
+
+  /// Note under the text box for text to encrypt
+  ///
+  /// In en, this message translates to:
+  /// **'Kept in memory. Only the encrypted result is saved.'**
+  String get cryptoTextMemoryNote;
+
+  /// Shared "{count, plural, =1{1 item selected} other{{count} items selected}}" string
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item selected} other{{count} items selected}}'**
+  String selectedItemsCount(num count);
+
+  /// Primary button when only typed text will be encrypted
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypt Text'**
+  String get cryptoEncryptTextButton;
+
+  /// Primary button when only pasted text will be decrypted
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypt Text'**
+  String get cryptoDecryptTextButton;
+
+  /// Primary button when encrypting typed text together with files
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Encrypt 1 Item} other{Encrypt {count} Items}}'**
+  String cryptoEncryptItemsButton(num count);
+
+  /// Primary button when decrypting pasted text together with files
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Decrypt 1 Item} other{Decrypt {count} Items}}'**
+  String cryptoDecryptItemsButton(num count);
+
+  /// Switch to show the decrypted content instead of saving it
+  ///
+  /// In en, this message translates to:
+  /// **'Show on screen, don’t save'**
+  String get cryptoShowOnScreenLabel;
+
+  /// Primary button when the result will be shown on screen
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypt and Show'**
+  String get cryptoDecryptAndShowButton;
+
+  /// Error when the text box is empty and there are no files
+  ///
+  /// In en, this message translates to:
+  /// **'Type or paste some text first.'**
+  String get cryptoEmptyTextError;
+
+  /// Error when pasted text holds no complete armored age block
+  ///
+  /// In en, this message translates to:
+  /// **'That isn’t a whole age text block. Include both the BEGIN and END lines.'**
+  String get cryptoNotArmoredError;
+
+  /// Error when the decrypted content is too large to show
+  ///
+  /// In en, this message translates to:
+  /// **'Too large to show on screen. Turn off “Show on screen” to save it as a file.'**
+  String get cryptoViewTooLargeError;
+
+  /// Shared "Copied" string
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copiedMessage;
+
+  /// Size of typed text against the paper backup limit, when it fits
+  ///
+  /// In en, this message translates to:
+  /// **'{size} of {max} bytes: fits a paper backup'**
+  String cryptoPaperSizeFits(Object size, Object max);
+
+  /// Size of typed text against the paper backup limit, when too long
+  ///
+  /// In en, this message translates to:
+  /// **'{size} of {max} bytes: too long for a paper backup'**
+  String cryptoPaperSizeOver(Object size, Object max);
+
+  /// What a file in the app own format can be opened with
+  ///
+  /// In en, this message translates to:
+  /// **'Opens in VaultExplorer only. Keyfiles can be used.'**
+  String get cryptoCipherNoteVxenc;
+
+  /// What an AES Crypt file can be opened with
+  ///
+  /// In en, this message translates to:
+  /// **'AES Crypt format (.aes). Other AES Crypt apps can open it if you use no keyfiles.'**
+  String get cryptoCipherNoteAesCrypt;
+
+  /// What an age file can be opened with
+  ///
+  /// In en, this message translates to:
+  /// **'Standard age format: also opens with age, rage and other age tools. Can be printed as a paper backup.'**
+  String get cryptoCipherNoteAge;
+
+  /// Warning that the title and notes are not encrypted
+  ///
+  /// In en, this message translates to:
+  /// **'Title and notes are printed unencrypted. Don’t put the secret or the passphrase there.'**
+  String get paperBackupClearTextWarning;
+
+  /// Printed heading when typed text has no name
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted text backup'**
+  String get paperBackupDefaultTitle;
+
+  /// Button that copies the armored encrypted text
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Text'**
+  String get paperBackupCopyText;
+
+  /// Button that saves the QR code as a PNG
+  ///
+  /// In en, this message translates to:
+  /// **'Save PNG'**
+  String get paperBackupSaveImage;
+
+  /// Button that saves the printable PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Save PDF'**
+  String get paperBackupSavePdf;
+
+  /// Confirmation after saving the PDF
+  ///
+  /// In en, this message translates to:
+  /// **'PDF saved'**
+  String get paperBackupPdfSaved;
+
+  /// Recovery instructions printed on the PDF; keep the command as is
+  ///
+  /// In en, this message translates to:
+  /// **'To recover: scan the code with VaultExplorer (Decrypt, then Scan QR code), or type the block below into a text file exactly as printed. Open it with your passphrase in VaultExplorer, or with the age tool: age -d backup.age'**
+  String get paperBackupInstructions;
 
   /// Primary action button label when encrypting, given how many files are queued
   ///
@@ -8135,23 +8033,11 @@ abstract class AppLocalizations {
   /// **'Add Files'**
   String get singleFileCryptoAddFilesButton;
 
-  /// Button to clear every file currently queued for encrypt/decrypt
-  ///
-  /// In en, this message translates to:
-  /// **'Clear'**
-  String get singleFileCryptoClearFilesButton;
-
   /// Count readout under the input-files picker row
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =0{No files selected} =1{1 file selected} other{{count} files selected}}'**
   String singleFileCryptoFilesQueuedCount(num count);
-
-  /// Progress readout while a batch encrypt/decrypt run is in flight
-  ///
-  /// In en, this message translates to:
-  /// **'File {current} of {total}'**
-  String singleFileCryptoBatchProgressLabel(Object current, Object total);
 
   /// Step title: pick an unmounted file or mounted volume to repair
   ///
@@ -8177,11 +8063,11 @@ abstract class AppLocalizations {
   /// **'Run a filesystem check on an already-open vault'**
   String get repairTargetMountedVolumeSubtitle;
 
-  /// Empty state when no mounted volume is available to repair
+  /// Shared "No vaults are currently mounted" string
   ///
   /// In en, this message translates to:
   /// **'No vaults are currently mounted'**
-  String get repairNoMountedVolumes;
+  String get noVaultsMountedMessage;
 
   /// Button label to start the repair wizard's diagnostic step
   ///
@@ -8282,24 +8168,6 @@ abstract class AppLocalizations {
   /// Storage Analyzer file-type category
   ///
   /// In en, this message translates to:
-  /// **'Images'**
-  String get storageCategoryImages;
-
-  /// Storage Analyzer file-type category
-  ///
-  /// In en, this message translates to:
-  /// **'Videos'**
-  String get storageCategoryVideos;
-
-  /// Storage Analyzer file-type category
-  ///
-  /// In en, this message translates to:
-  /// **'Audio'**
-  String get storageCategoryAudio;
-
-  /// Storage Analyzer file-type category
-  ///
-  /// In en, this message translates to:
   /// **'Archives'**
   String get storageCategoryArchives;
 
@@ -8308,12 +8176,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Map'**
   String get storageAnalyzerTabMap;
-
-  /// Storage Analyzer tab: sortable list of the current folder
-  ///
-  /// In en, this message translates to:
-  /// **'Folders'**
-  String get storageAnalyzerTabFolders;
 
   /// Storage Analyzer tab: usage grouped by file type
   ///
@@ -8332,18 +8194,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{free} free'**
   String storageAnalyzerFreeSpace(String free);
-
-  /// Number of files in a folder or selection
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 file} other{{count} files}}'**
-  String storageAnalyzerFileCount(num count);
-
-  /// Number of items in a cleanup suggestion
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item} other{{count} items}}'**
-  String storageAnalyzerItemCount(num count);
 
   /// Total size of the files found, shown when the volume capacity is unknown
   ///
@@ -8374,12 +8224,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up one level'**
   String get storageAnalyzerUpOneLevel;
-
-  /// Shown when the folder being viewed has no content
-  ///
-  /// In en, this message translates to:
-  /// **'This folder is empty.'**
-  String get storageAnalyzerEmptyFolder;
 
   /// Hint below the storage treemap
   ///
@@ -8435,12 +8279,6 @@ abstract class AppLocalizations {
   /// **'Empty folders'**
   String get storageAnalyzerCleanupEmpty;
 
-  /// Button that opens a cleanup suggestion for review
-  ///
-  /// In en, this message translates to:
-  /// **'Review'**
-  String get storageAnalyzerCleanupReview;
-
   /// Shown when there are no cleanup suggestions
   ///
   /// In en, this message translates to:
@@ -8483,11 +8321,11 @@ abstract class AppLocalizations {
   /// **'Permanently deletes the selected items ({files} files, including folder contents) and frees {size}. Can\'t be undone.'**
   String storageAnalyzerDeleteFoldersMessage(String files, String size);
 
-  /// Snackbar after a successful delete from the Storage Analyzer
+  /// Shared "Freed {size}" string
   ///
   /// In en, this message translates to:
   /// **'Freed {size}'**
-  String storageAnalyzerDeleteDone(String size);
+  String freedSizeMessage(String size);
 
   /// Snackbar when only some of the selected items could be deleted
   ///
@@ -8528,12 +8366,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select all in this folder'**
   String get storageAnalyzerSelectAllHere;
-
-  /// Action: drill into a folder in the Storage Analyzer
-  ///
-  /// In en, this message translates to:
-  /// **'Open folder'**
-  String get storageAnalyzerOpenFolder;
 
   /// Title for Keyfile & Passphrase Generator tool
   ///
@@ -8804,12 +8636,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'lowercase'**
   String get dicewareCasingLowercase;
-
-  /// Diceware word casing option: Title Case
-  ///
-  /// In en, this message translates to:
-  /// **'Title Case'**
-  String get dicewareCasingTitleCase;
 
   /// Diceware word casing option: ALL UPPERCASE
   ///
@@ -9425,12 +9251,6 @@ abstract class AppLocalizations {
   /// **'Add a folder or provider with +, or mount a vault.'**
   String get vaultSyncNoStoragesMessage;
 
-  /// Short badge shown next to a Vault Sync side that's mounted read-only
-  ///
-  /// In en, this message translates to:
-  /// **'Read-only'**
-  String get vaultSyncReadOnlyBadge;
-
   /// Tooltip explaining the read-only badge on a Vault Sync side
   ///
   /// In en, this message translates to:
@@ -9494,12 +9314,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Default Folder Layout'**
   String get defaultFolderLayoutLabel;
-
-  /// Menu item label to view metadata, EXIF, and details of the selected file
-  ///
-  /// In en, this message translates to:
-  /// **'Info'**
-  String get fileInfoAction;
 
   /// Menu item label, shown for an item opened from search results, that leaves the search and shows the item in the folder it lives in
   ///
@@ -9572,12 +9386,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New password'**
   String get automationNewPasswordFieldLabel;
-
-  /// Text field label when no automation password is stored yet
-  ///
-  /// In en, this message translates to:
-  /// **'Password'**
-  String get automationPasswordFieldLabel;
 
   /// Button that clears the stored automation password by saving an empty value
   ///
@@ -9705,12 +9513,6 @@ abstract class AppLocalizations {
   /// **'Unlock vault'**
   String get automationActionUnlockLabel;
 
-  /// Row label for the copyable LOCK_VAULT action string
-  ///
-  /// In en, this message translates to:
-  /// **'Lock vault'**
-  String get automationActionLockLabel;
-
   /// Row label for the copyable IMPORT_FILE action string
   ///
   /// In en, this message translates to:
@@ -9807,11 +9609,11 @@ abstract class AppLocalizations {
   /// **'Delete files after import'**
   String get deleteAfterImportLabel;
 
-  /// Delete after import mode: prompt the user each time
+  /// Shared "Ask every time" string
   ///
   /// In en, this message translates to:
   /// **'Ask every time'**
-  String get deleteAfterImportModeAsk;
+  String get askEveryTimeLabel;
 
   /// Subtitle for the 'Ask every time' delete after import mode
   ///
@@ -9861,12 +9663,6 @@ abstract class AppLocalizations {
   /// **'Using global default: {mode}'**
   String deleteAfterImportInheritGlobalSubtitle(String mode);
 
-  /// No description provided for @deleteAfterImportVaultAsk.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask every time'**
-  String get deleteAfterImportVaultAsk;
-
   /// No description provided for @deleteAfterImportVaultKeep.
   ///
   /// In en, this message translates to:
@@ -9879,11 +9675,11 @@ abstract class AppLocalizations {
   /// **'Always delete source files'**
   String get deleteAfterImportVaultDelete;
 
-  /// Bottom navigation bar button in a creation wizard: step back to the previous step
+  /// Shared "Back" string
   ///
   /// In en, this message translates to:
   /// **'Back'**
-  String get wizardBackButton;
+  String get backLabel;
 
   /// Bottom navigation bar button in a creation wizard: advance to the next step
   ///
@@ -9927,12 +9723,6 @@ abstract class AppLocalizations {
   /// **'Summary'**
   String get wizardSummaryTitle;
 
-  /// Row label for the password row in a creation wizard's Review & Confirm summary card
-  ///
-  /// In en, this message translates to:
-  /// **'Password'**
-  String get wizardSummaryPasswordLabel;
-
   /// Value shown in the Review summary card's password row when a password was entered
   ///
   /// In en, this message translates to:
@@ -9951,11 +9741,11 @@ abstract class AppLocalizations {
   /// **'Keyfiles'**
   String get wizardSummaryKeyfilesLabel;
 
-  /// Value shown in the Review summary card's PIM row when the field was left blank
+  /// Shared "Default" string
   ///
   /// In en, this message translates to:
   /// **'Default'**
-  String get wizardSummaryPimDefaultValue;
+  String get defaultLabel;
 
   /// Row label for the PIM row in a creation wizard's Review & Confirm summary card
   ///
@@ -10047,11 +9837,11 @@ abstract class AppLocalizations {
   /// **'Position'**
   String get subtitlePositionLabel;
 
-  /// Bottom position preset for subtitles
+  /// Shared "Bottom" string
   ///
   /// In en, this message translates to:
   /// **'Bottom'**
-  String get subtitlePositionBottom;
+  String get bottomLabel;
 
   /// Lower-third position preset for subtitles
   ///
@@ -10065,11 +9855,11 @@ abstract class AppLocalizations {
   /// **'Center'**
   String get subtitlePositionCenter;
 
-  /// Top position preset for subtitles
+  /// Shared "Top" string
   ///
   /// In en, this message translates to:
   /// **'Top'**
-  String get subtitlePositionTop;
+  String get topLabel;
 
   /// Menu action to open the in-app image editor for the selected image
   ///
@@ -10095,11 +9885,11 @@ abstract class AppLocalizations {
   /// **'Draw'**
   String get drawToolLabel;
 
-  /// Image editor toolbar button: add text annotation tool
+  /// Shared "Text" string
   ///
   /// In en, this message translates to:
   /// **'Text'**
-  String get textToolLabel;
+  String get textLabel;
 
   /// Image editor toolbar button: blackout/redaction box tool, for hiding sensitive info
   ///
@@ -10395,11 +10185,11 @@ abstract class AppLocalizations {
   /// **'No change'**
   String get advancedRenameNoChange;
 
-  /// Case transformation option for title case
+  /// Shared "Title Case" string
   ///
   /// In en, this message translates to:
   /// **'Title Case'**
-  String get advancedRenameTitleCase;
+  String get titleCaseLabel;
 
   /// Case transformation option for capitalization
   ///
@@ -10472,12 +10262,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deselect'**
   String get advancedRenameDeselect;
-
-  /// Action to select all preview entries
-  ///
-  /// In en, this message translates to:
-  /// **'Select All'**
-  String get advancedRenameSelectAll;
 
   /// Empty state when no files are selected
   ///
@@ -11001,16 +10785,10 @@ abstract class AppLocalizations {
   /// **'VeraCrypt, LUKS1, or LUKS2'**
   String get headerBackupTargetContainerSubtitle;
 
-  /// Option tile subtitle listing supported folder vault formats
-  ///
-  /// In en, this message translates to:
-  /// **'gocryptfs, CryFS, or Cryptomator'**
-  String get headerBackupTargetFolderSubtitle;
-
   /// Informational banner on why backing up header/config is critical
   ///
   /// In en, this message translates to:
-  /// **'A container\'s header holds its key material. If it\'s lost (bad sectors, failed write), the data is unrecoverable even if intact. Folder vaults keep this in one small config file in the root. Store the backup separately from the container.'**
+  /// **'The header holds the container\'s keys: if it\'s lost (bad sectors, failed write), the data is unrecoverable even if intact. Folder vaults keep this in a small config file in the root. Store the backup separately from the container.'**
   String get headerBackupExportInfoBanner;
 
   /// Warning informational banner about overwriting headers during restore
@@ -11175,12 +10953,6 @@ abstract class AppLocalizations {
   /// **'Encryption & Filesystem'**
   String get compositeEncryptionAndFilesystemHeader;
 
-  /// Label for the encryption algorithm selector
-  ///
-  /// In en, this message translates to:
-  /// **'Encryption Algorithm'**
-  String get compositeEncryptionAlgorithmLabel;
-
   /// Label for the hash algorithm selector
   ///
   /// In en, this message translates to:
@@ -11193,23 +10965,11 @@ abstract class AppLocalizations {
   /// **'Filesystem Type'**
   String get compositeFilesystemTypeLabel;
 
-  /// Title for quick format switch
-  ///
-  /// In en, this message translates to:
-  /// **'Quick Format'**
-  String get compositeQuickFormatTitle;
-
   /// Subtitle explaining quick format
   ///
   /// In en, this message translates to:
   /// **'Skips zero-filling carrier allocated space'**
   String get compositeQuickFormatSubtitle;
-
-  /// Button label to start composite container creation
-  ///
-  /// In en, this message translates to:
-  /// **'Create Container'**
-  String get compositeCreateContainerButton;
 
   /// Snackbar message shown on container creation success
   ///
@@ -11240,12 +11000,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Composite Carrier (1 selected)'**
   String get compositeBadgeSingleCarrier;
-
-  /// Badge text for composite container format
-  ///
-  /// In en, this message translates to:
-  /// **'Composite Container'**
-  String get compositeBadgeDefault;
 
   /// Banner message when only 1 carrier of a composite container was picked
   ///
@@ -11817,17 +11571,11 @@ abstract class AppLocalizations {
   /// **'Incorrect credentials or invalid container'**
   String get incorrectCredentialsOrInvalidContainer;
 
-  /// Option title for repairing a directory-based vault
-  ///
-  /// In en, this message translates to:
-  /// **'Folder Vault'**
-  String get repairTargetFolderVaultOption;
-
-  /// Subtitle listing supported folder vault formats
+  /// Shared "gocryptfs, CryFS, or Cryptomator" string
   ///
   /// In en, this message translates to:
   /// **'gocryptfs, CryFS, or Cryptomator'**
-  String get repairTargetFolderVaultSubtitle;
+  String get folderVaultFormatsList;
 
   /// Status when folder vault deep scan verifies successfully
   ///
@@ -12142,7 +11890,7 @@ abstract class AppLocalizations {
   /// Error shown when the user picks a folder or vault that this app itself exposed via Storage Access Framework (e.g. its document-provider or an exposed subfolder), which would be a redundant self-reference
   ///
   /// In en, this message translates to:
-  /// **'This is the app\'s own vault storage and can\'t be added as an external location. Open it from your vault list.'**
+  /// **'This is the app\'s own vault storage. Open it from your vault list instead.'**
   String get storageLocationSelfReferenceError;
 
   /// Subtitle shown under primary internal phone storage
@@ -12192,12 +11940,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resume playback'**
   String get resumePlaybackTitle;
-
-  /// Option to prompt the user every time whether to resume playback
-  ///
-  /// In en, this message translates to:
-  /// **'Ask every time'**
-  String get resumePlaybackAskEveryTime;
 
   /// Option to never resume playback (always start from the beginning)
   ///
@@ -12385,12 +12127,6 @@ abstract class AppLocalizations {
   /// **'Move to Advanced Settings'**
   String get moveToAdvancedSettingsTooltip;
 
-  /// Section header in the drawer for the list of encrypted vaults
-  ///
-  /// In en, this message translates to:
-  /// **'Vaults'**
-  String get vaultsSectionTitle;
-
   /// Tooltip for the lock button on an active vault row in the drawer
   ///
   /// In en, this message translates to:
@@ -12505,12 +12241,6 @@ abstract class AppLocalizations {
   /// **'Default Aspect Ratio'**
   String get defaultAspectRatioTitle;
 
-  /// Label for aspect ratio selection
-  ///
-  /// In en, this message translates to:
-  /// **'Aspect Ratio'**
-  String get aspectRatioModeLabel;
-
   /// Label for best fit aspect ratio option
   ///
   /// In en, this message translates to:
@@ -12583,11 +12313,11 @@ abstract class AppLocalizations {
   /// **'Sync Target'**
   String get autoSyncPickerSideLabel;
 
-  /// Section label for the sync direction choice
+  /// Shared "Direction" string
   ///
   /// In en, this message translates to:
   /// **'Direction'**
-  String get autoSyncDirectionSection;
+  String get directionLabel;
 
   /// Sync direction option: changes flow both ways
   ///
@@ -12678,12 +12408,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The vault\'s version is replaced.'**
   String get autoSyncConflictTargetWinsHint;
-
-  /// Section label for the auto-sync options switches
-  ///
-  /// In en, this message translates to:
-  /// **'Options'**
-  String get autoSyncOptionsSection;
 
   /// Switch: run this sync every time the vault is unlocked
   ///
@@ -12871,12 +12595,6 @@ abstract class AppLocalizations {
   /// **'Syncing with {target} · {done} of {total}'**
   String autoSyncBannerRunning(String target, int done, int total);
 
-  /// Dashboard banner shown when the latest sync of some folder needs the user's attention
-  ///
-  /// In en, this message translates to:
-  /// **'Some folders didn\'t fully sync. See a folder\'s Auto-sync settings for details.'**
-  String get autoSyncBannerAttention;
-
   /// Dashboard and file manager banner when the latest sync of one folder needs attention; the folder (with its vault on the dashboard) is named
   ///
   /// In en, this message translates to:
@@ -12889,11 +12607,11 @@ abstract class AppLocalizations {
   /// **'Folders not fully synced: {count}'**
   String autoSyncAttentionMany(int count);
 
-  /// Banner button that opens the Auto-sync settings of the folder whose sync needs attention
+  /// Shared "Review" string
   ///
   /// In en, this message translates to:
   /// **'Review'**
-  String get autoSyncReviewAction;
+  String get reviewAction;
 
   /// Title of the background notification while folders are being synced (keep generic: no names)
   ///
@@ -13009,12 +12727,6 @@ abstract class AppLocalizations {
   /// **'Password Manager'**
   String get toolsSectionPasswordManager;
 
-  /// Segmented-button label choosing the export direction on the password interchange screen
-  ///
-  /// In en, this message translates to:
-  /// **'Export'**
-  String get passwordInterchangeExportTab;
-
   /// Segmented-button label choosing the import direction on the password interchange screen
   ///
   /// In en, this message translates to:
@@ -13045,23 +12757,11 @@ abstract class AppLocalizations {
   /// **'File format'**
   String get passwordInterchangeFormatLabel;
 
-  /// Text field label confirming the master password when creating a new encrypted export
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm password'**
-  String get passwordInterchangeConfirmPassword;
-
   /// Inline validation error when the password and confirm-password fields differ
   ///
   /// In en, this message translates to:
   /// **'Passwords don\'t match'**
   String get passwordInterchangePasswordsDontMatch;
-
-  /// Button label that starts the export
-  ///
-  /// In en, this message translates to:
-  /// **'Export'**
-  String get passwordInterchangeRunExport;
 
   /// Confirmation shown once an export file has been generated and is ready to save
   ///
@@ -13081,12 +12781,6 @@ abstract class AppLocalizations {
   /// **'Saved.'**
   String get passwordInterchangeSaved;
 
-  /// Section header above the source-file picker on the import screen
-  ///
-  /// In en, this message translates to:
-  /// **'File'**
-  String get passwordInterchangeFileHeader;
-
   /// Placeholder list tile title before a file has been picked for import
   ///
   /// In en, this message translates to:
@@ -13104,12 +12798,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Found 1 item} other{Found {count} items}}'**
   String passwordInterchangeFoundItems(int count);
-
-  /// Button that selects every decoded item in the import preview list
-  ///
-  /// In en, this message translates to:
-  /// **'Select all'**
-  String get passwordInterchangeSelectAll;
 
   /// Button that clears the selection in the import preview list
   ///
@@ -13339,18 +13027,6 @@ abstract class AppLocalizations {
   /// **'Search Bar Placement'**
   String get authenticatorSearchPlacementLabel;
 
-  /// Bottom placement option
-  ///
-  /// In en, this message translates to:
-  /// **'Bottom'**
-  String get authenticatorPlacementBottom;
-
-  /// Top placement option
-  ///
-  /// In en, this message translates to:
-  /// **'Top'**
-  String get authenticatorPlacementTop;
-
   /// Section header for password and 2FA import/export in authenticator settings
   ///
   /// In en, this message translates to:
@@ -13489,12 +13165,6 @@ abstract class AppLocalizations {
   /// **'Sepia'**
   String get textEditorBackgroundSepia;
 
-  /// Syntax theme option: follow the app's own light/dark setting
-  ///
-  /// In en, this message translates to:
-  /// **'Auto'**
-  String get textEditorSyntaxThemeAuto;
-
   /// Syntax theme option: Atom's One Dark color scheme
   ///
   /// In en, this message translates to:
@@ -13615,12 +13285,6 @@ abstract class AppLocalizations {
   /// **'Project Files'**
   String get textEditorProjectFilesTitle;
 
-  /// Button label to reset symbols or settings to defaults
-  ///
-  /// In en, this message translates to:
-  /// **'Reset to defaults'**
-  String get textEditorResetToDefault;
-
   /// Section title for the live code editor preview box in appearance settings
   ///
   /// In en, this message translates to:
@@ -13674,12 +13338,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customize Actions'**
   String get textEditorCustomizeActionsTitle;
-
-  /// Label for the editor redo action
-  ///
-  /// In en, this message translates to:
-  /// **'Redo'**
-  String get actionRedo;
 
   /// Label for moving the text cursor left in the editor
   ///
@@ -13849,12 +13507,6 @@ abstract class AppLocalizations {
   /// **'Select all'**
   String get actionSelectAll;
 
-  /// Menu item label for select all in the text editor app bar menu
-  ///
-  /// In en, this message translates to:
-  /// **'Select all'**
-  String get textEditorSelectAllMenuItem;
-
   /// Label for the switch enabling/disabling the caret scrubber in the editor
   ///
   /// In en, this message translates to:
@@ -13903,12 +13555,6 @@ abstract class AppLocalizations {
   /// **'Revert to saved'**
   String get textEditorRevertToSaved;
 
-  /// Title of confirmation dialog when reverting file to saved state
-  ///
-  /// In en, this message translates to:
-  /// **'Discard changes?'**
-  String get textEditorRevertDialogTitle;
-
   /// Body message of confirmation dialog when reverting file
   ///
   /// In en, this message translates to:
@@ -13921,29 +13567,11 @@ abstract class AppLocalizations {
   /// **'Revert'**
   String get revertButton;
 
-  /// Tooltip for new folder button in text editor drawer
+  /// Shared "New folder" string
   ///
   /// In en, this message translates to:
   /// **'New folder'**
-  String get textEditorNewFolderTooltip;
-
-  /// Field label for folder name
-  ///
-  /// In en, this message translates to:
-  /// **'Folder name'**
-  String get textEditorNewFolderFieldLabel;
-
-  /// Context menu item to rename a file or folder
-  ///
-  /// In en, this message translates to:
-  /// **'Rename'**
-  String get textEditorRenameMenuItem;
-
-  /// Dialog title for renaming a file or folder
-  ///
-  /// In en, this message translates to:
-  /// **'Rename'**
-  String get textEditorRenameDialogTitle;
+  String get newFolderTooltip;
 
   /// Context menu item to move a file or folder
   ///
@@ -13981,12 +13609,6 @@ abstract class AppLocalizations {
   /// **'Edit video'**
   String get videoEditorEditAction;
 
-  /// App bar button in the video editor that exports the edited video
-  ///
-  /// In en, this message translates to:
-  /// **'Export'**
-  String get videoEditorExportAction;
-
   /// Accessibility label for the video editor timeline
   ///
   /// In en, this message translates to:
@@ -14004,12 +13626,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set end'**
   String get videoEditorSetEnd;
-
-  /// Video editor button: add a new segment at the playhead
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get videoEditorAddSegment;
 
   /// Video editor button: split the segment under the playhead in two
   ///
@@ -14071,17 +13687,17 @@ abstract class AppLocalizations {
   /// **'Couldn\'t open this video: {message}'**
   String videoEditorLoadFailed(String message);
 
-  /// Tooltip for the video editor timeline zoom-in button
+  /// Shared "Zoom in" string
   ///
   /// In en, this message translates to:
   /// **'Zoom in'**
-  String get videoEditorZoomIn;
+  String get zoomInLabel;
 
-  /// Tooltip for the video editor timeline zoom-out button
+  /// Shared "Zoom out" string
   ///
   /// In en, this message translates to:
   /// **'Zoom out'**
-  String get videoEditorZoomOut;
+  String get zoomOutLabel;
 
   /// Tooltip for the video editor button that shows the whole timeline
   ///
@@ -14131,12 +13747,6 @@ abstract class AppLocalizations {
   /// **'Cutting…'**
   String get videoEditorCuttingOne;
 
-  /// Progress label while the exported video is being saved into the vault
-  ///
-  /// In en, this message translates to:
-  /// **'Saving…'**
-  String get videoEditorSaving;
-
   /// Snackbar after the video editor finished exporting
   ///
   /// In en, this message translates to:
@@ -14161,11 +13771,11 @@ abstract class AppLocalizations {
   /// **'Export cancelled'**
   String get videoEditorExportCancelled;
 
-  /// Title of the video editor export sheet
+  /// Shared "Export" string
   ///
   /// In en, this message translates to:
   /// **'Export'**
-  String get videoEditorExportTitle;
+  String get exportLabel;
 
   /// Export sheet summary: number of clips and total length
   ///
@@ -14188,7 +13798,7 @@ abstract class AppLocalizations {
   /// Explanation in the export sheet of why cut points snap to keyframes
   ///
   /// In en, this message translates to:
-  /// **'Cuts are lossless: nothing is re-encoded. Clips start at the keyframe before your start point and end at the keyframe after your end point. The bars under the timeline show what will be saved.'**
+  /// **'Cuts are lossless (no re-encoding), so clips start at the keyframe before your start point and end at the one after your end point. The bars under the timeline show what will be saved.'**
   String get videoEditorLosslessNote;
 
   /// Progress message shown while probing video and keyframes
@@ -14208,12 +13818,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unsaved changes. Discard them?'**
   String get videoEditorDiscardMessage;
-
-  /// Button to confirm discarding unsaved edits
-  ///
-  /// In en, this message translates to:
-  /// **'Discard'**
-  String get videoEditorDiscardAction;
 
   /// Tooltip and label for toggle that previews the cut without gaps
   ///
@@ -14281,18 +13885,6 @@ abstract class AppLocalizations {
   /// **'Skins'**
   String get fileSkinPresetsHeader;
 
-  /// Header of the skin options that apply to folders
-  ///
-  /// In en, this message translates to:
-  /// **'Folders'**
-  String get fileSkinFoldersHeader;
-
-  /// Header of the skin options that apply to text
-  ///
-  /// In en, this message translates to:
-  /// **'Text'**
-  String get fileSkinTextHeader;
-
   /// Label of the option that picks which icon set is used
   ///
   /// In en, this message translates to:
@@ -14341,12 +13933,6 @@ abstract class AppLocalizations {
   /// **'Use a fixed-width font for file and folder names'**
   String get fileSkinMonospaceDesc;
 
-  /// Icon style choice: the app's original mix of icons
-  ///
-  /// In en, this message translates to:
-  /// **'Default'**
-  String get fileSkinIconFamilyDefault;
-
   /// Icon style choice: icons with rounded corners
   ///
   /// In en, this message translates to:
@@ -14377,12 +13963,6 @@ abstract class AppLocalizations {
   /// **'None'**
   String get fileSkinContainerNone;
 
-  /// Icon color choice: files are colored by type, folders use the theme color
-  ///
-  /// In en, this message translates to:
-  /// **'Automatic'**
-  String get fileSkinColorAuto;
-
   /// Icon color choice: use the theme's accent color
   ///
   /// In en, this message translates to:
@@ -14395,17 +13975,11 @@ abstract class AppLocalizations {
   /// **'Neutral'**
   String get fileSkinColorNeutral;
 
-  /// Icon color choice: a color picked by the user
+  /// Shared "Custom" string
   ///
   /// In en, this message translates to:
   /// **'Custom'**
-  String get fileSkinColorCustom;
-
-  /// Value shown, and button label, meaning a color option follows the theme instead of a chosen color
-  ///
-  /// In en, this message translates to:
-  /// **'Default'**
-  String get fileSkinColorDefault;
+  String get customLabel;
 
   /// Name of the built-in skin that matches the original look
   ///
@@ -14641,12 +14215,6 @@ abstract class AppLocalizations {
   /// **'Audio decoder'**
   String get audioDecoderTitle;
 
-  /// No description provided for @decoderAutoOption.
-  ///
-  /// In en, this message translates to:
-  /// **'Automatic'**
-  String get decoderAutoOption;
-
   /// No description provided for @decoderHardwareOption.
   ///
   /// In en, this message translates to:
@@ -14764,14 +14332,14 @@ abstract class AppLocalizations {
   /// No description provided for @autoSyncExactAlarmAccessMessage.
   ///
   /// In en, this message translates to:
-  /// **'Android requires Alarms & reminders access to start a daily sync while the app is closed. Allow it on the next screen, return here, then turn Scheduled sync on again.'**
+  /// **'A daily sync with the app closed needs Android\'s Alarms & reminders access. Allow it on the next screen, return, and turn Scheduled sync on again.'**
   String get autoSyncExactAlarmAccessMessage;
 
-  /// No description provided for @autoSyncExactAlarmAccessOpen.
+  /// No description provided for @openSettingsLabel.
   ///
   /// In en, this message translates to:
   /// **'Open settings'**
-  String get autoSyncExactAlarmAccessOpen;
+  String get openSettingsLabel;
 
   /// No description provided for @autoSyncExactAlarmAccessUnavailable.
   ///
@@ -14785,11 +14353,11 @@ abstract class AppLocalizations {
   /// **'Allow access to Local Storage'**
   String get localStoragePermissionTitle;
 
-  /// Button label to grant the permission needed to browse Local Storage
+  /// Shared "Grant Access" string
   ///
   /// In en, this message translates to:
   /// **'Grant Access'**
-  String get localStorageGrantAccess;
+  String get grantAccessButton;
 
   /// Title of the prompt asking whether to hide storage locations after access is declined
   ///
@@ -15748,7 +15316,7 @@ abstract class AppLocalizations {
   /// No description provided for @skinTheCustomSkinIsActive971ce3.
   ///
   /// In en, this message translates to:
-  /// **'The custom skin is active immediately while File Manager and Editor are set to follow the app skin.'**
+  /// **'The custom skin applies right away while File Manager and Editor follow the app skin.'**
   String get skinTheCustomSkinIsActive971ce3;
 
   /// No description provided for @skinEditorBackground.
@@ -16462,7 +16030,7 @@ abstract class AppLocalizations {
   /// Explains that the preview follows the active app skin and how changing styles creates an independent file manager skin
   ///
   /// In en, this message translates to:
-  /// **'Changing a preset or style below saves an independent file manager skin and turns off Follow app skin.'**
+  /// **'Changing a preset or style below saves a separate file manager skin and turns off Follow app skin.'**
   String get fileSkinManagedByAppSkinDescription;
 
   /// Title shown when the file manager uses an independent skin
@@ -16603,12 +16171,6 @@ abstract class AppLocalizations {
   /// **'Equalizer'**
   String get equalizerTitle;
 
-  /// Chip shown in the equalizer when the band sliders no longer match any built-in preset
-  ///
-  /// In en, this message translates to:
-  /// **'Custom'**
-  String get equalizerPresetCustom;
-
   /// Label of the equalizer slider that raises or lowers the overall level before the bands (preamplifier)
   ///
   /// In en, this message translates to:
@@ -16723,18 +16285,6 @@ abstract class AppLocalizations {
   /// **'Stop recording'**
   String get audioRecordingStopTooltip;
 
-  /// Tooltip of the pause button on the audio recorder while recording
-  ///
-  /// In en, this message translates to:
-  /// **'Pause'**
-  String get audioRecordingPauseTooltip;
-
-  /// Tooltip of the resume button on the audio recorder while paused
-  ///
-  /// In en, this message translates to:
-  /// **'Resume'**
-  String get audioRecordingResumeTooltip;
-
   /// Title of the dialog confirming that an unsaved audio recording will be deleted
   ///
   /// In en, this message translates to:
@@ -16776,12 +16326,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset page colors'**
   String get skinResetPageColors;
-
-  /// Done button label for the in-place media viewer control layout editor
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get inPlaceEditDone;
 
   /// Title for the in-place media viewer control layout editor
   ///
@@ -16842,12 +16386,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move to More Menu'**
   String get inPlaceEditMoveToMore;
-
-  /// Option to move an action into the Advanced Settings sheet
-  ///
-  /// In en, this message translates to:
-  /// **'Move to Advanced Settings'**
-  String get inPlaceEditMoveToAdvanced;
 
   /// Option to completely hide an action from all menus
   ///
@@ -16933,17 +16471,11 @@ abstract class AppLocalizations {
   /// **'AAC · {bitrate} kbps · {sampleRate} kHz · mono'**
   String audioRecordingQualityDetails(String bitrate, String sampleRate);
 
-  /// Heading above the file-size choices in the audio editor's export sheet
-  ///
-  /// In en, this message translates to:
-  /// **'File size'**
-  String get audioEditorCompressTitle;
-
-  /// Export-sheet choice meaning keep the original audio data (no re-encoding, no size reduction)
+  /// Shared "Original" string
   ///
   /// In en, this message translates to:
   /// **'Original'**
-  String get audioEditorCompressOriginal;
+  String get originalLabel;
 
   /// Estimated size of the exported audio shown under the file-size choices in the audio editor's export sheet
   ///
@@ -16966,7 +16498,7 @@ abstract class AppLocalizations {
   /// Explanation at the top of the randomness step: finger movement is mixed into the keys and salts in addition to (never instead of) the device's secure random generator
   ///
   /// In en, this message translates to:
-  /// **'Drag your finger around the pad in varied, unpredictable strokes. Your movements are mixed into the encryption keys and salts alongside the device\'s secure random generator, never replacing it.'**
+  /// **'Draw varied, unpredictable strokes on the pad. They\'re mixed into encryption keys and salts alongside the device\'s secure random generator, never replacing it.'**
   String get entropyIntro;
 
   /// Hint shown inside the empty touch pad of the randomness step
@@ -17050,7 +16582,7 @@ abstract class AppLocalizations {
   /// Intro under the Permissions header on the vault Automation screen
   ///
   /// In en, this message translates to:
-  /// **'These are Android permissions, so they apply to the whole app, not just this vault. Only those this vault\'s setup can use are listed, with their status.'**
+  /// **'Android permissions apply to the whole app, not just this vault. Only those this vault\'s setup can use are listed.'**
   String get automationPermissionsIntro;
 
   /// Title of the red summary banner when a required permission is missing
@@ -17095,11 +16627,11 @@ abstract class AppLocalizations {
   /// **'Required'**
   String get automationPermTagRequired;
 
-  /// Small tag on a missing permission that makes automation more reliable
+  /// Shared "Recommended" string
   ///
   /// In en, this message translates to:
   /// **'Recommended'**
-  String get automationPermTagRecommended;
+  String get recommendedLabel;
 
   /// Small tag on a missing permission that only matters for one way of triggering automation
   ///
@@ -17155,12 +16687,6 @@ abstract class AppLocalizations {
   /// **'Lets import and export actions use plain file paths such as /storage/emulated/0/…. Not needed for content:// links.'**
   String get automationPermAllFilesDescription;
 
-  /// Permission row title for the camera
-  ///
-  /// In en, this message translates to:
-  /// **'Camera'**
-  String get automationPermCameraTitle;
-
   /// Permission row description for the camera
   ///
   /// In en, this message translates to:
@@ -17182,19 +16708,19 @@ abstract class AppLocalizations {
   /// Permission row description for Display over other apps
   ///
   /// In en, this message translates to:
-  /// **'Only needed if your automation app starts photo or video capture with a Broadcast on Android 14+. Not needed when it targets the capture activity directly.'**
+  /// **'Only needed on Android 14+ if your automation app starts photo or video capture with a Broadcast instead of targeting the capture activity.'**
   String get automationPermOverlayDescription;
 
   /// Message of the red summary banner: how many required permissions are missing
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 required permission missing. Some automation actions fail until it\'s granted.} other{{count} required permissions missing. Some automation actions fail until they\'re granted.}}'**
+  /// **'{count, plural, =1{1 required permission missing; some automation actions will fail.} other{{count} required permissions missing; some automation actions will fail.}}'**
   String automationPermSetupNeededMessage(int count);
 
   /// Message of the amber summary banner: how many recommended settings are still off
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recommended setting is off. Automation works but may be less reliable.} other{{count} recommended settings are off. Automation works but may be less reliable.}}'**
+  /// **'{count, plural, =1{1 recommended setting is off; automation may be less reliable.} other{{count} recommended settings are off; automation may be less reliable.}}'**
   String automationPermAlmostReadyMessage(int count);
 
   /// Toggle label: reset list zoom and grid/masonry column count to their defaults when the layout mode changes
@@ -17305,12 +16831,6 @@ abstract class AppLocalizations {
   /// **'PDF'**
   String get scanOutputPdf;
 
-  /// Toggle label in document scan mode: save each scanned page as a separate image file
-  ///
-  /// In en, this message translates to:
-  /// **'Images'**
-  String get scanOutputImages;
-
   /// Error snackbar when combining scanned pages into a PDF or saving it fails
   ///
   /// In en, this message translates to:
@@ -17383,12 +16903,6 @@ abstract class AppLocalizations {
   /// **'Password (Optional)'**
   String get createArchivePasswordLabel;
 
-  /// Label for the confirm password field when creating an archive
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm Password'**
-  String get createArchiveConfirmPasswordLabel;
-
   /// Medium-low qualitative password strength rating
   ///
   /// In en, this message translates to:
@@ -17407,11 +16921,11 @@ abstract class AppLocalizations {
   /// **'Split into volumes'**
   String get createArchiveSplitVolumes;
 
-  /// Option to not split archive into volumes
+  /// Shared "None" string
   ///
   /// In en, this message translates to:
   /// **'None'**
-  String get createArchiveSplitVolumeNone;
+  String get noneLabel;
 
   /// Label for custom archive volume split size in MB
   ///
@@ -17479,11 +16993,11 @@ abstract class AppLocalizations {
   /// **'New tab'**
   String get browserTabNew;
 
-  /// Action that closes one file manager tab
+  /// Shared "Close tab" string
   ///
   /// In en, this message translates to:
   /// **'Close tab'**
-  String get browserTabClose;
+  String get closeTabLabel;
 
   /// Action that closes every file manager tab except the selected one
   ///
@@ -17674,7 +17188,7 @@ abstract class AppLocalizations {
   /// Explains the setting that moves the app bar to the bottom of the screen.
   ///
   /// In en, this message translates to:
-  /// **'Move the app bar from the top of the screen to the bottom, where your thumb can reach it more easily.'**
+  /// **'Move the app bar to the bottom, within easy thumb reach.'**
   String get appBarAtBottomDesc;
 
   /// Settings section header on the Appearance & Interface page that groups navigation-related options.
@@ -17704,7 +17218,7 @@ abstract class AppLocalizations {
   /// Explains the select-by-icon setting.
   ///
   /// In en, this message translates to:
-  /// **'In list view, tapping the icon of a file or folder selects it. When off, tapping the icon does nothing.'**
+  /// **'In list view, tap a file or folder icon to select it.'**
   String get selectByIconDesc;
 
   /// Setting title for opening files and folders with a double-click instead of a single one.
@@ -17716,7 +17230,7 @@ abstract class AppLocalizations {
   /// Explains the double-click-to-open setting.
   ///
   /// In en, this message translates to:
-  /// **'A click selects an item and a double-click opens it, as in a desktop file manager. When off, a single tap or click opens it.'**
+  /// **'Click to select, double-click to open. When off, a single click or tap opens.'**
   String get doubleClickToOpenDesc;
 
   /// Setting title for showing file extensions at the end of file names.
@@ -17839,12 +17353,6 @@ abstract class AppLocalizations {
   /// **'Inherited'**
   String get skinEditStatusInherited;
 
-  /// Button that clears a custom skin color back to its default.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset'**
-  String get skinEditReset;
-
   /// Tooltip of the button that opens the full skin customization page.
   ///
   /// In en, this message translates to:
@@ -17884,7 +17392,7 @@ abstract class AppLocalizations {
   /// Note shown when a text editor color is picked while the editor does not follow the app skin.
   ///
   /// In en, this message translates to:
-  /// **'The text editor uses its own colors, so changes here will not show in it until it follows the app skin.'**
+  /// **'The text editor has its own colors; changes show there only if it follows the app skin.'**
   String get skinEditEditorIndependent;
 
   /// Tooltip of the camera button that keeps the camera open after a photo or video instead of opening the review screen.
@@ -17892,12 +17400,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep shooting after each capture'**
   String get cameraKeepShootingTooltip;
-
-  /// Label of the segmented-recording menu entry that records one normal file.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get cameraSegmentLengthOff;
 
   /// Length of one part of a segmented recording, for example 10 min.
   ///
@@ -17910,12 +17412,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Split recording into parts that save as they go'**
   String get cameraSegmentLengthTooltip;
-
-  /// Label of the video frame-rate menu entry that lets the camera lower the frame rate in dim light for a brighter picture.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto'**
-  String get cameraFrameRateAuto;
 
   /// Error shown when a segmented video recording runs out of vault space.
   ///
@@ -17958,12 +17454,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get segmentRetrySave;
-
-  /// Image editor action button: automatic adjustment or enhancement
-  ///
-  /// In en, this message translates to:
-  /// **'Auto'**
-  String get imageEditorActionAuto;
 
   /// Image editor action button: mirror/flip image horizontally
   ///
@@ -18142,7 +17632,7 @@ abstract class AppLocalizations {
   /// Explanation under the Never choice of the image idle time picker: with no limit, a lock that waits for the screen to turn off cannot trigger
   ///
   /// In en, this message translates to:
-  /// **'The screen stays on for as long as an image is open, so a lock that waits for the screen to turn off will not trigger'**
+  /// **'The screen stays on while an image is open, so screen-off locking won\'t trigger'**
   String get keepScreenOnImagesIdleNeverSubtitle;
 
   /// Label of the button on the floating video window that reopens the video full screen
@@ -18186,12 +17676,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Biometric unlock needs a password, PIN or pattern as a fallback. Set one up too.'**
   String get masterLockBackupMessage;
-
-  /// Name of the password credential in the master lock settings
-  ///
-  /// In en, this message translates to:
-  /// **'Password'**
-  String get masterCredentialPassword;
 
   /// Name of the pattern credential in the master lock settings
   ///
@@ -18276,12 +17760,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Floating elements'**
   String get skinTokenGroupFloating;
-
-  /// No description provided for @skinTokenSurfacePage.
-  ///
-  /// In en, this message translates to:
-  /// **'Page background'**
-  String get skinTokenSurfacePage;
 
   /// No description provided for @skinTokenSurfaceCard.
   ///
@@ -18547,12 +18025,6 @@ abstract class AppLocalizations {
   /// **'Accent'**
   String get skinTokenAccentPrimary;
 
-  /// No description provided for @skinTokenAccentSecondary.
-  ///
-  /// In en, this message translates to:
-  /// **'Secondary accent'**
-  String get skinTokenAccentSecondary;
-
   /// No description provided for @skinTokenAccentTertiary.
   ///
   /// In en, this message translates to:
@@ -18576,12 +18048,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Errors and delete'**
   String get skinTokenStatusDanger;
-
-  /// No description provided for @skinTokenStatusOnDanger.
-  ///
-  /// In en, this message translates to:
-  /// **'Text on error color'**
-  String get skinTokenStatusOnDanger;
 
   /// No description provided for @skinTokenStatusDangerContainer.
   ///
@@ -18643,12 +18109,6 @@ abstract class AppLocalizations {
   /// **'Text size'**
   String get epubTextSize;
 
-  /// E-book reading theme that keeps the book's own colours
-  ///
-  /// In en, this message translates to:
-  /// **'Original'**
-  String get epubThemeOriginal;
-
   /// Contents entry for a chapter when the book has no table of contents
   ///
   /// In en, this message translates to:
@@ -18660,12 +18120,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reader settings'**
   String get bookReaderSettingsTitle;
-
-  /// Section heading for text appearance options in the EPUB reader settings
-  ///
-  /// In en, this message translates to:
-  /// **'Text'**
-  String get bookReaderTextSection;
 
   /// Label for the comic reader setting that selects single, spread, or continuous pages
   ///
@@ -18823,12 +18277,6 @@ abstract class AppLocalizations {
   /// **'One of the two storages couldn\'t be listed. Make sure both are unlocked and connected, then retry.'**
   String get vaultSyncExplorerLoadFailedMessage;
 
-  /// Vault Sync filter chip: show every difference
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get vaultSyncFilterAll;
-
   /// Vault Sync folder explorer filter chip: hide items that are already in sync
   ///
   /// In en, this message translates to:
@@ -18859,12 +18307,6 @@ abstract class AppLocalizations {
   /// **'No items match this filter.'**
   String get vaultSyncFilterNoMatchesMessage;
 
-  /// Tooltip of the Vault Sync sort button
-  ///
-  /// In en, this message translates to:
-  /// **'Sort'**
-  String get vaultSyncSortTooltip;
-
   /// Vault Sync sort option: by path
   ///
   /// In en, this message translates to:
@@ -18877,12 +18319,6 @@ abstract class AppLocalizations {
   /// **'Largest first'**
   String get vaultSyncSortSize;
 
-  /// Vault Sync sort option: by modified time, newest first
-  ///
-  /// In en, this message translates to:
-  /// **'Newest first'**
-  String get vaultSyncSortModified;
-
   /// Vault Sync sort option: grouped by status
   ///
   /// In en, this message translates to:
@@ -18894,12 +18330,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In sync'**
   String get vaultSyncStatusInSync;
-
-  /// Badge for a folder present in both storages in the Vault Sync folder explorer
-  ///
-  /// In en, this message translates to:
-  /// **'Folder'**
-  String get vaultSyncStatusFolder;
 
   /// Bottom bar line in Vault Sync showing how many items the sync will delete
   ///
@@ -18931,11 +18361,11 @@ abstract class AppLocalizations {
   /// **'Open copy in {side}'**
   String vaultSyncOpenCopyAction(String side);
 
-  /// Entry sheet action in Vault Sync: browse inside the folder
+  /// Shared "Open folder" string
   ///
   /// In en, this message translates to:
   /// **'Open folder'**
-  String get vaultSyncOpenFolderAction;
+  String get openFolderAction;
 
   /// Entry sheet action in Vault Sync: open the folder that contains the item
   ///
@@ -18973,12 +18403,6 @@ abstract class AppLocalizations {
   /// **'Deleted {deleted}, but {failed} couldn\'t be deleted'**
   String vaultSyncDeletePartialMessage(int deleted, int failed);
 
-  /// Snackbar after an immediate copy in Vault Sync succeeded
-  ///
-  /// In en, this message translates to:
-  /// **'Copied'**
-  String get vaultSyncCopyDoneMessage;
-
   /// Snackbar after an immediate copy in Vault Sync failed
   ///
   /// In en, this message translates to:
@@ -18996,12 +18420,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not in this storage'**
   String get vaultSyncDetailsNotOnThisSide;
-
-  /// Entry sheet detail in Vault Sync for a folder (no size)
-  ///
-  /// In en, this message translates to:
-  /// **'Folder'**
-  String get vaultSyncDetailsFolder;
 
   /// Status badge: the copy in the named storage is newer
   ///
@@ -19093,12 +18511,6 @@ abstract class AppLocalizations {
   /// **'Choose the second storage'**
   String get vaultSyncChooseSecondStorage;
 
-  /// Button on a storage card in Vault Sync that changes the chosen storage
-  ///
-  /// In en, this message translates to:
-  /// **'Change'**
-  String get vaultSyncChangeButton;
-
   /// Button on an empty storage card in Vault Sync that picks a storage
   ///
   /// In en, this message translates to:
@@ -19129,12 +18541,6 @@ abstract class AppLocalizations {
   /// **'Folder in {storage}'**
   String vaultSyncPickFolderTitle(String storage);
 
-  /// Heading above the source and destination choices in the sync direction dialog.
-  ///
-  /// In en, this message translates to:
-  /// **'Direction'**
-  String get vaultSyncDirectionSectionTitle;
-
   /// Warning badge on mirror mode because extra destination files are deleted.
   ///
   /// In en, this message translates to:
@@ -19158,12 +18564,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swap'**
   String get vaultSyncDirectionSwapButton;
-
-  /// Badge that marks two-way sync as the recommended mode.
-  ///
-  /// In en, this message translates to:
-  /// **'Recommended'**
-  String get vaultSyncDirectionRecommendedLabel;
 
   /// Navigation drawer section title for the Images / Videos / Audio / Documents shortcuts
   ///
@@ -19303,12 +18703,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0 {0 entries are not shown} one {1 entry is not shown} other {{count} entries are not shown}}'**
   String vaultListingHiddenEntryCount(int count);
 
-  /// Action label that opens details about symbolic links and hidden entries
-  ///
-  /// In en, this message translates to:
-  /// **'Details'**
-  String get vaultListingDetails;
-
   /// Heading for the symbolic links section in vault listing details
   ///
   /// In en, this message translates to:
@@ -19330,7 +18724,7 @@ abstract class AppLocalizations {
   /// Explains common reasons entries are not listed and how conflict copies can be resolved
   ///
   /// In en, this message translates to:
-  /// **'These entries exist in the vault but could not be listed. This most often happens when a sync app creates conflict copies (for example, \"name (1)\") or an upload has not finished. Cryptomator on a computer can resolve conflict copies. Nothing here has been changed or deleted.'**
+  /// **'These entries couldn\'t be listed, often because of sync conflict copies (such as \"name (1)\") or unfinished uploads. Cryptomator on a computer can resolve conflict copies. Nothing was changed or deleted.'**
   String get vaultListingHiddenEntriesBody;
 
   /// Placeholder shown when a symbolic link target cannot be read
@@ -19344,12 +18738,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link target copied'**
   String get vaultListingLinkTargetCopied;
-
-  /// Tooltip of the gallery filter button in the app bar
-  ///
-  /// In en, this message translates to:
-  /// **'Filter'**
-  String get galleryFilterTooltip;
 
   /// Menu entry that opens the gallery filter sheet
   ///
@@ -19441,12 +18829,6 @@ abstract class AppLocalizations {
   /// **'Fewer'**
   String get galleryFilterShowFewer;
 
-  /// Gallery grouping option: no sections
-  ///
-  /// In en, this message translates to:
-  /// **'None'**
-  String get galleryGroupNone;
-
   /// Gallery grouping option: one section per day
   ///
   /// In en, this message translates to:
@@ -19459,41 +18841,11 @@ abstract class AppLocalizations {
   /// **'Month'**
   String get galleryGroupMonth;
 
-  /// Gallery grouping option: one section per year
-  ///
-  /// In en, this message translates to:
-  /// **'Year'**
-  String get galleryGroupYear;
-
-  /// Gallery grouping option: one section per folder
-  ///
-  /// In en, this message translates to:
-  /// **'Folder'**
-  String get galleryGroupFolder;
-
-  /// Gallery grouping option: one section per media type (photos, videos...)
-  ///
-  /// In en, this message translates to:
-  /// **'Type'**
-  String get galleryGroupType;
-
   /// Gallery grouping option: one section per place (city)
   ///
   /// In en, this message translates to:
   /// **'Place'**
   String get galleryGroupPlace;
-
-  /// Gallery grouping option: one section per camera model
-  ///
-  /// In en, this message translates to:
-  /// **'Camera'**
-  String get galleryGroupCamera;
-
-  /// Gallery filter sheet section title: media type
-  ///
-  /// In en, this message translates to:
-  /// **'Type'**
-  String get galleryFilterSectionType;
 
   /// Gallery filter sheet section title: photo tags (keywords)
   ///
@@ -19519,17 +18871,11 @@ abstract class AppLocalizations {
   /// **'Rating'**
   String get galleryFilterSectionRating;
 
-  /// Gallery filter sheet section title: file size ranges
+  /// Shared "File size" string
   ///
   /// In en, this message translates to:
   /// **'File size'**
-  String get galleryFilterSectionSize;
-
-  /// Gallery filter sheet section title: folders
-  ///
-  /// In en, this message translates to:
-  /// **'Folders'**
-  String get galleryFilterSectionFolders;
+  String get fileSizeLabel;
 
   /// Gallery filter sheet section title: items that lack some information (no location, no tags...)
   ///
@@ -19542,12 +18888,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photos'**
   String get galleryTypePhotos;
-
-  /// Gallery filter: videos
-  ///
-  /// In en, this message translates to:
-  /// **'Videos'**
-  String get galleryTypeVideos;
 
   /// Gallery filter: animated images such as GIF
   ///
@@ -19660,7 +19000,7 @@ abstract class AppLocalizations {
   /// Warning on the Cryptomator format upgrade screen: what changes, that it is one-way, that older Cryptomator cannot open the vault, where the key-file copy goes, and that sync must finish first
   ///
   /// In en, this message translates to:
-  /// **'Upgrading changes this vault to format 8. It cannot be undone, and Cryptomator versions older than 1.6 will no longer be able to open the vault afterwards.\n\nA copy of the current key file is kept as masterkey.cryptomator.<id>.bkup. If another app syncs this vault, let it finish syncing first.'**
+  /// **'Upgrading to format 8 can\'t be undone, and Cryptomator older than 1.6 won\'t open the vault.\n\nThe current key file is kept as masterkey.cryptomator.<id>.bkup. If another app syncs this vault, let it finish first.'**
   String get cryptomatorUpgradeWarning;
 
   /// Checkbox on the Cryptomator upgrade screen the user must tick before the upgrade button works
@@ -19999,12 +19339,6 @@ abstract class AppLocalizations {
   /// **'{count} skipped (not supported)'**
   String metadataResultSkipped(int count);
 
-  /// No description provided for @metadataResultFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} failed'**
-  String metadataResultFailed(int count);
-
   /// Label for the option to show folders marked with a .nomedia file
   ///
   /// In en, this message translates to:
@@ -20028,12 +19362,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gallery metadata index storage'**
   String get galleryMetadataIndexStorageLabel;
-
-  /// No description provided for @galleryMetadataAppStorageOption.
-  ///
-  /// In en, this message translates to:
-  /// **'App storage'**
-  String get galleryMetadataAppStorageOption;
 
   /// No description provided for @galleryMetadataSectionHeader.
   ///
@@ -20065,23 +19393,11 @@ abstract class AppLocalizations {
   /// **'Use app-wide music index setting'**
   String get musicIndexUseGlobalDefaultTitle;
 
-  /// No description provided for @musicIndexAppStorageOption.
-  ///
-  /// In en, this message translates to:
-  /// **'App storage'**
-  String get musicIndexAppStorageOption;
-
   /// No description provided for @musicIndexInVaultOption.
   ///
   /// In en, this message translates to:
   /// **'Inside vault'**
   String get musicIndexInVaultOption;
-
-  /// No description provided for @musicIndexHiddenFolderOption.
-  ///
-  /// In en, this message translates to:
-  /// **'Hidden folder'**
-  String get musicIndexHiddenFolderOption;
 
   /// No description provided for @libraryStorageHiddenFolder.
   ///
@@ -20214,12 +19530,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New size: {size} (+{added})'**
   String vcToolsNewSizePreviewWithAdded(String size, String added);
-
-  /// Size label for BitLocker disk image/container files.
-  ///
-  /// In en, this message translates to:
-  /// **'File size'**
-  String get vcToolsFileSize;
 
   /// Size label for the selected encrypted volume before expansion.
   ///
@@ -20359,12 +19669,6 @@ abstract class AppLocalizations {
   /// **'Edit path'**
   String get editPathTooltip;
 
-  /// Tooltip of the button that goes to the path typed in the breadcrumb bar
-  ///
-  /// In en, this message translates to:
-  /// **'Go'**
-  String get goToPathTooltip;
-
   /// Shown when a path typed in the breadcrumb bar leads outside the storage being browsed (another drive, above the root)
   ///
   /// In en, this message translates to:
@@ -20395,16 +19699,16 @@ abstract class AppLocalizations {
   /// **'Choose location'**
   String get storageLocationPicked;
 
-  /// Name of the app's private storage; also shown as a marker on vaults kept there
+  /// Shared "App storage" string
   ///
   /// In en, this message translates to:
   /// **'App storage'**
-  String get storageLocationAppStorage;
+  String get appStorageLabel;
 
   /// Note shown when creating a vault in app storage: only this app can see it, and it is deleted with the app or its data
   ///
   /// In en, this message translates to:
-  /// **'Kept in the app\'s private storage, where only this app can reach it. Uninstalling the app or clearing its data deletes it, so back up anything important.'**
+  /// **'Only this app can access it. Uninstalling the app or clearing its data deletes it, so back up anything important.'**
   String get appStorageCreateNote;
 
   /// Text field label for the name of a new vault kept in app storage
@@ -20695,18 +19999,6 @@ abstract class AppLocalizations {
   /// **'Unlock a BitLocker, VeraCrypt or LUKS disk or partition'**
   String get mountDriveSubtitle;
 
-  /// Desktop AppBar title of the sheet that unlocks an encrypted disk or partition
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock Drive'**
-  String get unlockDriveTitle;
-
-  /// Desktop AppBar title when reconnecting a previously saved drive
-  ///
-  /// In en, this message translates to:
-  /// **'Reconnect \"{label}\"'**
-  String reconnectDriveTitle(String label);
-
   /// Desktop empty state of the drive list: the operating system lists no disk
   ///
   /// In en, this message translates to:
@@ -20892,23 +20184,11 @@ abstract class AppLocalizations {
   /// **'Where should this be saved?'**
   String get quickCaptureSaveTargetTitle;
 
-  /// Save-target option: save into a vault (the existing flow, needs unlocking)
-  ///
-  /// In en, this message translates to:
-  /// **'Vault'**
-  String get quickCaptureSaveTargetVaultTitle;
-
   /// Subtitle of the vault save-target option
   ///
   /// In en, this message translates to:
   /// **'Unlock a vault and save into it.'**
   String get quickCaptureSaveTargetVaultSubtitle;
-
-  /// Save-target option: keep the capture encrypted in the app's private storage
-  ///
-  /// In en, this message translates to:
-  /// **'App storage'**
-  String get quickCaptureSaveTargetAppStorageTitle;
 
   /// Subtitle of the app-storage save-target option; explains it needs no unlock and stays encrypted
   ///
@@ -21078,12 +20358,6 @@ abstract class AppLocalizations {
   /// **'Animated thumbnails'**
   String get animatedThumbnailsLabel;
 
-  /// Animated thumbnails choice: thumbnails stay still images
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get animatedThumbnailsOffOption;
-
   /// Animated thumbnails choice: GIF thumbnails play on their own
   ///
   /// In en, this message translates to:
@@ -21129,7 +20403,7 @@ abstract class AppLocalizations {
   /// Switch subtitle explaining capture-and-stash, undo, and that it needs app storage enabled
   ///
   /// In en, this message translates to:
-  /// **'No review and no questions: each photo or finished video is sealed into app storage at once, so you can keep shooting. Needs app storage turned on.'**
+  /// **'Each photo or finished video is sealed into app storage at once, without review, so you can keep shooting. Needs app storage on.'**
   String get quickCaptureStashToggleSubtitle;
 
   /// Short confirmation after a capture was stashed in app storage right after the shot; shown with an Undo action
@@ -21186,11 +20460,11 @@ abstract class AppLocalizations {
   /// **'Interrupted when the app was closed'**
   String get transferStopProcessEnded;
 
-  /// Button that continues an interrupted transfer; files already copied are not copied again
+  /// Shared "Resume" string
   ///
   /// In en, this message translates to:
   /// **'Resume'**
-  String get transferResumeButton;
+  String get resumeLabel;
 
   /// Button that tries the files that failed in a transfer again, from the beginning of each file
   ///
@@ -21221,12 +20495,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get transferFileDone;
-
-  /// State of a file in a transfer: could not be copied
-  ///
-  /// In en, this message translates to:
-  /// **'Failed'**
-  String get transferFileFailed;
 
   /// State of a file in a transfer: not copied yet
   ///
@@ -21321,7 +20589,7 @@ abstract class AppLocalizations {
   /// Explains what discarding an unfinished copy or move does when partly written files may remain at the destination
   ///
   /// In en, this message translates to:
-  /// **'Files already copied stay where they are. Some files at the destination are incomplete and are not cleaned up once you discard this. Nothing more will be copied or removed.'**
+  /// **'Copied files stay, including incomplete ones at the destination, which won\'t be cleaned up. Nothing more is copied or removed.'**
   String get transferDiscardIncompleteBody;
 
   /// Button that confirms removing an unfinished transfer from the list
@@ -21335,12 +20603,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Original changed'**
   String get transferReasonSourceChanged;
-
-  /// Why a file failed: the app no longer has permission to read or write the folder
-  ///
-  /// In en, this message translates to:
-  /// **'Storage access needed'**
-  String get transferReasonAccessDenied;
 
   /// Hint shown instead of the resume button while a storage the transfer needs (SD card, USB drive) is not available; name is the storage
   ///
@@ -21393,7 +20655,7 @@ abstract class AppLocalizations {
   /// Explains the app-storage password search: every vault the password opens is re-added, otherwise nothing happens or is shown
   ///
   /// In en, this message translates to:
-  /// **'Enter a password. Every vault in app storage that it opens is added back to your list. If none opens, nothing happens and nothing is shown.'**
+  /// **'Enter a password: every app-storage vault it opens returns to your list. If none opens, nothing is shown.'**
   String get appStorageRecoverBody;
 
   /// Button that searches app storage with the typed password
@@ -21447,7 +20709,7 @@ abstract class AppLocalizations {
   /// Desktop subtitle of the daily scheduled sync switch: it only runs while the vault is unlocked and the app is open
   ///
   /// In en, this message translates to:
-  /// **'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.'**
+  /// **'Runs at the time below if this vault is unlocked and the app is open; otherwise the run is skipped.'**
   String get autoSyncScheduledSubtitleDesktop;
 
   /// Desktop subtitle of the daily scheduled sync time row
@@ -21483,7 +20745,7 @@ abstract class AppLocalizations {
   /// Helper text under the include-filter field of an auto-sync rule; same pattern syntax as the skip list
   ///
   /// In en, this message translates to:
-  /// **'Leave empty to sync everything. One pattern per line: *.pdf picks those files anywhere; Photos picks everything inside folders with that name; Projects/2024 picks that path from the sync root. The skip list below still wins.'**
+  /// **'Empty syncs everything. One pattern per line: *.pdf (those files anywhere), Photos (everything in folders with that name), Projects/2024 (that path from the sync root). The skip list below still wins.'**
   String get autoSyncIncludeHelper;
 
   /// Switch title on a vault-to-folder auto-sync rule: move files out of the vault
@@ -21507,7 +20769,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog message shown when enabling delete-after-export
   ///
   /// In en, this message translates to:
-  /// **'With this on, every file this rule copies out of the vault is deleted from the vault once the copy in the folder is verified by SHA-256. The folder copy is then the only one left, and VaultExplorer does not encrypt it. Continue only if you want the vault copies removed.'**
+  /// **'Every file this rule copies out is deleted from the vault once the folder copy passes SHA-256 verification. That copy is then the only one, and it isn\'t encrypted. Continue only if you want the vault copies removed.'**
   String get autoSyncDeleteAfterExportWarningMessage;
 
   /// Subtitle of the disabled Copy deletions switch while a delete-source-after-copy option is on
@@ -21606,11 +20868,11 @@ abstract class AppLocalizations {
   /// **'Mount location'**
   String get mountLocationTitle;
 
-  /// Mount location choice: let the app pick
+  /// Shared "Automatic" string
   ///
   /// In en, this message translates to:
   /// **'Automatic'**
-  String get mountLocationAutomatic;
+  String get automaticLabel;
 
   /// Explains the automatic mount location on Windows
   ///
@@ -21635,12 +20897,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The first vault gets this letter; the next ones take the free letters after it'**
   String get mountLocationDriveLetterHint;
-
-  /// Mount location choice: mount vaults as sub-folders of a folder the user picks
-  ///
-  /// In en, this message translates to:
-  /// **'Folder'**
-  String get mountLocationFolder;
 
   /// Explains the folder mount location
   ///
@@ -21689,12 +20945,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Automatically mount vaults as folders unless customized per vault'**
   String get desktopDefaultExposeLinuxSubtitle;
-
-  /// Per-vault mount location choice: follow whatever Settings configures
-  ///
-  /// In en, this message translates to:
-  /// **'Use global default'**
-  String get mountLocationUseGlobalDefault;
 
   /// Subtitle showing which global mount location is currently active for Use global default
   ///
@@ -21786,12 +21036,6 @@ abstract class AppLocalizations {
   /// **'Files are fetched again when needed'**
   String get mirrorCacheClearSubtitle;
 
-  /// Snackbar after clearing the cache; size is a formatted size such as 120 MB
-  ///
-  /// In en, this message translates to:
-  /// **'Freed {size}'**
-  String mirrorCacheClearedMessage(String size);
-
   /// Snackbar when clearing the cache failed
   ///
   /// In en, this message translates to:
@@ -21803,12 +21047,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Size limit'**
   String get mirrorCacheLimitSection;
-
-  /// Cache size limit option: the app decides
-  ///
-  /// In en, this message translates to:
-  /// **'Automatic'**
-  String get mirrorCacheLimitAuto;
 
   /// Subtitle of the automatic cache size option
   ///
@@ -21822,11 +21060,11 @@ abstract class AppLocalizations {
   /// **'Cache info unavailable'**
   String get mirrorCacheLoadFailed;
 
-  /// System tray menu entry that opens another file manager window on the Home page
+  /// Shared "New window" string
   ///
   /// In en, this message translates to:
   /// **'New window'**
-  String get trayMenuNewWindow;
+  String get newWindowLabel;
 
   /// Settings section header on the Appearance & Interface page for the music player options
   ///
@@ -22110,12 +21348,6 @@ abstract class AppLocalizations {
   /// **'Autofill'**
   String get credentialsAutofillTitle;
 
-  /// No description provided for @credentialsPasskeysTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Passkeys'**
-  String get credentialsPasskeysTitle;
-
   /// No description provided for @credentialsPasskeysSubtitle.
   ///
   /// In en, this message translates to:
@@ -22188,11 +21420,11 @@ abstract class AppLocalizations {
   /// **'All items'**
   String get authenticatorTabItems;
 
-  /// Authenticator screen: Codes / Items tabs
+  /// Shared "All" string
   ///
   /// In en, this message translates to:
   /// **'All'**
-  String get itemsFilterAll;
+  String get allFilterLabel;
 
   /// Authenticator screen: Codes / Items tabs
   ///
@@ -22308,12 +21540,6 @@ abstract class AppLocalizations {
   /// **'Contact card'**
   String get qrResultContact;
 
-  /// QR banner title: plain text
-  ///
-  /// In en, this message translates to:
-  /// **'Text'**
-  String get qrResultText;
-
   /// QR button: copy the Wi-Fi password
   ///
   /// In en, this message translates to:
@@ -22356,11 +21582,11 @@ abstract class AppLocalizations {
   /// **'Import into “{vault}”?'**
   String qrImportAccountsMessage(String vault);
 
-  /// QR message: file written
+  /// Shared "Saved {name}" string
   ///
   /// In en, this message translates to:
   /// **'Saved {name}'**
-  String qrFileSaved(String name);
+  String savedNameMessage(String name);
 
   /// No description provided for @decryptPromptTitle.
   ///
@@ -22482,12 +21708,6 @@ abstract class AppLocalizations {
   /// **'Save a copy'**
   String get attachmentSaveCopy;
 
-  /// An attached file was saved to device storage
-  ///
-  /// In en, this message translates to:
-  /// **'Saved {name}'**
-  String attachmentSaved(String name);
-
   /// An attached file could not be saved
   ///
   /// In en, this message translates to:
@@ -22509,7 +21729,7 @@ abstract class AppLocalizations {
   /// Warns that the chosen export format leaves attached files out
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 attached file isn\'t included: only KeePass (.kdbx) exports can hold files.} other{{count} attached files aren\'t included: only KeePass (.kdbx) exports can hold files.}}'**
+  /// **'{count, plural, =1{1 attached file omitted: only KeePass (.kdbx) exports include files.} other{{count} attached files omitted: only KeePass (.kdbx) exports include files.}}'**
   String passwordInterchangeAttachmentsOmitted(int count);
 
   /// Warns that some passkeys in an export won't work in the app it is for
@@ -22602,12 +21822,6 @@ abstract class AppLocalizations {
   /// **'Reset to default'**
   String get keyboardShortcutsResetOneTooltip;
 
-  /// Badge shown on shortcuts whose binding differs from the default
-  ///
-  /// In en, this message translates to:
-  /// **'Modified'**
-  String get keyboardShortcutsModifiedLabel;
-
   /// Label shown when a shortcut has been cleared so no key triggers it
   ///
   /// In en, this message translates to:
@@ -22629,7 +21843,7 @@ abstract class AppLocalizations {
   /// Warning banner when duplicate key bindings exist in the same scope
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 shortcut conflict detected. Rebind or clear the highlighted key.} other{{count} shortcut conflicts detected. Rebind or clear the highlighted keys.}}'**
+  /// **'{count, plural, =1{1 shortcut conflict. Rebind or clear the highlighted key.} other{{count} shortcut conflicts. Rebind or clear the highlighted keys.}}'**
   String keyboardShortcutsConflictBanner(int count);
 
   /// Tooltip on a shortcut row warning that it conflicts with another action
@@ -22662,23 +21876,17 @@ abstract class AppLocalizations {
   /// **'Default: {keys}'**
   String keyboardShortcutsDefaultLabel(String keys);
 
-  /// Button in the rebind dialog that removes the shortcut binding
-  ///
-  /// In en, this message translates to:
-  /// **'Clear'**
-  String get keyboardShortcutsClearButton;
-
   /// Button in the rebind dialog that binds the Escape key directly
   ///
   /// In en, this message translates to:
   /// **'Use Esc'**
   String get keyboardShortcutsUseEscapeButton;
 
-  /// Button in the rebind conflict prompt that reassigns the key and unbinds the conflicting action
+  /// Shared "Replace" string
   ///
   /// In en, this message translates to:
   /// **'Replace'**
-  String get keyboardShortcutsReplaceButton;
+  String get replaceLabel;
 
   /// Warning shown inside the rebind dialog when a pressed key conflicts with another shortcut
   ///
@@ -22711,12 +21919,6 @@ abstract class AppLocalizations {
   /// **'File Manager'**
   String get keyboardShortcutsGroupFileBrowser;
 
-  /// Keyboard shortcut group for image, video, and audio viewer actions
-  ///
-  /// In en, this message translates to:
-  /// **'Media Viewer'**
-  String get keyboardShortcutsGroupMediaViewer;
-
   /// Keyboard shortcut group for text and rich text editor actions
   ///
   /// In en, this message translates to:
@@ -22741,53 +21943,23 @@ abstract class AppLocalizations {
   /// **'Image Editor'**
   String get keyboardShortcutsGroupImageEditor;
 
-  /// Keyboard shortcut group for the authenticator tab
-  ///
-  /// In en, this message translates to:
-  /// **'Authenticator'**
-  String get keyboardShortcutsGroupAuthenticator;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Open settings'**
-  String get shortcutAppOpenSettings;
-
   /// Keyboard shortcut action label
   ///
   /// In en, this message translates to:
   /// **'Show keyboard shortcuts'**
   String get shortcutAppShowShortcuts;
 
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'New window'**
-  String get shortcutAppNewWindow;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'New tab'**
-  String get shortcutTabNew;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Close tab'**
-  String get shortcutTabClose;
-
-  /// Keyboard shortcut action label
+  /// Shared "Next tab" string
   ///
   /// In en, this message translates to:
   /// **'Next tab'**
-  String get shortcutTabNext;
+  String get nextTabLabel;
 
-  /// Keyboard shortcut action label
+  /// Shared "Previous tab" string
   ///
   /// In en, this message translates to:
   /// **'Previous tab'**
-  String get shortcutTabPrevious;
+  String get previousTabLabel;
 
   /// Fixed keyboard shortcut reference label
   ///
@@ -22798,26 +21970,8 @@ abstract class AppLocalizations {
   /// Keyboard shortcut action label
   ///
   /// In en, this message translates to:
-  /// **'Back'**
-  String get shortcutBrowserBack;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Forward'**
-  String get shortcutBrowserForward;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
   /// **'Up one folder'**
   String get shortcutBrowserUp;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Edit path'**
-  String get shortcutBrowserEditPath;
 
   /// Keyboard shortcut action label
   ///
@@ -22825,65 +21979,17 @@ abstract class AppLocalizations {
   /// **'Search in folder'**
   String get shortcutBrowserSearch;
 
-  /// Keyboard shortcut action label
+  /// Shared "Refresh" string
   ///
   /// In en, this message translates to:
   /// **'Refresh'**
-  String get shortcutBrowserRefresh;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'New folder'**
-  String get shortcutBrowserNewFolder;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Select all'**
-  String get shortcutBrowserSelectAll;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get shortcutBrowserCopy;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Cut'**
-  String get shortcutBrowserCut;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Paste'**
-  String get shortcutBrowserPaste;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Rename'**
-  String get shortcutBrowserRename;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get shortcutBrowserDelete;
+  String get refreshLabel;
 
   /// Keyboard shortcut action label
   ///
   /// In en, this message translates to:
   /// **'Open selected item'**
   String get shortcutBrowserOpen;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Clear selection'**
-  String get shortcutBrowserClearSelection;
 
   /// Keyboard shortcut action label
   ///
@@ -23026,20 +22132,8 @@ abstract class AppLocalizations {
   /// Keyboard shortcut action label
   ///
   /// In en, this message translates to:
-  /// **'Rotate 90°'**
-  String get shortcutMediaRotate;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
   /// **'File info'**
   String get shortcutMediaFileInfo;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Bookmark'**
-  String get shortcutMediaBookmark;
 
   /// Keyboard shortcut action label
   ///
@@ -23052,18 +22146,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open with app'**
   String get shortcutMediaOpenWith;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Rename'**
-  String get shortcutMediaRename;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get shortcutMediaDelete;
 
   /// Keyboard shortcut action label
   ///
@@ -23089,17 +22171,11 @@ abstract class AppLocalizations {
   /// **'Jump to 0%–90% of video'**
   String get shortcutMediaJumpPercent;
 
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Save'**
-  String get shortcutEditorSave;
-
-  /// Keyboard shortcut action label
+  /// Shared "Find" string
   ///
   /// In en, this message translates to:
   /// **'Find'**
-  String get shortcutEditorFind;
+  String get findLabel;
 
   /// Keyboard shortcut action label
   ///
@@ -23112,30 +22188,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find previous (rich text)'**
   String get shortcutEditorFindPrevious;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Go to line'**
-  String get shortcutEditorGoToLine;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get shortcutEditorUndo;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Redo'**
-  String get shortcutEditorRedo;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Select all'**
-  String get shortcutEditorSelectAll;
 
   /// Keyboard shortcut action label
   ///
@@ -23164,42 +22216,6 @@ abstract class AppLocalizations {
   /// Keyboard shortcut action label
   ///
   /// In en, this message translates to:
-  /// **'Indent'**
-  String get shortcutEditorIndent;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Outdent'**
-  String get shortcutEditorOutdent;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Close tab'**
-  String get shortcutEditorCloseTab;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Next tab'**
-  String get shortcutEditorNextTab;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Previous tab'**
-  String get shortcutEditorPreviousTab;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Find'**
-  String get shortcutPdfFind;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
   /// **'Find next'**
   String get shortcutPdfFindNext;
 
@@ -23218,18 +22234,6 @@ abstract class AppLocalizations {
   /// Keyboard shortcut action label
   ///
   /// In en, this message translates to:
-  /// **'Zoom in'**
-  String get shortcutPdfZoomIn;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Zoom out'**
-  String get shortcutPdfZoomOut;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
   /// **'Fit to window'**
   String get shortcutPdfFitZoom;
 
@@ -23238,12 +22242,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy selection'**
   String get shortcutPdfCopy;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Select all'**
-  String get shortcutPdfSelectAll;
 
   /// Keyboard shortcut action label
   ///
@@ -23257,17 +22255,17 @@ abstract class AppLocalizations {
   /// **'Previous screen'**
   String get shortcutPdfPagePrevious;
 
-  /// Keyboard shortcut action label
+  /// Shared "First page" string
   ///
   /// In en, this message translates to:
   /// **'First page'**
-  String get shortcutPdfFirstPage;
+  String get firstPageLabel;
 
-  /// Keyboard shortcut action label
+  /// Shared "Last page" string
   ///
   /// In en, this message translates to:
   /// **'Last page'**
-  String get shortcutPdfLastPage;
+  String get lastPageLabel;
 
   /// Fixed keyboard shortcut reference label
   ///
@@ -23311,18 +22309,6 @@ abstract class AppLocalizations {
   /// **'Scroll up'**
   String get shortcutComicScrollUp;
 
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'First page'**
-  String get shortcutComicFirstPage;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Last page'**
-  String get shortcutComicLastPage;
-
   /// Fixed keyboard shortcut reference label
   ///
   /// In en, this message translates to:
@@ -23334,18 +22320,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close reader'**
   String get shortcutComicClose;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get shortcutImageEditorUndo;
-
-  /// Keyboard shortcut action label
-  ///
-  /// In en, this message translates to:
-  /// **'Save'**
-  String get shortcutImageEditorSave;
 
   /// Fixed keyboard shortcut reference label
   ///
@@ -23359,11 +22333,95 @@ abstract class AppLocalizations {
   /// **'Focus search'**
   String get shortcutAuthSearch;
 
-  /// Keyboard shortcut action label
+  /// No description provided for @rootFolderFull.
   ///
   /// In en, this message translates to:
-  /// **'Refresh'**
-  String get shortcutAuthRefresh;
+  /// **'The top folder is full, even though there is free space. Delete some files there or move them into a subfolder, then try again.'**
+  String get rootFolderFull;
+
+  /// Settings switch title for Android workaround that serves external apps an unlinked decrypted copy instead of streaming through AppFuse
+  ///
+  /// In en, this message translates to:
+  /// **'External app compatibility mode'**
+  String get externalReadCompatTitle;
+
+  /// Settings switch subtitle explaining what external app compatibility mode fixes and its speed, storage, and privacy trade-offs
+  ///
+  /// In en, this message translates to:
+  /// **'Fixes black screens or playback failures in external apps when streaming fails. Opens slower: the whole file is first decrypted to a temporary copy in private app storage (needs file size + 256 MB free; wiped when the vault locks).'**
+  String get externalReadCompatSubtitle;
+
+  /// Warning snackbar when toggling external app compatibility mode fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update external app compatibility mode'**
+  String get externalReadCompatUpdateErrorMessage;
+
+  /// Progress dialog title shown while decrypting a file ahead of opening it in an external app in compatibility mode
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing file…'**
+  String get externalReadPrepareTitle;
+
+  /// Status line shown in the compatibility mode preparation dialog before the first progress update arrives
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get externalReadPrepareStarting;
+
+  /// Bytes decrypted out of total file size while preparing a file for an external app
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String externalReadPrepareProgress(String done, String total);
+
+  /// Disabled cancel button label after the user cancels preparing a file for an external app
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get externalReadPrepareCancelling;
+
+  /// Row title under external app compatibility mode showing cached unlinked copy usage
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary copies'**
+  String get externalReadCacheTitle;
+
+  /// Subtitle explaining that clearing compatibility-mode copies immediately interrupts active external readers
+  ///
+  /// In en, this message translates to:
+  /// **'Clears cached copies even while vaults stay unlocked. External apps currently reading one will stop and need to reopen it.'**
+  String get externalReadCacheSubtitle;
+
+  /// Shown when compatibility-mode temporary copy usage could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Usage unavailable'**
+  String get externalReadCacheLoadFailed;
+
+  /// Settings row label for the text editor fallback encoding
+  ///
+  /// In en, this message translates to:
+  /// **'Default encoding'**
+  String get textEditorDefaultEncodingLabel;
+
+  /// Subtitle explaining when the default text editor encoding is used
+  ///
+  /// In en, this message translates to:
+  /// **'Used for files without a BOM that are not valid UTF-8'**
+  String get textEditorDefaultEncodingDescription;
+
+  /// Subtitle shown when the saved default encoding cannot be converted on the current platform
+  ///
+  /// In en, this message translates to:
+  /// **'{encoding} is not supported on this platform; using UTF-8'**
+  String textEditorDefaultEncodingUnsupported(String encoding);
+
+  /// Hint text in the text encoding picker search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search encodings…'**
+  String get textEditorEncodingSearchHint;
 }
 
 class _AppLocalizationsDelegate

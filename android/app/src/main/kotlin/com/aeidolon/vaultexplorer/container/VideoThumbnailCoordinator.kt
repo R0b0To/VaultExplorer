@@ -4,13 +4,16 @@ import android.graphics.Bitmap
 import android.media.MediaCodec
 import android.media.MediaCodecList
 import android.media.MediaExtractor
+import android.media.MediaFormat
 import android.os.Build
 import android.os.Process
 import java.util.concurrent.Executors
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.locks.ReentrantLock
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.engine.dolbyvision.DolbyVisionFrames
 import com.aeidolon.vaultexplorer.releaseIdleThreads
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegStillDecoder
 
 /**
  * Process-wide coordinator for hardware video-decoder access and thumbnail
@@ -406,9 +409,11 @@ object VideoThumbnailCoordinator {
         codec: MediaCodec,
         seekTimeUs: Long,
         targetSize: Int = 0,
+        dolbyVision: DolbyVisionFrames? = null,
     ): Bitmap? {
         extractor.seekTo(seekTimeUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         codec.flush()
+        dolbyVision?.reset()
 
         val info = MediaCodec.BufferInfo()
         var inputDone = false
@@ -433,6 +438,7 @@ object VideoThumbnailCoordinator {
                         break
                     } else {
                         val presentationTimeUs = extractor.sampleTime
+                        dolbyVision?.onSample(inputBuffer, sampleSize, presentationTimeUs)
                         codec.queueInputBuffer(inputIndex, 0, sampleSize, presentationTimeUs, 0)
                         extractor.advance()
                         fedAny = true
@@ -452,7 +458,8 @@ object VideoThumbnailCoordinator {
                     if (info.size > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         val image = codec.getOutputImage(outputIndex)
                         if (image != null) {
-                            outputFrame = yuv420ToBitmap(image, targetSize)
+                            outputFrame = dolbyVision?.toBitmap(image, info.presentationTimeUs, targetSize)
+                                ?: yuv420ToBitmap(image, targetSize)
                             image.close()
                         }
                     }
@@ -511,8 +518,11 @@ object VideoThumbnailCoordinator {
         toleranceUs: Long,
         cursor: SoftwareDecodeCursor,
         budgetMs: Long,
+        dolbyVision: DolbyVisionFrames? = null,
+        maxEdge: Int = 0,
     ): Bitmap? = decodeNear(
         extractor, codec, targetUs, toleranceUs, cursor, budgetMs, allowEndRetry = true,
+        dolbyVision, maxEdge,
     )
 
     private fun decodeNear(
@@ -523,11 +533,14 @@ object VideoThumbnailCoordinator {
         cursor: SoftwareDecodeCursor,
         budgetMs: Long,
         allowEndRetry: Boolean,
+        dolbyVision: DolbyVisionFrames?,
+        maxEdge: Int,
     ): Bitmap? {
         if (!cursor.canContinueTo(targetUs)) {
             extractor.seekTo(targetUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
             codec.flush()
             cursor.reset()
+            dolbyVision?.reset()
         }
 
         val info = MediaCodec.BufferInfo()
@@ -550,6 +563,7 @@ object VideoThumbnailCoordinator {
                             cursor.inputDone = true
                         } else {
                             val presentationTimeUs = extractor.sampleTime
+                            dolbyVision?.onSample(inputBuffer, sampleSize, presentationTimeUs)
                             codec.queueInputBuffer(inputIndex, 0, sampleSize, presentationTimeUs, 0)
                             extractor.advance()
                         }
@@ -568,7 +582,7 @@ object VideoThumbnailCoordinator {
                 if (ptsUs > newestPtsUs) newestPtsUs = ptsUs
                 val outOfTime = lastProgressNs - startNs >= budgetNs
                 if (hasReachedTarget(ptsUs, targetUs, toleranceUs) || outOfTime) {
-                    frame = outputToBitmap(codec, outputIndex)
+                    frame = outputToBitmap(codec, outputIndex, dolbyVision, ptsUs, maxEdge)
                 }
             }
             val endOfStream = (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0
@@ -589,20 +603,182 @@ object VideoThumbnailCoordinator {
         if (reachedEnd && allowEndRetry && newestPtsUs != SoftwareDecodeCursor.NONE) {
             return decodeNear(
                 extractor, codec, newestPtsUs, 0L, cursor, budgetMs, allowEndRetry = false,
+                dolbyVision, maxEdge,
             )
         }
         return null
     }
 
     /** Converts the decoder output buffer at [outputIndex] to a [Bitmap], or null if it has no image. */
-    private fun outputToBitmap(codec: MediaCodec, outputIndex: Int): Bitmap? {
+    private fun outputToBitmap(
+        codec: MediaCodec,
+        outputIndex: Int,
+        dolbyVision: DolbyVisionFrames?,
+        ptsUs: Long,
+        maxEdge: Int,
+    ): Bitmap? {
         val image = codec.getOutputImage(outputIndex) ?: return null
         return try {
-            yuv420ToBitmap(image)
+            dolbyVision?.toBitmap(image, ptsUs, maxEdge) ?: yuv420ToBitmap(image)
         } finally {
             image.close()
         }
     }
+
+    private val DOLBY_VISION_EXTENSIONS = setOf("mp4", "m4v", "mov", "mkv", "ts", "m2ts")
+
+    /**
+     * True for container extensions that can carry Dolby Vision tracks, so
+     * thumbnail pipelines can probe them with [MediaExtractor] (no decoder)
+     * before [android.media.MediaMetadataRetriever] touches a hardware codec.
+     */
+    fun mayContainDolbyVision(fileName: String): Boolean {
+        val ext = fileName.substringAfterLast('.', "").lowercase()
+        return ext.isNotEmpty() && ext != fileName.lowercase() && ext in DOLBY_VISION_EXTENSIONS
+    }
+
+    sealed class DolbyVisionThumbnailResult {
+        data object NotDolbyVision : DolbyVisionThumbnailResult()
+        data object Failed : DolbyVisionThumbnailResult()
+        data class Decoded(
+            val bitmap: Bitmap,
+            val sourceWidth: Int,
+            val sourceHeight: Int,
+        ) : DolbyVisionThumbnailResult()
+    }
+
+    /**
+     * Extracts an upright frame for any HEVC-based Dolby Vision track (profile
+     * 4, 5, 7, or 8 — including `dvhe.05` and `dvhe.08.05`) in software via
+     * nextlib's FFmpeg HEVC decoder, never touching [MediaCodec] or a hardware
+     * decoder. Returns [DolbyVisionThumbnailResult.NotDolbyVision] when the
+     * container has no HEVC Dolby Vision track, or [DolbyVisionThumbnailResult.Failed]
+     * when it does but decoding produced no frame (so callers can avoid falling
+     * back to a hardware decoder).
+     */
+    fun extractDolbyVisionThumbnail(
+        targetSize: Int,
+        explicitTimeUs: Long? = null,
+        strategy: String = "hybrid",
+        framePosition: Double = 0.12,
+        open: (MediaExtractor) -> Unit,
+    ): DolbyVisionThumbnailResult {
+        val extractor = MediaExtractor()
+        var decoder: FfmpegStillDecoder? = null
+        var identifiedDolbyVision = false
+        try {
+            open(extractor)
+            val track = (0 until extractor.trackCount).firstOrNull {
+                DolbyVisionFrames.isHevcDolbyVision(extractor.getTrackFormat(it))
+            } ?: return DolbyVisionThumbnailResult.NotDolbyVision
+            identifiedDolbyVision = true
+            val format = extractor.getTrackFormat(track)
+            val isProfile5 = DolbyVisionFrames.isProfile5(format)
+            val stillDecoder = DolbyVisionFrames.openStillDecoder(format)
+                ?: return DolbyVisionThumbnailResult.Failed
+            decoder = stillDecoder
+            extractor.selectTrack(track)
+
+            val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) {
+                format.getLong(MediaFormat.KEY_DURATION)
+            } else 0L
+            val rotation = if (format.containsKey(MediaFormat.KEY_ROTATION)) {
+                ((format.getInteger(MediaFormat.KEY_ROTATION) % 360) + 360) % 360
+            } else 0
+            val fmtW = if (format.containsKey(MediaFormat.KEY_WIDTH)) format.getInteger(MediaFormat.KEY_WIDTH) else 0
+            val fmtH = if (format.containsKey(MediaFormat.KEY_HEIGHT)) format.getInteger(MediaFormat.KEY_HEIGHT) else 0
+            val srcWidth = if (rotation == 90 || rotation == 270) fmtH else fmtW
+            val srcHeight = if (rotation == 90 || rotation == 270) fmtW else fmtH
+            val colorTransfer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                format.containsKey(MediaFormat.KEY_COLOR_TRANSFER)
+            ) {
+                format.getInteger(MediaFormat.KEY_COLOR_TRANSFER)
+            } else 0
+            val limitedRange = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                format.containsKey(MediaFormat.KEY_COLOR_RANGE)
+            ) {
+                format.getInteger(MediaFormat.KEY_COLOR_RANGE) != MediaFormat.COLOR_RANGE_FULL
+            } else true
+            val samples = DolbyVisionFrames.sampleBuffer(format)
+
+            fun decodeAt(timeUs: Long): Bitmap? {
+                extractor.seekTo(timeUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+                if (extractor.sampleTime < 0L) return null
+                val size = samples.readSample { extractor.readSampleData(it, 0) }
+                if (size <= 0) return null
+                return stillDecoder.decodeKeyframe(samples.buffer, size) { picture ->
+                    if (isProfile5) {
+                        DolbyVisionFrames.toBitmap(picture, samples.buffer, size, targetSize)
+                    } else {
+                        DolbyVisionFrames.yuvPictureToBitmap(picture, targetSize, colorTransfer, limitedRange)
+                    }
+                }
+            }
+
+            val seekTimeUs = explicitTimeUs ?: when (strategy) {
+                "firstFrame", "hybrid" -> 0L
+                "frameAtPercentage" -> (durationUs * framePosition.coerceIn(0.05, 0.90)).toLong()
+                else -> 0L
+            }
+            var frame = decodeAt(seekTimeUs)
+            if (strategy == "hybrid" && explicitTimeUs == null && durationUs > 0L &&
+                (frame == null || isLikelyBlankFrame(frame))
+            ) {
+                val fractions = (listOf(framePosition.coerceIn(0.05, 0.90)) + BLANK_FRAME_RETRY_FRACTIONS.toList()).distinct()
+                for (fraction in fractions) {
+                    val candidateUs = (durationUs * fraction).toLong()
+                    if (candidateUs <= seekTimeUs) continue
+                    val candidate = runCatching { decodeAt(candidateUs) }.getOrNull() ?: continue
+                    if (!isLikelyBlankFrame(candidate)) {
+                        frame?.recycle()
+                        frame = candidate
+                        break
+                    }
+                    candidate.recycle()
+                }
+            }
+            val decoded = frame ?: return DolbyVisionThumbnailResult.Failed
+            val upright = if (rotation == 0) {
+                decoded
+            } else {
+                val matrix = android.graphics.Matrix().apply { postRotate(rotation.toFloat()) }
+                val rotated = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+                if (rotated !== decoded) decoded.recycle()
+                rotated
+            }
+            return DolbyVisionThumbnailResult.Decoded(
+                bitmap = upright,
+                sourceWidth = if (srcWidth > 0) srcWidth else upright.width,
+                sourceHeight = if (srcHeight > 0) srcHeight else upright.height,
+            )
+        } catch (e: Exception) {
+            VeLog.w("DolbyVision") { "Frame extraction failed: ${e.message}" }
+            return if (identifiedDolbyVision) {
+                DolbyVisionThumbnailResult.Failed
+            } else {
+                DolbyVisionThumbnailResult.NotDolbyVision
+            }
+        } finally {
+            runCatching { decoder?.close() }
+            runCatching { extractor.release() }
+        }
+    }
+
+    /**
+     * The upright frame at [timeUs] of an HEVC-based Dolby Vision video, decoded
+     * in software via nextlib's FFmpeg HEVC decoder so it neither requires a
+     * Dolby Vision decoder nor contends with playback for a hardware decoder.
+     * Null for every other file, so callers try it only once
+     * MediaMetadataRetriever has given nothing. [open] sets the extractor's
+     * data source.
+     */
+    fun dolbyVisionFrame(timeUs: Long, targetSize: Int, open: (MediaExtractor) -> Unit): Bitmap? =
+        (extractDolbyVisionThumbnail(
+            targetSize = targetSize,
+            explicitTimeUs = timeUs,
+            strategy = "explicit",
+            open = open,
+        ) as? DolbyVisionThumbnailResult.Decoded)?.bitmap
 
    /** Converts a YUV_420_888 [android.media.Image] directly to an ARGB
      *  [Bitmap], subsampling by an integer stride when [targetSize] > 0 so a

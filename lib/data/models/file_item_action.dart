@@ -153,10 +153,10 @@ enum FileItemAction {
     FileItemAction.editVideo => l10n.videoEditorEditAction,
     FileItemAction.editAudio => l10n.audioEditorEditAction,
     FileItemAction.editMetadata => l10n.editMetadataAction,
-    FileItemAction.rename => l10n.renameAction,
+    FileItemAction.rename => l10n.rename,
     FileItemAction.copy => l10n.copy,
     FileItemAction.move => l10n.moveAction,
-    FileItemAction.archive => l10n.archiveSelectionAction,
+    FileItemAction.archive => l10n.verbArchive,
     FileItemAction.exportToDevice => l10n.exportToDeviceAction,
     FileItemAction.encrypt => l10n.cryptoDirectionEncrypt,
     FileItemAction.decrypt => l10n.cryptoDirectionDecrypt,
@@ -166,7 +166,7 @@ enum FileItemAction {
     FileItemAction.bookmark => l10n.bookmarkAction,
     FileItemAction.copyPath => l10n.copyPathAction,
     FileItemAction.delete => l10n.delete,
-    FileItemAction.info => l10n.fileInfoAction,
+    FileItemAction.info => l10n.infoLabel,
   };
 
   String toJson() => name;

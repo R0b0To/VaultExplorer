@@ -59,7 +59,7 @@ Future<bool> _ensureAllFilesAccess(BuildContext context, WidgetRef ref) async {
     context,
     title: context.l10n.localStoragePermissionTitle,
     message: context.l10n.filesPermissionMessage,
-    confirmLabel: context.l10n.localStorageGrantAccess,
+    confirmLabel: context.l10n.grantAccessButton,
   );
   if (shouldRequest) {
     await lifecycle.requestAllFilesAccess(openSettings: true);
@@ -847,7 +847,7 @@ class AppNavigationDrawer extends ConsumerWidget {
                                   child: Row(
                                     children: [
                                       Text(
-                                        context.l10n.vaultsSectionTitle
+                                        context.l10n.vaultsLabel
                                             .toUpperCase(),
                                         style: textTheme.labelSmall?.copyWith(
                                           color: cs.onSurfaceVariant,

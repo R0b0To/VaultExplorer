@@ -881,6 +881,7 @@ ArchiveBulkExtractResult archiveExtractAll(
     // Folders with a recorded time, applied after the last entry (see the header).
     std::vector<std::pair<std::string, int64_t>> dirTimes;
     bool reachedEnd = false;
+    int32_t unsupportedNames = 0;  // entries left out because their name holds a ':'
     int32_t headerIndex = 0;  // position among the headers, the `index` of a scan
 
     for (;;) {
@@ -921,7 +922,7 @@ ArchiveBulkExtractResult archiveExtractAll(
             archive_read_data_skip(a);
         };
 
-        if (entryPath.empty() || entryPath == "." || hasParentComponent(entryPath) || entryPath.find(':') != std::string::npos) {
+        if (entryPath.empty() || entryPath == "." || hasParentComponent(entryPath)) {
             skipData();
             continue;
         }
@@ -957,6 +958,7 @@ ArchiveBulkExtractResult archiveExtractAll(
             while (!relPath.empty() && relPath.back() == '/') relPath.pop_back();
             if (relPath.empty() || relPath == "." || hasParentComponent(relPath) ||
                 relPath.find(':') != std::string::npos) {
+                if (relPath.find(':') != std::string::npos) ++unsupportedNames;
                 skipData();
                 if (lastSelected) {
                     result.status = ArchiveOpenStatus::Ok;
@@ -972,6 +974,13 @@ ArchiveBulkExtractResult archiveExtractAll(
                 skipData();
                 continue;
             }
+        }
+
+        // ':' is not allowed in a destination path. (A selection was checked above, against the caller's path.)
+        if (!selecting && relPath.find(':') != std::string::npos) {
+            ++unsupportedNames;
+            skipData();
+            continue;
         }
 
         // The time the archive records for this entry, 0 when it records none.
@@ -1112,6 +1121,11 @@ ArchiveBulkExtractResult archiveExtractAll(
     }
 
     archive_read_free(a);
+    // Never report a clean extraction when something was left out.
+    if (unsupportedNames > 0 && result.status == ArchiveOpenStatus::Ok) {
+        result.status = ArchiveOpenStatus::IoError;
+        result.errorMessage = std::to_string(unsupportedNames) + " item(s) with ':' in the name were not extracted";
+    }
     return result;
 }
 

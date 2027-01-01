@@ -200,7 +200,7 @@ class _HomeContentViewState extends ConsumerState<HomeContentView> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _HomeSectionHeader(title: l10n.vaultsSectionTitle),
+                  _HomeSectionHeader(title: l10n.vaultsLabel),
                   widget.vaults,
                 ],
               ),

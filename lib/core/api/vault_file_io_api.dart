@@ -19,6 +19,8 @@ import 'package:vaultexplorer/core/models/clipboard_item.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/models/thumbnail_with_size.dart';
 import 'package:vaultexplorer/core/api/channel_methods.dart';
+import 'package:vaultexplorer/core/api/vault_engine_events.dart';
+import 'package:vaultexplorer/core/widgets/feedback/external_read_prepare_dialog.dart';
 
 import 'local_file_io_backend.dart';
 import 'vault_engine_types.dart';
@@ -34,6 +36,7 @@ import 'vault_engine_types.dart';
 /// them work for local storage too, with no changes of their own.
 class VaultFileIoApi {
   final MethodChannel _channel;
+  final VaultEngineEvents? _events;
 
   /// Told when this API is about to start another app that reads from an
   /// unlocked vault while the main app is in the background, and when that
@@ -45,7 +48,21 @@ class VaultFileIoApi {
   static int _archiveWriteSequence = 0;
   static int _replaceWriteSequence = 0;
   static const int _localSourceChunkSize = 4 * 1024 * 1024;
-  const VaultFileIoApi(this._channel, {this._onExternalHandoff});
+  const VaultFileIoApi(
+    this._channel, {
+    this._events,
+    this._onExternalHandoff,
+  });
+
+  Future<bool> _prepareExternalReadCopy(
+    MountedContainer container,
+    String fileName,
+  ) => prepareExternalReadCopyWithDialog(
+    channel: _channel,
+    vaultUri: container.uri,
+    fileName: fileName,
+    events: _events,
+  );
 
   /// A request id for a chooser nobody asked to remember a pick from. Handing
   /// one to the native launch makes the system report the picked app, which is
@@ -115,6 +132,7 @@ class VaultFileIoApi {
         return false;
       }
     }
+    if (!await _prepareExternalReadCopy(container, fileName)) return false;
     // A remembered app is started directly; otherwise the chooser opens and
     // the session lock needs its pick reported, so it always gets a request id.
     final viaChooser = packageName == null || packageName.isEmpty;
@@ -152,6 +170,10 @@ class VaultFileIoApi {
     MountedContainer container,
     String fileName,
   ) async {
+    if (!container.isLocalStorage &&
+        !await _prepareExternalReadCopy(container, fileName)) {
+      return null;
+    }
     // A vault-backed APK is streamed to the installer while this app is in
     // the background; a plain local file needs no vault session.
     final hook = container.isLocalStorage ? null : _onExternalHandoff;
@@ -206,6 +228,12 @@ class VaultFileIoApi {
             if (directoryPaths.isNotEmpty) 'directoryPaths': directoryPaths,
           });
       return result ?? false;
+    }
+    if (!container.isLocalStorage &&
+        fileNames.length == 1 &&
+        !directoryPaths.contains(fileNames.single) &&
+        !await _prepareExternalReadCopy(container, fileNames.single)) {
+      return false;
     }
     final shareRequestId = _handoffRequestId();
     return _launchExternal(
@@ -1997,6 +2025,21 @@ class VaultFileIoApi {
       ChannelMethods.getVaultInfo,
       {'filePath': uri},
     );
+  }
+
+  /// True when the last create or rename in [container] failed because the top
+  /// folder of its FAT12/16 volume is out of entries, although there is free
+  /// space. Ask only after such a failure: it costs a native round trip.
+  Future<bool> isRootDirectoryFull(MountedContainer container) async {
+    if (container.isLocalStorage) return false;
+    try {
+      final info = await getVaultInfo(container.uri);
+      return info?['rootDirectoryFull'] == true;
+    } catch (e) {
+      // Only picks the wording of a failure that is already being reported.
+      VeLog.d('VaultFileIoApi', 'root-full query failed: ${e.runtimeType}');
+      return false;
+    }
   }
 
   /// Launches the system multi-file picker and reports back any picked

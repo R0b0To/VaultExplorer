@@ -137,7 +137,7 @@ class _ArchivePasteOptionsSheetState extends State<ArchivePasteOptionsSheet> {
            children: [
             ChoiceChip(
               showCheckmark: false,
-              label: Text(l10n.createArchiveSplitVolumeNone),
+              label: Text(l10n.noneLabel),
               selected: !active,
               onSelected: (_) => setState(() {
                 _splitSizeBytes = 0;
@@ -205,7 +205,7 @@ class _ArchivePasteOptionsSheetState extends State<ArchivePasteOptionsSheet> {
     final String titleText;
     if (widget.isExtract) {
       titleText = widget.isPartialExtract
-          ? '${context.l10n.extract} (${context.l10n.fileOpItemsCount(widget.itemCount)})'
+          ? '${context.l10n.extract} (${context.l10n.itemsCount(widget.itemCount)})'
           : context.l10n.extractArchive;
     } else {
       titleText = context.l10n.createArchiveTitle;

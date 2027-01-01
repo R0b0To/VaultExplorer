@@ -265,7 +265,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
       MusicCategory.artists => l10n.libraryArtistCount(count),
       MusicCategory.genres => l10n.libraryGenreCount(count),
       MusicCategory.tracks => l10n.libraryTrackCount(count),
-      MusicCategory.folders => l10n.libraryFolderCount(count),
+      MusicCategory.folders => l10n.folderCount(count),
       _ => l10n.libraryAlbumCount(count),
     };
   }
@@ -341,13 +341,13 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
             ),
             IconButton.filledTonal(
               visualDensity: VisualDensity.compact,
-              tooltip: l10n.libraryPlayAll,
+              tooltip: l10n.playLabel,
               icon: const Icon(Icons.play_arrow_rounded),
               onPressed: canPlay ? () => _playShown(view) : null,
             ),
             IconButton.filledTonal(
               visualDensity: VisualDensity.compact,
-              tooltip: l10n.libraryShuffleAll,
+              tooltip: l10n.shuffleLabel,
               icon: const Icon(Icons.shuffle_rounded, size: 20),
               onPressed: canPlay ? () => _playShown(view, shuffle: true) : null,
             ),
@@ -373,17 +373,17 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
     final l10n = context.l10n;
     switch (category) {
       case MusicCategory.artists:
-        return [l10n.librarySortName, l10n.librarySortTrackCount];
+        return [l10n.nameLabel, l10n.librarySortTrackCount];
       case MusicCategory.folders:
         return [
-          l10n.librarySortName,
+          l10n.nameLabel,
           l10n.librarySortTrackCount,
           l10n.librarySortRecentlyAdded,
         ];
       case MusicCategory.tracks:
         return [
           l10n.librarySortTitle,
-          l10n.librarySortArtist,
+          l10n.artistLabel,
           l10n.albumLabel,
           l10n.librarySortLength,
           l10n.librarySortRecentlyAdded,
@@ -391,7 +391,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
       default:
         return [
           l10n.librarySortTitle,
-          l10n.librarySortArtist,
+          l10n.artistLabel,
           l10n.librarySortYear,
           l10n.librarySortRecentlyAdded,
         ];
@@ -415,7 +415,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
   Widget _buildSortButton(BuildContext context, MusicCategory category) {
     final l10n = context.l10n;
     return PopupMenuButton<_SortChoice>(
-      tooltip: l10n.librarySortTooltip,
+      tooltip: l10n.sortLabel,
       icon: const Icon(Icons.sort_rounded, size: 20),
       onSelected: (choice) => _applySort(category, choice),
       itemBuilder: (context) {
@@ -761,7 +761,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
       children: [
         IconButton(
           visualDensity: VisualDensity.compact,
-          tooltip: l10n.libraryPlayAll,
+          tooltip: l10n.playLabel,
           icon: const Icon(Icons.play_arrow_rounded),
           onPressed: () =>
               playLibraryTracks(context,
@@ -769,7 +769,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
-          tooltip: l10n.libraryShuffleAll,
+          tooltip: l10n.shuffleLabel,
           icon: const Icon(Icons.shuffle_rounded, size: 20),
           onPressed: () => playLibraryTracks(
             context,

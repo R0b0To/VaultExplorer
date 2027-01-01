@@ -147,38 +147,9 @@ static void ensureParentDirs(int volId, const std::string& path, VaultBulkTrace*
     }
 }
 
-// The same for the one fsCreateDirectory that makeDir itself issues for the entry's own path.
-static bool createDirectoryTraced(int volId, const std::string& path, VaultBulkTrace* trace,
-                                  MadeDirs* made = nullptr) {
-    if (made && !made->insert(path).second) return true;  // a file listed before its folder already made it
-    const int64_t t0 = trace ? archive_trace::nowUs() : 0;
-    const bool ok = fsCreateDirectory(volId, path);
-    if (trace) {
-        trace->dirCreateUs += archive_trace::nowUs() - t0;
-        ++trace->dirCreateCalls;
-        if (!ok) ++trace->dirCreateFalse;
-        trace->distinctDirs.insert(std::hash<std::string>{}(path));
-    }
-    return ok;
-}
-
-// "Was that failed write a full volume?" for the vault destinations. Asked once, after a write has failed: the
-// volume's free space is compared with the piece that did not fit plus a margin for the encryption / filesystem
-// overhead of the piece (headers, chunk MACs, cluster rounding). A volume that cannot report its size (0 total)
-// keeps the generic error rather than being blamed for it.
+// A failed write counts as "volume full" when the free space is below the piece that did not fit plus this margin
+// for the encryption / filesystem overhead of the piece (headers, chunk MACs, cluster rounding).
 constexpr uint64_t kVaultSpaceSlackBytes = 1024 * 1024;
-
-static std::function<bool(size_t)> vaultSpaceProbe(int volId, VaultBulkTrace* trace) {
-    return [volId, trace](size_t length) -> bool {
-        uint64_t total = 0, freeBytes = 0;
-        {
-            TracedLock fsLock(volId, trace ? &trace->destLock : nullptr);
-            if (ensureMounted(volId)) fsGetSpaceInfo(volId, total, freeBytes);
-        }
-        if (total == 0) return false;
-        return freeBytes < static_cast<uint64_t>(length) + kVaultSpaceSlackBytes;
-    };
-}
 
 static void logVaultBulkTrace(const char* op, const VaultBulkTrace& t, int64_t totalUs, int64_t engineUs,
                               int64_t openUs, int64_t partSetUs, int64_t closeUs) {
@@ -221,24 +192,6 @@ static auto timedSyscall(Stats* stats, uint64_t Stats::*calls, int64_t Stats::*u
     ++(stats->*calls);
     errno = saved;
     return r;
-}
-
-// Gives an extracted entry the time its archive records, instead of the time it was written. Neither helper
-// reports a failure: a destination that cannot hold the time (a read-only volume, a filesystem without
-// timestamps) must not make the extraction fail.
-static void setVaultEntryModified(int volId, const std::string& destDir, const std::string& relPath,
-                                  int64_t epochSeconds, VaultBulkTrace* trace = nullptr) {
-    if (epochSeconds <= 0) return;
-    const std::string fullDest = destDir.empty() ? relPath : (destDir + "/" + relPath);
-    const int64_t t0 = trace ? archive_trace::nowUs() : 0;
-    {
-        TracedLock fsLock(volId, trace ? &trace->destLock : nullptr);
-        fsSetLastModifiedTime(volId, fullDest, static_cast<uint64_t>(epochSeconds));
-    }
-    if (trace) {
-        ++trace->modifiedCalls;
-        trace->modifiedUs += archive_trace::nowUs() - t0;
-    }
 }
 
 static void setLocalEntryModified(const std::string& destDir, const std::string& relPath, int64_t epochSeconds,
@@ -840,6 +793,98 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_archiveExtractVaultEntryNative(
     JNI_CATCH_RETURN(nullptr)
 }
 
+// A disk image behind ArchiveVolumeSink (archive/archive_vault_sink.h), which never writes over an existing file: a
+// replacement is written beside it and swapped in once the archive has been read.
+struct DiskStore {
+    int volId;
+    VaultBulkTrace* bt;
+
+    LockStats* stats() const { return bt ? &bt->destLock : nullptr; }
+    void beginBatchWrite() {}
+    void endBatchWrite() {}
+    bool createDirectory(const std::string& path) {
+        TracedLock fsLock(volId, stats());
+        if (bt) ++bt->dirCreateCalls;
+        return fsCreateDirectory(volId, path) || fsIsDirectory(volId, path);
+    }
+    bool writeFileChunk(const std::string& path, int64_t offset, const uint8_t* data, size_t length) {
+        const int64_t t0 = bt ? archive_trace::nowUs() : 0;
+        bool ok;
+        {
+            TracedLock fsLock(volId, stats());
+            ok = fsWriteFileChunk(volId, path, static_cast<uint64_t>(offset), data, length);
+        }
+        if (bt) {
+            ++bt->chunkCalls;
+            if (offset == 0 && length > 0) ++bt->files;
+            bt->chunkBytes += length;
+            bt->chunkUs += archive_trace::nowUs() - t0;
+        }
+        return ok;
+    }
+    bool finishWrite(const std::string&) { return true; }
+    int64_t getFileSize(const std::string& path) {
+        TracedLock fsLock(volId, stats());
+        return fsIsDirectory(volId, path) ? -1 : fsGetFileSize(volId, path);
+    }
+    bool setLastModifiedTime(const std::string& path, int64_t epochSeconds) {
+        if (epochSeconds <= 0) return false;
+        TracedLock fsLock(volId, stats());
+        if (bt) ++bt->modifiedCalls;
+        return fsSetLastModifiedTime(volId, path, static_cast<uint64_t>(epochSeconds));
+    }
+    bool deleteFile(const std::string& path) {
+        TracedLock fsLock(volId, stats());
+        return fsDeleteFile(volId, path);
+    }
+    bool renameFile(const std::string& from, const std::string& to) {
+        TracedLock fsLock(volId, stats());
+        return fsRenameFile(volId, from, to);
+    }
+    bool spaceInfo(int64_t& total, int64_t& free) {
+        uint64_t t = 0, f = 0;
+        {
+            TracedLock fsLock(volId, stats());
+            if (ensureMounted(volId)) fsGetSpaceInfo(volId, t, f);
+        }
+        total = static_cast<int64_t>(t);
+        free = static_cast<int64_t>(f);
+        return t != 0;
+    }
+    bool closed() { return false; }
+};
+
+// archiveExtractAll into [sink]. Call commitSink() once the archive source is closed.
+template <class Store>
+static ArchiveBulkExtractResult extractIntoSink(
+        const ArchiveStreamSource& source, const std::string& passphrase, const std::string& subPath,
+        ArchiveVolumeSink<Store>& sink, const std::function<bool(int32_t, const std::string&)>& progress,
+        ArchiveExtractOptions& options) {
+    options.finishFile = [&sink](const std::string& rel, uint64_t bytes) { return sink.finish(rel, bytes); };
+    options.writeFailedForSpace = [&sink](size_t) { return sink.outOfSpace(); };
+    return archiveExtractAll(
+        source, passphrase, subPath,
+        [&sink](const std::string& rel) { return sink.makeDir(rel); },
+        [&sink](const std::string& rel, uint64_t offset, const uint8_t* data, size_t length) {
+            return sink.write(rel, offset, data, length);
+        },
+        progress,
+        [&sink](const std::string& rel, int64_t seconds) { sink.setModified(rel, seconds); },
+        &options);
+}
+
+template <class Store>
+static void commitSink(ArchiveVolumeSink<Store>& sink, ArchiveBulkExtractResult& res) {
+    sink.commit();
+    const int32_t skipped = sink.skipped();
+    if (skipped <= 0) return;
+    res.extractedCount = res.extractedCount > skipped ? res.extractedCount - skipped : 0;
+    if (res.status == ArchiveOpenStatus::Ok) {
+        res.status = ArchiveOpenStatus::IoError;
+        res.errorMessage = std::to_string(skipped) + " file(s) could not be written to the vault";
+    }
+}
+
 // ── In-Vault Bulk Extract to Vault Folder ──────────────────────────────
 extern "C" JNIEXPORT jobject JNICALL
 Java_com_aeidolon_vaultexplorer_NativeEngine_archiveExtractVaultAllNative(
@@ -877,6 +922,8 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_archiveExtractVaultAllNative(
     int64_t openUs = 0, partSetUs = 0, engineUs = 0, closeUs = 0;
 
     ArchiveBulkExtractResult res;
+    DiskStore store{volId, bt};
+    ArchiveVolumeSink<DiskStore> sink(store, targetDirPath, kVaultSpaceSlackBytes);
     void* stream = nullptr;
     uint64_t totalSize = 0;
 
@@ -904,45 +951,6 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_archiveExtractVaultAllNative(
                                         bt ? &bt->srcLock : nullptr);
         }
 
-        MadeDirs made;  // see ensureParentDirs
-        auto makeDir = [volId, targetDirPath, bt, &made](const std::string& relPath) -> bool {
-            std::string fullDest = targetDirPath.empty() ? relPath : (targetDirPath + "/" + relPath);
-            const int64_t t0 = bt ? archive_trace::nowUs() : 0;
-            bool ok;
-            {
-                TracedLock fsLock(volId, bt ? &bt->destLock : nullptr);
-                ensureParentDirs(volId, fullDest, bt, &made);
-                ok = createDirectoryTraced(volId, fullDest, bt, &made);
-            }
-            if (bt) {
-                ++bt->makeDirCalls;
-                bt->makeDirUs += archive_trace::nowUs() - t0;
-            }
-            return ok;
-        };
-
-        auto writeFileChunk = [volId, targetDirPath, bt, &made](const std::string& relPath, uint64_t offset, const uint8_t* data, size_t length) -> bool {
-            std::string fullDest = targetDirPath.empty() ? relPath : (targetDirPath + "/" + relPath);
-            const int64_t t0 = bt ? archive_trace::nowUs() : 0;
-            bool ok;
-            {
-                TracedLock fsLock(volId, bt ? &bt->destLock : nullptr);
-                if (offset == 0) {
-                    ensureParentDirs(volId, fullDest, bt, &made);
-                }
-                const int64_t w0 = bt ? archive_trace::nowUs() : 0;
-                ok = fsWriteFileChunk(volId, fullDest, offset, data, length);
-                if (bt) bt->fsWriteUs += archive_trace::nowUs() - w0;
-            }
-            if (bt) {
-                ++bt->chunkCalls;
-                if (offset == 0) ++bt->files;
-                bt->chunkBytes += length;
-                bt->chunkUs += archive_trace::nowUs() - t0;
-            }
-            return ok;
-        };
-
         auto progressCb = [opId](int32_t count, const std::string&) -> bool {
             if (opId > 0) {
                 reportSplitJoinProgress(opId, count, 0);
@@ -955,13 +963,8 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_archiveExtractVaultAllNative(
             res.status = ArchiveOpenStatus::IoError;
             res.errorMessage = partSetError;
         } else {
-            auto setModified = [volId, targetDirPath, bt](const std::string& relPath, int64_t epochSeconds) {
-                setVaultEntryModified(volId, targetDirPath, relPath, epochSeconds, bt);
-            };
-            extractOptions.writeFailedForSpace = vaultSpaceProbe(volId, bt);
             archive_trace::Accum a(trace, engineUs);
-            res = archiveExtractAll(source, passStr, subPathStr, makeDir, writeFileChunk, progressCb, setModified,
-                                    &extractOptions);
+            res = extractIntoSink(source, passStr, subPathStr, sink, progressCb, extractOptions);
         }
 
         {
@@ -971,6 +974,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_archiveExtractVaultAllNative(
             vaultParts.closeAll(volId);
         }
     }
+    commitSink(sink, res);   // only now: a replaced file may be the archive that was just read
     if (bt) logVaultBulkTrace("vault-extract-all", *bt, totalTimer.us(), engineUs, openUs, partSetUs, closeUs);
 
     env->ReleaseStringUTFChars(vaultPath, nativePath);
@@ -1031,45 +1035,6 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_archiveExtractFdToVaultNative(
         source = archiveSourceForInput(fd, totalSize, nullptr);
     }
 
-    MadeDirs made;  // see ensureParentDirs
-    auto makeDir = [destVolId, targetDirPath, bt, &made](const std::string& relPath) -> bool {
-        std::string fullDest = targetDirPath.empty() ? relPath : (targetDirPath + "/" + relPath);
-        const int64_t t0 = bt ? archive_trace::nowUs() : 0;
-        bool ok;
-        {
-            TracedLock fsLock(destVolId, bt ? &bt->destLock : nullptr);
-            ensureParentDirs(destVolId, fullDest, bt, &made);
-            ok = createDirectoryTraced(destVolId, fullDest, bt, &made);
-        }
-        if (bt) {
-            ++bt->makeDirCalls;
-            bt->makeDirUs += archive_trace::nowUs() - t0;
-        }
-        return ok;
-    };
-
-    auto writeFileChunk = [destVolId, targetDirPath, bt, &made](const std::string& relPath, uint64_t offset, const uint8_t* data, size_t length) -> bool {
-        std::string fullDest = targetDirPath.empty() ? relPath : (targetDirPath + "/" + relPath);
-        const int64_t t0 = bt ? archive_trace::nowUs() : 0;
-        bool ok;
-        {
-            TracedLock fsLock(destVolId, bt ? &bt->destLock : nullptr);
-            if (offset == 0) {
-                ensureParentDirs(destVolId, fullDest, bt, &made);
-            }
-            const int64_t w0 = bt ? archive_trace::nowUs() : 0;
-            ok = fsWriteFileChunk(destVolId, fullDest, offset, data, length);
-            if (bt) bt->fsWriteUs += archive_trace::nowUs() - w0;
-        }
-        if (bt) {
-            ++bt->chunkCalls;
-            if (offset == 0) ++bt->files;
-            bt->chunkBytes += length;
-            bt->chunkUs += archive_trace::nowUs() - t0;
-        }
-        return ok;
-    };
-
     auto progressCb = [opId](int32_t count, const std::string&) -> bool {
         if (opId > 0) {
             reportSplitJoinProgress(opId, count, 0);
@@ -1078,15 +1043,13 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_archiveExtractFdToVaultNative(
         return true;
     };
 
-    auto setModified = [destVolId, targetDirPath, bt](const std::string& relPath, int64_t epochSeconds) {
-        setVaultEntryModified(destVolId, targetDirPath, relPath, epochSeconds, bt);
-    };
     ArchiveBulkExtractResult res;
     {
-        extractOptions.writeFailedForSpace = vaultSpaceProbe(destVolId, bt);
+        DiskStore store{destVolId, bt};
+        ArchiveVolumeSink<DiskStore> sink(store, targetDirPath, kVaultSpaceSlackBytes);
         archive_trace::Accum a(trace, engineUs);
-        res = archiveExtractAll(source, passStr, subPathStr, makeDir, writeFileChunk, progressCb, setModified,
-                                &extractOptions);
+        res = extractIntoSink(source, passStr, subPathStr, sink, progressCb, extractOptions);
+        commitSink(sink, res);
     }
     // The source here is a plain device file: its reads take no vault lock, so `lock[src]` stays at zero.
     if (bt) logVaultBulkTrace("fd-extract-to-vault", *bt, totalTimer.us(), engineUs, 0, partSetUs, 0);

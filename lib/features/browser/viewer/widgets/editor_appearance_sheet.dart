@@ -7,8 +7,10 @@ import 'package:re_editor/re_editor.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/services/text_editor_appearance_service.dart';
+import 'package:vaultexplorer/features/browser/viewer/editor_text_encoding.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_appearance_provider.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_language.dart';
+import 'package:vaultexplorer/features/browser/viewer/widgets/editor_encoding_picker.dart';
 import 'package:vaultexplorer/core/theme/text_editor_theme.dart';
 import 'package:vaultexplorer/data/providers/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/core/theme/app_skin_tokens.dart';
@@ -68,7 +70,7 @@ class _EditorAppearanceScreenState
     BuildContext context,
     EditorSyntaxThemeOption option,
   ) => switch (option) {
-    EditorSyntaxThemeOption.auto => context.l10n.textEditorSyntaxThemeAuto,
+    EditorSyntaxThemeOption.auto => context.l10n.autoLabel,
     EditorSyntaxThemeOption.oneDark =>
       context.l10n.textEditorSyntaxThemeOneDark,
     EditorSyntaxThemeOption.dracula =>
@@ -290,7 +292,7 @@ class _EditorAppearanceScreenState
         actions: [
           IconButton(
             icon: const Icon(Icons.restart_alt_rounded),
-            tooltip: context.l10n.textEditorResetToDefault,
+            tooltip: context.l10n.resetToDefaultsTooltip,
             onPressed: () {
               notifier.setBackground(EditorBackgroundOption.matchSyntaxTheme);
               notifier.setSyntaxTheme(EditorSyntaxThemeOption.auto);
@@ -312,6 +314,9 @@ class _EditorAppearanceScreenState
                 TextEditorAppearancePrefs.defaultActions,
               );
               notifier.setAutoSave(false);
+              notifier.setDefaultEncoding(
+                TextEditorAppearancePrefs.defaultEncodingName,
+              );
               notifier.resetCustomColors();
             },
           ),
@@ -866,6 +871,78 @@ class _EditorAppearanceScreenState
                         color: cs.primary,
                       ),
                     ),
+                    Builder(
+                      builder: (context) {
+                        final isSupported = EditorTextEncoding(
+                          prefs.defaultEncoding,
+                          prefs.defaultEncoding,
+                        ).isSupportedOnCurrentPlatform;
+                        return ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 4,
+                          ),
+                          leading: Icon(
+                            Icons.translate_rounded,
+                            color: cs.primary,
+                          ),
+                          title: Text(
+                            context.l10n.textEditorDefaultEncodingLabel,
+                            style: textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: Text(
+                            isSupported
+                                ? context
+                                      .l10n
+                                      .textEditorDefaultEncodingDescription
+                                : context.l10n
+                                      .textEditorDefaultEncodingUnsupported(
+                                        prefs.defaultEncoding,
+                                      ),
+                            style: isSupported
+                                ? null
+                                : TextStyle(color: cs.error),
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: cs.primaryContainer,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  prefs.defaultEncoding,
+                                  style: TextStyle(
+                                    color: cs.onPrimaryContainer,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.chevron_right_rounded),
+                            ],
+                          ),
+                          onTap: () async {
+                            final selected = await showEditorEncodingPicker(
+                              context,
+                              currentEncodingName: prefs.defaultEncoding,
+                              title: context.l10n.textEditorDefaultEncodingLabel,
+                            );
+                            if (selected != null && mounted) {
+                              notifier.setDefaultEncoding(selected.name);
+                            }
+                          },
+                        );
+                      },
+                    ),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -921,7 +998,7 @@ class _EditorAppearanceScreenState
                 );
               },
               icon: const Icon(Icons.refresh_rounded),
-              label: Text(ctx.l10n.textEditorResetToDefault),
+              label: Text(ctx.l10n.resetToDefaultsTooltip),
             ),
           ],
         ),
@@ -981,7 +1058,7 @@ class _CustomizeActionsDialogState extends State<_CustomizeActionsDialog> {
   (IconData, String) _actionInfo(BuildContext context, String key) {
     return switch (key) {
       'undo' => (Icons.undo_rounded, context.l10n.undo),
-      'redo' => (Icons.redo_rounded, context.l10n.actionRedo),
+      'redo' => (Icons.redo_rounded, context.l10n.redo),
       'cursorLeft' => (
         Icons.keyboard_arrow_left_rounded,
         context.l10n.actionCursorLeft,
@@ -1099,7 +1176,7 @@ class _CustomizeActionsDialogState extends State<_CustomizeActionsDialog> {
               _order = [...TextEditorAppearancePrefs.defaultActions, ...rest];
             });
           },
-          child: Text(context.l10n.textEditorResetToDefault),
+          child: Text(context.l10n.resetToDefaultsTooltip),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),

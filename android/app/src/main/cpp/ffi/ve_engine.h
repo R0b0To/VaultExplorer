@@ -38,7 +38,7 @@ extern "C" {
 #  define VE_API __attribute__((visibility("default")))
 #endif
 
-#define VE_ABI_VERSION 25 /* bump whenever a function/struct is added or changed; the Dart side checks it */
+#define VE_ABI_VERSION 27 /* bump whenever a function/struct is added or changed; the Dart side checks it */
 
 /* ---- result codes ------------------------------------------------------- */
 #define VE_OK 0
@@ -310,6 +310,7 @@ typedef struct ve_vault_info {
     int32_t sector_size;        /* LUKS only, else 0 */
     int32_t has_file_system;
     char file_system[64];       /* e.g. "FAT32", "NTFS", "ext4" */
+    int32_t root_directory_full; /* the last create failed: the FAT12/16 top folder is out of entries */
 } ve_vault_info;
 
 VE_API int32_t ve_get_vault_info(int32_t vol_id, ve_vault_info* out);
@@ -389,6 +390,11 @@ VE_API int32_t ve_single_file_crypt(const ve_single_file_params* params);
  * on failure too: part of the plaintext may be in it. */
 VE_API int32_t ve_single_file_decrypt_buffer(const ve_single_file_params* params, uint8_t* out, size_t out_capacity,
                                              size_t* out_len);
+
+/* (ABI 27) Encrypts data[0..len) to dest_fd, for typed text that must never be written anywhere in the clear;
+ * encrypt and src_fd of params are ignored. The output and the results are those of ve_single_file_crypt on a file
+ * holding the same bytes. dest_fd and the keyfile descriptors are consumed. The caller wipes data. */
+VE_API int32_t ve_single_file_encrypt_buffer(const ve_single_file_params* params, const uint8_t* data, size_t len);
 
 /* ---- split and join (the "container splitter" tool) -----------------------
  * ve_xfer_split cuts the host file source_path into "<name>.001", "<name>.002", ... of chunk_size bytes in

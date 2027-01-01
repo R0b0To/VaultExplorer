@@ -25,8 +25,10 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vaultexplorer/core/filesystem/rename_order.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
+import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_pins_bookmarks_controller.dart';
  
@@ -141,24 +143,59 @@ class AdvancedRenameForm extends _$AdvancedRenameForm {
     );
     final renamed = <String, String>{};
  
-    for (var i = 0; i < renames.length; i++) {
-      final r = renames[i];
+    // In an order in which each destination is free by the time it is needed.
+    final batch = DateTime.now().microsecondsSinceEpoch;
+    final steps = planRenames(
+      renames,
+      // Visible and with its extension, in case it has to be left behind.
+      temporaryName: (i, path) {
+        final folder = path.substring(0, path.lastIndexOf('/') + 1);
+        final dot = path.lastIndexOf('.');
+        final extension =
+            dot > folder.length && path.length - dot <= 16
+            ? path.substring(dot)
+            : '';
+        return '${folder}renaming-$batch-$i$extension';
+      },
+    );
+    final parked = <int, String>{}; // entries currently under a temporary name
+    final abandoned = <int>{};
+    final api = ref.read(vaultFileIoApiProvider);
+
+    Future<bool> rename(String from, String to) async {
       try {
-        final ok = await ref
-            .read(vaultFileIoApiProvider)
-            .renameFile(container, r.oldFull, r.newFull);
-        if (ok) {
+        return await api.renameFile(container, from, to);
+      } catch (e) {
+        VeLog.w('AdvancedRename', 'Rename failed', e);
+        return false;
+      }
+    }
+
+    for (var i = 0; i < steps.length; i++) {
+      final step = steps[i];
+      if (!abandoned.contains(step.index)) {
+        final ok = await rename(step.from, step.to);
+        final r = renames[step.index];
+        if (!step.finishes) {
+          if (ok) {
+            parked[step.index] = step.to;
+          } else {
+            abandoned.add(step.index);
+            failed++;
+          }
+        } else if (ok) {
           succeeded++;
           renamed[r.oldFull] = r.newFull;
           onEachRenamed(r.oldFull, r.newFull);
         } else {
           failed++;
+          // Give a parked entry its old name back, if that is still free.
+          final temporary = parked[step.index];
+          if (temporary != null) await rename(temporary, r.oldFull);
         }
-      } catch (_) {
-        failed++;
       }
       if (ref.mounted) {
-        state = state._copy(executionProgress: (i + 1) / renames.length);
+        state = state._copy(executionProgress: (i + 1) / steps.length);
       }
     }
  

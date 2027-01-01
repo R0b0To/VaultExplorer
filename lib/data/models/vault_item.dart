@@ -18,7 +18,7 @@ enum VaultItemType {
   authenticator;
 
   String label(AppLocalizations l10n) => switch (this) {
-        VaultItemType.password => l10n.vaultItemTypePassword,
+        VaultItemType.password => l10n.passwordLabel,
         VaultItemType.paymentCard => l10n.vaultItemTypePaymentCard,
         VaultItemType.identity => l10n.vaultItemTypeIdentity,
         VaultItemType.secureNote => l10n.vaultItemTypeSecureNote,
@@ -238,10 +238,10 @@ class VaultItemTemplate {
       switch (type) {
         VaultItemType.password => [
             {'key': 'username', 'label': l10n.fieldUsernameEmail, 'type': 'text', 'required': true},
-            {'key': 'password', 'label': l10n.fieldPassword, 'type': 'secret', 'required': true},
+            {'key': 'password', 'label': l10n.passwordLabel, 'type': 'secret', 'required': true},
             {'key': 'url', 'label': l10n.fieldWebsiteUrl, 'type': 'url'},
             {'key': 'totp_secret', 'label': l10n.fieldTotpSecret, 'type': 'secret'},
-            {'key': 'notes', 'label': l10n.fieldNotes, 'type': 'multiline'},
+            {'key': 'notes', 'label': l10n.notesLabel, 'type': 'multiline'},
           ],
         VaultItemType.paymentCard => [
             {'key': 'cardholder', 'label': l10n.fieldCardholderName, 'type': 'text', 'required': true},
@@ -250,7 +250,7 @@ class VaultItemTemplate {
             {'key': 'cvv', 'label': l10n.fieldCvvCvc, 'type': 'secret', 'required': true},
             {'key': 'pin', 'label': l10n.fieldPin, 'type': 'secret'},
             {'key': 'bank', 'label': l10n.fieldIssuingBank, 'type': 'text'},
-            {'key': 'notes', 'label': l10n.fieldNotes, 'type': 'multiline'},
+            {'key': 'notes', 'label': l10n.notesLabel, 'type': 'multiline'},
           ],
         VaultItemType.identity => [
             {'key': 'full_name', 'label': l10n.fieldFullName, 'type': 'text', 'required': true},
@@ -263,7 +263,7 @@ class VaultItemTemplate {
             {'key': 'address', 'label': l10n.fieldAddress, 'type': 'multiline'},
             {'key': 'phone', 'label': l10n.fieldPhone, 'type': 'phone'},
             {'key': 'email', 'label': l10n.fieldEmail, 'type': 'email'},
-            {'key': 'notes', 'label': l10n.fieldNotes, 'type': 'multiline'},
+            {'key': 'notes', 'label': l10n.notesLabel, 'type': 'multiline'},
           ],
         VaultItemType.secureNote => [
             {'key': 'content', 'label': l10n.fieldNote, 'type': 'multiline', 'required': true},
@@ -277,7 +277,7 @@ class VaultItemTemplate {
             {'key': 'swift', 'label': l10n.fieldSwiftBic, 'type': 'text'},
             {'key': 'account_type', 'label': l10n.fieldAccountType, 'type': 'text'},
             {'key': 'pin', 'label': l10n.fieldPin, 'type': 'secret'},
-            {'key': 'notes', 'label': l10n.fieldNotes, 'type': 'multiline'},
+            {'key': 'notes', 'label': l10n.notesLabel, 'type': 'multiline'},
           ],
         VaultItemType.softwareLicense => [
             {'key': 'product', 'label': l10n.fieldProductName, 'type': 'text', 'required': true},
@@ -287,7 +287,7 @@ class VaultItemTemplate {
             {'key': 'purchase_date', 'label': l10n.fieldPurchaseDate, 'type': 'date'},
             {'key': 'expiry_date', 'label': l10n.fieldExpiryRenewalDate, 'type': 'date'},
             {'key': 'download_url', 'label': l10n.fieldDownloadUrl, 'type': 'url'},
-            {'key': 'notes', 'label': l10n.fieldNotes, 'type': 'multiline'},
+            {'key': 'notes', 'label': l10n.notesLabel, 'type': 'multiline'},
           ],
         // A standalone TOTP entry -- the same `totp_secret` field key a
         // `password` item's optional 2FA field already uses (see that case
@@ -346,7 +346,7 @@ class VaultItemTemplate {
               ],
             },
             {'key': 'hotp_counter', 'label': 'HOTP counter', 'type': 'number'},
-            {'key': 'notes', 'label': l10n.fieldNotes, 'type': 'multiline'},
+            {'key': 'notes', 'label': l10n.notesLabel, 'type': 'multiline'},
           ],
       };
 }

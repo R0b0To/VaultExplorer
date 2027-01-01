@@ -233,12 +233,8 @@ class _RecordingBarState extends State<_RecordingBar> {
         ? l10n.backgroundRecordingVideoLabel
         : l10n.backgroundRecordingAudioLabel;
     final pauseLabel = paused
-        ? (isVideo
-              ? l10n.cameraResumeRecordingTooltip
-              : l10n.audioRecordingResumeTooltip)
-        : (isVideo
-              ? l10n.cameraPauseRecordingTooltip
-              : l10n.audioRecordingPauseTooltip);
+        ? (isVideo ? l10n.cameraResumeRecordingTooltip : l10n.resumeLabel)
+        : (isVideo ? l10n.cameraPauseRecordingTooltip : l10n.pauseLabel);
 
     return Material(
       key: key,

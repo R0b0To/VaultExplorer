@@ -5,13 +5,13 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Looper
 import androidx.work.Data
+import com.aeidolon.vaultexplorer.FlutterRendererInit
 import com.aeidolon.vaultexplorer.container.ContainerLifecycleCore
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.handlers.ScheduledSyncFileBridge
 import com.aeidolon.vaultexplorer.handlers.ScheduledSyncHandlers
 import com.aeidolon.vaultexplorer.saf.UriToPath
 import com.aeidolon.vaultexplorer.service.VaultKeepAliveService
-import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
@@ -162,9 +162,7 @@ class ScheduledVaultSyncRunner(
     private suspend fun runHeadlessFlutter(args: Map<String, Any?>): Boolean {
         val ready = CompletableDeferred<Unit>()
         val (createdEngine, channel) = withContext(Dispatchers.Main) {
-            val loader = FlutterInjector.instance().flutterLoader()
-            loader.startInitialization(context)
-            loader.ensureInitializationComplete(context, null)
+            val loader = FlutterRendererInit.ensureInitialized(context)
 
             FlutterEngine(context).let { flutterEngine ->
                 val bridge = ScheduledSyncFileBridge(context)

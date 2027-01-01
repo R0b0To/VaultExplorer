@@ -361,6 +361,12 @@ class DesktopEngineHost {
     'setShareTargetEnabled': null,
     'isUsbAttachPromptEnabled': false,
     'setUsbAttachPromptEnabled': null,
+    'isExternalReadCompatEnabled': false,
+    'setExternalReadCompatEnabled': null,
+    'prepareExternalReadCopy': 'skipped',
+    'cancelExternalReadCopy': null,
+    'getExternalReadCopyCacheInfo': null,
+    'clearExternalReadCopyCache': 0,
     'getAndroidSdkInt': 0,
     'setPlaybackActive': null,
     'finishWrite': true,
@@ -778,6 +784,8 @@ class DesktopEngineHost {
       // ── single-file encryption tool ──
       case ChannelMethods.encryptSingleFile:
         return _singleFileCrypt(args, encrypt: true);
+      case ChannelMethods.encryptSingleFileFromMemory:
+        return _singleFileFromMemory(args);
       case ChannelMethods.decryptSingleFile:
         return _singleFileCrypt(args, encrypt: false);
       case ChannelMethods.decryptSingleFileToMemory:
@@ -2358,6 +2366,85 @@ class DesktopEngineHost {
     };
   }
 
+  /// The first of [wanted], "name (1)" and so on that nothing in [dir] has.
+  static Future<String> _freeOutputPath(String dir, String wanted, {required String appended}) async {
+    var dest = '';
+    for (final name in numberedNames(wanted, appended: appended)) {
+      dest = p.join(dir, name);
+      if (await FileSystemEntity.type(dest, followLinks: false) == FileSystemEntityType.notFound) break;
+    }
+    return dest;
+  }
+
+  static Future<void> _dropStaging(String staging) async {
+    try {
+      await File(staging).delete();
+    } on FileSystemException {
+      // nothing was created
+    }
+  }
+
+  static Future<void> _publishStaging(String staging, String dest) async {
+    try {
+      await File(staging).rename(dest);
+    } on FileSystemException catch (e) {
+      await _dropStaging(staging);
+      throw PlatformException(code: 'C++_ERROR', message: 'Could not save the result to $dest: ${e.message}');
+    }
+  }
+
+  /// Encrypts typed text. There is no source file, so a destination folder is required, and the plaintext
+  /// reaches the engine in memory only.
+  Future<Object?> _singleFileFromMemory(Map<Object?, Object?> args) async {
+    final data = args['data'] as Uint8List?;
+    final destArg = args['destinationPath'] as String?;
+    // A bare file name: the text's name is typed by the user and must not leave the destination folder.
+    final fileName = p.basename((args['fileName'] as String?) ?? '');
+    if (data == null || fileName.isEmpty || fileName == '.' || fileName == '..' ||
+        destArg == null || destArg.isEmpty || destArg.startsWith('content:')) {
+      throw PlatformException(code: 'INVALID_ARGS', message: 'data, fileName and destinationPath are required');
+    }
+    final opId = (args['opId'] as num?)?.toInt() ?? 0;
+    final cipher = (args['cipherIndex'] as num?)?.toInt() ?? 0;
+    if (cipher == 102 && data.length > 1948) {
+      throw PlatformException(code: 'QR_TOO_LARGE', message: 'Too large for a QR code');
+    }
+    await Directory(destArg).create(recursive: true);
+    final wanted = _singleFileOutName(fileName, true, cipher);
+    final dest = await _freeOutputPath(destArg, wanted, appended: p.extension(wanted));
+    final staging = '$dest.vaultexplorer-part';
+
+    final password = Uint8List.fromList(utf8.encode((args['passphrase'] as String?) ?? ''));
+    if (opId > 0) _nativeLocal.opRegister(opId, veOpCopy);
+    int rc;
+    try {
+      rc = await _withActivity(() async => await pool.call('singleFileFromMemory', [
+            {
+              'data': data,
+              'dest': staging,
+              'cipher': cipher,
+              'password': password,
+              'keyfilePaths': (args['keyfilePaths'] as List<Object?>?)?.cast<String>() ?? const <String>[],
+              'opId': opId,
+            },
+          ]) as int);
+    } finally {
+      password.fillRange(0, password.length, 0);
+      if (opId > 0) _nativeLocal.opUnregister(opId);
+    }
+
+    if (rc != veOk) {
+      await _dropStaging(staging);
+      if (rc == veErrCancelled) throw PlatformException(code: 'CANCELLED', message: 'Encryption cancelled');
+      if (rc == -1) {
+        throw PlatformException(code: 'C++_ERROR', message: 'Could not open a keyfile or create the output file');
+      }
+      throw PlatformException(code: 'CRYPTO_ERROR', message: 'Encryption failed');
+    }
+    await _publishStaging(staging, dest);
+    return true;
+  }
+
   /// The output is built under a temporary name beside its destination and renamed into place only
   /// when complete, so a wrong password, a cancel or a crash never leaves a partial file. Nothing is
   /// replaced: a taken name gets a number ("backup (1)").
@@ -2380,11 +2467,7 @@ class DesktopEngineHost {
         : p.dirname(source);
     await Directory(dir).create(recursive: true);
     final wanted = _singleFileOutName(source, encrypt, cipher);
-    var dest = '';
-    for (final name in numberedNames(wanted, appended: encrypt ? p.extension(wanted) : '')) {
-      dest = p.join(dir, name);
-      if (await FileSystemEntity.type(dest, followLinks: false) == FileSystemEntityType.notFound) break;
-    }
+    final dest = await _freeOutputPath(dir, wanted, appended: encrypt ? p.extension(wanted) : '');
     final staging = '$dest.vaultexplorer-part';
 
     final password = Uint8List.fromList(utf8.encode((args['passphrase'] as String?) ?? ''));
@@ -2407,16 +2490,8 @@ class DesktopEngineHost {
       if (opId > 0) _nativeLocal.opUnregister(opId);
     }
 
-    Future<void> dropStaging() async {
-      try {
-        await File(staging).delete();
-      } on FileSystemException {
-        // nothing was created
-      }
-    }
-
     if (rc != veOk) {
-      await dropStaging();
+      await _dropStaging(staging);
       if (rc == veErrCancelled) {
         throw PlatformException(code: 'CANCELLED', message: encrypt ? 'Encryption cancelled' : 'Decryption cancelled');
       }
@@ -2434,12 +2509,7 @@ class DesktopEngineHost {
       throw PlatformException(code: 'AUTH_FAIL', message: 'Incorrect password or keyfiles, or corrupted file');
     }
 
-    try {
-      await File(staging).rename(dest);
-    } on FileSystemException catch (e) {
-      await dropStaging();
-      throw PlatformException(code: 'C++_ERROR', message: 'Could not save the result to $dest: ${e.message}');
-    }
+    await _publishStaging(staging, dest);
     // The encrypted copy exists by now. Failing to remove the original is not a failure of the tool, but it is
     // reported (false) so the caller can tell the user the original is still there.
     if (encrypt && args['deleteOriginalAfter'] == true) {

@@ -25,19 +25,19 @@ void main() {
 
     expect(find.text(l10n.keyboardShortcutsGroupApp), findsWidgets);
     expect(find.text(l10n.keyboardShortcutsGroupFileBrowser), findsWidgets);
-    expect(find.text(l10n.shortcutBrowserCopy), findsOneWidget);
+    expect(find.text(l10n.copy), findsOneWidget);
 
     // Filter to Media Viewer only via chip.
-    await tester.tap(find.widgetWithText(FilterChip, l10n.keyboardShortcutsGroupMediaViewer));
+    await tester.tap(find.widgetWithText(FilterChip, l10n.mediaViewerSectionHeader));
     await tester.pumpAndSettle();
     expect(find.text(l10n.shortcutMediaPlayPause), findsOneWidget);
-    expect(find.text(l10n.shortcutBrowserCopy), findsNothing);
+    expect(find.text(l10n.copy), findsNothing);
 
     // Every trailing pill stays visible and clickable without horizontal scrolling.
     for (final chipLabel in [
       l10n.keyboardShortcutsGroupComicReader,
       l10n.keyboardShortcutsGroupImageEditor,
-      l10n.keyboardShortcutsGroupAuthenticator,
+      l10n.authenticatorScreenTitle,
     ]) {
       final chip = find.widgetWithText(FilterChip, chipLabel);
       expect(chip, findsOneWidget);
@@ -50,9 +50,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'refresh');
     await tester.pumpAndSettle();
-    expect(find.text(l10n.shortcutBrowserRefresh), findsNWidgets(2));
+    expect(find.text(l10n.refreshLabel), findsNWidgets(2));
     expect(find.text(l10n.keyboardShortcutsGroupFileBrowser), findsWidgets);
-    expect(find.text(l10n.keyboardShortcutsGroupAuthenticator), findsWidgets);
+    expect(find.text(l10n.authenticatorScreenTitle), findsWidgets);
     expect(find.text(l10n.shortcutMediaPlayPause), findsNothing);
   });
 
@@ -66,7 +66,7 @@ void main() {
     );
 
     // Open rebind dialog for Refresh and press F6 (no conflict).
-    await tester.tap(find.text(l10n.shortcutBrowserRefresh));
+    await tester.tap(find.text(l10n.refreshLabel));
     await tester.pumpAndSettle();
     expect(find.text(l10n.keyboardShortcutsRebindPrompt), findsOneWidget);
 
@@ -91,9 +91,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.f6);
     await tester.pumpAndSettle();
-    expect(find.text(l10n.keyboardShortcutsReplaceButton), findsOneWidget);
+    expect(find.text(l10n.replaceLabel), findsOneWidget);
 
-    await tester.tap(find.text(l10n.keyboardShortcutsReplaceButton));
+    await tester.tap(find.text(l10n.replaceLabel));
     await tester.pumpAndSettle();
 
     final afterReplace = container
@@ -134,7 +134,7 @@ void main() {
       size: const Size(1000, 900),
     );
 
-    await tester.tap(find.text(l10n.shortcutBrowserCopy));
+    await tester.tap(find.text(l10n.copy));
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
@@ -147,9 +147,9 @@ void main() {
       isFalse,
     );
 
-    await tester.tap(find.text(l10n.shortcutBrowserCopy));
+    await tester.tap(find.text(l10n.copy));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.keyboardShortcutsClearButton));
+    await tester.tap(find.text(l10n.clear));
     await tester.pumpAndSettle();
 
     expect(

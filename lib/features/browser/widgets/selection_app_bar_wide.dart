@@ -279,7 +279,7 @@ class SelectionAppBarWide extends StatelessWidget implements PreferredSizeWidget
           icon: Icons.drive_file_rename_outline_rounded,
           label: readOnly
               ? l10n.readOnlyCantRenameTooltip
-              : l10n.renameTooltip,
+              : l10n.rename,
           callback: onRename,
           color: readOnly ? muted : null,
         ),
@@ -297,7 +297,7 @@ class SelectionAppBarWide extends StatelessWidget implements PreferredSizeWidget
         ),
         FileItemAction.archive => (
           icon: Icons.folder_zip_outlined,
-          label: l10n.archiveSelectionAction,
+          label: l10n.verbArchive,
           callback: onCompressSelection,
           color: readOnly ? muted : null,
         ),
@@ -389,7 +389,7 @@ class SelectionAppBarWide extends StatelessWidget implements PreferredSizeWidget
         ),
         FileItemAction.info => (
           icon: Icons.info_outline_rounded,
-          label: l10n.fileInfoAction,
+          label: l10n.infoLabel,
           callback: onFileInfo,
           color: null,
         ),
@@ -564,7 +564,7 @@ class SelectionAppBarWide extends StatelessWidget implements PreferredSizeWidget
           MenuItemButton(
             leadingIcon: const Icon(Icons.select_all_rounded),
             onPressed: onSelectAll,
-            child: Text(context.l10n.selectAllAction),
+            child: Text(context.l10n.selectAll),
           ),
           if (orderedMenuActions.isNotEmpty) const Divider(height: 1),
           for (final action in orderedMenuActions)
@@ -753,7 +753,7 @@ class SelectionAppBarWide extends StatelessWidget implements PreferredSizeWidget
                 children: [
                   Icon(Icons.select_all_rounded, color: cs.onSurfaceVariant, size: AppIconSize.small),
                   const SizedBox(width: 12),
-                  Text(context.l10n.selectAllAction),
+                  Text(context.l10n.selectAll),
                 ],
               ),
             ),
@@ -832,7 +832,7 @@ class SelectionAppBarWide extends StatelessWidget implements PreferredSizeWidget
                       size: AppIconSize.small,
                     ),
                     const SizedBox(width: 12),
-                    Text(context.l10n.archiveSelectionAction),
+                    Text(context.l10n.verbArchive),
                   ],
                 ),
               ),
@@ -994,7 +994,7 @@ class SelectionAppBarWide extends StatelessWidget implements PreferredSizeWidget
                   children: [
                     Icon(Icons.info_outline_rounded, color: cs.onSurfaceVariant, size: AppIconSize.small),
                     const SizedBox(width: 12),
-                    Text(context.l10n.fileInfoAction),
+                    Text(context.l10n.infoLabel),
                   ],
                 ),
               ),

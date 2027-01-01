@@ -38,6 +38,7 @@ class SingleFileCryptoHandlers(
     /** The channel methods this group serves; see [ChannelRouter]. */
     fun registerRoutes(router: ChannelRouter) {
         router.route("encryptSingleFile", ::handleEncryptSingleFile)
+        router.route("encryptSingleFileFromMemory", ::handleEncryptSingleFileFromMemory)
         router.route("decryptSingleFile", ::handleDecryptSingleFile)
         router.route("decryptSingleFileToMemory", ::handleDecryptSingleFileToMemory)
     }
@@ -151,6 +152,78 @@ class SingleFileCryptoHandlers(
         }
     }
 
+    /** The name encrypting [srcName] gives. The age and AES extensions are what other tools look for. */
+    private fun encryptedName(srcName: String, cipherIndex: Int): String = when {
+        // Always appended: reusing the name of a "x.age" source would truncate it when the destination is its
+        // own folder.
+        cipherIndex >= FIRST_AGE_CIPHER -> "$srcName.age"
+        cipherIndex == 2 -> if (srcName.endsWith(".aes", ignoreCase = true)) srcName else "$srcName.aes"
+        srcName.endsWith(".vxenc", ignoreCase = true) -> srcName
+        else -> "$srcName.vxenc"
+    }
+
+    /** Encrypts typed text. There is no source file, so there is nothing to delete and a destination is needed. */
+    fun handleEncryptSingleFileFromMemory(call: MethodCall, result: MethodChannel.Result) {
+        val data = call.argument<ByteArray>("data")
+        // A bare file name: the text's name is typed by the user and must not leave the destination folder.
+        val fileName = call.argument<String>("fileName")?.substringAfterLast('/')?.substringAfterLast('\\')
+        val cipherIndex = call.argument<Number>("cipherIndex")?.toInt() ?: 0
+        val passphrase = call.argument<String>("passphrase") ?: ""
+        val keyfilePaths = call.argument<List<String>>("keyfilePaths")
+        val destinationPath = call.argument<String>("destinationPath")?.takeIf { it.isNotEmpty() }
+        val destinationTreeUri = call.argument<String>("destinationTreeUri")
+        val opId = call.argument<Number>("opId")?.toInt() ?: 0
+
+        if (data == null || fileName.isNullOrEmpty() || fileName == "." || fileName == "..") {
+            data?.fill(0)
+            result.invalidArgs("data and fileName are required")
+            return
+        }
+
+        ioExecutor.execute {
+            var destPfd: ParcelFileDescriptor? = null
+            var createdDestFile: File? = null
+            var createdDestDoc: DocumentFile? = null
+            var finished = false
+            try {
+                if (cipherIndex == QR_AGE_CIPHER && data.size > QR_MAX_BYTES) {
+                    result.errorOnUi(activity, "QR_TOO_LARGE", "Too large for a QR code", null)
+                    return@execute
+                }
+                val outName = encryptedName(fileName, cipherIndex)
+                val (targetPfd, targetFile, targetDoc) = openDestination(
+                    outName, outName.substring(outName.lastIndexOf('.')), destinationPath, destinationTreeUri, null
+                )
+                destPfd = targetPfd
+                createdDestFile = targetFile
+                createdDestDoc = targetDoc
+
+                val keyfileFds = nativeOps.openKeyfileFds(keyfilePaths)
+                finished = NativeEngine.encryptSingleFileFromBufferNative(
+                    data, targetPfd.fd, cipherIndex, passphrase, keyfileFds, opId
+                )
+                if (finished) {
+                    result.successOnUi(activity, true)
+                } else {
+                    if (SplitJoinCancellation.isCancelled(opId)) {
+                        throw SplitJoinCancelledException("Encryption cancelled")
+                    }
+                    result.errorOnUi(activity, "CRYPTO_ERROR", "Encryption failed", null)
+                }
+            } catch (e: Exception) {
+                activity.runOnUiThread { dispatchError(e, result) }
+            } finally {
+                data.fill(0)
+                quietly { destPfd?.close() }
+                if (!finished) {
+                    createdDestFile?.delete()
+                    createdDestDoc?.delete()
+                }
+                SplitJoinCancellation.clear(opId)
+            }
+        }
+    }
+
     fun handleEncryptSingleFile(call: MethodCall, result: MethodChannel.Result) {
         val sourceUriStr = call.argument<String>("sourceUri")
         val cipherIndex = call.argument<Number>("cipherIndex")?.toInt() ?: 0
@@ -183,17 +256,7 @@ class SingleFileCryptoHandlers(
                     return@execute
                 }
 
-                val outName = if (cipherIndex >= FIRST_AGE_CIPHER) {
-                    // Always appended: reusing the name of a "x.age" source would truncate it when the
-                    // destination is its own folder.
-                    "$srcName.age"
-                } else if (cipherIndex == 2) {
-                    if (srcName.endsWith(".aes", ignoreCase = true)) srcName else "$srcName.aes"
-                } else if (srcName.endsWith(".vxenc", ignoreCase = true)) {
-                    srcName
-                } else {
-                    "$srcName.vxenc"
-                }
+                val outName = encryptedName(srcName, cipherIndex)
 
                 val (targetPfd, targetFile, targetDoc) = openDestination(
                     outName, outName.substring(outName.lastIndexOf('.')), destinationPath, destinationTreeUri,

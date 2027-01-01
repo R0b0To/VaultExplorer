@@ -45,7 +45,7 @@ extension VaultDiffEntryUi on VaultDiffEntry {
           ? l10n.vaultSyncStatusTypeMismatch
           : l10n.vaultSyncStatusConflict,
     VaultDiffStatus.identical => l10n.vaultSyncStatusInSync,
-    VaultDiffStatus.bothFolders => l10n.vaultSyncStatusFolder,
+    VaultDiffStatus.bothFolders => l10n.nounFolderCapitalized,
   };
 }
 

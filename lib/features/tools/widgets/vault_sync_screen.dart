@@ -525,7 +525,7 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
                       const SizedBox(width: 3),
                       Flexible(
                         child: Text(
-                          context.l10n.vaultSyncReadOnlyBadge,
+                          context.l10n.readOnlyBadge,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.labelSmall?.copyWith(
@@ -592,7 +592,7 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
       label: Text(
         unset
             ? context.l10n.vaultSyncChooseButton
-            : context.l10n.vaultSyncChangeButton,
+            : context.l10n.changeButton,
       ),
     );
 
@@ -909,7 +909,7 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
                       ),
                       if (recommended)
                         modeBadge(
-                          l10n.vaultSyncDirectionRecommendedLabel,
+                          l10n.recommendedLabel,
                           backgroundColor: cs.primaryContainer,
                           foregroundColor: cs.onPrimaryContainer,
                         ),
@@ -1112,7 +1112,7 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
                                     8,
                                   ),
                                   child: Text(
-                                    l10n.vaultSyncDirectionSectionTitle,
+                                    l10n.directionLabel,
                                     style: theme.textTheme.titleSmall?.copyWith(
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -1457,7 +1457,7 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
   Widget _buildFilterBar(BuildContext context, VaultSyncState state) {
     final names = vaultSyncNamesOf(state.left, state.right, context.l10n);
     String filterLabel(VaultSyncFilter f) => switch (f) {
-      VaultSyncFilter.all => context.l10n.vaultSyncFilterAll,
+      VaultSyncFilter.all => context.l10n.allFilterLabel,
       VaultSyncFilter.onlyLeft => context.l10n.vaultSyncFilterOnlyIn(names.left),
       VaultSyncFilter.onlyRight => context.l10n.vaultSyncFilterOnlyIn(
         names.right,
@@ -1469,7 +1469,7 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
     String sortLabel(VaultSyncSort o) => switch (o) {
       VaultSyncSort.path => context.l10n.vaultSyncSortPath,
       VaultSyncSort.size => context.l10n.vaultSyncSortSize,
-      VaultSyncSort.modified => context.l10n.vaultSyncSortModified,
+      VaultSyncSort.modified => context.l10n.newestFirstLabel,
       VaultSyncSort.status => context.l10n.vaultSyncSortStatus,
     };
     final notifier = ref.read(vaultSyncProvider.notifier);
@@ -1497,7 +1497,7 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
         ),
         PopupMenuButton<VaultSyncSort>(
           icon: const Icon(Icons.swap_vert_rounded),
-          tooltip: context.l10n.vaultSyncSortTooltip,
+          tooltip: context.l10n.sortLabel,
           initialValue: state.sort,
           onSelected: notifier.setSort,
           itemBuilder: (_) => [

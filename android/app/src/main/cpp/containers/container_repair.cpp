@@ -5,6 +5,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <vector>
+#include <string>
+#include <shared_mutex>
+#include <mutex>
 #include "crypto/ve_crypto.h"
 #include "container_format.h"
 #include "crypto/luks_header.h"
@@ -13,6 +16,7 @@
 #include "session/session_prepare.h"
 #include "session/volume_state.h"
 #include "filesystems/ext_backend.h"
+#include "filesystems/fat_repair.h"
 #include "filesystems/ntfs_backend.h"
 #include "containers/vhdx_image.h"
 #include "containers/vhd_image.h"
@@ -23,6 +27,7 @@
 #include "containers/container_utils.h"
 #include "containers/vc_header_build.h"
 #include "containers/vc_header_backup.h"
+#include "io/virtual_block_device.h"
 
 #define LOGI(...) ENGINE_LOG_INFO("VaultExplorer_C++", __VA_ARGS__)
 
@@ -187,6 +192,18 @@ RepairDiagnosisCode diagnoseVeraCrypt(int fd, uint64_t fileSize, int opId) {
 }
 
 namespace {
+// A LUKS2 secondary header whose primary no longer even carries the magic (a
+// partitioning tool wiping the first sectors). Only looked for inside the first
+// 128 KiB, the range a VeraCrypt volume overwrites with its own header group,
+// so leftovers of an earlier container cannot claim a VeraCrypt file.
+bool hasOrphanedLuks2Backup(int fd) {
+    LuksByteReader reader = [fd](uint64_t offset, void* outData, size_t len) -> bool {
+        return offset + len <= TC_VOLUME_HEADER_GROUP_SIZE && preadFully(fd, offset, outData, len);
+    };
+    bool primaryValid = false, secondaryValid = false;
+    return luks2CheckHeaderIntegrity(reader, primaryValid, secondaryValid) && !primaryValid && secondaryValid;
+}
+
 RepairDiagnosisCode diagnoseUnmountedContainerFileImpl(int fd, ContainerFormat& outFormat, bool& outFormatKnown,
                                                          int opId) {
     outFormatKnown = false;
@@ -241,6 +258,12 @@ RepairDiagnosisCode diagnoseUnmountedContainerFileImpl(int fd, ContainerFormat& 
         outFormatKnown = true;
         return RepairDiagnosisCode::kHealthy;
     }
+    if (hasOrphanedLuks2Backup(fd)) {
+        rlog(opId, "The LUKS2 primary header is gone, but its backup copy is intact and can be restored.");
+        outFormat = ContainerFormat::kLuks2;
+        outFormatKnown = true;
+        return RepairDiagnosisCode::kHeaderCorrupted;
+    }
     outFormat = ContainerFormat::kVeraCrypt;
     outFormatKnown = true;
     return diagnoseVeraCrypt(fd, fileSize, opId);
@@ -269,7 +292,7 @@ bool restoreLuks2BackupHeaderUnmountedImpl(int fd, int opId) {
         return pwriteFully(fd, offset, data, len);
     };
     rlog(opId, "Verifying the backup header's checksum before trusting it...");
-    const bool restored = luks2RestoreHeaderFromBackup(reader, writer);
+    const bool restored = luks2RestoreHeaderFromBackup(reader, writer) && fsync(fd) == 0;
     rlog(opId, restored ? "Backup header verified -- primary header overwritten from it."
                          : "Backup header did not verify either -- nothing safe to restore from.");
     return restored;
@@ -347,7 +370,7 @@ VeraCryptRestoreResult restoreVeraCryptBackupHeaderUnmountedImpl(
             rlog(opId, "Re-encrypting the restored header failed.");
             return VeraCryptRestoreResult::kIoError;
         }
-        if (!pwriteFully(fd, slot.primaryOffset, restoredSector, sizeof(restoredSector))) {
+        if (!pwriteFully(fd, slot.primaryOffset, restoredSector, sizeof(restoredSector)) || fsync(fd) != 0) {
             vecrypto::zeroize(backupSector, sizeof(backupSector));
             vecrypto::zeroize(restoredSector, sizeof(restoredSector));
             rlog(opId, "Writing the restored primary header failed (I/O error).");
@@ -656,623 +679,61 @@ HeaderRestoreResult restoreContainerHeaderRegion(
     return result;
 }
 
+// ── Mounted-volume diagnosis & repair ───────────────────────────────────
+//
+// The rule, implemented per filesystem (filesystems/fs_repair.h): repair never
+// removes a name and never frees what it cannot prove unused.
 namespace {
-bool fatReadBootSector(int volId, uint8_t sector[4096]) {
-    return disk_read(static_cast<BYTE>(volId), sector, 0, 1) == RES_OK;
-}
-
-uint16_t leU16(const uint8_t* p) { return uint16_t(p[0]) | (uint16_t(p[1]) << 8); }
-
-uint32_t leU32(const uint8_t* p) {
-    return uint32_t(p[0]) | (uint32_t(p[1]) << 8) | (uint32_t(p[2]) << 16) | (uint32_t(p[3]) << 24);
-}
-
-uint64_t leU64(const uint8_t* p) {
-    return uint64_t(leU32(p)) | (uint64_t(leU32(p + 4)) << 32);
-}
-
-enum class FatKind { kFat16, kFat32, kExFat, kUnsupported };
-
-FatKind classifyFatBootSector(const uint8_t sector[4096]) {
-    if (std::memcmp(sector + 3, "EXFAT   ", 8) == 0) return FatKind::kExFat;
-    const uint16_t fat16SectorsPerFat = leU16(sector + 22);
-    return fat16SectorsPerFat == 0 ? FatKind::kFat32 : FatKind::kFat16;
-}
-
-bool fatIsDirty(int volId, bool& outDirty) {
-    uint8_t boot[4096];
-    if (!fatReadBootSector(volId, boot)) return false;
-    const FatKind kind = classifyFatBootSector(boot);
-    const uint16_t bytesPerSector = leU16(boot + 11);
-    if (bytesPerSector == 0) return false;
-    const uint16_t reservedSectors = leU16(boot + 14);
-    switch (kind) {
-        case FatKind::kExFat: {
-            outDirty = (leU16(boot + 0x6A) & 0x0002) != 0;
-            return true;
-        }
-        case FatKind::kFat32: {
-            uint8_t fatSector[4096];
-            if (disk_read(static_cast<BYTE>(volId), fatSector, reservedSectors, 1) != RES_OK) return false;
-            outDirty = (leU32(fatSector + 4) & 0x08000000u) == 0;
-            return true;
-        }
-        case FatKind::kFat16: {
-            uint8_t fatSector[4096];
-            if (disk_read(static_cast<BYTE>(volId), fatSector, reservedSectors, 1) != RES_OK) return false;
-            outDirty = (leU16(fatSector + 2) & 0x8000u) == 0;
-            return true;
-        }
-        default:
-            return false;
+FsHealth checkOrRepair(int volId, bool repair, const FsRepairLog& log) {
+    VolumeState& v = volumes[volId];
+    switch (v.fsType) {
+        case VolumeState::FS_EXT: return repair ? extRepairVolume(volId, log) : extCheckVolume(volId, log);
+        case VolumeState::FS_NTFS: return repair ? ntfsRepairVolume(volId, log) : ntfsCheckVolume(volId, log);
+        case VolumeState::FS_FATFS:
+            return repair ? fatRepairVolume(&v.fatfs, drivePaths[volId], log)
+                          : fatCheckVolume(&v.fatfs, drivePaths[volId], log);
+        default: return FsHealth::kNeedsExternalTool;
     }
 }
-
-bool fatClearDirty(int volId) {
-    uint8_t boot[4096];
-    if (!fatReadBootSector(volId, boot)) return false;
-    const FatKind kind = classifyFatBootSector(boot);
-    const uint16_t reservedSectors = leU16(boot + 14);
-    switch (kind) {
-        case FatKind::kExFat: {
-            uint16_t flags = leU16(boot + 0x6A);
-            flags &= ~uint16_t(0x0002);
-            boot[0x6A] = static_cast<uint8_t>(flags & 0xFF);
-            boot[0x6B] = static_cast<uint8_t>((flags >> 8) & 0xFF);
-            return disk_write(static_cast<BYTE>(volId), boot, 0, 1) == RES_OK;
-        }
-        case FatKind::kFat32: {
-            uint8_t fatSector[4096];
-            if (disk_read(static_cast<BYTE>(volId), fatSector, reservedSectors, 1) != RES_OK) return false;
-            uint32_t entry1 = leU32(fatSector + 4);
-            entry1 |= 0x08000000u;
-            fatSector[4] = static_cast<uint8_t>(entry1 & 0xFF);
-            fatSector[5] = static_cast<uint8_t>((entry1 >> 8) & 0xFF);
-            fatSector[6] = static_cast<uint8_t>((entry1 >> 16) & 0xFF);
-            fatSector[7] = static_cast<uint8_t>((entry1 >> 24) & 0xFF);
-            return disk_write(static_cast<BYTE>(volId), fatSector, reservedSectors, 1) == RES_OK;
-        }
-        case FatKind::kFat16: {
-            uint8_t fatSector[4096];
-            if (disk_read(static_cast<BYTE>(volId), fatSector, reservedSectors, 1) != RES_OK) return false;
-            uint16_t entry1 = leU16(fatSector + 2);
-            entry1 |= 0x8000u;
-            fatSector[2] = static_cast<uint8_t>(entry1 & 0xFF);
-            fatSector[3] = static_cast<uint8_t>((entry1 >> 8) & 0xFF);
-            return disk_write(static_cast<BYTE>(volId), fatSector, reservedSectors, 1) == RES_OK;
-        }
-        default:
-            return false;
-    }
-}
-
-struct FatCorruptEntry {
-    std::string path;
-    std::string parentPath;
-    bool isDir;
-    BYTE attr;
-    FSIZE_t size;
-    WORD date;
-    WORD time;
-};
-
-bool fatNameIsAllReplacementChars(const char* fname) {
-    if (!fname || !fname[0]) return false;
-    for (const char* p = fname; *p; ++p) {
-        if (*p != '?') return false;
-    }
-    return true;
-}
-
-bool fatEntryLooksCorrupted(const FILINFO& fno, uint64_t volumeCapacityBytes, uint64_t nowUnix) {
-    if (fatNameIsAllReplacementChars(fno.fname)) return true;
-    if (!(fno.fattrib & AM_DIR) && volumeCapacityBytes > 0 &&
-        static_cast<uint64_t>(fno.fsize) > volumeCapacityBytes) {
-        return true;
-    }
-    constexpr uint64_t kOneYearSeconds = 366ULL * 24 * 3600;
-    const uint64_t entryUnix = fatToUnixTimestamp(fno.fdate, fno.ftime);
-    if (entryUnix > nowUnix + kOneYearSeconds) return true;
-    return false;
-}
-
-uint64_t fatVolumeCapacityBytes(int volId) {
-    FATFS* fs = nullptr;
-    DWORD freeClusters = 0;
-    if (f_getfree(drivePaths[volId], &freeClusters, &fs) != FR_OK || !fs) return 0;
-    const uint64_t ss = (fs->ssize > 0) ? fs->ssize : 512ULL;
-    return static_cast<uint64_t>(fs->n_fatent - 2) * fs->csize * ss;
-}
-
-void fatScanForCorruptEntries(int volId, const std::string& pathSuffix, uint64_t volumeCapacityBytes,
-                               uint64_t nowUnix, std::vector<FatCorruptEntry>& outCorrupt, int opId) {
-    std::string fullPath = drivePaths[volId];
-    if (!pathSuffix.empty()) fullPath += "/" + pathSuffix;
-    DIR dir;
-    FILINFO fno;
-    if (f_opendir(&dir, fullPath.c_str()) != FR_OK) return;
-    while (f_readdir(&dir, &fno) == FR_OK && fno.fname[0]) {
-        const std::string childSuffix = pathSuffix.empty() ? std::string(fno.fname) : pathSuffix + "/" + fno.fname;
-        const bool isDir = (fno.fattrib & AM_DIR) != 0;
-        if (fatEntryLooksCorrupted(fno, volumeCapacityBytes, nowUnix)) {
-            char msg[320];
-            std::snprintf(msg, sizeof(msg), "Found a corrupted %s entry: %s",
-                          isDir ? "directory" : "file", childSuffix.c_str());
-            rlog(opId, msg);
-            outCorrupt.push_back({childSuffix, pathSuffix, isDir, fno.fattrib, fno.fsize, fno.fdate, fno.ftime});
-            continue;
-        }
-        if (isDir) {
-            fatScanForCorruptEntries(volId, childSuffix, volumeCapacityBytes, nowUnix, outCorrupt, opId);
-        }
-    }
-    f_closedir(&dir);
-}
-
-FRESULT fatRemoveRecursiveForRepair(const char* path) {
-    DIR dir;
-    FILINFO fno;
-    FRESULT fr = f_opendir(&dir, path);
-    if (fr == FR_OK) {
-        while (f_readdir(&dir, &fno) == FR_OK && fno.fname[0]) {
-            std::string childPath = std::string(path) + "/" + fno.fname;
-            if (fno.fattrib & AM_DIR) {
-                fatRemoveRecursiveForRepair(childPath.c_str());
-            } else {
-                f_unlink(childPath.c_str());
-            }
-        }
-        f_closedir(&dir);
-    }
-    return f_unlink(path);
-}
-
-struct FatRawDirectorySlot {
-    LBA_t sector;
-    uint16_t offset;
-};
-
-bool fatRawEntryMatches(const uint8_t* raw, const FatCorruptEntry& entry) {
-    constexpr uint8_t kDeleted = 0xE5;
-    constexpr uint8_t kLongFileName = 0x0F;
-    constexpr uint8_t kAttributeMask = 0x3F;
-    if (raw[0] == 0 || raw[0] == kDeleted || raw[11] == kLongFileName) return false;
-    return (raw[11] & kAttributeMask) == entry.attr &&
-           leU16(raw + 22) == entry.time &&
-           leU16(raw + 24) == entry.date &&
-           leU32(raw + 28) == static_cast<uint32_t>(entry.size);
-}
-
-bool fatFindRawFatDirectorySlot(int volId, const FatCorruptEntry& entry, FatRawDirectorySlot& outSlot) {
-    std::string parent = drivePaths[volId];
-    if (!entry.parentPath.empty()) parent += "/" + entry.parentPath;
-    DIR dir;
-    if (f_opendir(&dir, parent.c_str()) != FR_OK) return false;
-    FATFS* fs = dir.obj.fs;
-    if (!fs) {
-        f_closedir(&dir);
-        return false;
-    }
-    const DWORD firstCluster = entry.parentPath.empty() ? static_cast<DWORD>(fs->dirbase) : dir.obj.sclust;
-    f_closedir(&dir);
-    if ((fs->fs_type != FS_FAT16 && fs->fs_type != FS_FAT32) || fs->csize == 0) return false;
-    const uint32_t ss = (fs->ssize > 0) ? fs->ssize : 512;
-    constexpr uint32_t kEndOfChain = 0x0FFFFFF8;
-    constexpr uint32_t kBadCluster = 0x0FFFFFF7;
-    FatRawDirectorySlot candidate{};
-    size_t matchCount = 0;
-    if (fs->fs_type == FS_FAT16 && entry.parentPath.empty()) {
-        const DWORD rootSectors = (static_cast<DWORD>(fs->n_rootdir) * 32 + ss - 1) / ss;
-        for (DWORD index = 0; index < rootSectors; ++index) {
-            uint8_t sector[4096];
-            const LBA_t sectorNumber = fs->dirbase + index;
-            if (disk_read(static_cast<BYTE>(volId), sector, sectorNumber, 1) != RES_OK) return false;
-            for (uint16_t offset = 0; offset < ss; offset += 32) {
-                if (sector[offset] == 0) return matchCount == 1 && (outSlot = candidate, true);
-                if (fatRawEntryMatches(sector + offset, entry)) {
-                    candidate = {sectorNumber, offset};
-                    if (++matchCount > 1) return false;
-                }
-            }
-        }
-        if (matchCount != 1) return false;
-        outSlot = candidate;
-        return true;
-    }
-    if (firstCluster < 2) return false;
-    DWORD cluster = firstCluster;
-    for (DWORD hops = 0; hops < fs->n_fatent && cluster >= 2 && cluster < fs->n_fatent; ++hops) {
-        const LBA_t clusterSector = fs->database + static_cast<LBA_t>(cluster - 2) * fs->csize;
-        for (WORD sectorInCluster = 0; sectorInCluster < fs->csize; ++sectorInCluster) {
-            uint8_t sector[4096];
-            const LBA_t sectorNumber = clusterSector + sectorInCluster;
-            if (disk_read(static_cast<BYTE>(volId), sector, sectorNumber, 1) != RES_OK) return false;
-            for (uint16_t offset = 0; offset < ss; offset += 32) {
-                if (sector[offset] == 0) return matchCount == 1 && (outSlot = candidate, true);
-                if (fatRawEntryMatches(sector + offset, entry)) {
-                    candidate = {sectorNumber, offset};
-                    if (++matchCount > 1) return false;
-                }
-            }
-        }
-        const uint32_t fatEntrySize = fs->fs_type == FS_FAT32 ? 4 : 2;
-        const uint64_t fatByteOffset = static_cast<uint64_t>(cluster) * fatEntrySize;
-        const LBA_t fatSector = fs->fatbase + fatByteOffset / ss;
-        const uint16_t fatOffset = static_cast<uint16_t>(fatByteOffset % ss);
-        uint8_t sector[4096];
-        if (fatOffset > ss - fatEntrySize ||
-            disk_read(static_cast<BYTE>(volId), sector, fatSector, 1) != RES_OK) {
-            return false;
-        }
-        const DWORD next = fs->fs_type == FS_FAT32
-            ? leU32(sector + fatOffset) & 0x0FFFFFFF
-            : leU16(sector + fatOffset);
-        const DWORD endOfChain = fs->fs_type == FS_FAT32 ? kEndOfChain : 0xFFF8;
-        const DWORD badCluster = fs->fs_type == FS_FAT32 ? kBadCluster : 0xFFF7;
-        if (next >= endOfChain) break;
-        if (next < 2 || next == badCluster || next >= fs->n_fatent) return false;
-        cluster = next;
-    }
-    if (matchCount != 1) return false;
-    outSlot = candidate;
-    return true;
-}
-
-bool fatRawDeleteCorruptFatEntry(int volId, const FatCorruptEntry& entry) {
-    FatRawDirectorySlot slot{};
-    if (!fatFindRawFatDirectorySlot(volId, entry, slot)) return false;
-    uint8_t sector[4096];
-    if (disk_read(static_cast<BYTE>(volId), sector, slot.sector, 1) != RES_OK) return false;
-    sector[slot.offset] = 0xE5;
-    if (disk_write(static_cast<BYTE>(volId), sector, slot.sector, 1) != RES_OK) return false;
-    FATFS* fs = &volumes[volId].fatfs;
-    if (fs->winsect == slot.sector) fs->win[slot.offset] = 0xE5;
-    return true;
-}
-
-bool fatFindRawExFatDirectorySlot(int volId, const FatCorruptEntry& entry, FatRawDirectorySlot& outSlot) {
-    std::string parent = drivePaths[volId];
-    if (!entry.parentPath.empty()) parent += "/" + entry.parentPath;
-    DIR dir;
-    if (f_opendir(&dir, parent.c_str()) != FR_OK) return false;
-    FATFS* fs = dir.obj.fs;
-    if (!fs) {
-        f_closedir(&dir);
-        return false;
-    }
-    const DWORD firstCluster = entry.parentPath.empty() ? static_cast<DWORD>(fs->dirbase) : dir.obj.sclust;
-    f_closedir(&dir);
-    if (fs->fs_type != FS_EXFAT || firstCluster < 2 || fs->csize == 0) return false;
-    const uint32_t ss = (fs->ssize > 0) ? fs->ssize : 512;
-    constexpr uint32_t kEndOfChain = 0x0FFFFFF8;
-    constexpr uint32_t kBadCluster = 0x0FFFFFF7;
-    FatRawDirectorySlot candidate{};
-    size_t matchCount = 0;
-    DWORD cluster = firstCluster;
-    for (DWORD hops = 0; hops < fs->n_fatent && cluster >= 2 && cluster < fs->n_fatent; ++hops) {
-        const LBA_t clusterSector = fs->database + static_cast<LBA_t>(cluster - 2) * fs->csize;
-        for (WORD sectorInCluster = 0; sectorInCluster < fs->csize; ++sectorInCluster) {
-            uint8_t sector[4096];
-            const LBA_t sectorNumber = clusterSector + sectorInCluster;
-            if (disk_read(static_cast<BYTE>(volId), sector, sectorNumber, 1) != RES_OK) return false;
-            for (uint16_t offset = 0; offset < ss; offset += 32) {
-                if (sector[offset] == 0) return matchCount == 1 && (outSlot = candidate, true);
-                if (sector[offset] != 0x85 || offset > ss - 64 || sector[offset + 32] != 0xC0) continue;
-                const uint8_t* primary = sector + offset;
-                const uint8_t* stream = primary + 32;
-                const uint64_t size = entry.isDir ? 0 : leU64(stream + 24);
-                if ((leU16(primary + 4) & 0x3F) != entry.attr ||
-                    leU16(primary + 12) != entry.time || leU16(primary + 14) != entry.date ||
-                    size != entry.size) {
-                    continue;
-                }
-                candidate = {sectorNumber, offset};
-                if (++matchCount > 1) return false;
-            }
-        }
-        const uint64_t fatByteOffset = static_cast<uint64_t>(cluster) * 4;
-        const LBA_t fatSector = fs->fatbase + fatByteOffset / ss;
-        const uint16_t fatOffset = static_cast<uint16_t>(fatByteOffset % ss);
-        uint8_t sector[4096];
-        if (fatOffset > ss - 4 ||
-            disk_read(static_cast<BYTE>(volId), sector, fatSector, 1) != RES_OK) return false;
-        const DWORD next = leU32(sector + fatOffset) & 0x0FFFFFFF;
-        if (next >= kEndOfChain) break;
-        if (next < 2 || next == kBadCluster || next >= fs->n_fatent) return false;
-        cluster = next;
-    }
-    if (matchCount != 1) return false;
-    outSlot = candidate;
-    return true;
-}
-
-bool fatRawDeleteCorruptExFatEntry(int volId, const FatCorruptEntry& entry) {
-    FatRawDirectorySlot slot{};
-    if (!fatFindRawExFatDirectorySlot(volId, entry, slot)) return false;
-    uint8_t sector[4096];
-    if (disk_read(static_cast<BYTE>(volId), sector, slot.sector, 1) != RES_OK) return false;
-    sector[slot.offset] &= 0x7F;
-    if (disk_write(static_cast<BYTE>(volId), sector, slot.sector, 1) != RES_OK) return false;
-    FATFS* fs = &volumes[volId].fatfs;
-    if (fs->winsect == slot.sector) fs->win[slot.offset] &= 0x7F;
-    return true;
-}
-
-bool fatRawDeleteCorruptEntry(int volId, const FatCorruptEntry& entry) {
-    return fatRawDeleteCorruptFatEntry(volId, entry) || fatRawDeleteCorruptExFatEntry(volId, entry);
-}
-
-bool fatHasCorruptEntries(int volId, int opId) {
-    const uint64_t capacity = fatVolumeCapacityBytes(volId);
-    const uint64_t nowUnix = static_cast<uint64_t>(time(nullptr));
-    std::vector<FatCorruptEntry> found;
-    fatScanForCorruptEntries(volId, "", capacity, nowUnix, found, opId);
-    return !found.empty();
-}
-
-bool fatRemoveCorruptEntries(int volId, int opId) {
-    const uint64_t capacity = fatVolumeCapacityBytes(volId);
-    const uint64_t nowUnix = static_cast<uint64_t>(time(nullptr));
-    std::vector<FatCorruptEntry> found;
-    fatScanForCorruptEntries(volId, "", capacity, nowUnix, found, opId);
-    if (found.empty()) {
-        rlog(opId, "No corrupted directory entries found.");
-        return true;
-    }
-    char summary[96];
-    std::snprintf(summary, sizeof(summary), "Removing %zu corrupted entr%s...", found.size(),
-                  found.size() == 1 ? "y" : "ies");
-    rlog(opId, summary);
-    bool allRemoved = true;
-    for (const auto& entry : found) {
-        const std::string fullPath = std::string(drivePaths[volId]) + "/" + entry.path;
-        FRESULT fr = entry.isDir ? fatRemoveRecursiveForRepair(fullPath.c_str()) : f_unlink(fullPath.c_str());
-        bool rawDeleted = false;
-        if (fr != FR_OK) {
-            char fallback[320];
-            std::snprintf(fallback, sizeof(fallback),
-                          "FatFs could not unlink %s (error %d); trying raw FAT directory-slot removal...",
-                          entry.path.c_str(), static_cast<int>(fr));
-            rlog(opId, fallback);
-            rawDeleted = fatRawDeleteCorruptEntry(volId, entry);
-        }
-        char msg[320];
-        std::snprintf(msg, sizeof(msg), "%s: %s",
-                      (fr == FR_OK || rawDeleted) ? "Removed" : "Failed to remove", entry.path.c_str());
-        rlog(opId, msg);
-        if (fr != FR_OK && !rawDeleted) allRemoved = false;
-    }
-    return allRemoved;
-}
-
-// Rebuilds/repairs FAT32-and-exFAT free-cluster accounting. FatFs caches
-// the free-cluster count (FATFS::free_clst) and, once a plausible-looking
-// value is cached, trusts it without ever re-scanning the FAT/allocation
-// bitmap to check it. For FAT32 that cached value starts out as whatever
-// the on-disk FSInfo sector's Free_Count field says -- loaded and trusted
-// at every mount (mount_volume() in ff.c) with no verification against
-// the actual FAT table. If that persisted value is ever wrong (a past
-// crash mid-write, an interrupted operation, a raw/low-level repair step
-// that doesn't go through FatFs's own alloc/free bookkeeping), every
-// subsequent mount keeps reporting the same wrong figure, offset by
-// whatever's been written/deleted since -- normal writes only
-// increment/decrement the cached value (see ff.c's create_chain/
-// remove_chain), they never re-derive it from scratch. Forcing
-// free_clst to FatFs's own "unknown" sentinel (0xFFFFFFFF, the exact
-// value mount_volume() itself uses before FSInfo is loaded) makes the
-// next f_getfree() call perform FatFs's own full FAT-table (FAT16/32)
-// or allocation-bitmap (exFAT) scan -- reusing FatFs's own scanning
-// logic rather than reimplementing FAT/exFAT parsing here. Verified
-// against the exact pinned FatFs commit this app vendors (see
-// CMakeLists.txt's fatfs FetchContent GIT_TAG), not just general
-// FatFs documentation.
-bool fatRescanFreeClusters(int volId, DWORD& outCached, DWORD& outFresh) {
-    DWORD cached = 0;
-    FATFS* fs = nullptr;
-    if (f_getfree(drivePaths[volId], &cached, &fs) != FR_OK || fs == nullptr) return false;
-    fs->free_clst = 0xFFFFFFFF;  // force the next call to do a real scan
-    DWORD fresh = 0;
-    if (f_getfree(drivePaths[volId], &fresh, &fs) != FR_OK) return false;
-    outCached = cached;
-    outFresh = fresh;
-    return true;
-}
-
-// Best-effort: gets FatFs to flush its now-corrected in-memory state to
-// disk (for FAT32, the FSInfo sector -- see sync_fs() in ff.c) by
-// performing a trivial, self-contained write/close cycle. f_getfree()
-// alone only updates the in-memory free_clst; nothing else in the
-// public API flushes that to disk on its own, and sync_fs() itself
-// isn't exported. Failure here isn't fatal to the repair -- free_clst
-// is already correct in memory for the rest of this mount session
-// either way, so a failed persist just means the fix doesn't survive to
-// the next mount (e.g. a volume with hidden-volume protection already
-// tripped and made read-only, or one that's genuinely down to zero free
-// clusters and can't fit even this marker file).
-bool fatPersistFreeSpaceAccounting(int volId, DWORD freeClusters) {
-    uint8_t boot[4096];
-    if (!fatReadBootSector(volId, boot)) return false;
-    if (classifyFatBootSector(boot) != FatKind::kFat32) {
-        // FAT12, FAT16, and exFAT do not maintain an on-disk FSInfo free-cluster counter.
-        // For them, free clusters are either in-memory or computed from the allocation bitmap.
-        return true;
-    }
-
-    const uint16_t reservedSectors = leU16(boot + 14);
-    const uint16_t fsInfoSector = leU16(boot + 48);       // BPB_FSInfo (offset 0x30)
-    const uint16_t backupBootSector = leU16(boot + 50);   // BPB_BkBootSec (offset 0x32)
-
-    if (fsInfoSector == 0 || fsInfoSector >= reservedSectors) return false;
-
-    auto updateFsInfoAtSector = [volId, freeClusters](uint64_t sectorNum) -> bool {
-        uint8_t sec[4096];
-        if (disk_read(static_cast<BYTE>(volId), sec, sectorNum, 1) != RES_OK) return false;
-
-        // Validate standard FAT32 FSInfo signatures:
-        // Offset 0x000: LeadSig 0x41615252 ("RRaA")
-        // Offset 0x1E4 (484): StrucSig 0x61417272 ("rrAa")
-        // Offset 0x1FE (510): TrailSig 0xAA55
-        if (leU32(sec + 0) != 0x41615252u ||
-            leU32(sec + 484) != 0x61417272u ||
-            leU16(sec + 510) != 0xAA55u) {
-            return false;
-        }
-
-        // FSI_Free_Count is located at offset 488 (0x1E8)
-        sec[488] = static_cast<uint8_t>(freeClusters & 0xFF);
-        sec[489] = static_cast<uint8_t>((freeClusters >> 8) & 0xFF);
-        sec[490] = static_cast<uint8_t>((freeClusters >> 16) & 0xFF);
-        sec[491] = static_cast<uint8_t>((freeClusters >> 24) & 0xFF);
-
-        if (disk_write(static_cast<BYTE>(volId), sec, sectorNum, 1) != RES_OK) return false;
-
-        // Keep FatFs in-memory sector window coherent if it currently caches this sector
-        FATFS* fs = &volumes[volId].fatfs;
-        if (fs->winsect == sectorNum) {
-            std::memcpy(fs->win + 488, sec + 488, 4);
-        }
-        return true;
-    };
-
-    // Update primary FSInfo sector (typically Sector 1)
-    bool ok = updateFsInfoAtSector(fsInfoSector);
-
-    // Update backup FSInfo sector if configured (typically Sector 6 + 1 = Sector 7)
-    if (backupBootSector > 0 && (backupBootSector + fsInfoSector) < reservedSectors) {
-        updateFsInfoAtSector(backupBootSector + fsInfoSector);
-    }
-
-    // Synchronize the in-memory FATFS object
-    FATFS* fs = &volumes[volId].fatfs;
-    fs->free_clst = freeClusters;
-    fs->fsi_flag = 0;
-
-    // Flush cache buffers to the physical file / USB device
-    disk_ioctl(static_cast<BYTE>(volId), CTRL_SYNC, nullptr);
-    return ok;
-}
-}
-
-bool fatFreeSpaceAccountingNeedsRepair(int volId) {
-    if (volId < 0 || volId >= FF_VOLUMES) return false;
-    DWORD cached = 0, fresh = 0;
-    if (!fatRescanFreeClusters(volId, cached, fresh)) return false;
-
-    // IMPORTANT: Restore the cached value back into memory so that diagnosis
-    // remains non-mutating and doesn't spoil the subsequent repair pass!
-    volumes[volId].fatfs.free_clst = cached;
-    return cached != fresh;
-}
-
-bool fatRepairFreeSpaceAccounting(int volId) {
-    if (volId < 0 || volId >= FF_VOLUMES) return false;
-    DWORD cached = 0, fresh = 0;
-    if (!fatRescanFreeClusters(volId, cached, fresh)) return false;
-
-    // Persist the verified fresh count directly into the on-disk FSInfo sectors
-    return fatPersistFreeSpaceAccounting(volId, fresh);
-}
+}  // namespace
 
 RepairDiagnosisCode diagnoseMountedVolumeFilesystem(int volId, int logOpId) {
     if (volId < 0 || volId >= FF_VOLUMES) return RepairDiagnosisCode::kHealthy;
     VolumeState& v = volumes[volId];
-    switch (v.fsType) {
-        case VolumeState::FS_EXT: {
-            rlog(logOpId, "ext filesystem -- checking the superblock's clean-unmount state...");
-            const bool dirty = extIsDirty(volId);
-            rlog(logOpId, dirty ? "Superblock reports the filesystem was not unmounted cleanly."
-                                 : "Superblock reports a clean unmount.");
-            rlog(logOpId, "Scanning the directory tree for entries with invalid inodes or impossible metadata...");
-            const bool hasCorruptEntries = extHasCorruptDirectoryEntries(volId);
-            if (!hasCorruptEntries) rlog(logOpId, "No corrupted directory entries found.");
-            rlog(logOpId, "Comparing ext free-block counters with the allocation bitmap...");
-            const bool badFreeSpaceAccounting = extFreeSpaceAccountingNeedsRepair(volId);
-            if (badFreeSpaceAccounting) {
-                rlog(logOpId, "Free-block counters disagree with the allocation bitmap; the volume may appear full incorrectly.");
-            }
-            rlog(logOpId, "Scanning for orphaned inodes (allocated but unreachable from any directory)...");
-            const bool hasOrphanedInodes = extHasOrphanedInodes(volId);
-            if (hasOrphanedInodes) {
-                rlog(logOpId, "Found inodes that are allocated but not referenced by any directory entry; their blocks are wasting space.");
-            } else {
-                rlog(logOpId, "No orphaned inodes found.");
-            }
-            return (dirty || hasCorruptEntries || badFreeSpaceAccounting || hasOrphanedInodes)
-                ? RepairDiagnosisCode::kFilesystemDirty : RepairDiagnosisCode::kHealthy;
-        }
-        case VolumeState::FS_NTFS: {
-            rlog(logOpId, "NTFS filesystem -- checking the $Volume dirty flag...");
-            const bool dirty = ntfsIsDirty(volId);
-            rlog(logOpId, dirty ? "$Volume dirty flag is set." : "$Volume dirty flag is clear.");
-            rlog(logOpId, "Scanning the $I30 directory indexes for unreadable entries or impossible metadata...");
-            const bool hasCorruptEntries = ntfsHasCorruptDirectoryEntries(volId);
-            if (!hasCorruptEntries) rlog(logOpId, "No corrupted directory entries found.");
-            return (dirty || hasCorruptEntries) ? RepairDiagnosisCode::kFilesystemDirty
-                                                : RepairDiagnosisCode::kHealthy;
-        }
-        case VolumeState::FS_FATFS: {
-            rlog(logOpId, "FAT/exFAT filesystem -- checking the clean-shutdown bit...");
-            bool dirty = false;
-            const bool recognized = fatIsDirty(volId, dirty);
-            if (recognized) {
-                rlog(logOpId, dirty ? "Clean-shutdown bit is not set." : "Clean-shutdown bit is set.");
-            } else {
-                rlog(logOpId, "Boot sector isn't a recognized FAT16/FAT32/exFAT layout -- skipping that check.");
-            }
-            rlog(logOpId, "Scanning the directory tree for corrupted entries (garbage names, impossible "
-                          "dates/sizes)...");
-            const bool hasCorruptEntries = fatHasCorruptEntries(volId, logOpId);
-            if (!hasCorruptEntries) rlog(logOpId, "No corrupted directory entries found.");
-            rlog(logOpId, "Comparing the cached free-cluster count against a full FAT/bitmap rescan...");
-            const bool badFreeSpaceAccounting = fatFreeSpaceAccountingNeedsRepair(volId);
-            if (badFreeSpaceAccounting) {
-                rlog(logOpId, "Cached free-cluster count disagrees with a full rescan; the volume may report free space it doesn't actually have.");
-            }
-            if (!recognized) return (hasCorruptEntries || badFreeSpaceAccounting)
-                ? RepairDiagnosisCode::kFilesystemDirty : RepairDiagnosisCode::kHealthy;
-            return (dirty || hasCorruptEntries || badFreeSpaceAccounting)
-                ? RepairDiagnosisCode::kFilesystemDirty : RepairDiagnosisCode::kHealthy;
-        }
-        default:
-            return RepairDiagnosisCode::kHealthy;
+    // Held for the whole scan: a write halfway through would look like damage.
+    std::unique_lock<std::shared_mutex> lock(v.mutex);
+    if (!v.dataCtxInitialized) return RepairDiagnosisCode::kHealthy;  // locked meanwhile
+    if (!ensureMounted(volId)) {
+        rlog(logOpId, "The filesystem cannot be mounted. Nothing here can repair that without risking your data.");
+        return RepairDiagnosisCode::kFilesystemDirty;
     }
+    const FsRepairLog log = [logOpId](const std::string& line) { rlog(logOpId, line.c_str()); };
+    rlog(logOpId, "Checking the filesystem (read-only)...");
+    const FsHealth health = checkOrRepair(volId, false, log);
+    if (health == FsHealth::kClean) rlog(logOpId, "No problems found.");
+    return health == FsHealth::kClean ? RepairDiagnosisCode::kHealthy : RepairDiagnosisCode::kFilesystemDirty;
 }
 
 bool runMountedVolumeFilesystemCheck(int volId, int logOpId) {
     if (volId < 0 || volId >= FF_VOLUMES) return false;
     VolumeState& v = volumes[volId];
-    switch (v.fsType) {
-        case VolumeState::FS_EXT: {
-            rlog(logOpId, "Clearing the ext superblock's dirty/error state...");
-            const bool clearedFlag = extClearDirtyState(volId);
-            rlog(logOpId, "Removing corrupted ext directory entries...");
-            const bool removedCorrupt = extRemoveCorruptDirectoryEntries(volId);
-            rlog(logOpId, "Reclaiming orphaned inodes (allocated but unreachable from any directory)...");
-            const bool reclaimedOrphans = extReclaimOrphanedInodes(volId);
-            if (reclaimedOrphans) {
-                rlog(logOpId, "Orphaned inodes reclaimed successfully.");
-            }
-            rlog(logOpId, "Rebuilding ext free-block counters from the allocation bitmap...");
-            const bool repairedFreeSpaceAccounting = extRepairFreeSpaceAccounting(volId);
-            return clearedFlag && removedCorrupt && reclaimedOrphans && repairedFreeSpaceAccounting;
-        }
-        case VolumeState::FS_NTFS: {
-            rlog(logOpId, "Clearing the NTFS $Volume dirty flag...");
-            const bool clearedFlag = ntfsClearDirtyFlag(volId);
-            rlog(logOpId, "Removing corrupted NTFS directory-index entries...");
-            const bool removedCorrupt = ntfsRemoveCorruptDirectoryEntries(volId);
-            return clearedFlag && removedCorrupt;
-        }
-        case VolumeState::FS_FATFS: {
-            rlog(logOpId, "Setting the FAT/exFAT clean-shutdown bit...");
-            const bool clearedFlag = fatClearDirty(volId);
-            rlog(logOpId, "Scanning the directory tree for corrupted entries to remove...");
-            const bool removedCorrupt = fatRemoveCorruptEntries(volId, logOpId);
-            rlog(logOpId, "Rebuilding the free-cluster count from a full FAT/bitmap rescan...");
-            const bool repairedFreeSpaceAccounting = fatRepairFreeSpaceAccounting(volId);
-            return clearedFlag && removedCorrupt && repairedFreeSpaceAccounting;
-        }
-        default:
-            return false;
+    std::unique_lock<std::shared_mutex> lock(v.mutex);
+    if (!v.dataCtxInitialized || !ensureMounted(volId)) {
+        rlog(logOpId, "Nothing was changed: the filesystem cannot be mounted.");
+        return false;
     }
+    if (v.readOnly) {
+        rlog(logOpId, "Nothing was changed: the volume is open read-only.");
+        return false;
+    }
+    // A file being written has clusters no name points at yet; repair would take them for lost data.
+    if (!v.openStreams.empty() || !v.openNtfsStreams.empty() || !v.openExtStreams.empty()) {
+        rlog(logOpId, "Nothing was changed: close the open files of this volume first.");
+        return false;
+    }
+    const FsRepairLog log = [logOpId](const std::string& line) { rlog(logOpId, line.c_str()); };
+    rlog(logOpId, "Repairing. Nothing is deleted...");
+    const FsHealth health = checkOrRepair(volId, true, log);
+    if (health == FsHealth::kClean) rlog(logOpId, "The filesystem is consistent.");
+    return health == FsHealth::kClean;
 }

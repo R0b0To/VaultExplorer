@@ -37,6 +37,7 @@ import 'package:vaultexplorer/features/browser/viewer/text_editor_language.dart'
 import 'package:vaultexplorer/core/theme/text_editor_theme.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/editor_accessory_key_bar.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/editor_appearance_sheet.dart';
+import 'package:vaultexplorer/features/browser/viewer/widgets/editor_encoding_picker.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_navigation_controller.dart'
     show PathSegment;
 import 'package:vaultexplorer/features/browser/viewer/widgets/editor_find_panel.dart';
@@ -552,9 +553,15 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
       } else if (!tab.encodingWasChosen) {
         // RTF is a byte-oriented format. Preserve its original bytes when
         // editing even if the document uses a legacy code page.
-        tab.encoding = tab.isRtfFile
-            ? detectRtfSourceEncoding(bytes)
-            : EditorTextEncoding.detect(bytes);
+        if (tab.isRtfFile) {
+          tab.encoding = detectRtfSourceEncoding(bytes);
+        } else {
+          final configured = ref
+              .read(textEditorAppearanceProvider)
+              .defaultEncoding;
+          final fallback = EditorTextEncoding.resolveFallback(configured);
+          tab.encoding = EditorTextEncoding.detect(bytes, fallback: fallback);
+        }
       }
       if (tab.isRtfFile) {
         tab.rtfLineEnding = tab.encoding.name.startsWith('UTF-16')
@@ -577,9 +584,19 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
             startOffset: tab.encoding.utf8PayloadOffset(bytes),
           );
         } else {
-          final text = await tab.encoding.decode(bytes);
-          bytes = Uint8List(0);
-          parsedDocument = _codeLinesFromText(text);
+          try {
+            final text = await tab.encoding.decode(bytes);
+            bytes = Uint8List(0);
+            parsedDocument = _codeLinesFromText(text);
+          } on PlatformException catch (e) {
+            if (encoding != null ||
+                (e.code != 'CHARSET_ERROR' &&
+                    e.code != 'UNSUPPORTED_CHARSET')) {
+              rethrow;
+            }
+            tab.encoding = EditorTextEncoding.utf8;
+            parsedDocument = _codeLinesFromUtf8Bytes(bytes!, startOffset: 0);
+          }
         }
       } on FormatException {
         throw FormatException(l10n.textEditorInvalidTextFileMessage);
@@ -968,7 +985,7 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(true),
               child: Text(
-                ctx.l10n.discardButton,
+                ctx.l10n.discard,
                 style: TextStyle(color: Theme.of(ctx).colorScheme.error),
               ),
             ),
@@ -1353,7 +1370,7 @@ class _GoToLineDialogState extends State<_GoToLineDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(context.l10n.textEditorGoToLineDialogTitle),
+      title: Text(context.l10n.goToLineTitle),
       content: Form(
         key: _formKey,
         child: TextFormField(
@@ -1388,7 +1405,7 @@ class _GoToLineDialogState extends State<_GoToLineDialog> {
         ),
         FilledButton(
           onPressed: _submit,
-          child: Text(context.l10n.goToLineButton),
+          child: Text(context.l10n.goLabel),
         ),
       ],
     );
@@ -1439,7 +1456,7 @@ class _RenameTabDialogState extends State<_RenameTabDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(context.l10n.textEditorRenameDialogTitle),
+      title: Text(context.l10n.rename),
       content: Form(
         key: _formKey,
         child: TextFormField(
@@ -2062,7 +2079,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(ctx.l10n.textEditorRenameDialogTitle),
+        title: Text(ctx.l10n.rename),
         content: Form(
           key: formKey,
           child: TextFormField(
@@ -2071,7 +2088,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
             autofocus: true,
             decoration: InputDecoration(
               labelText: entry.isDir
-                  ? ctx.l10n.textEditorNewFolderFieldLabel
+                  ? ctx.l10n.folderNameHint
                   : ctx.l10n.newFileNameLabel,
             ),
             validator: (val) {
@@ -2175,7 +2192,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
           children: [
             ListTile(
               leading: const Icon(Icons.edit_outlined),
-              title: Text(ctx.l10n.textEditorRenameMenuItem),
+              title: Text(ctx.l10n.rename),
               onTap: () {
                 Navigator.of(ctx).pop();
                 _renameDrawerItem(entry, fullPath);
@@ -2242,7 +2259,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(ctx.l10n.textEditorNewFolderTooltip),
+        title: Text(ctx.l10n.newFolderTooltip),
         content: Form(
           key: formKey,
           child: TextFormField(
@@ -2250,7 +2267,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
             controller: controller,
             autofocus: true,
             decoration: InputDecoration(
-              labelText: ctx.l10n.textEditorNewFolderFieldLabel,
+              labelText: ctx.l10n.folderNameHint,
             ),
             validator: (val) {
               final text = val?.trim() ?? '';
@@ -2372,7 +2389,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
                       size: 20,
                     ),
                     visualDensity: VisualDensity.compact,
-                    tooltip: context.l10n.textEditorNewFolderTooltip,
+                    tooltip: context.l10n.newFolderTooltip,
                     onPressed: _createDrawerFolder,
                   ),
                 ],

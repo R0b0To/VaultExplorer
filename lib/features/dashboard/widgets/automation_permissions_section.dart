@@ -337,7 +337,7 @@ class _StatusTag extends StatelessWidget {
             AutomationPermissionImportance.recommended => (
               semantic.warningContainer,
               semantic.onWarningContainer,
-              l10n.automationPermTagRecommended,
+              l10n.recommendedLabel,
             ),
             AutomationPermissionImportance.optional => (
               cs.surfaceContainerHighest,

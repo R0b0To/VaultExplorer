@@ -488,7 +488,7 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.autoSyncExactAlarmAccessOpen),
+              child: Text(l10n.openSettingsLabel),
             ),
           ],
         ),
@@ -990,11 +990,11 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
                     const SizedBox(height: 16),
 
                     // Direction & Conflicts (Unified into OptionPickerTiles)
-                    SectionHeader(l10n.autoSyncDirectionSection),
+                    SectionHeader(l10n.directionLabel),
                     SectionCard(
                       children: [
                         OptionPickerTile<SyncDirection>(
-                          label: l10n.autoSyncDirectionSection,
+                          label: l10n.directionLabel,
                           value: _direction,
                           subtitle: _direction.label(l10n),
                           options: SyncDirection.values.map((d) {
@@ -1030,7 +1030,7 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
                     const SizedBox(height: 16),
 
                     // Sync Options & Rules
-                    SectionHeader(l10n.autoSyncOptionsSection),
+                    SectionHeader(l10n.optionsLabel),
                     SectionCard(
                       children: [
                         SwitchListTile(

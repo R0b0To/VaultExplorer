@@ -445,12 +445,13 @@ public:
                 std::string parentPhys;
                 bool haveParent = true;
                 try { parentPhys = tree_.physicalFolderFor(parentOf(n)); } catch (const Error&) { haveParent = false; }
-                st_->remove(node->physPath);
+                const bool removed = st_->remove(node->physPath);
                 if (node->isDir) tree_.removeFolder(n);
-                if (haveParent && hasSidecar(node->physName))
+                // A node that is still there keeps its long-name sidecar, or it could no longer be listed.
+                if (removed && haveParent && hasSidecar(node->physName))
                     st_->remove(joinPath(parentPhys, node->physName + kLongNameSuffix));
                 tree_.invalidate(parentOf(n));
-                return true;
+                return removed;
             }
             // Nothing to delete. (resolve() already falls back to scanning the listing, so there is no
             // second lookup here -- an earlier one compared the *physical* name with the cleartext name,

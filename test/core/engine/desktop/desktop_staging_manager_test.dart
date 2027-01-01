@@ -124,8 +124,15 @@ void main() {
     expect(probeCalls, greaterThanOrEqualTo(1));
 
     inUse = false;
-    await Future<void>.delayed(const Duration(milliseconds: 90));
-    expect(await Directory(batch.dirPath).exists(), isFalse);
+    // Cleanup runs from a timer and fsyncs each wiped file, so how long it
+    // takes depends on the disk. Wait for the result, not for a fixed time.
+    final sw = Stopwatch()..start();
+    while (await Directory(batch.dirPath).exists()) {
+      if (sw.elapsed >= const Duration(seconds: 5)) {
+        fail('Timed out waiting for idle drag batch cleanup');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
   });
 
   test(

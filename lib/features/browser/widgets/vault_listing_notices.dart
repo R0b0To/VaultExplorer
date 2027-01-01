@@ -147,7 +147,7 @@ class _VaultListingNoticesState extends ConsumerState<VaultListingNotices> {
                 ),
               ),
               Text(
-                l10n.vaultListingDetails,
+                l10n.detailsLabel,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: scheme.onTertiaryContainer,
                 ),

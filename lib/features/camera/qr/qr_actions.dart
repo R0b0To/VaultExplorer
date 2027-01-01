@@ -52,7 +52,7 @@ class QrActionRunner {
         final wifi = payload.kind == QrKind.wifi;
         return _copy(wifi ? payload.preview : payload.raw, qrKindTitle(context.l10n, payload.kind));
       case QrAction.copyPassword:
-        return _copy(payload.password!, context.l10n.fieldPassword);
+        return _copy(payload.password!, context.l10n.passwordLabel);
       case QrAction.saveFile:
         return _saveFile(payload);
       case QrAction.addOtp:
@@ -97,7 +97,7 @@ class QrActionRunner {
           vaultService.buildVirtualPath(name),
           Uint8List.fromList(utf8.encode(payload.raw)),
         );
-    _snack(ok ? l10n.qrFileSaved(name) : l10n.qrSaveFailed, ok ? AppBannerTone.success : AppBannerTone.error);
+    _snack(ok ? l10n.savedNameMessage(name) : l10n.qrSaveFailed, ok ? AppBannerTone.success : AppBannerTone.error);
     return ok;
   }
 

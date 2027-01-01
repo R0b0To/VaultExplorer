@@ -892,7 +892,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
               title: Text(_labelCtrl.text.trim()),
               trailing: IconButton(
                 icon: const Icon(Icons.edit_outlined),
-                tooltip: context.l10n.renameTooltip,
+                tooltip: context.l10n.rename,
                 onPressed: _editDisplayName,
               ),
               onTap: _editDisplayName,
@@ -1463,7 +1463,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
                 context,
                 defaultOption: SelectOption(
                   value: kInheritAutoLockDuration,
-                  label: context.l10n.useGlobalDefaultSubtitle,
+                  label: context.l10n.useGlobalDefaultLabel,
                   subtitle: context.l10n.defaultAutoLockOptionSubtitle,
                 ),
                 immediateOption: SelectOption(

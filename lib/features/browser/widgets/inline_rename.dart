@@ -273,12 +273,15 @@ Future<bool> renameEntryInline({
     opService.notifyVolumeContentChanged(container.volId);
     // Bookmarks and pins on the entry (or inside a renamed folder) follow.
     unawaited(marks.remapPaths(container, {oldFull: built.path}));
-  } else if (context.mounted) {
-    showAppSnackBar(
-      context,
-      message: l10n.couldntRenameSingle(oldName),
-      tone: AppBannerTone.error,
-    );
+  } else {
+    final rootFull = await api.isRootDirectoryFull(container);
+    if (context.mounted) {
+      showAppSnackBar(
+        context,
+        message: rootFull ? l10n.rootFolderFull : l10n.couldntRenameSingle(oldName),
+        tone: AppBannerTone.error,
+      );
+    }
   }
   return ok;
 }

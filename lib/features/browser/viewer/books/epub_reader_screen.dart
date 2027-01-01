@@ -795,7 +795,7 @@ class _EpubReaderScreenState extends ConsumerState<EpubReaderScreen> {
                     ),
                   ],
                 ),
-                SectionHeader(l10n.bookReaderTextSection),
+                SectionHeader(l10n.textLabel),
                 SectionCard(
                   children: [
                     OptionPickerTile<EpubFontFace>(
@@ -916,7 +916,7 @@ class _EpubReaderScreenState extends ConsumerState<EpubReaderScreen> {
   );
 
   String _themeLabel(AppLocalizations l10n, EpubTheme theme) => switch (theme) {
-    EpubTheme.original => l10n.epubThemeOriginal,
+    EpubTheme.original => l10n.originalLabel,
     EpubTheme.light => l10n.skinLight,
     EpubTheme.dark => l10n.skinDark,
     EpubTheme.sepia => l10n.textEditorBackgroundSepia,

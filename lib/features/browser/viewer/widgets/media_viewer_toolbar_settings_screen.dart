@@ -505,7 +505,7 @@ class _MediaViewerToolbarSettingsScreenState
               value: mode,
               label: switch (mode) {
                 ResumePlaybackMode.askEveryTime =>
-                  l10n.resumePlaybackAskEveryTime,
+                  l10n.askEveryTimeLabel,
                 ResumePlaybackMode.never => l10n.resumePlaybackNever,
                 ResumePlaybackMode.always => l10n.resumePlaybackAlways,
               },
@@ -630,7 +630,7 @@ class _MediaViewerToolbarSettingsScreenState
           options: [
             SelectOption(
               value: MediaDecoderMode.auto,
-              label: l10n.decoderAutoOption,
+              label: l10n.automaticLabel,
             ),
             SelectOption(
               value: MediaDecoderMode.hardware,
@@ -882,7 +882,7 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                         value: mode,
                         label: switch (mode) {
                           ResumePlaybackMode.askEveryTime =>
-                            l10n.resumePlaybackAskEveryTime,
+                            l10n.askEveryTimeLabel,
                           ResumePlaybackMode.never => l10n.resumePlaybackNever,
                           ResumePlaybackMode.always =>
                             l10n.resumePlaybackAlways,
@@ -1386,7 +1386,7 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
               const SizedBox(height: 16),
 
               // 3. Zoom & Video Aspect Ratio
-              SectionHeader(l10n.aspectRatioModeLabel),
+              SectionHeader(l10n.aspectRatioLabel),
               SectionCard(
                 children: [
                   SwitchListTile(
@@ -2287,7 +2287,7 @@ class MediaViewerAdvancedSettingsScreen extends ConsumerWidget {
                     options: [
                       SelectOption(
                         value: MediaDecoderMode.auto,
-                        label: l10n.decoderAutoOption,
+                        label: l10n.automaticLabel,
                       ),
                       SelectOption(
                         value: MediaDecoderMode.hardware,
@@ -2311,7 +2311,7 @@ class MediaViewerAdvancedSettingsScreen extends ConsumerWidget {
                     options: [
                       SelectOption(
                         value: MediaDecoderMode.auto,
-                        label: l10n.decoderAutoOption,
+                        label: l10n.automaticLabel,
                       ),
                       SelectOption(
                         value: MediaDecoderMode.hardware,

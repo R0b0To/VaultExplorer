@@ -1,4 +1,5 @@
 #include "jni_callbacks.h"
+#include "jni_utf8.h"
 
 namespace {
 struct ThreadJniEnv {
@@ -60,7 +61,8 @@ void reportRepairLog(int opId, const char* message) {
     if (opId <= 0 || !message) return;
     JNIEnv* env = g_threadJniEnv.get();
     if (!env || !g_repairLogBridgeClass || !g_repairLogReportMethod) return;
-    jstring jMessage = env->NewStringUTF(message);
+    // A message holding a long name may be cut mid-character; this conversion tolerates that.
+    jstring jMessage = jniStringFromUtf8(env, message);
     if (!jMessage) return;
     env->CallStaticVoidMethod(g_repairLogBridgeClass, g_repairLogReportMethod,
                               static_cast<jint>(opId), jMessage);

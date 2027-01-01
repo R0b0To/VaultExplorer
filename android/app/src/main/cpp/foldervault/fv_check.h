@@ -6,9 +6,11 @@
 //
 //  * check  -- read-only. Structure only (no credentials), or a deep scan that also decrypts every file name and
 //              authenticates every file header and chunk (password or an unlocked Vault as credentials).
-//  * repair -- gocryptfs and Cryptomator only (CryFS has no repair). Needs credentials. Never deletes data that
-//              could still be recovered: entries that cannot be placed back into the tree are moved into a
-//              /LOST+FOUND folder inside the vault, under a fresh name that the vault can read.
+//  * repair -- gocryptfs and Cryptomator only (CryFS has no repair). Needs credentials. Deletes nothing: entries
+//              that cannot be placed back into the tree are moved into a /LOST+FOUND folder inside the vault under
+//              a name the vault can read, and damaged key files are restored from their backups. What cannot be
+//              recovered is left where it is and reported. Every change is logged in the vault root first
+//              (RepairJournal in fv_check_internal.h).
 //
 // Credentials: a password (UTF-8 bytes, the caller keeps ownership and wipes it) or an unlocked fv::Vault of the
 // same vault. With a Vault its keys are used instead of deriving them again (no scrypt run) and its caches are
@@ -56,9 +58,9 @@ struct CheckResult {
 
 struct RepairReport {
     VaultFormat format = VaultFormat::Gocryptfs;
-    int fixed = 0;              // broken metadata put right in place (diriv, dir.c9r, config, header, ...)
+    int fixed = 0;              // broken metadata put right in place (diriv, dir.c9r, key files, ...)
     int recovered = 0;          // entries moved into /LOST+FOUND
-    int removed = 0;            // empty or meaningless leftovers deleted
+    int removed = 0;            // always 0, repair deletes nothing; kept for the host contract
     std::vector<Issue> remaining;   // what a fresh check still finds after the repair
     bool healthy() const {
         for (const Issue& i : remaining) if (i.severity != Severity::Info) return false;

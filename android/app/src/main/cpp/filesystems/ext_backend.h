@@ -10,6 +10,7 @@
 
 #include "copy_progress_callback.h"
 #include "fs_grow.h"
+#include "fs_repair.h"
 
 extern "C" {
 #include <ext2fs/ext2fs.h>
@@ -26,6 +27,7 @@ constexpr size_t EXT_DIRECTORY_MAX_ENTRIES = 50000;
 struct ExtDirContext {
     ext2_filsys fs;
     std::vector<std::string>* results;
+    bool incomplete = false;  // an entry had to be left out
 };
 
 // Used by extRenameFile: ext2fs_link()/ext2fs_unlink() don't update a
@@ -40,8 +42,10 @@ int extDotDotFixupCallback(ext2_ino_t, int, struct ext2_dir_entry*, int, int, ch
 bool extResolvePath(ext2_filsys fs, const std::string& path, ext2_ino_t* inode);
 int extDirectoryEntry(ext2_ino_t, int, struct ext2_dir_entry*, int, int, char*, void*);
 bool extOpenFile(ext2_filsys fs, const std::string& path, bool write, bool create, ext2_file_t* out);
+// *emptiedDestination (when given) reports that the file at `path` was emptied, so a failure leaves a partial one.
 bool extWriteFromHostFile(ext2_filsys fs, const std::string& path, const char* source,
-                           const CopyProgressCallback& onProgress = nullptr);
+                           const CopyProgressCallback& onProgress = nullptr,
+                           bool* emptiedDestination = nullptr);
 bool extExtractToHostFile(ext2_filsys fs, const std::string& path, const char* destination,
                            const CopyProgressCallback& onProgress = nullptr);
 uint64_t recursiveExtFolderSize(int volumeId, const std::string& path);
@@ -63,8 +67,6 @@ std::string extGetFilesystemLabel(int volumeId);
 // state (EXT2_VALID_FS / EXT2_ERROR_FS in s_state) -- the same signal a
 // real e2fsck's quick pass consults before deciding whether a full check is
 // even needed. [volumeId]'s ext2_filsys must already be mounted (VolumeState::extFs).
-bool extIsDirty(int volumeId);
-bool extClearDirtyState(int volumeId);
 
 // Locking a volume (jni/session_bridge.cpp lockVolumeLocked, io/virtual_block_device.cpp
 // unmountVolume). Both return true only when every step succeeded, so a filesystem-level failure
@@ -79,25 +81,9 @@ bool extClearDirtyState(int volumeId);
 //    always cleared (the pre-existing behaviour every other caller relies on).
 bool extFlushForLock(int volumeId);
 bool extUnmount(int volumeId, bool keepOnFailure);
-// A conservative directory-entry pass for Check & Repair. It removes only
-// entries whose inode cannot be read or whose metadata is impossible for this
-// volume; it never guesses at inode/block ownership.
-bool extHasCorruptDirectoryEntries(int volumeId);
-bool extRemoveCorruptDirectoryEntries(int volumeId);
-// Validates/repairs the redundant free-block counters from the mounted block
-// bitmap. This fixes volumes that appear full solely because their counters
-// were damaged while the allocation bitmap is still intact.
-bool extFreeSpaceAccountingNeedsRepair(int volumeId);
-bool extRepairFreeSpaceAccounting(int volumeId);
-// Detects/reclaims inodes that are marked allocated in the inode bitmap but
-// are not referenced by any directory entry -- the specific corruption left
-// behind by the old delete path that only called ext2fs_unlink() without
-// freeing the inode's blocks or the inode itself. Reclamation frees the
-// orphan's data blocks and the inode, so a subsequent free-space-accounting
-// rebuild picks up the freed space. Must run *before*
-// extRepairFreeSpaceAccounting to get correct counters.
-bool extHasOrphanedInodes(int volumeId);
-bool extReclaimOrphanedInodes(int volumeId);
+// Check & Repair on the mounted volume (ext_repair.h has the contract).
+FsHealth extCheckVolume(int volumeId, const FsRepairLog& log);
+FsHealth extRepairVolume(int volumeId, const FsRepairLog& log);
 
 // The rest of these back filesystems/fs_ops.h's fsXxx functions for ext --
 // see that header for the exact contract each one implements. Several are
@@ -105,10 +91,11 @@ bool extReclaimOrphanedInodes(int volumeId);
 // extWriteFromHostFile, extExtractToHostFile); the rest were extracted
 // from what used to be inline `else if (v.fsType == FS_EXT) { ... }`
 // branches in jni/filesystem_bridge.cpp.
-void extListDirectory(int volumeId, const std::string& pathSuffix, std::vector<std::string>& results);
+bool extListDirectory(int volumeId, const std::string& pathSuffix, std::vector<std::string>& results);
 void extListSymlinks(int volumeId, const std::string& pathSuffix, std::vector<std::string>& results);
 bool extReadSymlink(int volumeId, const std::string& path, std::string& outTarget);
 bool extCreateSymlink(int volumeId, const std::string& path, const std::string& target);
+bool extIsDirectoryPath(int volumeId, const std::string& path);
 int64_t extGetFileSize(int volumeId, const std::string& path);
 bool extReadFileChunk(int volumeId, const std::string& path, uint64_t offset, size_t length, std::vector<uint8_t>& outBuffer);
 bool extWriteFileChunk(int volumeId, const std::string& path, uint64_t offset, const uint8_t* data, size_t length);

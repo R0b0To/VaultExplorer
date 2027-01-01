@@ -101,6 +101,8 @@ struct VolumeState {
     //    trusted; it is rebuilt once the volume is idle.
     int fatActiveFiles = 0;
     bool fatNeedsRemount = false;
+    // The last create or rename failed because the fixed-size FAT12/16 top folder is out of entries.
+    bool fatRootDirFull = false;
 
     DecryptedBlockCache decryptedBlockCache;
     std::mutex decryptedBlockCacheMutex;

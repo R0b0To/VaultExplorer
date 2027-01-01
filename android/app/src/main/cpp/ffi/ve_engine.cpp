@@ -647,6 +647,37 @@ extern "C" VE_API int32_t ve_single_file_crypt(const ve_single_file_params* p) {
     VE_CATCH(VE_ERR_EXCEPTION)
 }
 
+extern "C" VE_API int32_t ve_single_file_encrypt_buffer(const ve_single_file_params* p, const uint8_t* data,
+                                                        size_t len) {
+    if (!p || p->struct_size < static_cast<int32_t>(sizeof(ve_single_file_params)) || p->password_len < 0 ||
+        p->keyfile_count < 0 || p->dest_fd < 0 || (!data && len > 0)) {
+        if (p) {
+            closeOne(p->dest_fd);
+            closeFds(p->keyfile_fds, p->keyfile_count);
+        }
+        return VE_ERR_INVALID_ARG;
+    }
+    VE_TRY
+    const int opId = p->op_id;
+    auto cancelCheck = [opId]() -> bool { return opId > 0 && isSplitJoinCancelled(opId); };
+    auto progress = [opId](uint64_t done, uint64_t total) {
+        if (opId > 0) reportSplitJoinProgress(opId, done, total);
+    };
+    static const unsigned char kEmpty[1] = {0};
+    const unsigned char* pw = p->password ? p->password : kEmpty;
+    const size_t pwLen = p->password ? static_cast<size_t>(p->password_len) : 0;
+    const int* kf = p->keyfile_count > 0 ? p->keyfile_fds : nullptr;
+
+    veplain::BufferSource source(data, len);
+    const bool ok = encryptSingleFileFrom(source, p->dest_fd, p->cipher_index, pw, pwLen, kf, p->keyfile_count, opId,
+                                          cancelCheck, progress);
+    const bool cancelled = !ok && cancelCheck();
+    closeOne(p->dest_fd);
+    if (ok) return VE_OK;
+    return cancelled ? VE_ERR_CANCELLED : VE_ERR_FAILED;
+    VE_CATCH(VE_ERR_EXCEPTION)
+}
+
 extern "C" VE_API int32_t ve_single_file_decrypt_buffer(const ve_single_file_params* p, uint8_t* out,
                                                         size_t out_capacity, size_t* out_len) {
     if (!p || p->struct_size < static_cast<int32_t>(sizeof(ve_single_file_params)) || p->password_len < 0 ||
@@ -1048,6 +1079,7 @@ extern "C" VE_API int32_t ve_get_vault_info(int32_t vol, ve_vault_info* out) {
         out->cipher_id = static_cast<int32_t>(v.matchedCipherId);
         out->hash_id = static_cast<int32_t>(v.matchedHashId);
         out->sector_size = static_cast<int32_t>(v.luksSectorSize);
+        out->root_directory_full = v.fatRootDirFull ? 1 : 0;
         if (ensureMounted(vol)) label = fsGetFilesystemLabel(vol);
     }
     switch (static_cast<ContainerFormat>(out->container_format)) {

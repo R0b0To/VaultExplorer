@@ -257,7 +257,7 @@ class FileManagerMoreMenuButton extends StatelessWidget {
               onPickGalleryFolders: onPickGalleryFolders,
               galleryFolderCount: galleryFolderCount,
             ),
-            child: Text(l10n.optionsAction),
+            child: Text(l10n.optionsLabel),
           );
       }
   }
@@ -454,7 +454,7 @@ class FileManagerMoreMenuButton extends StatelessWidget {
         if (toolbarConfig == null) return const SizedBox.shrink();
         return menuFab(
           icon: Icon(Icons.tune_rounded, color: cs.onSurface),
-          tooltip: l10n.optionsActionTooltip,
+          tooltip: l10n.optionsLabel,
           menuChildren: buildOptionsMenuItems(
             context: context,
             cs: cs,

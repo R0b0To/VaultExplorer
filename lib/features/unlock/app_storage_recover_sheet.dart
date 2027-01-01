@@ -79,7 +79,7 @@ class _AppStorageRecoverSheetState extends State<AppStorageRecoverSheet> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: cs.surfaceContainerHighest,
-                labelText: l10n.passwordFieldLabel,
+                labelText: l10n.passwordLabel,
                 prefixIcon: Icon(Icons.lock_outline_rounded, size: 20, color: cs.primary),
                 suffixIcon: PasswordVisibilityToggle(
                   obscured: _obscure,

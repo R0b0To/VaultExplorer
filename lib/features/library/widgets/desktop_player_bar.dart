@@ -178,7 +178,7 @@ class _DesktopPlayerBarState extends State<DesktopPlayerBar> {
           children: [
             if (library)
               IconButton(
-                tooltip: l10n.nowPlayingShuffle,
+                tooltip: l10n.shuffleLabel,
                 isSelected: host.libraryShuffled.value,
                 color: host.libraryShuffled.value ? accent : null,
                 icon: const Icon(Icons.shuffle_rounded, size: 18),
@@ -193,8 +193,8 @@ class _DesktopPlayerBarState extends State<DesktopPlayerBar> {
             ),
             IconButton.filled(
               tooltip: host.playing.value
-                  ? l10n.musicMiniPause
-                  : l10n.musicMiniPlay,
+                  ? l10n.pauseLabel
+                  : l10n.playLabel,
               icon: Icon(
                 host.playing.value
                     ? Icons.pause_rounded

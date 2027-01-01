@@ -2,10 +2,12 @@
 #include "dir_entry_wire.h"
 #include <algorithm>
 #include "platform/engine_log.h"
+#include <cctype>
 #include <chrono>
 #include <cstring>
 #include <fcntl.h>
 #include <memory>
+#include <strings.h>
 #include <sys/stat.h>
 #include <vector>
 #include <unistd.h>
@@ -150,11 +152,100 @@ int openHostDest(const std::string& destHostPath) {
         int fd = std::atoi(destHostPath.c_str() + 14);
         int duplicated = dup(fd);
         if (duplicated >= 0) {
+            hostEmptyDestination(duplicated);
             lseek(duplicated, 0, SEEK_SET);
             return duplicated;
         }
     }
     return hostOpen(destHostPath.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+}
+
+// True when the last component has the shape of a numbered 8.3 alias: "PHOTOG~1.JPG".
+bool fatLooksLikeShortAlias(const std::string& fatPath) {
+    const size_t start = fatPath.find_last_of('/') + 1;  // npos + 1 == 0
+    const size_t dot = fatPath.find_last_of('.');
+    const size_t baseEnd = (dot == std::string::npos || dot < start) ? fatPath.size() : dot;
+    const size_t tilde = fatPath.find_last_of('~', baseEnd);
+    if (tilde == std::string::npos || tilde < start || tilde + 1 >= baseEnd) return false;
+    for (size_t i = tilde + 1; i < baseEnd; ++i) {
+        if (!std::isxdigit(static_cast<unsigned char>(fatPath[i]))) return false;
+    }
+    // At most 8 + 3 characters, counted as code points: an alias can hold non-ASCII code page characters.
+    const auto characters = [&](size_t from, size_t to) {
+        return std::count_if(fatPath.begin() + from, fatPath.begin() + to,
+                             [](char c) { return (static_cast<unsigned char>(c) & 0xC0) != 0x80; });
+    };
+    return characters(start, baseEnd) <= 8 &&
+           (baseEnd == fatPath.size() || characters(baseEnd + 1, fatPath.size()) <= 3);
+}
+
+// FatFs also matches an entry by its 8.3 alias, which the app never lists, so writing, renaming or deleting
+// under such a name would hit a different file ("PHOTOG~1.JPG" is "photograph of mum.jpg"). Only a name
+// shaped like an alias costs a lookup here.
+bool fatNamesAnotherEntry(const std::string& fatPath) {
+    if (!fatLooksLikeShortAlias(fatPath)) return false;
+    FILINFO info;
+    if (f_stat(fatPath.c_str(), &info) != FR_OK) return false;
+    const size_t slash = fatPath.find_last_of('/');
+    const char* leaf = fatPath.c_str() + slash + 1;
+    if (strcasecmp(info.altname, leaf) != 0) return false;  // not found through a short name
+    // f_stat echoes the requested spelling as fname, so the entry's real name has to be read from its
+    // folder. Same order and same two matches as FatFs's own lookup.
+    std::string folder = fatPath.substr(0, slash);
+    if (folder.find('/') == std::string::npos) folder += '/';  // the root, "0:/"
+    DIR dir;
+    if (f_opendir(&dir, folder.c_str()) != FR_OK) return true;  // can't tell: don't touch it
+    bool another = false;
+    while (f_readdir(&dir, &info) == FR_OK && info.fname[0]) {
+        if (strcasecmp(info.fname, leaf) == 0) break;
+        if (strcasecmp(info.altname, leaf) == 0) {
+            another = true;
+            break;
+        }
+    }
+    f_closedir(&dir);
+    if (another) ENGINE_LOG_WARN("VaultExplorer_FatIO", "refused: the name is another entry's 8.3 alias");
+    return another;
+}
+
+// True when `destination` already is the file `source` is open on, however it is spelled. Files holding data
+// each have their own first cluster; an empty one has nothing to lose.
+bool fatIsSameFile(const FIL& source, const char* destination) {
+    if (source.obj.sclust == 0) return false;
+    FIL existing;
+    if (f_open(&existing, destination, FA_READ) != FR_OK) return false;
+    const bool same = existing.obj.sclust == source.obj.sclust;
+    f_close(&existing);
+    return same;
+}
+
+// FAT12/16 keep the top folder in a fixed area that can fill up while the volume still has free space, and
+// FatFs answers that with the same FR_DENIED as a full volume. Called after every create or rename so the UI
+// can ask which it was; only a failed one does any work.
+void noteCreateResult(int volumeId, const std::string& path, FRESULT fr) {
+    VolumeState& v = volumes[volumeId];
+    v.fatRootDirFull = false;
+    if (fr != FR_DENIED) return;
+    if (v.fatfs.fs_type != FS_FAT12 && v.fatfs.fs_type != FS_FAT16) return;
+    const size_t first = path.find_first_not_of('/');
+    if (first == std::string::npos || path.find('/', first) != std::string::npos) return;  // not top-level
+    FILINFO info;
+    // An existing entry was refused for some other reason (read-only).
+    if (f_stat((std::string(drivePaths[volumeId]) + "/" + path).c_str(), &info) != FR_NO_FILE) return;
+    DWORD freeClusters = 0;
+    FATFS* fs = nullptr;
+    v.fatRootDirFull = f_getfree(drivePaths[volumeId], &freeClusters, &fs) == FR_OK && freeClusters > 0;
+}
+
+// f_unlink refuses anything with the read-only attribute (files copied from Windows often have it).
+// Deleting was asked for, so clear it and try again.
+FRESULT fatUnlinkEvenIfReadOnly(const char* path) {
+    FRESULT fr = f_unlink(path);
+    if (fr != FR_DENIED) return fr;
+    FILINFO info;
+    if (f_stat(path, &info) != FR_OK || !(info.fattrib & AM_RDO)) return fr;
+    if (f_chmod(path, 0, AM_RDO) != FR_OK) return fr;
+    return f_unlink(path);
 }
 }
 
@@ -187,7 +278,8 @@ bool fatListDirectory(int volumeId, const std::string& pathSuffix, std::vector<s
             break;
         }
         const char* name = fno.fname;
-        if (strcmp(name, "SYSTEM~1") == 0 || strcmp(name, "$RECYCLE.BIN") == 0) continue;
+        // Windows' own bookkeeping folders (NTFS listings hide the first too).
+        if (strcasecmp(name, "System Volume Information") == 0 || strcmp(name, "$RECYCLE.BIN") == 0) continue;
         const uint64_t ts = fatToUnixTimestamp(fno.fdate, fno.ftime);
         const bool isDir = fno.fattrib & AM_DIR;
         results.push_back(encodeDirEntryWire(name, isDir, fno.fsize, ts));
@@ -201,6 +293,13 @@ bool fatListDirectory(int volumeId, const std::string& pathSuffix, std::vector<s
         return false;
     }
     return true;
+}
+
+bool fatIsDirectory(int volumeId, const std::string& path) {
+    ensureFatFsValid(volumeId);
+    FILINFO info{};
+    const std::string fatPath = std::string(drivePaths[volumeId]) + "/" + path;
+    return f_stat(fatPath.c_str(), &info) == FR_OK && (info.fattrib & AM_DIR);
 }
 
 int64_t fatGetFileSize(int volumeId, const std::string& path) {
@@ -254,10 +353,12 @@ bool fatWriteFileChunk(int volumeId, const std::string& path, uint64_t offset, c
     bool success = false;
     std::string fatPath = std::string(drivePaths[volumeId]) + "/" + path;
     BYTE openMode = (offset == 0) ? (FA_WRITE | FA_CREATE_ALWAYS) : (FA_WRITE | FA_OPEN_ALWAYS);
+    if (fatNamesAnotherEntry(fatPath)) return false;
     FRESULT fr = f_open(&f, fatPath.c_str(), openMode);
     if (fatRemountForRetry(volumeId, fr)) {
         fr = f_open(&f, fatPath.c_str(), openMode);
     }
+    noteCreateResult(volumeId, path, fr);
     if (fr == FR_OK) {
         const FRESULT seekRes = f_lseek(&f, static_cast<FSIZE_t>(offset));
         if (seekRes == FR_OK) {
@@ -296,6 +397,7 @@ bool fatWriteFileAt(int volumeId, const std::string& path, uint64_t offset, cons
     bool success = false;
     std::string fatPath = std::string(drivePaths[volumeId]) + "/" + path;
     const BYTE openMode = FA_WRITE | FA_OPEN_ALWAYS;
+    if (fatNamesAnotherEntry(fatPath)) return false;
     FRESULT fr = f_open(&f, fatPath.c_str(), openMode);
     if (fatRemountForRetry(volumeId, fr)) {
         fr = f_open(&f, fatPath.c_str(), openMode);
@@ -332,6 +434,7 @@ bool fatTruncateFile(int volumeId, const std::string& path, uint64_t newSize) {
     FIL f;
     std::string fatPath = std::string(drivePaths[volumeId]) + "/" + path;
     const BYTE openMode = FA_READ | FA_WRITE | FA_OPEN_EXISTING;
+    if (fatNamesAnotherEntry(fatPath)) return false;
     FRESULT fr = f_open(&f, fatPath.c_str(), openMode);
     if (fatRemountForRetry(volumeId, fr)) {
         fr = f_open(&f, fatPath.c_str(), openMode);
@@ -371,8 +474,17 @@ bool fatCopyFile(int srcVolId, const std::string& srcPath, int destVolId, const 
     std::string srcFatPath = std::string(drivePaths[srcVolId]) + "/" + srcPath;
     std::string destFatPath = std::string(drivePaths[destVolId]) + "/" + destPath;
     FIL srcF, destF;
+    if (fatNamesAnotherEntry(destFatPath)) return false;
     if (f_open(&srcF, srcFatPath.c_str(), FA_READ) != FR_OK) return false;
-    if (f_open(&destF, destFatPath.c_str(), FA_WRITE | FA_CREATE_ALWAYS) != FR_OK) {
+    // Opening the destination below would truncate the source out from under the read (FF_FS_LOCK is off).
+    if (srcVolId == destVolId && fatIsSameFile(srcF, destFatPath.c_str())) {
+        f_close(&srcF);
+        return false;
+    }
+    const FRESULT destRes = f_open(&destF, destFatPath.c_str(), FA_WRITE | FA_CREATE_ALWAYS);
+    noteCreateResult(destVolId, destPath, destRes);
+    if (destRes != FR_OK) {
+        logFatFailure("copy open", destVolId, destRes);
         f_close(&srcF);
         return false;
     }
@@ -422,10 +534,14 @@ bool fatWriteBackFile(int volumeId, const std::string& targetPath, const std::st
     uint64_t totalBytes = 0;
     int chunkCount = 0;
 
+    if (fatNamesAnotherEntry(fatPath)) return false;
     int srcFd = openHostSource(sourceHostPath);
     if (srcFd < 0) return false;
 
-    if (f_open(&f, fatPath.c_str(), FA_WRITE | FA_CREATE_ALWAYS) == FR_OK) {
+    const FRESULT openRes = f_open(&f, fatPath.c_str(), FA_WRITE | FA_CREATE_ALWAYS);
+    noteCreateResult(volumeId, targetPath, openRes);
+    if (openRes != FR_OK) logFatFailure("writeback open", volumeId, openRes);
+    if (openRes == FR_OK) {
         struct stat st{};
         if (fstat(srcFd, &st) == 0 && st.st_size > 0) {
             auto expStart = std::chrono::steady_clock::now();
@@ -440,14 +556,18 @@ bool fatWriteBackFile(int volumeId, const std::string& targetPath, const std::st
         std::unique_ptr<char[]> buf(new char[kIoBufferSize]);
         UINT bw;
         bool writeError = false;
+        bool readError = false;
         bool cancelled = false;
 
         while (!writeError && !cancelled) {
             auto rStart = std::chrono::steady_clock::now();
-            ssize_t n = read(srcFd, buf.get(), kIoBufferSize);
+            const ssize_t n = hostRead(srcFd, buf.get(), kIoBufferSize);
             readNanos += (std::chrono::steady_clock::now() - rStart).count();
 
-            if (n <= 0) break;
+            if (n <= 0) {
+                readError = n < 0;
+                break;
+            }
 
             auto wStart = std::chrono::steady_clock::now();
             FRESULT res = f_write(&f, buf.get(), static_cast<UINT>(n), &bw);
@@ -463,7 +583,13 @@ bool fatWriteBackFile(int volumeId, const std::string& targetPath, const std::st
                 if (onProgress && !onProgress(bw)) cancelled = true;
             }
         }
-        success = !writeError && !cancelled;
+        // The destination was preallocated to the source's size, so a short read would otherwise leave a
+        // full-size file whose tail is whatever those clusters held before. It is removed below.
+        if (!writeError && !cancelled && (readError || !hostReadWasComplete(srcFd, totalBytes))) {
+            ENGINE_LOG_WARN("VaultExplorer_FatIO", "writeback source read failed: vol=%d", volumeId);
+            readError = true;
+        }
+        success = !writeError && !readError && !cancelled;
         auto closeStart = std::chrono::steady_clock::now();
         const FRESULT closeRes = f_close(&f);
         writeNanos += (std::chrono::steady_clock::now() - closeStart).count();
@@ -493,22 +619,24 @@ bool fatExtractFile(int volumeId, const std::string& targetPath, const std::stri
     bool success = false;
     std::string fatPath = std::string(drivePaths[volumeId]) + "/" + targetPath;
 
-    int destFd = openHostDest(destHostPath);
-    if (destFd < 0) return false;
-
+    // The source first: one that cannot be opened must not empty an existing destination.
     if (f_open(&f, fatPath.c_str(), FA_READ) == FR_OK) {
+        int destFd = openHostDest(destHostPath);
+        if (destFd < 0) {
+            f_close(&f);
+            return false;
+        }
         std::unique_ptr<unsigned char[]> buf(new unsigned char[kIoBufferSize]);
         UINT br;
         bool readError = false;
         bool cancelled = false;
         FRESULT readRes = FR_OK;
         while ((readRes = f_read(&f, buf.get(), kIoBufferSize, &br)) == FR_OK && br > 0) {
-            ssize_t written = write(destFd, buf.get(), br);
-            if (written != static_cast<ssize_t>(br)) {
+            if (!hostWriteAll(destFd, buf.get(), br)) {
                 readError = true;
                 break;
             }
-            if (onProgress && !onProgress(static_cast<uint64_t>(written))) {
+            if (onProgress && !onProgress(static_cast<uint64_t>(br))) {
                 cancelled = true;
                 break;
             }
@@ -524,8 +652,8 @@ bool fatExtractFile(int volumeId, const std::string& targetPath, const std::stri
         if (!success && destHostPath.rfind("/proc/self/fd/", 0) != 0) {
             unlink(destHostPath.c_str());
         }
+        close(destFd);
     }
-    close(destFd);
     return success;
 }
 
@@ -540,21 +668,23 @@ static FRESULT fatRemoveRecursive(const char* path) {
             if (fno.fattrib & AM_DIR) {
                 fatRemoveRecursive(childPath.c_str());
             } else {
-                f_unlink(childPath.c_str());
+                fatUnlinkEvenIfReadOnly(childPath.c_str());
             }
         }
         f_closedir(&dir);
     }
-    return f_unlink(path);
+    return fatUnlinkEvenIfReadOnly(path);
 }
 
 bool fatDeleteFile(int volumeId, const std::string& path) {
     ensureFatFsValid(volumeId);
     std::string fatPath = std::string(drivePaths[volumeId]) + "/" + path;
-    FRESULT fr = f_unlink(fatPath.c_str());
+    if (fatNamesAnotherEntry(fatPath)) return false;
+    FRESULT fr = fatUnlinkEvenIfReadOnly(fatPath.c_str());
     if (fr == FR_DENIED) {
         fr = fatRemoveRecursive(fatPath.c_str());
     }
+    if (fr == FR_OK) volumes[volumeId].fatRootDirFull = false;  // entries were just freed
     noteFatError(volumeId, fr);
     return fr == FR_OK;
 }
@@ -563,38 +693,28 @@ bool fatCreateDirectory(int volumeId, const std::string& path) {
     ensureFatFsValid(volumeId);
     std::string fullPath = std::string(drivePaths[volumeId]) + "/" + path;
     const FRESULT fr = f_mkdir(fullPath.c_str());
-    noteFatError(volumeId, fr);
+    noteCreateResult(volumeId, path, fr);
+    if (fr != FR_OK && fr != FR_EXIST) logFatFailure("mkdir", volumeId, fr);
     return fr == FR_OK;
 }
 
 namespace {
-// The on-disk spelling of `path`, component by component, as far as it exists. FatFs matches names without
-// regard to case (and by 8.3 alias), so the caller's spelling cannot be compared directly.
-std::vector<std::string> fatStoredComponents(int volumeId, const std::string& path) {
-    std::vector<std::string> stored;
-    std::string prefix = drivePaths[volumeId];
-    for (size_t start = 0; start < path.size();) {
-        size_t end = path.find('/', start);
-        if (end == std::string::npos) end = path.size();
-        if (end > start) {
-            prefix += '/' + path.substr(start, end - start);
-            FILINFO info;
-            if (f_stat(prefix.c_str(), &info) != FR_OK) break;
-            stored.emplace_back(info.fname);
-        }
-        start = end + 1;
-    }
-    return stored;
-}
-
 // True when `newPath` lies inside the folder `oldPath`. f_rename does not refuse that: it detaches the folder
-// from the root, and everything in it is lost.
+// from the root, and everything in it is lost. Folders are told apart by their first cluster, so an ancestor
+// spelled in another case or by its 8.3 alias is still recognised (f_stat would only echo the spelling).
 bool fatMovesIntoItself(int volumeId, const std::string& oldPath, const std::string& newPath) {
-    const std::vector<std::string> from = fatStoredComponents(volumeId, oldPath);
-    const size_t slash = newPath.find_last_of('/');
-    if (from.empty() || slash == std::string::npos) return false;
-    const std::vector<std::string> toParent = fatStoredComponents(volumeId, newPath.substr(0, slash));
-    return toParent.size() >= from.size() && std::equal(from.begin(), from.end(), toParent.begin());
+    const std::string root = std::string(drivePaths[volumeId]) + "/";
+    DIR dir;
+    if (f_opendir(&dir, (root + oldPath).c_str()) != FR_OK) return false;  // a file contains nothing
+    const DWORD moved = dir.obj.sclust;
+    f_closedir(&dir);
+    for (size_t slash = newPath.find('/', 1); slash != std::string::npos; slash = newPath.find('/', slash + 1)) {
+        if (f_opendir(&dir, (root + newPath.substr(0, slash)).c_str()) != FR_OK) break;
+        const bool inside = dir.obj.sclust == moved;
+        f_closedir(&dir);
+        if (inside) return true;
+    }
+    return false;
 }
 }  // namespace
 
@@ -602,8 +722,9 @@ bool fatRenameFile(int volumeId, const std::string& oldPath, const std::string& 
     std::string fullOld = std::string(drivePaths[volumeId]) + "/" + oldPath;
     std::string fullNew = std::string(drivePaths[volumeId]) + "/" + newPath;
     ensureFatFsValid(volumeId);
-    if (fatMovesIntoItself(volumeId, oldPath, newPath)) return false;
+    if (fatNamesAnotherEntry(fullOld) || fatMovesIntoItself(volumeId, oldPath, newPath)) return false;
     const FRESULT fr = f_rename(fullOld.c_str(), fullNew.c_str());
+    noteCreateResult(volumeId, newPath, fr);
     noteFatError(volumeId, fr);
     return fr == FR_OK;
 }

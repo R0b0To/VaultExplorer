@@ -376,6 +376,7 @@ int recursiveSizeEntry(void* directory, const ntfschar* name, const int nameLeng
 struct NtfsFilldirContext {
     std::vector<std::string>* results;
     ntfs_volume* vol;
+    bool incomplete = false;
 };
 
 int ntfsFilldir(void* dirent, const ntfschar* name, const int nameLength,
@@ -386,7 +387,11 @@ int ntfsFilldir(void* dirent, const ntfschar* name, const int nameLength,
     if (context->results->size() >= NTFS_DIRECTORY_MAX_ENTRIES) return 0;
     char* utf8Name = nullptr;
     const int utf8Length = ntfs_ucstombs(name, nameLength, &utf8Name, 0);
-    if (utf8Length < 0 || !utf8Name) { if (utf8Name) free(utf8Name); return 0; }
+    if (utf8Length < 0 || !utf8Name) {
+        if (utf8Name) free(utf8Name);
+        context->incomplete = true;
+        return 0;
+    }
     std::string nameStr(utf8Name, utf8Length);
     free(utf8Name);
     if (nameStr == "." || nameStr == "..") return 0;
@@ -401,7 +406,10 @@ int ntfsFilldir(void* dirent, const ntfschar* name, const int nameLength,
         return 0;
     }
     ntfs_inode* ni = ntfs_inode_open(context->vol, reference);
-    if (!ni) return 0;
+    if (!ni) {
+        context->incomplete = true;  // the entry exists but cannot be described
+        return 0;
+    }
     if (ntfsIsSymlinkInode(ni)) { ntfs_inode_close(ni); return 0; }
     uint64_t size = 0;
     uint64_t ts = 0;
@@ -416,127 +424,58 @@ int ntfsFilldir(void* dirent, const ntfschar* name, const int nameLength,
     return 0;
 }
 
-struct NtfsRepairEntry {
-    std::string parentPath;
-    std::vector<ntfschar> name;
-    int nameType;
-};
-
-struct NtfsRepairScan {
-    ntfs_volume* volume;
-    uint64_t capacityBytes;
-    uint64_t nowUnix;
-    bool found = false;
-    bool complete = true;
-    std::unordered_set<uint64_t> visited;
-    std::vector<NtfsRepairEntry> corrupt;
-};
-
+// ---- Check & Repair: a read-only walk of the directory indexes -------------------------------------------------
 struct NtfsRepairDirectory {
-    NtfsRepairScan* scan;
     std::string path;
-    std::vector<std::pair<std::string, uint64_t>> childDirectories;
+    std::vector<std::pair<std::string, MFT_REF>> entries;  // name (empty: not convertible), MFT reference
 };
-
-bool ntfsRepairIsInternalName(const std::string& name) {
-    return name == "System Volume Information" || name == "$MFT" || name == "$MFTMirr" ||
-           name == "$LogFile" || name == "$Volume" || name == "$AttrDef" || name == "$Bitmap" ||
-           name == "$Boot" || name == "$BadClus" || name == "$Secure" || name == "$UpCase" ||
-           name == "$Extend" || name == "$RECYCLE.BIN";
-}
 
 int ntfsRepairDirectoryEntry(void* data, const ntfschar* name, const int nameLength,
                              const int nameType, const s64, const MFT_REF reference, const unsigned) {
     auto* context = static_cast<NtfsRepairDirectory*>(data);
-    if (nameType == FILE_NAME_DOS || nameLength <= 0 || nameLength > 255) return 0;
+    if (nameType == FILE_NAME_DOS) return 0;
     char* utf8Name = nullptr;
-    const int utf8Length = ntfs_ucstombs(name, nameLength, &utf8Name, 0);
-    const bool nameInvalid = utf8Length < 0 || !utf8Name;
-    std::string nameString;
-    if (!nameInvalid) {
-        nameString.assign(utf8Name, utf8Length);
-        free(utf8Name);
-        if (nameString == "." || nameString == ".." || ntfsRepairIsInternalName(nameString)) return 0;
-    } else if (utf8Name) {
-        free(utf8Name);
-    }
-    ntfs_inode* inode = nameInvalid ? nullptr : ntfs_inode_open(context->scan->volume, reference);
-    bool corrupt = nameInvalid || !inode;
-    bool isDirectory = false;
-    if (inode) {
-        isDirectory = !ntfsIsSymlinkInode(inode) &&
-                      (inode->mrec->flags & MFT_RECORD_IS_DIRECTORY) != 0;
-        const uint64_t ntfsTime = inode->last_data_change_time;
-        constexpr uint64_t kNtfsEpochOffset = 116444736000000000ULL;
-        constexpr uint64_t kOneYearSeconds = 366ULL * 24 * 3600;
-        const bool futureTimestamp = ntfsTime > kNtfsEpochOffset &&
-            (ntfsTime - kNtfsEpochOffset) / 10000000ULL > context->scan->nowUnix + kOneYearSeconds;
-        corrupt = (!isDirectory && (inode->data_size < 0 ||
-                    static_cast<uint64_t>(inode->data_size) > context->scan->capacityBytes)) || futureTimestamp;
-        ntfs_inode_close(inode);
-    }
-    if (corrupt) {
-        context->scan->found = true;
-        context->scan->corrupt.push_back({context->path,
-                                          std::vector<ntfschar>(name, name + nameLength), nameType});
-        return 0;
-    }
-    if (isDirectory) {
-        const std::string childPath = context->path.empty() ? nameString : context->path + "/" + nameString;
-        context->childDirectories.push_back({childPath, static_cast<uint64_t>(reference)});
-    }
+    const int utf8Length = nameLength > 0 && nameLength <= 255 ? ntfs_ucstombs(name, nameLength, &utf8Name, 0) : -1;
+    const std::string converted = utf8Length >= 0 && utf8Name ? std::string(utf8Name, utf8Length) : std::string();
+    free(utf8Name);
+    if (converted == "." || converted == ".." || MREF(reference) < FILE_first_user) return 0;  // NTFS's own files
+    context->entries.emplace_back(converted, reference);
     return 0;
 }
 
-void ntfsScanRepairDirectory(NtfsRepairScan& scan, const std::string& path, uint64_t directoryReference) {
-    if (!scan.visited.insert(directoryReference).second) return;
-    ntfs_inode* directory = path.empty()
-        ? ntfs_inode_open(scan.volume, FILE_root)
-        : ntfs_pathname_to_inode(scan.volume, nullptr, ("/" + path).c_str());
-    if (!directory) {
-        scan.found = true;
-        scan.complete = false;
-        return;
+// False when some directory could not be read or an entry could not be opened. Never writes to the index.
+bool ntfsScanDirectories(ntfs_volume* volume, const FsRepairLog& log) {
+    bool healthy = true;
+    std::unordered_set<uint64_t> visited;
+    std::vector<std::pair<std::string, MFT_REF>> pending{{"", static_cast<MFT_REF>(FILE_root)}};
+    while (!pending.empty()) {
+        const std::pair<std::string, MFT_REF> next = std::move(pending.back());
+        pending.pop_back();
+        if (!visited.insert(MREF(next.second)).second) continue;
+        ntfs_inode* directory = ntfs_inode_open(volume, next.second);
+        NtfsRepairDirectory context{next.first, {}};
+        s64 position = 0;
+        if (!directory || ntfs_readdir(directory, &position, &context, ntfsRepairDirectoryEntry) != 0) {
+            healthy = false;
+            log("Folder /" + next.first + " is damaged and cannot be read completely.");
+        }
+        if (directory) ntfs_inode_close(directory);
+        for (const auto& entry : context.entries) {
+            const std::string name = entry.first.empty() ? "(unreadable name)" : entry.first;
+            const std::string path = next.first.empty() ? name : next.first + "/" + name;
+            ntfs_inode* inode = ntfs_inode_open(volume, entry.second);
+            if (!inode) {
+                healthy = false;
+                log("/" + path + " cannot be opened (left in place).");
+                continue;
+            }
+            const bool isDirectory = !ntfsIsSymlinkInode(inode) &&
+                                     (inode->mrec->flags & MFT_RECORD_IS_DIRECTORY) != 0;
+            ntfs_inode_close(inode);
+            if (isDirectory) pending.emplace_back(path, entry.second);
+        }
     }
-    s64 position = 0;
-    NtfsRepairDirectory context{&scan, path, {}};
-    if (ntfs_readdir(directory, &position, &context, ntfsRepairDirectoryEntry) != 0) {
-        scan.found = true;
-        scan.complete = false;
-    }
-    ntfs_inode_close(directory);
-    for (const auto& child : context.childDirectories) ntfsScanRepairDirectory(scan, child.first, child.second);
-}
-
-bool ntfsRemoveRepairIndexEntry(NtfsRepairScan& scan, const NtfsRepairEntry& entry) {
-    ntfs_inode* directory = entry.parentPath.empty()
-        ? ntfs_inode_open(scan.volume, FILE_root)
-        : ntfs_pathname_to_inode(scan.volume, nullptr, ("/" + entry.parentPath).c_str());
-    if (!directory) return false;
-    const size_t keyLength = offsetof(FILE_NAME_ATTR, file_name) + entry.name.size() * sizeof(ntfschar);
-    std::vector<uint8_t> keyBuffer(keyLength, 0);
-    auto* key = reinterpret_cast<FILE_NAME_ATTR*>(keyBuffer.data());
-    key->file_name_length = static_cast<uint8_t>(entry.name.size());
-    key->file_name_type = static_cast<FILE_NAME_TYPE_FLAGS>(entry.nameType);
-    std::memcpy(key->file_name, entry.name.data(), entry.name.size() * sizeof(ntfschar));
-    const bool removed = ntfs_index_remove(directory, nullptr, key, static_cast<int>(keyLength)) == 0 &&
-                         ntfs_inode_sync(directory) == 0;
-    ntfs_inode_close(directory);
-    return removed;
-}
-
-bool ntfsScanCorruptDirectoryEntries(int volumeId, bool remove) {
-    if (volumeId < 0 || volumeId >= kMaxVolumes) return false;
-    VolumeState& volume = volumes[volumeId];
-    if (!volume.ntfsVol || (remove && volume.readOnly)) return false;
-    NtfsRepairScan scan{volume.ntfsVol, volume.dataAreaLengthBytes, static_cast<uint64_t>(time(nullptr))};
-    ntfsScanRepairDirectory(scan, "", static_cast<uint64_t>(FILE_root));
-    if (!remove) return scan.found;
-    if (!scan.complete) return false;
-    for (const auto& entry : scan.corrupt) {
-        if (!ntfsRemoveRepairIndexEntry(scan, entry)) return false;
-    }
-    return ntfs_device_sync(volume.ntfsVol->dev) == 0;
+    return healthy;
 }
 } // namespace
 
@@ -680,12 +619,31 @@ FsGrowStatus ntfsGrowToFit(int volumeId) {
     return FsGrowStatus::kGrown;   // the caller remounts so every cached length is re-read
 }
 
-bool ntfsHasCorruptDirectoryEntries(int volumeId) {
-    return ntfsScanCorruptDirectoryEntries(volumeId, false);
+FsHealth ntfsCheckVolume(int volumeId, const FsRepairLog& log) {
+    if (volumeId < 0 || volumeId >= kMaxVolumes || !volumes[volumeId].ntfsVol) {
+        return FsHealth::kNeedsExternalTool;
+    }
+    const bool dirty = ntfsIsDirty(volumeId);
+    log(dirty ? "The volume is flagged for checking." : "The volume is not flagged for checking.");
+    if (!ntfsScanDirectories(volumes[volumeId].ntfsVol, log)) return FsHealth::kNeedsExternalTool;
+    return dirty ? FsHealth::kRepairable : FsHealth::kClean;
 }
 
-bool ntfsRemoveCorruptDirectoryEntries(int volumeId) {
-    return ntfsScanCorruptDirectoryEntries(volumeId, true);
+FsHealth ntfsRepairVolume(int volumeId, const FsRepairLog& log) {
+    const FsHealth health = ntfsCheckVolume(volumeId, log);
+    if (health == FsHealth::kNeedsExternalTool) {
+        // The flag stays set on purpose, so Windows still checks the volume.
+        log("Nothing was changed. Copy your files out, then run chkdsk /f on this volume in Windows.");
+        return health;
+    }
+    if (health == FsHealth::kClean) return health;
+    if (volumes[volumeId].readOnly || !ntfsClearDirtyFlag(volumeId) ||
+        ntfs_device_sync(volumes[volumeId].ntfsVol->dev) != 0) {
+        log("The check flag could not be cleared.");
+        return FsHealth::kNeedsExternalTool;
+    }
+    log("Cleared the check flag: every folder and file opens. This is not a full chkdsk.");
+    return FsHealth::kClean;
 }
 
 namespace {
@@ -944,13 +902,18 @@ bool listNtfsDirectory(int volumeId, const std::string& pathSuffix,
     if (volumeId < 0 || volumeId >= kMaxVolumes) return false;
     ntfs_volume* volume = volumes[volumeId].ntfsVol;
     if (!volume) return false;
+    // A folder that is not there (or is a file) reads as empty, as on FAT. A read failure must not.
+    errno = 0;
     ntfs_inode* dirInode = ntfsResolvePath(volume, pathSuffix, true);
-    if (!dirInode) return false;
+    if (!dirInode) return errno == ENOENT || errno == ENOTDIR;
     s64 position = 0;
     NtfsFilldirContext context{&results, volume};
-    ntfs_readdir(dirInode, &position, &context, ntfsFilldir);
+    if (ntfs_readdir(dirInode, &position, &context, ntfsFilldir) != 0 && errno != ENOTDIR) {
+        context.incomplete = true;
+    }
     ntfs_inode_close(dirInode);
-    if (results.size() >= NTFS_DIRECTORY_MAX_ENTRIES) results.push_back("System:TRUNCATED");
+    if (context.incomplete && results.empty()) return false;
+    if (context.incomplete || results.size() >= NTFS_DIRECTORY_MAX_ENTRIES) results.push_back("System:TRUNCATED");
     return true;
 }
 
@@ -1076,6 +1039,15 @@ extern "C" const char *ntfs_libntfs_version(void) {
     return "vaultexplorer-ntfs3g-edge";
 }
 
+bool ntfsIsDirectory(int volumeId, const std::string& path) {
+    auto& v = volumes[volumeId];
+    ntfs_inode* ni = v.ntfsVol ? ntfsResolvePath(v.ntfsVol, path, true) : nullptr;
+    if (!ni) return false;
+    const bool directory = ntfsIsDirectoryInode(ni);
+    ntfs_inode_close(ni);
+    return directory;
+}
+
 int64_t ntfsGetFileSize(int volumeId, const std::string& path) {
     auto& v = volumes[volumeId];
     int64_t size = -1;
@@ -1165,6 +1137,8 @@ bool ntfsWriteFileAt(int volumeId, const std::string& path, uint64_t offset, con
             if (bw == static_cast<s64>(length)) success = true;
             ntfs_attr_close(na);
         }
+        // ntfs-3g leaves the times to its caller. Vault Sync and the external-read cache go by size and time.
+        if (success && length > 0) ntfs_inode_update_times(ni, static_cast<ntfs_time_update_flags>(NTFS_UPDATE_MCTIME));
         ntfs_inode_close(ni);
     }
     return success;
@@ -1219,6 +1193,15 @@ bool ntfsTruncateFile(int volumeId, const std::string& path, uint64_t newSize) {
     return ok;
 }
 
+// Removes what a failed import or copy left behind. A symbolic link the write went through stays.
+static void ntfsRemovePartial(int volumeId, const std::string& path) {
+    ntfs_inode* ni = ntfsResolvePath(volumes[volumeId].ntfsVol, path, false);
+    if (!ni) return;
+    const bool removable = !ntfsIsSymlinkInode(ni) && !ntfsIsDirectoryInode(ni);
+    ntfs_inode_close(ni);
+    if (removable) ntfsDeleteFile(volumeId, path);
+}
+
 bool ntfsCopyFile(int srcVolId, const std::string& srcPath, int destVolId, const std::string& destPath,
                    const CopyProgressCallback& onProgress) {
     auto& srcV = volumes[srcVolId];
@@ -1236,7 +1219,9 @@ bool ntfsCopyFile(int srcVolId, const std::string& srcPath, int destVolId, const
         ntfs_inode_close(dest_ni);
         dest_ni = nullptr;
     }
-    if (!dest_ni) {
+    // The same file (any spelling, or a hard link): truncating it below would destroy what is being read.
+    if (!dest_ni || (srcVolId == destVolId && dest_ni->mft_no == src_ni->mft_no)) {
+        if (dest_ni) ntfs_inode_close(dest_ni);
         ntfs_inode_close(src_ni);
         return false;
     }
@@ -1247,15 +1232,21 @@ bool ntfsCopyFile(int srcVolId, const std::string& srcPath, int destVolId, const
         dest_na = ntfs_attr_open(dest_ni, AT_DATA, NULL, 0);
     }
     bool ok = false;
+    bool emptied = false;
     if (src_na && dest_na) {
-        ntfs_attr_truncate(dest_na, 0);
+        emptied = true;
+        const bool truncated = ntfs_attr_truncate(dest_na, 0) == 0;
         constexpr size_t kBufSize = 2097152;
         std::unique_ptr<unsigned char[]> buf(new unsigned char[kBufSize]);
         s64 offset = 0;
-        ok = true;
-        while (true) {
+        ok = truncated;
+        while (ok) {
             s64 br = ntfs_attr_pread(src_na, offset, kBufSize, buf.get());
-            if (br <= 0) break;
+            if (br <= 0) {
+                // A read error, or an end before the source's size, is not a finished copy.
+                ok = br == 0 && offset >= src_na->data_size;
+                break;
+            }
             s64 bw = ntfs_attr_pwrite(dest_na, offset, br, buf.get());
             if (bw != br) { ok = false; break; }
             offset += br;
@@ -1269,6 +1260,7 @@ bool ntfsCopyFile(int srcVolId, const std::string& srcPath, int destVolId, const
     if (dest_na) ntfs_attr_close(dest_na);
     ntfs_inode_close(src_ni);
     ntfs_inode_close(dest_ni);
+    if (!ok && emptied) ntfsRemovePartial(destVolId, destPath);
     return ok;
 }
 
@@ -1290,6 +1282,7 @@ int openNtfsHostDest(const std::string& destHostPath) {
         int fd = std::atoi(destHostPath.c_str() + 14);
         int duplicated = dup(fd);
         if (duplicated >= 0) {
+            hostEmptyDestination(duplicated);
             lseek(duplicated, 0, SEEK_SET);
             return duplicated;
         }
@@ -1304,7 +1297,11 @@ bool ntfsWriteBackFile(int volumeId, const std::string& targetPath, const std::s
     auto& v = volumes[volumeId];
     if (v.readOnly) return false;
     bool success = false;
+    bool emptied = false;
     std::string fullPath = "/" + targetPath;
+    // The source first: one that cannot be opened must leave the destination as it was.
+    int srcFd = openNtfsHostSource(sourceHostPath);
+    if (srcFd < 0) return false;
     ntfs_inode* ni = ntfsResolvePath(v.ntfsVol, targetPath, true);
     if (!ni) {
         ni = createNtfsFile(v.ntfsVol, fullPath);
@@ -1320,16 +1317,19 @@ bool ntfsWriteBackFile(int volumeId, const std::string& targetPath, const std::s
             na = ntfs_attr_open(ni, AT_DATA, NULL, 0);
         }
         if (na) {
-            ntfs_attr_truncate(na, 0);
-            int srcFd = openNtfsHostSource(sourceHostPath);
-            if (srcFd >= 0) {
+            emptied = true;
+            if (ntfs_attr_truncate(na, 0) == 0) {
                 std::unique_ptr<char[]> buf(new char[kIoBufferSize]);
                 s64 offset = 0;
                 bool writeError = false;
                 bool cancelled = false;
+                bool readError = false;
                 while (!writeError && !cancelled) {
-                    ssize_t n = read(srcFd, buf.get(), kIoBufferSize);
-                    if (n <= 0) break;
+                    const ssize_t n = hostRead(srcFd, buf.get(), kIoBufferSize);
+                    if (n <= 0) {
+                        readError = n < 0;
+                        break;
+                    }
                     s64 bw = ntfs_attr_pwrite(na, offset, n, buf.get());
                     if (bw != n) {
                         writeError = true;
@@ -1338,8 +1338,8 @@ bool ntfsWriteBackFile(int volumeId, const std::string& targetPath, const std::s
                         if (onProgress && !onProgress(static_cast<uint64_t>(bw))) cancelled = true;
                     }
                 }
-                close(srcFd);
-                if (!writeError && !cancelled) {
+                if (!writeError && !cancelled && !readError &&
+                    hostReadWasComplete(srcFd, static_cast<uint64_t>(offset))) {
                     success = true;
                 }
             }
@@ -1347,6 +1347,8 @@ bool ntfsWriteBackFile(int volumeId, const std::string& targetPath, const std::s
         }
         ntfs_inode_close(ni);
     }
+    close(srcFd);
+    if (!success && emptied) ntfsRemovePartial(volumeId, targetPath);
     return success;
 }
 
@@ -1368,19 +1370,20 @@ bool ntfsExtractFile(int volumeId, const std::string& targetPath, const std::str
                 while (!writeError && !cancelled) {
                     s64 br = ntfs_attr_pread(na, offset, kIoBufferSize, buf.get());
                     if (br <= 0) break;
-                    ssize_t written = write(destFd, buf.get(), br);
-                    if (written != static_cast<ssize_t>(br)) {
+                    if (!hostWriteAll(destFd, buf.get(), static_cast<size_t>(br))) {
                         writeError = true;
                         break;
                     }
                     offset += br;
-                    if (onProgress && !onProgress(static_cast<uint64_t>(written))) {
+                    if (onProgress && !onProgress(static_cast<uint64_t>(br))) {
                         cancelled = true;
                         break;
                     }
                 }
                 close(destFd);
-                success = !writeError && !cancelled;
+                // A read error ends the loop like end of file does, so check that everything arrived.
+                success = !writeError && !cancelled && offset >= na->data_size;
+                if (!success && destHostPath.rfind("/proc/self/fd/", 0) != 0) unlink(destHostPath.c_str());
             }
             ntfs_attr_close(na);
         }

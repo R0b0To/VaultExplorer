@@ -1283,43 +1283,15 @@ class SafStorageManager(private val context: Context) {
         }
 
         if (isVideo) {
-            return try {
-                context.contentResolver.openFileDescriptor(docUri, "r")?.use { pfd ->
-                    val retriever = MediaMetadataRetriever()
-                    try {
-                        retriever.setDataSource(pfd.fileDescriptor)
-                        val durationStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
-                        val durationMs = durationStr?.toLongOrNull() ?: 0L
-                        var frame = tryExtractVideoFrame(retriever, durationMs, targetSize, strategy, framePosition, explicitTimeUs) ?: return null
-                        if (explicitTimeUs == null && strategy == "hybrid" && VideoThumbnailCoordinator.isLikelyBlankFrame(frame) && durationMs > 0L) {
-                            val alternateUs = (durationMs * 1000L * framePosition.coerceIn(0.05, 0.90)).toLong()
-                            val alternate = runCatching {
-                                retriever.getFrameAtTime(alternateUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                            }.getOrNull()
-                            if (alternate != null && !VideoThumbnailCoordinator.isLikelyBlankFrame(alternate)) {
-                                frame.recycle()
-                                frame = alternate
-                            } else {
-                                alternate?.recycle()
-                            }
-                        }
-                         val scaled = scaledToFit(frame, targetSize)
-                        val stream = ByteArrayOutputStream(32768)
-                        scaled.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(1, 100), stream)
-                        val bytes = stream.toByteArray()
-                        val w = frame.width
-                        val h = frame.height
-                        if (scaled != frame) scaled.recycle()
-                        frame.recycle()
-                        mapOf("bytes" to bytes, "width" to w, "height" to h)
-                    } finally {
-                        retriever.release()
-                    }
-                }
-            } catch (e: Exception) {
-                VeLog.w(TAG) { "getVideoThumbnail failed for $relativePath: ${e.message}" }
-                null
-            }
+            return extractVideoThumbnail(
+                docUri = docUri,
+                relativePath = relativePath,
+                targetSize = targetSize,
+                quality = quality,
+                strategy = strategy,
+                framePosition = framePosition,
+                explicitTimeUs = explicitTimeUs,
+            )
         }
 
         // Image thumbnail
@@ -1329,20 +1301,12 @@ class SafStorageManager(private val context: Context) {
                 val point = Point(targetSize, targetSize)
                 val thumb = DocumentsContract.getDocumentThumbnail(context.contentResolver, docUri, point, null)
                 if (thumb != null) {
-                    val scaled = scaledToFit(thumb, targetSize)
-                    val stream = ByteArrayOutputStream()
                     val format = if (preserveAlpha) {
                         Bitmap.CompressFormat.WEBP
                     } else {
                         Bitmap.CompressFormat.JPEG
                     }
-                    scaled.compress(format, quality.coerceIn(1, 100), stream)
-                    val bytes = stream.toByteArray()
-                    val w = thumb.width
-                    val h = thumb.height
-                    if (scaled != thumb) scaled.recycle()
-                    thumb.recycle()
-                    return mapOf("bytes" to bytes, "width" to w, "height" to h)
+                    return encodeSafThumbnail(thumb, targetSize, quality, format)
                 }
             } catch (_: Exception) {}
         }
@@ -1433,6 +1397,106 @@ class SafStorageManager(private val context: Context) {
         }
     }
 
+    private fun extractVideoThumbnail(
+        docUri: Uri,
+        relativePath: String,
+        targetSize: Int,
+        quality: Int,
+        strategy: String,
+        framePosition: Double,
+        explicitTimeUs: Long?,
+    ): Map<String, Any>? = try {
+        context.contentResolver.openFileDescriptor(docUri, "r")?.use { pfd ->
+            var frame: Bitmap? = null
+            var sourceWidth = 0
+            var sourceHeight = 0
+
+            // Handle HEVC-based Dolby Vision tracks (profile 4/5/7/8, including
+            // dvhe.05 and dvhe.08.05) purely in software via FFmpeg so SAF folder
+            // thumbnails never claim a hardware decoder.
+            if (VideoThumbnailCoordinator.mayContainDolbyVision(relativePath)) {
+                val doviResult = VideoThumbnailCoordinator.extractDolbyVisionThumbnail(
+                    targetSize = targetSize,
+                    explicitTimeUs = explicitTimeUs,
+                    strategy = strategy,
+                    framePosition = framePosition,
+                ) { it.setDataSource(pfd.fileDescriptor) }
+                when (doviResult) {
+                    is VideoThumbnailCoordinator.DolbyVisionThumbnailResult.Decoded -> {
+                        frame = doviResult.bitmap
+                        sourceWidth = doviResult.sourceWidth
+                        sourceHeight = doviResult.sourceHeight
+                    }
+                    VideoThumbnailCoordinator.DolbyVisionThumbnailResult.Failed -> return null
+                    VideoThumbnailCoordinator.DolbyVisionThumbnailResult.NotDolbyVision -> Unit
+                }
+            }
+
+            if (frame == null && !VideoThumbnailCoordinator.isPlaybackActive) {
+                VideoThumbnailCoordinator.videoDecoderLock.lock()
+                try {
+                    if (!VideoThumbnailCoordinator.isPlaybackActive) {
+                        val retriever = MediaMetadataRetriever()
+                        try {
+                            retriever.setDataSource(pfd.fileDescriptor)
+                            val durationStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                            val durationMs = durationStr?.toLongOrNull() ?: 0L
+                            val extracted = tryExtractVideoFrame(retriever, durationMs, targetSize, strategy, framePosition, explicitTimeUs)
+                            if (extracted != null) {
+                                var candidateFrame = extracted
+                                if (explicitTimeUs == null && strategy == "hybrid" && VideoThumbnailCoordinator.isLikelyBlankFrame(candidateFrame) && durationMs > 0L) {
+                                    val alternateUs = (durationMs * 1000L * framePosition.coerceIn(0.05, 0.90)).toLong()
+                                    val alternate = runCatching {
+                                        retriever.getFrameAtTime(alternateUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                                    }.getOrNull()
+                                    if (alternate != null && !VideoThumbnailCoordinator.isLikelyBlankFrame(alternate)) {
+                                        candidateFrame.recycle()
+                                        candidateFrame = alternate
+                                    } else {
+                                        alternate?.recycle()
+                                    }
+                                }
+                                frame = candidateFrame
+                            }
+                        } catch (e: Exception) {
+                            VeLog.d(TAG) { "MediaMetadataRetriever failed for $relativePath: ${e.message}" }
+                        } finally {
+                            runCatching { retriever.release() }
+                        }
+                    }
+                } finally {
+                    VideoThumbnailCoordinator.videoDecoderLock.unlock()
+                }
+            }
+
+            // Pure-software FFmpeg fallback (no HW decoder lock): handles MPEG-PS,
+            // ASF/WMV2, and zero-length AVI streams in SAF folders.
+            // Guarded on !isPlaybackActive so normal MP4/HEVC clips in SAF folders
+            // don't spin up CPU FFmpeg decodes merely because MMR was deferred during playback.
+            if (frame == null && !VideoThumbnailCoordinator.isPlaybackActive) {
+                val ffFrame = com.aeidolon.vaultexplorer.engine.FfmpegStillFrameExtractor.extractThumbnail(
+                    dataSource = androidx.media3.datasource.DefaultDataSource.Factory(context).createDataSource(),
+                    uri = docUri,
+                    targetSize = targetSize,
+                    strategy = strategy,
+                    framePosition = framePosition,
+                    explicitTimeUs = explicitTimeUs,
+                )
+                if (ffFrame != null) {
+                    frame = ffFrame.bitmap
+                    sourceWidth = ffFrame.sourceWidth
+                    sourceHeight = ffFrame.sourceHeight
+                }
+            }
+
+            val decoded = frame ?: return null
+            encodeSafThumbnail(decoded, targetSize, quality, Bitmap.CompressFormat.JPEG, sourceWidth, sourceHeight)
+        }
+    } catch (e: Exception) {
+        VeLog.w(TAG) { "getVideoThumbnail failed for $relativePath: ${e.message}" }
+        null
+    }
+
     private fun tryExtractVideoFrame(
         retriever: MediaMetadataRetriever,
         durationMs: Long,
@@ -1472,17 +1536,8 @@ class SafStorageManager(private val context: Context) {
         return inSampleSize.coerceAtLeast(1)
     }
 
-    private fun scaledToFit(src: Bitmap, targetSize: Int): Bitmap {
-        val w = src.width
-        val h = src.height
-        if (w <= 0 || h <= 0) return src
-        val maxDim = maxOf(w, h)
-        if (maxDim <= targetSize) return src
-        val scale = targetSize.toFloat() / maxDim
-        val dstW = (w * scale).toInt().coerceAtLeast(1)
-        val dstH = (h * scale).toInt().coerceAtLeast(1)
-        return Bitmap.createScaledBitmap(src, dstW, dstH, true)
-    }
+    private fun scaledToFit(src: Bitmap, targetSize: Int): Bitmap =
+        scaleBitmapToFit(src, targetSize)
 
     fun openWithApp(
         treeUri: Uri,
@@ -1904,4 +1959,35 @@ class SafStorageManager(private val context: Context) {
 
         return volumes
     }
+}
+
+internal fun scaleBitmapToFit(src: Bitmap, targetSize: Int): Bitmap {
+    val w = src.width
+    val h = src.height
+    if (w <= 0 || h <= 0) return src
+    val maxDim = maxOf(w, h)
+    if (maxDim <= targetSize) return src
+    val scale = targetSize.toFloat() / maxDim
+    val dstW = (w * scale).toInt().coerceAtLeast(1)
+    val dstH = (h * scale).toInt().coerceAtLeast(1)
+    return Bitmap.createScaledBitmap(src, dstW, dstH, true)
+}
+
+internal fun encodeSafThumbnail(
+    decoded: Bitmap,
+    targetSize: Int,
+    quality: Int,
+    format: Bitmap.CompressFormat,
+    sourceWidth: Int = 0,
+    sourceHeight: Int = 0,
+): Map<String, Any> {
+    val scaled = scaleBitmapToFit(decoded, targetSize)
+    val stream = ByteArrayOutputStream(32768)
+    scaled.compress(format, quality.coerceIn(1, 100), stream)
+    val bytes = stream.toByteArray()
+    val w = if (sourceWidth > 0) sourceWidth else decoded.width
+    val h = if (sourceHeight > 0) sourceHeight else decoded.height
+    if (scaled != decoded) scaled.recycle()
+    decoded.recycle()
+    return mapOf("bytes" to bytes, "width" to w, "height" to h)
 }

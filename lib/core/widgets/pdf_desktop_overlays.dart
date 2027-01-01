@@ -147,7 +147,7 @@ class PdfFindBar extends StatelessWidget {
                   label = l10n.xOfYCounter(controller.currentNumber, count);
                 } else if (controller.query.trim().isNotEmpty &&
                     !controller.isSearching) {
-                  label = l10n.textEditorNoMatches;
+                  label = l10n.noResultsTitle;
                 } else {
                   label = '';
                 }
@@ -250,7 +250,7 @@ class _PdfPasswordPromptState extends State<PdfPasswordPrompt> {
                 enableSuggestions: false,
                 autocorrect: false,
                 decoration: InputDecoration(
-                  labelText: l10n.passwordFieldLabel,
+                  labelText: l10n.passwordLabel,
                   errorText: widget.rejected ? l10n.incorrectPassword : null,
                 ),
                 onSubmitted: (_) => _submit(),

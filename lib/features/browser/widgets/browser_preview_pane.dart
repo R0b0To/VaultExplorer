@@ -294,7 +294,7 @@ class BrowserPreviewPane extends StatelessWidget {
                     // the thumbnail, the bottom panel in a column of its own.
                     final detailRows = <Widget>[
                       _DetailRow(
-                        label: context.l10n.sortFieldType,
+                        label: context.l10n.typeLabel,
                         value: entry.isDir
                             ? context.l10n.nounFolderCapitalized
                             : _fileType(entry.name),
@@ -309,12 +309,12 @@ class BrowserPreviewPane extends StatelessWidget {
                         if (folderCount > 0)
                           _DetailRow(
                             label: context.l10n.nounFolderCapitalized,
-                            value: context.l10n.statsFolderCount(folderCount),
+                            value: context.l10n.folderCount(folderCount),
                           ),
                         if (fileCount > 0)
                           _DetailRow(
                             label: context.l10n.nounFileCapitalized,
-                            value: context.l10n.statsFileCount(fileCount),
+                            value: context.l10n.fileCount(fileCount),
                           ),
                         _DetailRow(
                           label: context.l10n.totalSizeLabel,
@@ -466,8 +466,8 @@ class _MultipleSelectionSummary extends StatelessWidget {
         .where((e) => !e.isDir)
         .fold<int>(0, (sum, e) => sum + e.sizeBytes);
     final breakdown = [
-      if (folders > 0) l10n.statsFolderCount(folders),
-      if (files > 0) l10n.statsFileCount(files),
+      if (folders > 0) l10n.folderCount(folders),
+      if (files > 0) l10n.fileCount(files),
       if (bytes > 0) formatBytes(bytes),
     ].join(' · ');
     return Center(
@@ -481,7 +481,7 @@ class _MultipleSelectionSummary extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            l10n.selectionBarSelectedCount(entries.length),
+            l10n.selectedItemsCount(entries.length),
             style: theme.textTheme.titleMedium,
           ),
           const SizedBox(height: 4),

@@ -9,15 +9,7 @@ import 'package:vaultexplorer/data/models/media_viewer_toolbar_config.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_action_glyph.dart';
 
 extension _InPlaceEditorL10n on BuildContext {
-  String get inPlaceDoneLabel {
-    try {
-      final val = (l10n as dynamic).inPlaceEditDone;
-      if (val is String && val.isNotEmpty) return val;
-    } catch (_) {
-      // Safe: Fall back to default string if translation key is not yet present on l10n.
-    }
-    return 'Done';
-  }
+  String get inPlaceDoneLabel => l10n.done;
 
   String get inPlaceTitleLabel {
     try {
@@ -99,15 +91,7 @@ extension _InPlaceEditorL10n on BuildContext {
     return 'Move to More Menu';
   }
 
-  String get inPlaceMoveToAdvancedLabel {
-    try {
-      final val = (l10n as dynamic).inPlaceEditMoveToAdvanced;
-      if (val is String && val.isNotEmpty) return val;
-    } catch (_) {
-      // Safe: Fall back to default string if translation key is not yet present on l10n.
-    }
-    return 'Move to Advanced Settings';
-  }
+  String get inPlaceMoveToAdvancedLabel => l10n.moveToAdvancedSettingsTooltip;
 
   String get inPlaceHideActionLabel {
     try {

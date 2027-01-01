@@ -185,11 +185,9 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
           ),
           title: Text(
             widget.existingRecord != null
-                ? (PlatformFeatures.isDesktop
-                      ? context.l10n.reconnectDriveTitle(widget.existingRecord!.label)
-                      : context.l10n.reconnectUsbDriveTitle(widget.existingRecord!.label))
+                ? context.l10n.reconnectDriveTitle(widget.existingRecord!.label)
                 : (PlatformFeatures.isDesktop
-                      ? context.l10n.unlockDriveTitle
+                      ? context.l10n.unlockDriveButton
                       : context.l10n.unlockUsbDriveTitle),
             style: const TextStyle(fontWeight: FontWeight.bold),
             maxLines: 2,
@@ -645,7 +643,7 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: cs.surfaceContainerHighest,
-                      labelText: context.l10n.passwordFieldLabel,
+                      labelText: context.l10n.passwordLabel,
                       prefixIcon: Icon(Icons.lock_outline_rounded, size: 20, color: cs.primary),
                       suffixIcon: Row(
                         mainAxisSize: MainAxisSize.min,

@@ -68,7 +68,7 @@ class PasswordInterchangeScreen extends ConsumerWidget {
             value: PasswordInterchangeMode.export,
             icon: const Icon(Icons.upload_rounded, size: 16),
             label: Text(
-              context.l10n.passwordInterchangeExportTab,
+              context.l10n.exportLabel,
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
@@ -140,7 +140,7 @@ class PasswordInterchangeScreen extends ConsumerWidget {
                     ToolModeItem(
                       value: PasswordInterchangeMode.export,
                       icon: Icons.upload_rounded,
-                      label: context.l10n.passwordInterchangeExportTab,
+                      label: context.l10n.exportLabel,
                     ),
                     ToolModeItem(
                       value: PasswordInterchangeMode.import,
@@ -422,7 +422,7 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
               isDense: isCompact,
               labelText: state.exportFormat.isEncrypted
                   ? context.l10n.masterPasswordFieldLabel
-                  : context.l10n.passwordFieldLabel,
+                  : context.l10n.passwordLabel,
               helperText:
                   offersPassword ? context.l10n.passwordInterchangeExportPasswordOptional : null,
               helperMaxLines: 2,
@@ -444,7 +444,7 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
             },
             decoration: InputDecoration(
               isDense: isCompact,
-              labelText: context.l10n.passwordInterchangeConfirmPassword,
+              labelText: context.l10n.confirmPasswordLabel,
               prefixIcon: Icon(Icons.check_circle_outline_rounded, size: 20, color: cs.primary),
               errorText: _confirmController.text.isNotEmpty && !passwordsMatch
                   ? context.l10n.passwordInterchangePasswordsDontMatch
@@ -480,7 +480,7 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
                   ),
                 )
               : Text(
-                  context.l10n.passwordInterchangeRunExport,
+                  context.l10n.exportLabel,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
         ),
@@ -705,7 +705,7 @@ class _ImportBodyState extends ConsumerState<_ImportBody> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.passwordInterchangeFileHeader,
+                  l10n.nounFileCapitalized,
                   style: textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
                 Text(
@@ -855,7 +855,7 @@ class _ImportBodyState extends ConsumerState<_ImportBody> {
             TextButton(
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
               onPressed: state.busy ? null : notifier.selectAll,
-              child: Text(l10n.passwordInterchangeSelectAll),
+              child: Text(l10n.actionSelectAll),
             ),
             TextButton(
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
@@ -1039,7 +1039,7 @@ class _ImportBodyState extends ConsumerState<_ImportBody> {
         children: [
           ToolPickerTile(
             icon: Icons.description_outlined,
-            label: l10n.passwordInterchangeFileHeader,
+            label: l10n.nounFileCapitalized,
             value: state.importFileName,
             emptyLabel: l10n.passwordInterchangeChooseFile,
             actionLabel: l10n.chooseFileButton,

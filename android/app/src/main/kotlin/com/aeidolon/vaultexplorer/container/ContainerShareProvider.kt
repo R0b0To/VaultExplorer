@@ -218,6 +218,13 @@ class ContainerShareProvider : ContentProvider() {
         val volId = doc.volId
         val fatPath = doc.fatPath
 
+        // parcelMode is already guaranteed to be MODE_READ_ONLY above.
+        if (ExternalReadCopy.isForeignCaller()) {
+            context?.takeIf { ExternalReadCopySettings.isEnabled(it) }
+                ?.let { ExternalReadCopy.open(it, volId, fatPath, null) }
+                ?.let { return it }
+        }
+
         val storageManager = context?.getSystemService(Context.STORAGE_SERVICE) as? StorageManager
             ?: throw FileNotFoundException("Could not obtain StorageManager")
 

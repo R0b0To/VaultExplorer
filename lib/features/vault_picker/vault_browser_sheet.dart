@@ -320,7 +320,7 @@ class _VaultBrowserScaffoldState extends ConsumerState<VaultBrowserScaffold> {
             prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon: IconButton(
               icon: const Icon(Icons.close_rounded),
-              tooltip: l10n.clearTooltip,
+              tooltip: l10n.clear,
               onPressed: _closeSearch,
             ),
           ),
@@ -424,7 +424,7 @@ class _VaultBrowserScaffoldState extends ConsumerState<VaultBrowserScaffold> {
       color: Colors.transparent,
       child: OptionPickerTile<int>(
         label: widget.selectorLabel?.call(context) ??
-            context.l10n.hashVerifierVaultPickerLabel,
+            context.l10n.vaultLabel,
         value: state.selectedContainer.volId,
         subtitle: state.selectedContainer.displayName,
         prefixIcon: Icons.folder_special_rounded,

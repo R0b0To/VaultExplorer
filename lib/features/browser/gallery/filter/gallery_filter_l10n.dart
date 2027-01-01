@@ -10,7 +10,7 @@ extension GalleryFilterLabelsContext on BuildContext {
     return GalleryFilterLabels(
       locale: Localizations.localeOf(this).toString(),
       photos: l.galleryTypePhotos,
-      videos: l.galleryTypeVideos,
+      videos: l.videosLabel,
       animated: l.galleryTypeAnimated,
       landscape: l.galleryOrientationLandscape,
       portrait: l.galleryOrientationPortrait,

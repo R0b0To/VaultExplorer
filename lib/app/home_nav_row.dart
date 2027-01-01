@@ -84,7 +84,7 @@ class _HomeNavRowState extends ConsumerState<HomeNavRow> {
             children: [
               IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
-                tooltip: l10n.backTooltip,
+                tooltip: l10n.backLabel,
                 onPressed: null,
               ),
               IconButton(

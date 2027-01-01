@@ -139,7 +139,7 @@ class FileManagerSkinScreen extends ConsumerWidget {
                         skin: skin,
                         onSelected: (preset) => notifier.setSkin(preset.skin),
                       ),
-                      SectionHeader(l10n.fileSkinFoldersHeader),
+                      SectionHeader(l10n.foldersLabel),
                       SectionCard(
                         children: _itemStyleTiles(
                           context,
@@ -157,7 +157,7 @@ class FileManagerSkinScreen extends ConsumerWidget {
                               notifier.setSkin(skin.copyWith(files: s)),
                         ),
                       ),
-                      SectionHeader(l10n.fileSkinTextHeader),
+                      SectionHeader(l10n.textLabel),
                       SectionCard(
                         children: [
                           _ColorTile(
@@ -314,7 +314,7 @@ class _ColorTile extends StatelessWidget {
       ),
       subtitle: Text(
         current == null
-            ? context.l10n.fileSkinColorDefault
+            ? context.l10n.defaultLabel
             : '#${skinColorToHex(current)}',
         style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
       ),

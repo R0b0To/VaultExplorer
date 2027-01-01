@@ -305,7 +305,7 @@ extension _ImageEditorSave on _ImageEditorScreenState {
           TextButton(
             onPressed: () =>
                 Navigator.of(dialogContext).pop(_ExitChoice.discard),
-            child: Text(l10n.discardButton),
+            child: Text(l10n.discard),
           ),
           if (!(widget.container?.readOnly ?? false))
             FilledButton(

@@ -67,6 +67,28 @@ std::string newUuid();
 // Inserts "_<n>" before a trailing ".bin" (or appends it) -- used to find a free name in /LOST+FOUND.
 std::string numberedName(const std::string& base, int n);
 
+// ---- repair journal ----------------------------------------------------------------------------------------------
+// Repair never deletes, and every rename or overwrite is written down *before* it happens, so it can be undone by
+// hand. The log lives in the vault root as ".ve-repair-log-<hex>.txt" (the leading dot makes the vault apps ignore
+// it) and holds ciphertext names and previous file contents only.
+class RepairJournal {
+public:
+    explicit RepairJournal(Storage& st) : st_(st) {}
+    // Each returns false when the line could not be saved: the change it describes must then not be made.
+    bool moved(const std::string& from, const std::string& to) { return add("moved\t" + from + "\t" + to); }
+    bool created(const std::string& path) { return add("created\t" + path); }
+    // [path] holds [content] and is about to be overwritten or removed. Refuses anything too large to keep.
+    bool saved(const std::string& path, const Bytes& content);
+    bool used() const { return !name_.empty(); }
+    static bool isJournal(const std::string& name);
+
+private:
+    bool add(const std::string& line);
+    Storage& st_;
+    std::string name_, text_;
+    int lines_ = 0;
+};
+
 // ---- per-format entry points -------------------------------------------------------------------------------------
 CheckResult checkGocryptfs(Storage& st, const Credentials& cr, const Hooks& hooks);
 RepairResult repairGocryptfs(Storage& st, const Credentials& cr, const Hooks& hooks);

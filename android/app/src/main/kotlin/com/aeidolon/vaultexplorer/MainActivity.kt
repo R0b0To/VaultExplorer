@@ -146,7 +146,7 @@ open class MainActivity : FlutterFragmentActivity() {
         ScheduledSyncHandlers(applicationContext)
     }
     private val cameraRecordingServiceHandlers = CameraRecordingServiceHandlers(this)
-    private val folderDocumentProviderHandlers = FolderDocumentProviderHandlers(this)
+    private val folderDocumentProviderHandlers = FolderDocumentProviderHandlers(this, ioExecutor)
     private val disguiseModeHandlers = DisguiseModeHandlers(this)
     private val secureStorageHandlers = SecureStorageHandlers(this)
     private val automationSettingsHandlers = AutomationSettingsHandlers(this)
@@ -188,6 +188,7 @@ open class MainActivity : FlutterFragmentActivity() {
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         setTheme(R.style.NormalTheme)
+        FlutterRendererInit.ensureInitializedIfNeeded(this, intent)
         super.onCreate(savedInstanceState)
         instances.add(this)
         ProcessExitDiagnostics.logOncePerProcess(this)
@@ -256,11 +257,16 @@ open class MainActivity : FlutterFragmentActivity() {
         // visible, so only audio needs to keep playing.
         if (nativePlayerManagerLazy.isInitialized()) nativePlayerManager.setAppInBackground(true)
         // A gallery video preview is only ever for a visible tile.
-        tilePreviewPlugin?.stopAll()
+        stopTilePreviews()
         tileAnimationPlugin?.stopAll()
         // Stopped from the PiP window: the person closed it.
         pipController.onStop()
         scheduleUiRelease()
+    }
+
+    /** Stops any gallery video-tile preview immediately so it frees its decoder. */
+    fun stopTilePreviews() {
+        tilePreviewPlugin?.stopAll()
     }
 
     /**

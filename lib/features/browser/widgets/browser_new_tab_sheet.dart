@@ -34,7 +34,7 @@ Future<bool> _ensureAllFilesAccess(BuildContext context, WidgetRef ref) async {
     context,
     title: context.l10n.localStoragePermissionTitle,
     message: context.l10n.filesPermissionMessage,
-    confirmLabel: context.l10n.localStorageGrantAccess,
+    confirmLabel: context.l10n.grantAccessButton,
   );
   if (shouldRequest) {
     await lifecycle.requestAllFilesAccess(openSettings: true);

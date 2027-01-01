@@ -359,7 +359,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
             value: HashVerifierMode.vault,
             icon: const Icon(Icons.lock_open_rounded, size: 16),
             label: Text(
-              context.l10n.hashVerifierModeVault,
+              context.l10n.vaultLabel,
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
@@ -439,7 +439,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
                       ToolModeItem(
                         value: HashVerifierMode.vault,
                         icon: Icons.lock_open_rounded,
-                        label: context.l10n.hashVerifierModeVault,
+                        label: context.l10n.vaultLabel,
                       ),
                     ],
                   ),
@@ -575,7 +575,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
                     ? null
                     : () => ref.read(hashVerifierProvider.notifier).clearComputeSources(),
                 child: Text(
-                  context.l10n.singleFileCryptoClearFilesButton,
+                  context.l10n.clear,
                   style: const TextStyle(fontSize: 11),
                 ),
               ),
@@ -602,7 +602,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
         if (state.computeBusy && state.computeSources.length > 1) ...[
           const SizedBox(height: 6),
           Text(
-            context.l10n.hashVerifierBatchProgressLabel(
+            context.l10n.batchFileProgressLabel(
               state.computeIndex,
               state.computeSources.length,
             ),
@@ -769,7 +769,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
               child: Text(
                 state.manifestSource == null
                     ? context.l10n.hashVerifierLoadManifestButton
-                    : context.l10n.hashVerifierChangeManifestButton,
+                    : context.l10n.changeButton,
                 maxLines: 2,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
@@ -1201,7 +1201,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
           padding: const EdgeInsets.symmetric(vertical: 24),
           child: Center(
             child: Text(
-              context.l10n.hashVerifierVaultNoVaultsMessage,
+              context.l10n.noVaultsMountedMessage,
               style: textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               textAlign: TextAlign.center,
               maxLines: 2,
@@ -1218,7 +1218,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OptionPickerTile<int>(
-          label: context.l10n.hashVerifierVaultPickerLabel,
+          label: context.l10n.vaultLabel,
           value: currentTarget.volId,
           prefixIcon: Icons.lock_open_rounded,
           options: [
@@ -1396,7 +1396,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
             ),
             const SizedBox(height: 8),
             Text(
-              context.l10n.hashVerifierVaultConfirmFilesLabel(state.vaultProgress.discoveredFiles),
+              context.l10n.fileCount(state.vaultProgress.discoveredFiles),
               style: textTheme.bodyMedium,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

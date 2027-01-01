@@ -79,7 +79,7 @@ class WizardScaffold extends StatelessWidget {
         shape: const StadiumBorder(),
       ),
       child: Text(
-        context.l10n.wizardBackButton,
+        context.l10n.backLabel,
         style: TextStyle(
           fontWeight: FontWeight.bold,
           fontSize: height < 46 ? 14 : 15,
@@ -432,7 +432,7 @@ class WizardScaffold extends StatelessWidget {
                           TextButton(
                             onPressed: busy ? null : () => _handleBackOrExit(context),
                             style: ButtonStyle(minimumSize: buttonSize, shape: buttonShape),
-                            child: Text(currentStep == 0 ? l10n.cancel : l10n.wizardBackButton),
+                            child: Text(currentStep == 0 ? l10n.cancel : l10n.backLabel),
                           ),
                           const SizedBox(width: 8),
                           FilledButton(

@@ -541,7 +541,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
             Expanded(
               child: WizardSelectionCard(
                 icon: Icons.phone_android_rounded,
-                title: l10n.storageLocationAppStorage,
+                title: l10n.appStorageLabel,
                 selected: state.inAppStorage,
                 enabled: !state.loading,
                 onTap: () => ref.read(createContainerProvider.notifier).setInAppStorage(true),
@@ -987,7 +987,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
           onChanged: (_) => setState(() {}),
           autofillHints: null,
           decoration: InputDecoration(
-            labelText: l10n.passwordFieldLabel,
+            labelText: l10n.passwordLabel,
             prefixIcon: Icon(Icons.key_rounded, size: 20, color: cs.primary),
             suffixIcon: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1057,7 +1057,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
           onChanged: (_) => setState(() {}),
           autofillHints: null,
           decoration: InputDecoration(
-            labelText: l10n.passwordFieldLabel,
+            labelText: l10n.passwordLabel,
             prefixIcon: Icon(Icons.key_rounded, size: 20, color: cs.primary),
             suffixIcon: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1118,7 +1118,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
             Padding(
               padding: const EdgeInsets.all(1),
               child: OptionPickerTile<String>(
-                label: l10n.gocryptfsCipherLabel,
+                label: l10n.contentCipherLabel,
                 value: state.gocryptfsCipher,
                 prefixIcon: Icons.enhanced_encryption_rounded,
                 options: const [
@@ -1152,7 +1152,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
             Padding(
               padding: const EdgeInsets.all(1),
               child: OptionPickerTile<String>(
-                label: l10n.cryfsCipherLabel,
+                label: l10n.contentCipherLabel,
                 value: state.cryfsCipher,
                 prefixIcon: Icons.enhanced_encryption_rounded,
                 options: const [
@@ -1459,7 +1459,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
     final rows = <Widget>[
       WizardSummaryRow(
         icon: Icons.category_rounded,
-        label: l10n.metaLabelType,
+        label: l10n.typeLabel,
         value: state.isFolderVault ? l10n.vaultKindFolderVault : l10n.vaultKindContainerFile,
       ),
     ];
@@ -1474,7 +1474,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
         WizardSummaryRow(
           icon: Icons.folder_rounded,
           label: l10n.vaultInfoLocationLabel,
-          value: state.inAppStorage ? l10n.storageLocationAppStorage : (state.folderVaultDisplayName ?? '—'),
+          value: state.inAppStorage ? l10n.appStorageLabel : (state.folderVaultDisplayName ?? '—'),
         ),
         if (state.inAppStorage)
           WizardSummaryRow(
@@ -1517,7 +1517,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
           WizardSummaryRow(
             icon: Icons.phone_android_rounded,
             label: l10n.vaultInfoLocationLabel,
-            value: l10n.storageLocationAppStorage,
+            value: l10n.appStorageLabel,
           ),
         WizardSummaryRow(
           icon: Icons.sd_card_rounded,
@@ -1543,7 +1543,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
           icon: Icons.password_outlined,
           label: l10n.wizardSummaryPimLabel,
           value: _pimCtrl.text.trim().isEmpty
-              ? l10n.wizardSummaryPimDefaultValue
+              ? l10n.defaultLabel
               : l10n.wizardPasswordSetValue,
         ),
         WizardSummaryRow(
@@ -1556,7 +1556,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
 
     rows.add(WizardSummaryRow(
       icon: Icons.key_rounded,
-      label: l10n.wizardSummaryPasswordLabel,
+      label: l10n.passwordLabel,
       value: (state.isFolderVault ? _folderVaultPasswordCtrl : _passwordCtrl).text.isNotEmpty
           ? l10n.wizardPasswordSetValue
           : l10n.wizardPasswordNotSetValue,

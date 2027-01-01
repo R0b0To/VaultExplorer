@@ -1422,7 +1422,7 @@ class UnlockController extends _$UnlockController {
       state = newLockout != null
           ? state._copy(
               patternError: true,
-              error: l10n.patternLockedForSeconds(newLockout.inSeconds),
+              error: l10n.lockedAfterFailedAttempts(newLockout.inSeconds),
             )
           : state._copy(patternError: true);
       Future.delayed(const Duration(milliseconds: 800), () {
@@ -1478,7 +1478,7 @@ class UnlockController extends _$UnlockController {
       state = newLockout != null
           ? state._copy(
               pinError: true,
-              error: l10n.pinLockedForSeconds(newLockout.inSeconds),
+              error: l10n.lockedAfterFailedAttempts(newLockout.inSeconds),
             )
           : state._copy(pinError: true);
       Future.delayed(const Duration(milliseconds: 800), () {

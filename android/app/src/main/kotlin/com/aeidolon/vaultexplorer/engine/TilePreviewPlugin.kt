@@ -20,6 +20,7 @@ import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.mp4.Mp4Extractor
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.camera.SCRATCHPAD_HANDLE_PREFIX
+import com.aeidolon.vaultexplorer.container.VideoThumbnailCoordinator
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -127,7 +128,10 @@ class TilePreviewPlugin(
         val isLocalStorage = call.argument<Boolean>("isLocalStorage") ?: false
         val maxDurationMs = (call.argument<Number>("maxDurationMs") ?: 10_000).toLong()
 
-        if (filePath.isEmpty() || (isLocalStorage && filePath.startsWith(SCRATCHPAD_HANDLE_PREFIX))) {
+        if (VideoThumbnailCoordinator.isPlaybackActive ||
+            filePath.isEmpty() ||
+            (isLocalStorage && filePath.startsWith(SCRATCHPAD_HANDLE_PREFIX))
+        ) {
             result.success(null)
             return
         }

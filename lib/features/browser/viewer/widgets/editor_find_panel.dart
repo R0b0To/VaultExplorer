@@ -71,7 +71,7 @@ class EditorFindPanel extends StatelessWidget implements PreferredSizeWidget {
                       decoration: InputDecoration(
                         isDense: true,
                         border: InputBorder.none,
-                        hintText: context.l10n.textEditorFindHint,
+                        hintText: context.l10n.findLabel,
                       ),
                       onSubmitted: (_) {
                         if (matchCount > 0) controller.nextMatch();
@@ -81,7 +81,7 @@ class EditorFindPanel extends StatelessWidget implements PreferredSizeWidget {
                   if (hasQuery) ...[
                     Text(
                       matchCount == 0
-                          ? context.l10n.textEditorNoMatches
+                          ? context.l10n.noResultsTitle
                           : '${currentIndex + 1}/$matchCount',
                       style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                     ),
@@ -136,13 +136,13 @@ class EditorFindPanel extends StatelessWidget implements PreferredSizeWidget {
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          hintText: context.l10n.textEditorReplaceHint,
+                          hintText: context.l10n.replaceLabel,
                         ),
                       ),
                     ),
                     TextButton(
                       onPressed: matchCount > 0 ? controller.replaceMatch : null,
-                      child: Text(context.l10n.textEditorReplaceHint),
+                      child: Text(context.l10n.replaceLabel),
                     ),
                     TextButton(
                       onPressed: matchCount > 0 ? controller.replaceAllMatches : null,

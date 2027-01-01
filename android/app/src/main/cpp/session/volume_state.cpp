@@ -43,6 +43,7 @@ void VolumeState::reset() {
     fsType = FS_UNKNOWN;
     fatActiveFiles = 0;
     fatNeedsRemount = false;
+    fatRootDirFull = false;
     ntfsVol = nullptr;
     extFs = nullptr;
     extBitmapsLoaded = false;

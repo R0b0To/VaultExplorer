@@ -198,7 +198,7 @@ class VaultInfoDetails extends ConsumerWidget {
               action: TextButton(
                 onPressed: () =>
                     ref.read(vaultInfoProvider(uri).notifier).retry(),
-                child: Text(context.l10n.retryButtonLabel),
+                child: Text(context.l10n.retryButton),
               ),
             )
           else
@@ -206,7 +206,7 @@ class VaultInfoDetails extends ConsumerWidget {
               icon: Icons.error_outline_rounded,
               title: context.l10n.vaultInfoLoadFailedTitle,
               message: context.l10n.vaultInfoLoadFailedMessage,
-              actionLabel: context.l10n.retryButtonLabel,
+              actionLabel: context.l10n.retryButton,
               actionIcon: Icons.refresh_rounded,
               onAction: () => ref.read(vaultInfoProvider(uri).notifier).retry(),
             ),
@@ -366,7 +366,7 @@ class VaultInfoDetails extends ConsumerWidget {
     return [
       SectionCard(children: [
         if (vaultFormat != null)
-          _InfoRow(label: context.l10n.vaultInfoVaultFormatLabel, value: '$vaultFormat'),
+          _InfoRow(label: context.l10n.vaultFormatLabel, value: '$vaultFormat'),
         if (cipherCombo != null)
           _InfoRow(label: context.l10n.vaultInfoCipherComboLabel, value: cipherCombo),
         if (threshold != null)
@@ -392,7 +392,7 @@ class VaultInfoDetails extends ConsumerWidget {
         if (version != null)
           _InfoRow(label: context.l10n.vaultInfoFormatVersionLabel, value: '$version'),
         if (cipher != null)
-          _InfoRow(label: context.l10n.vaultInfoContentCipherLabel, value: cipher),
+          _InfoRow(label: context.l10n.contentCipherLabel, value: cipher),
         if (plaintextNames != null)
           _InfoRow(
             label: context.l10n.vaultInfoFilenameEncryptionLabel,

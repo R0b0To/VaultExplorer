@@ -58,6 +58,7 @@ import 'package:vaultexplorer/features/browser/viewer/pip/desktop_pip_window.dar
 import 'package:vaultexplorer/features/browser/viewer/pip/picture_in_picture_bridge.dart';
 import 'package:vaultexplorer/features/browser/viewer/pip/picture_in_picture_coordinator.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_prefetch_controller.dart';
+import 'package:vaultexplorer/features/browser/viewer/native_media3_controller.dart';
 import 'package:vaultexplorer/features/browser/viewer/playlist_controller.dart';
 import 'package:vaultexplorer/features/browser/viewer/playlist_swipe_claim.dart';
 import 'package:vaultexplorer/features/browser/viewer/screen_brightness_bridge.dart';
@@ -306,6 +307,10 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
   /// controls not yet there), 1 otherwise. A factor of its own: the swipe
   /// progress also fades the video itself, which must stay solid here.
   final ValueNotifier<double> _openReveal = ValueNotifier<double>(1.0);
+
+  /// Tracks which video file (if any) currently has 360° spherical view turned
+  /// on manually or via the on-screen pill, so the More menu stays in sync.
+  String? _sphericalModeFile;
 
   /// Set while the video grows out of the floating window.
   final ValueNotifier<_ExpandFlight?> _expandFlight =
@@ -1775,7 +1780,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
     MediaDecoderMode mode,
   ) {
     return switch (mode) {
-      MediaDecoderMode.auto => l10n.decoderAutoOption,
+      MediaDecoderMode.auto => l10n.automaticLabel,
       MediaDecoderMode.hardware => l10n.decoderHardwareOption,
       MediaDecoderMode.software => l10n.decoderSoftwareOption,
       MediaDecoderMode.ffmpeg => l10n.decoderFfmpegOption,
@@ -2471,6 +2476,17 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                 volumeBoostGainMb: gestureConfig.volumeBoostGainMb,
                 videoDecoderMode: gestureConfig.videoDecoderMode,
                 audioDecoderMode: gestureConfig.audioDecoderMode,
+                sphericalMode: _sphericalModeFile == fileName,
+                onSphericalModeChanged: (enabled) {
+                  if (!mounted) return;
+                  setState(() {
+                    if (enabled) {
+                      _sphericalModeFile = fileName;
+                    } else if (_sphericalModeFile == fileName) {
+                      _sphericalModeFile = null;
+                    }
+                  });
+                },
                 progressNotifier: _videoProgressNotifier,
                 abLoopListenable: _abLoopNotifier,
                 onSubtitlesAvailableChanged: (val) {
@@ -2706,7 +2722,29 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
       onMenuClosed: _menuClosed,
       isImage: MediaViewerConstants.isImage(_playlistController.currentFile),
       isAudio: MediaViewerConstants.isAudio(_playlistController.currentFile),
+      isSphericalMode:
+          _sphericalModeFile != null &&
+          _sphericalModeFile == _playlistController.currentFile,
+      onToggleSphericalMode: PlatformFeatures.isAndroid
+          ? _toggleSphericalModeFromMenu
+          : null,
     );
+  }
+
+  void _toggleSphericalModeFromMenu() {
+    final currentFile = _playlistController.currentFile;
+    if (currentFile.isEmpty ||
+        MediaViewerConstants.isImage(currentFile) ||
+        MediaViewerConstants.isAudio(currentFile)) {
+      return;
+    }
+    if (_sphericalModeFile == currentFile) {
+      setState(() => _sphericalModeFile = null);
+      return;
+    }
+    final controller = _playbackManager.activeController;
+    if (controller?.backend is! NativeMedia3Controller) return;
+    setState(() => _sphericalModeFile = currentFile);
   }
 
   Widget _buildViewer(BuildContext context) {

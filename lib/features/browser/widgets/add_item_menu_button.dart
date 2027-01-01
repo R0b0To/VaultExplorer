@@ -245,7 +245,7 @@ List<Widget> buildAddItemMenuChildren({
       // around it would disable screen-off auto-lock for the whole time
       // the camera is open.
       onPressed: onCaptureFromCamera,
-      child: Text(context.l10n.camera),
+      child: Text(context.l10n.cameraLabel),
     ),
     if (PlatformFeatures.audioRecorder)
     MenuItemButton(

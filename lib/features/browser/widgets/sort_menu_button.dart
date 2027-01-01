@@ -23,9 +23,9 @@ List<Widget> buildSortMenuItems({
   final l10n = context.l10n;
   return [
     for (final (field, label) in [
-      (SortBy.name, l10n.sortFieldName),
+      (SortBy.name, l10n.nameLabel),
       (SortBy.size, l10n.sortFieldSize),
-      (SortBy.extension, l10n.sortFieldType),
+      (SortBy.extension, l10n.typeLabel),
       (SortBy.date, l10n.sortFieldDate),
     ])
       MenuItemButton(

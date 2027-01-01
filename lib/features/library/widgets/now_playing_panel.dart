@@ -1422,7 +1422,7 @@ class _NowPlayingPageState extends State<_NowPlayingPage>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
-                            tooltip: l10n.nowPlayingShuffle,
+                            tooltip: l10n.shuffleLabel,
                             icon: Icon(
                               Icons.shuffle_rounded,
                               color: shuffled
@@ -1514,7 +1514,7 @@ class _NowPlayingPageState extends State<_NowPlayingPage>
                   onTap: _togglePlay,
                   child: Tooltip(
                     message:
-                        playing ? l10n.musicMiniPause : l10n.musicMiniPlay,
+                        playing ? l10n.pauseLabel : l10n.playLabel,
                     child: Icon(
                       playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                       size: playSize * 0.6,

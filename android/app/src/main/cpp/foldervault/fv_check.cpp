@@ -131,6 +131,40 @@ std::string numberedName(const std::string& base, int n) {
     return base + "_" + std::to_string(n);
 }
 
+namespace {
+constexpr const char* kJournalPrefix = ".ve-repair-log-";
+constexpr size_t kJournalMaxSaved = 64 * 1024;
+constexpr int kJournalLinesPerFile = 50;  // the file is rewritten per line: keep each one small
+}  // namespace
+
+bool RepairJournal::isJournal(const std::string& name) { return name.rfind(kJournalPrefix, 0) == 0; }
+
+bool RepairJournal::saved(const std::string& path, const Bytes& content) {
+    if (content.size() > kJournalMaxSaved) return false;
+    return add("saved\t" + path + "\t" + toHex(content.data(), content.size()));
+}
+
+bool RepairJournal::add(const std::string& line) {
+    if (name_.empty() || lines_ >= kJournalLinesPerFile) {
+        std::string fresh;
+        for (int tries = 0; tries < 20 && fresh.empty(); ++tries) {
+            uint8_t tag[4];
+            crypto::randomKey(tag, sizeof(tag));
+            const std::string candidate = kJournalPrefix + toHex(tag, sizeof(tag)) + ".txt";
+            if (!st_.existsNoFollow(candidate)) fresh = candidate;
+        }
+        if (fresh.empty()) return false;
+        name_ = fresh;
+        text_ = "# VaultExplorer repair log (hex = previous content). Nothing listed here was deleted.\n";
+        lines_ = 0;
+    }
+    const std::string next = text_ + line + "\n";
+    if (!st_.writeWholeAtomic(name_, reinterpret_cast<const uint8_t*>(next.data()), next.size())) return false;
+    text_ = next;
+    ++lines_;
+    return true;
+}
+
 }  // namespace detail
 
 CheckResult checkVault(VaultFormat format, Storage& storage, const Credentials& creds, const HostEnv& env, const Hooks& hooks) {

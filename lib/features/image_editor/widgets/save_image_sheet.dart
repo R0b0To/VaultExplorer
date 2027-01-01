@@ -185,7 +185,7 @@ class _SaveImageSheetState extends State<SaveImageSheet> {
           children: [
             IconButton(
               icon: const Icon(Icons.arrow_back_rounded),
-              tooltip: l10n.backTooltip,
+              tooltip: l10n.backLabel,
               onPressed: () => setState(() => _step = _Step.choose),
             ),
             Expanded(

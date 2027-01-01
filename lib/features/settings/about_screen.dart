@@ -324,7 +324,7 @@ class AboutScreen extends ConsumerWidget {
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 4),
                       title: Text(
-                        context.l10n.aboutReportIssueTitle,
+                        context.l10n.reportIssueSheetTitle,
                         style: textTheme.bodyMedium
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
@@ -468,7 +468,7 @@ class _PrivacySheet extends StatelessWidget {
         context.l10n.privacyPointScreenClipboardBody,
       ),
       if (!desktop) (
-        context.l10n.privacyPointMaskModeTitle,
+        context.l10n.discreteModeTitle,
         context.l10n.privacyPointMaskModeBody,
       ),
       (

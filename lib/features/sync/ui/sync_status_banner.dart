@@ -127,10 +127,10 @@ class SyncStatusBanner extends ConsumerWidget {
       actions: [
         if (single != null && onOpen != null)
           InlineBannerAction(
-            vault == null ? l10n.openAction : l10n.vaultSyncOpenFolderAction,
+            vault == null ? l10n.openAction : l10n.openFolderAction,
             () => onOpen!(single),
           ),
-        InlineBannerAction(l10n.autoSyncReviewAction, () {
+        InlineBannerAction(l10n.reviewAction, () {
           if (single != null) {
             _review(context, single);
           } else {

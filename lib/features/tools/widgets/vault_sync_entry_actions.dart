@@ -220,7 +220,7 @@ Future<bool> copyVaultSyncEntriesNow(
     showAppSnackBar(
       context,
       message: failed == 0
-          ? l10n.vaultSyncCopyDoneMessage
+          ? l10n.copiedMessage
           : l10n.vaultSyncCopyFailedMessage,
       tone: failed == 0 ? AppBannerTone.success : AppBannerTone.error,
     );
@@ -333,7 +333,7 @@ class _VaultSyncEntrySheet extends StatelessWidget {
       if (canOpenFolder)
         SheetOptionTile(
           icon: Icons.folder_open_rounded,
-          title: context.l10n.vaultSyncOpenFolderAction,
+          title: context.l10n.openFolderAction,
           onTap: () => closeThen(onOpenFolder!),
         ),
       if (leftIsFile && rightIsFile) ...[
@@ -535,7 +535,7 @@ class _SideDetailsCard extends StatelessWidget {
     } else {
       final parts = <String>[
         if (isDirOnSide)
-          context.l10n.vaultSyncDetailsFolder
+          context.l10n.nounFolderCapitalized
         else if (sizeBytes != null)
           formatBytes(sizeBytes),
         formatEntryDateTime(modifiedSecs ?? 0, context),

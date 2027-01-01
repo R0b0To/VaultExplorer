@@ -276,9 +276,9 @@ class _DecoyFileManagerScreenState extends ConsumerState<DecoyFileManagerScreen>
         ),
         body: AppEmptyState(
           icon: Icons.folder_off_outlined,
-          title: context.l10n.archiveExplorerPermissionTitle,
+          title: context.l10n.storageAccessNeededTitle,
           message: context.l10n.filesPermissionMessage,
-          actionLabel: context.l10n.archiveExplorerGrantAccess,
+          actionLabel: context.l10n.grantAccessButton,
           actionIcon: Icons.lock_open_rounded,
           onAction: _requestAccess,
         ),

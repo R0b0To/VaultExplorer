@@ -78,9 +78,9 @@ StorageCategoryStyle storageCategoryStyle(
 String storageCategoryLabel(BuildContext context, String category) {
   final l10n = context.l10n;
   return switch (category) {
-    StorageCategory.images => l10n.storageCategoryImages,
-    StorageCategory.videos => l10n.storageCategoryVideos,
-    StorageCategory.audio => l10n.storageCategoryAudio,
+    StorageCategory.images => l10n.imagesLabel,
+    StorageCategory.videos => l10n.videosLabel,
+    StorageCategory.audio => l10n.audioLabel,
     StorageCategory.documents => l10n.filterDocumentsOption,
     StorageCategory.archives => l10n.storageCategoryArchives,
     _ => l10n.mimeTypeOther,
@@ -185,7 +185,7 @@ class StorageNodeTile extends StatelessWidget {
       detail = node.path;
     } else {
       final first = node.isDir
-          ? l10n.storageAnalyzerFileCount(node.fileCount)
+          ? l10n.fileCount(node.fileCount)
           : storageCategoryLabel(context, node.category);
       detail = date == null ? first : '$first · $date';
     }
@@ -290,7 +290,7 @@ class StorageNodeTile extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(Icons.more_vert_rounded),
-                tooltip: l10n.optionsActionTooltip,
+                tooltip: l10n.optionsLabel,
                 visualDensity: VisualDensity.compact,
                 onPressed: () => actions.onMore(node),
               ),

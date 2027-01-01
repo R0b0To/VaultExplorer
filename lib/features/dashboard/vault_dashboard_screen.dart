@@ -511,7 +511,7 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
       context,
       title: context.l10n.localStoragePermissionTitle,
       message: context.l10n.filesPermissionMessage,
-      confirmLabel: context.l10n.localStorageGrantAccess,
+      confirmLabel: context.l10n.grantAccessButton,
     );
     if (!mounted) return;
     if (!shouldRequestAccess) {

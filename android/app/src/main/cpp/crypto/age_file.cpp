@@ -525,27 +525,21 @@ DecryptStatus decryptPayload(AgeReader& in, veplain::PlainSink& out, const uint8
     }
 }
 
-bool readExactly(int fd, uint8_t* out, size_t n, uint64_t offset) {
-    while (n > 0) {
-        const ssize_t r = pread(fd, out, n, static_cast<off_t>(offset));
-        if (r <= 0) return false;
-        out += r;
-        n -= static_cast<size_t>(r);
-        offset += static_cast<uint64_t>(r);
-    }
-    return true;
-}
-
 }  // namespace
 
 bool isAgeFile(int fd) { return detect(fd) != Format::None; }
 
 bool encrypt(int srcFd, int destFd, const uint8_t* passphrase, size_t passphraseLen, bool armor,
              const CancelCheck& cancel, const Progress& progress, int logN) {
-    if (srcFd < 0 || destFd < 0 || passphraseLen == 0 || logN < 1 || logN > kMaxLogN) return false;
-    struct stat st{};
-    if (fstat(srcFd, &st) != 0) return false;
-    const uint64_t size = static_cast<uint64_t>(st.st_size);
+    veplain::FdSource src(srcFd);
+    if (!src.ok()) return false;
+    return encrypt(src, destFd, passphrase, passphraseLen, armor, cancel, progress, logN);
+}
+
+bool encrypt(veplain::PlainSource& src, int destFd, const uint8_t* passphrase, size_t passphraseLen, bool armor,
+             const CancelCheck& cancel, const Progress& progress, int logN) {
+    if (destFd < 0 || passphraseLen == 0 || logN < 1 || logN > kMaxLogN) return false;
+    const uint64_t size = src.size();
     if (progress) progress(0, size);
 
     SecretVector pass;
@@ -590,7 +584,7 @@ bool encrypt(int srcFd, int destFd, const uint8_t* passphrase, size_t passphrase
     for (uint64_t counter = 0;; counter++) {
         if (cancelled(cancel)) return false;
         const size_t want = static_cast<size_t>(std::min<uint64_t>(kChunk, size - done));
-        if (!readExactly(srcFd, chunk.v.data(), want, done)) return false;
+        if (!src.readAt(done, chunk.v.data(), want)) return false;
         done += want;
         const bool last = done == size;
         uint8_t nonce[12];

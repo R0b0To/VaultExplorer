@@ -281,6 +281,25 @@ static void scenario(const char* label, Vault& v) {
     // delete, including a populated tree
     CHECK(v.deleteFile("empty.bin")); CHECK(!has(v, "", "F:empty.bin")); CHECK(!v.deleteFile("empty.bin"));
     CHECK(v.deleteFile("a")); CHECK(!has(v, "", "D:a")); { std::vector<DirEntry> gone; CHECK(!v.listDirectory("a", gone)); }
+    // Long names (shortened on disk): renaming over another file replaces it and leaves ONE entry of that name,
+    // and a refused folder move leaves both sides as they were.
+    {
+        const std::string one(180, 'p'), two(180, 'q');
+        const auto entries = [&](const std::string& name) {
+            std::vector<DirEntry> es;
+            CHECK(v.listDirectory("", es));
+            return std::count_if(es.begin(), es.end(), [&](const DirEntry& e) { return e.name == name; });
+        };
+        CHECK(put(v, one, small)); CHECK(put(v, two, odd));
+        CHECK(v.renameFile(one, two)); CHECK(get(v, two) == small);
+        CHECK_EQ(entries(one), 0); CHECK_EQ(entries(two), 1);
+        CHECK(v.createDirectory(one)); CHECK(put(v, one + "/x", odd));
+        CHECK(v.createDirectory("full")); CHECK(put(v, "full/y", odd));
+        CHECK(!v.renameFile(one, "full")); CHECK_EQ(entries(one), 1); CHECK(get(v, one + "/x") == odd);
+        CHECK(put(v, "plain", small));
+        CHECK(!v.renameFile("plain", one)); CHECK_EQ(entries(one), 1); CHECK(get(v, "plain") == small);
+        CHECK(v.deleteFile(one)); CHECK(v.deleteFile(two)); CHECK(v.deleteFile("full")); CHECK(v.deleteFile("plain"));
+    }
     // a missing parent must not be silently created
     CHECK(!put(v, "ghost/dir/file", small));
     // extract
@@ -2695,6 +2714,42 @@ static std::string findByContent(Vault& v, const std::string& vdir, const Bytes&
     return "";
 }
 
+static void removeKeyFileBackups(const std::string& root) {
+    for (const auto& e : std::filesystem::directory_iterator(root))
+        if (e.path().extension() == ".bkup") std::filesystem::remove(e.path());
+}
+static std::vector<std::pair<std::string, Bytes>> snapshotFiles(const std::string& root) {
+    std::vector<std::pair<std::string, Bytes>> out;
+    for (const auto& e : std::filesystem::recursive_directory_iterator(root))
+        if (e.is_regular_file()) out.emplace_back(e.path().string().substr(root.size() + 1), slurpBytes(e.path().string()));
+    return out;
+}
+// What "repair deletes nothing" means: every content that existed before is still in some file, or, if the file was
+// overwritten or removed, spelled out in the repair log.
+static bool nothingLost(const std::vector<std::pair<std::string, Bytes>>& before, const std::string& root) {
+    const auto after = snapshotFiles(root);
+    std::string log;
+    for (const auto& f : after)
+        if (f.first.rfind(".ve-repair-log-", 0) == 0) log.append(f.second.begin(), f.second.end());
+    bool ok = true;
+    for (const auto& old : before) {
+        if (old.second.empty()) continue;
+        bool kept = false;
+        for (const auto& now : after) kept = kept || now.second == old.second;
+        if (!kept && log.find(toHex(old.second.data(), old.second.size())) == std::string::npos) {
+            std::printf("    lost: %s (%zu bytes)\n", old.first.c_str(), old.second.size());
+            ok = false;
+        }
+    }
+    return ok;
+}
+static bool repairLogContains(const std::string& root, const std::string& text) {
+    for (const auto& f : snapshotFiles(root))
+        if (f.first.rfind(".ve-repair-log-", 0) == 0 &&
+            std::string(f.second.begin(), f.second.end()).find(text) != std::string::npos) return true;
+    return false;
+}
+
 // ---- gocryptfs --------------------------------------------------------------------------------------------------
 
 struct GcFixture {
@@ -2829,7 +2884,7 @@ static void testCheckGocryptfs() {
         spit(f.abs("gocryptfs.longname.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.name"), "x");
         std::filesystem::rename(f.abs(f.phys("big.bin")), f.abs("garbagegarbagegarbagegarbagegarbagegarbage"));
         auto r = ck::checkVault(VaultFormat::Gocryptfs, *f.st, credsPw(f.pw), {});
-        CHECK(hasIssue(r.report.issues, ck::Severity::Warning, "/top.txt", "0-byte"));
+        CHECK(!hasIssue(r.report.issues, ck::Severity::Warning, "/top.txt", ""));   // an empty file is 0 bytes
         CHECK(hasIssue(r.report.issues, ck::Severity::Info, "gocryptfs.longname", "Orphaned"));
         CHECK(hasIssue(r.report.issues, ck::Severity::Critical, "garbagegarbage", "Filename doesn't decrypt"));
     }
@@ -2888,20 +2943,17 @@ static void testRepairGocryptfs() {
         spit(f.abs(joinPath(f.phys("sub"), "gocryptfs.longname.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.name")), "x");
         auto r = ck::repairVault(VaultFormat::Gocryptfs, *f.st, credsPw(f.pw), {});
         CHECK(r.outcome == ck::Outcome::Ok);
-        // The quarantined file is still corrupt, and the final check says so -- but nothing else is left.
-        CHECK_EQ(r.report.remaining.size(), (size_t)1);
-        CHECK(hasIssue(r.report.remaining, ck::Severity::Critical, "/LOST+FOUND/corrupt_version_3_b.bin", "Unsupported file format version 3"));
-        CHECK(r.report.removed >= 1);     // the orphan sidecar
-        CHECK(r.report.recovered >= 2);   // renamed top.txt, bad-version b.bin
-        CHECK(r.report.fixed >= 1);       // the 0-byte a.txt got its header
+        // The bad-version file cannot be fixed: it stays under its own name and the final check says so.
+        CHECK(hasIssue(r.report.remaining, ck::Severity::Critical, "/sub/b.bin", "header"));
+        CHECK_EQ(r.report.removed, 0);
+        CHECK_EQ(r.report.recovered, 1);  // the renamed top.txt
+        CHECK(std::filesystem::exists(f.abs(joinPath(f.phys("sub"), "gocryptfs.longname.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.name"))));
         auto o = f.open();
         CHECK(o.status == OpenStatus::Ok);
         if (o.vault) {
             Vault& v = *o.vault;
             CHECK(!findByContent(v, "LOST+FOUND", f.top).empty());
-            bool corrupt = false;
-            for (auto& n : names(v, "LOST+FOUND")) if (n == "F:corrupt_version_3_b.bin") corrupt = true;
-            CHECK(corrupt);
+            CHECK(has(v, "sub", "F:b.bin"));
             CHECK(has(v, "sub", "F:a.txt") && v.getFileSize("sub/a.txt") == 0);
             CHECK(get(v, "sub/deeper/c.txt") == f.c);
         }
@@ -3090,6 +3142,7 @@ static void testCheckCryptomator() {
         CHECK(nd.outcome == ck::Outcome::InvalidVault && nd.message.find("'d' data directory") != std::string::npos);
         std::filesystem::rename(f.abs("d_gone"), f.abs("d"));
         std::filesystem::remove(f.abs("vault.cryptomator"));
+        removeKeyFileBackups(f.root);
         auto nv = ck::checkVault(VaultFormat::Cryptomator, *f.st, credsPw(f.pw), {});
         CHECK(nv.outcome == ck::Outcome::InvalidVault && nv.message.find("vault.cryptomator is missing") != std::string::npos);
     }
@@ -3130,6 +3183,7 @@ static void testCheckCryptomator() {
         CHECK(r.outcome == ck::Outcome::Ok && !r.report.deepScan);
         CHECK(hasIssue(r.report.issues, ck::Severity::Critical, "vault.cryptomator", ""));
         CHECK_EQ(r.report.issues.size(), (size_t)1);   // no flood of bogus per-file failures
+        removeKeyFileBackups(f.root);
         CHECK(ck::repairVault(VaultFormat::Cryptomator, *f.st, credsPw(f.pw), {}).outcome == ck::Outcome::InvalidVault);
     }
 }
@@ -3240,7 +3294,7 @@ static void testRepairCryptomator() {
             CHECK(!dirName.empty() && get(*o.vault, "LOST+FOUND/" + dirName + "/deeper/c.txt") == f.c);
         }
     }
-    {   // an empty orphan is deleted; things that are not ours are left alone; symlinks survive
+    {   // nothing is deleted, not even an empty orphan; things that are not ours are left alone; symlinks survive
         CmFixture f;
         std::filesystem::create_directories(f.abs("d/AB/ABCDEFGHIJKLMNOPQRSTUVWXYZ2345"));
         const std::string rootFolder = f.abs(parentOf(f.node("top.txt")));
@@ -3250,8 +3304,8 @@ static void testRepairCryptomator() {
         std::filesystem::create_directories(rootFolder + "/empty_foreign");
         auto r = ck::repairVault(VaultFormat::Cryptomator, *f.st, credsPw(f.pw), {});
         CHECK(r.outcome == ck::Outcome::Ok);
-        CHECK_EQ(r.report.removed, 1);
-        CHECK(!std::filesystem::exists(f.abs("d/AB/ABCDEFGHIJKLMNOPQRSTUVWXYZ2345")));
+        CHECK_EQ(r.report.removed, 0);
+        CHECK(std::filesystem::exists(f.abs("d/AB/ABCDEFGHIJKLMNOPQRSTUVWXYZ2345")));
         CHECK(std::filesystem::exists(rootFolder + "/not_a_vault_node/keep.txt"));
         CHECK(std::filesystem::exists(rootFolder + "/.sync") && std::filesystem::exists(rootFolder + "/empty_foreign"));
         CHECK(!std::filesystem::exists(rootFolder + "/not_a_vault_node/dir.c9r"));
@@ -3300,6 +3354,133 @@ static void testRepairCryptomator() {
 }
 
 // ---- CryFS ------------------------------------------------------------------------------------------------------
+
+static void testRepairNeverLosesData() {
+    std::puts("check & repair: nothing is ever lost");
+    {   // gocryptfs: every kind of damage at once
+        GcFixture f;
+        const std::string sub = f.phys("sub"), deeper = f.phys("sub/deeper"), top = f.phys("top.txt"), big = f.phys("big.bin");
+        spit(f.abs(joinPath(sub, "gocryptfs.diriv")), "short");                            // names below become unreadable
+        std::filesystem::rename(f.abs(top), f.abs("brokenbrokenbrokenbrokenbrokenbrokenbroken"));
+        std::filesystem::resize_file(f.abs(big), 9);                                       // truncated
+        spit(f.abs("gocryptfs.longname.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.name"), "syncing");
+        std::filesystem::create_directories(f.abs("XXXXXXXXXXXXXXXXXXXXXX"));              // empty, unreadable name
+        spit(f.abs("XXXXXXXXXXXXXXXXXXXXXX/gocryptfs.diriv"), std::string(16, 'd'));
+        const auto before = snapshotFiles(f.root);
+        auto r = ck::repairVault(VaultFormat::Gocryptfs, *f.st, credsPw(f.pw), {});
+        CHECK(r.outcome == ck::Outcome::Ok);
+        CHECK_EQ(r.report.removed, 0);
+        CHECK(nothingLost(before, f.root));
+        CHECK(repairLogContains(f.root, "moved\t"));
+        CHECK(std::filesystem::exists(f.abs(big)));                                         // left where it was
+    }
+    {   // gocryptfs: other programs' files are not damage and are not touched
+        GcFixture f;
+        std::filesystem::create_directories(f.abs(".stfolder"));
+        std::filesystem::create_directories(f.abs("@eaDir"));
+        spit(f.abs("@eaDir/thumb.jpg"), "synology");
+        spit(f.abs(".DS_Store"), "finder");
+        spit(f.abs("desktop.ini"), "[.ShellClassInfo]\nIconIndex=0\n");
+        auto c = ck::checkVault(VaultFormat::Gocryptfs, *f.st, credsPw(f.pw), {});
+        CHECK(c.report.healthy());
+        const auto before = snapshotFiles(f.root);
+        auto r = ck::repairVault(VaultFormat::Gocryptfs, *f.st, credsPw(f.pw), {});
+        CHECK(r.outcome == ck::Outcome::Ok && r.report.healthy() && r.report.recovered == 0 && r.report.fixed == 0);
+        CHECK(snapshotFiles(f.root) == before);                                             // not one write
+        CHECK(std::filesystem::exists(f.abs(".stfolder")));
+    }
+    for (const bool conflictCopy : {false, true}) {   // gocryptfs: a diriv that survives somewhere keeps the names
+        GcFixture f;
+        const std::string iv = joinPath(f.phys("sub"), "gocryptfs.diriv");
+        const Bytes good = slurpBytes(f.abs(iv));
+        const std::string text(good.begin(), good.end());
+        if (conflictCopy) {
+            spit(f.abs(iv + ".sync-conflict-20260101"), text);
+            std::filesystem::remove(f.abs(iv));
+        } else {
+            spit(f.abs(iv), text + "\n");
+        }
+        auto r = ck::repairVault(VaultFormat::Gocryptfs, *f.st, credsPw(f.pw), {});
+        CHECK(r.outcome == ck::Outcome::Ok && r.report.fixed == 1);
+        CHECK_EQ(r.report.recovered, 0);
+        CHECK(slurpBytes(f.abs(iv)) == good);
+        auto o = f.open();
+        CHECK(o.vault && get(*o.vault, "sub/a.txt") == f.a && get(*o.vault, "sub/deeper/c.txt") == f.c);
+    }
+    {   // gocryptfs: a damaged config is restored from its backup, only with the password that opens the backup
+        GcFixture f;
+        const Bytes conf = slurpBytes(f.abs("gocryptfs.conf"));
+        spit(f.abs("gocryptfs.conf.bak"), std::string(conf.begin(), conf.end()));
+        spit(f.abs("gocryptfs.conf"), "\x01\x02 garbage");
+        auto c = ck::checkVault(VaultFormat::Gocryptfs, *f.st, credsPw(f.pw), {});
+        CHECK(c.outcome == ck::Outcome::Ok && hasIssue(c.report.issues, ck::Severity::Critical, "/", "gocryptfs.conf.bak"));
+        Bytes bad = B("nope");
+        const auto before = snapshotFiles(f.root);
+        CHECK(ck::repairVault(VaultFormat::Gocryptfs, *f.st, credsPw(bad), {}).outcome == ck::Outcome::WrongPassword);
+        CHECK(snapshotFiles(f.root) == before);
+        auto r = ck::repairVault(VaultFormat::Gocryptfs, *f.st, credsPw(f.pw), {});
+        CHECK(r.outcome == ck::Outcome::Ok && r.report.healthy());
+        CHECK(slurpBytes(f.abs("gocryptfs.conf")) == conf);
+        CHECK(nothingLost(before, f.root));
+    }
+    for (const char* keyFile : {"masterkey.cryptomator", "vault.cryptomator"}) {   // Cryptomator key files
+        CmFixture f;
+        const Bytes good = slurpBytes(f.abs(keyFile));
+        spit(f.abs(keyFile), "\x01\x02 garbage");
+        auto c = ck::checkVault(VaultFormat::Cryptomator, *f.st, credsPw(f.pw), {});
+        CHECK(c.outcome == ck::Outcome::Ok && !c.report.healthy());
+        const auto before = snapshotFiles(f.root);
+        Bytes bad = B("nope");
+        CHECK(ck::repairVault(VaultFormat::Cryptomator, *f.st, credsPw(bad), {}).outcome != ck::Outcome::Ok);
+        CHECK(snapshotFiles(f.root) == before);
+        auto r = ck::repairVault(VaultFormat::Cryptomator, *f.st, credsPw(f.pw), {});
+        if (!(r.outcome == ck::Outcome::Ok && r.report.healthy())) dumpIssues(r.report.remaining);
+        CHECK(r.outcome == ck::Outcome::Ok && r.report.healthy() && r.report.fixed >= 1);
+        CHECK(slurpBytes(f.abs(keyFile)) == good);
+        CHECK(nothingLost(before, f.root));
+    }
+    {   // Cryptomator: a second pointer to a live folder (a sync conflict copy) is not turned into a second folder
+        CmFixture f;
+        const std::string node = f.node("sub");
+        const std::string copy = joinPath(parentOf(node), "NOTAVALIDCIPHERTEXTNAMEATALLNOTAVALID.c9r");
+        std::filesystem::copy(f.abs(node), f.abs(copy));
+        auto r = ck::repairVault(VaultFormat::Cryptomator, *f.st, credsPw(f.pw), {});
+        CHECK(r.outcome == ck::Outcome::Ok);
+        CHECK_EQ(r.report.recovered, 0);
+        CHECK(std::filesystem::exists(f.abs(copy)));
+        auto o = f.open();
+        CHECK(o.vault && get(*o.vault, "sub/a.txt") == f.a);
+    }
+    {   // Cryptomator: an id with something appended is read back instead of being replaced
+        CmFixture f;
+        const std::string pointer = joinPath(f.node("sub"), "dir.c9r");
+        const Bytes good = slurpBytes(f.abs(pointer));
+        spit(f.abs(pointer), std::string(good.begin(), good.end()) + std::string(2000, 'z'));
+        auto r = ck::repairVault(VaultFormat::Cryptomator, *f.st, credsPw(f.pw), {});
+        CHECK(r.outcome == ck::Outcome::Ok && r.report.healthy() && r.report.fixed == 1 && r.report.recovered == 0);
+        CHECK(slurpBytes(f.abs(pointer)) == good);
+    }
+    {   // Cryptomator: every kind of damage at once
+        CmFixture f;
+        const std::string top = f.node("top.txt"), sub = f.node("sub"), longNode = f.node("sub/" + f.longName);
+        const std::string folder = parentOf(top);
+        std::filesystem::rename(f.abs(top), f.abs(joinPath(folder, "NOTAVALIDCIPHERTEXTNAMEATALLNOTAVALID.c9r")));
+        spit(f.abs(joinPath(folder, "SHORTBADNAMESHORTBADNAME.c9r")), "tiny");
+        spit(f.abs(joinPath(folder, "EMPTYBADNAMEEMPTYBADNAME.c9r")), "");
+        std::filesystem::create_directories(f.abs(joinPath(folder, "EMPTYNODEEMPTYNODEEMPTY.c9r")));
+        spit(f.abs(joinPath(longNode, "name.c9s")), "not a name.c9r");
+        std::filesystem::rename(f.abs(sub), f.abs(joinPath(folder, "ALSONOTAVALIDCIPHERTEXTNAMEALSONOT.c9r")));
+        const auto before = snapshotFiles(f.root);
+        auto r = ck::repairVault(VaultFormat::Cryptomator, *f.st, credsPw(f.pw), {});
+        CHECK(r.outcome == ck::Outcome::Ok);
+        CHECK_EQ(r.report.removed, 0);
+        CHECK(nothingLost(before, f.root));
+        CHECK(std::filesystem::exists(f.abs(joinPath(folder, "EMPTYNODEEMPTYNODEEMPTY.c9r"))));
+        CHECK(std::filesystem::exists(f.abs(joinPath(folder, "EMPTYBADNAMEEMPTYBADNAME.c9r"))));
+        auto o = f.open();
+        CHECK(o.vault && !findByContent(*o.vault, "LOST+FOUND", f.top).empty());
+    }
+}
 
 static void testCheckCryfs() {
     std::puts("check & repair: cryfs check");
@@ -3684,6 +3865,7 @@ static void testCheckRepair() {
     testCheckCryptomator();
     testCheckRepairCryptomatorFormat7();
     testRepairCryptomator();
+    testRepairNeverLosesData();
     testCheckCryfs();
 }
 

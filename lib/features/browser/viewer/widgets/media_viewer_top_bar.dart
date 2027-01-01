@@ -11,7 +11,7 @@ import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_actio
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_action_glyph.dart';
 import 'package:vaultexplorer/core/widgets/menus/back_dismissible_menu_anchor.dart';
 
-enum _MoreMenuSelection { customizeControls }
+enum _MoreMenuSelection { toggleSpherical, customizeControls }
 
 class MediaViewerTopBar extends StatelessWidget {
   final PlaylistController playlistController;
@@ -31,6 +31,8 @@ class MediaViewerTopBar extends StatelessWidget {
   final VoidCallback? onMenuClosed;
   final bool isImage;
   final bool isAudio;
+  final bool isSphericalMode;
+  final VoidCallback? onToggleSphericalMode;
 
   /// Desktop only: puts the window into fullscreen and back. Null hides the
   /// button.
@@ -62,6 +64,8 @@ class MediaViewerTopBar extends StatelessWidget {
     this.onMenuClosed,
     required this.isImage,
     required this.isAudio,
+    this.isSphericalMode = false,
+    this.onToggleSphericalMode,
     this.onToggleFullscreen,
     this.isFullscreen = false,
     this.inTitleBar = false,
@@ -147,7 +151,7 @@ class MediaViewerTopBar extends StatelessWidget {
   Widget _buildBackButton(BuildContext context) => MediaViewerActionButton(
     action: MediaViewerAction.playPause,
     customIcon: Icons.arrow_back_rounded,
-    customTooltip: context.l10n.backTooltip,
+    customTooltip: context.l10n.backLabel,
     size: _buttonSize,
     iconSize: _iconSize,
     flat: inTitleBar,
@@ -324,6 +328,8 @@ class MediaViewerTopBar extends StatelessWidget {
         HapticFeedback.lightImpact();
         if (selection is MediaViewerAction) {
           onExecuteAction(selection);
+        } else if (selection == _MoreMenuSelection.toggleSpherical) {
+          onToggleSphericalMode?.call();
         } else {
           onCustomizeControls();
         }
@@ -365,6 +371,41 @@ class MediaViewerTopBar extends StatelessWidget {
             ),
           );
         }),
+        if (!isImage && !isAudio && onToggleSphericalMode != null) ...[
+          const PopupMenuDivider(),
+          PopupMenuItem<Object>(
+            value: _MoreMenuSelection.toggleSpherical,
+            child: Row(
+              children: [
+                Icon(
+                  Icons.explore_outlined,
+                  size: AppIconSize.small,
+                  color: isSphericalMode ? cs.primary : cs.onSurfaceVariant,
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    '360° view',
+                    style: isSphericalMode
+                        ? TextStyle(
+                            color: cs.primary,
+                            fontWeight: FontWeight.bold,
+                          )
+                        : null,
+                  ),
+                ),
+                if (isSphericalMode) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  Icon(
+                    Icons.check_rounded,
+                    size: AppIconSize.small,
+                    color: cs.primary,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
         const PopupMenuDivider(),
         PopupMenuItem<Object>(
           value: _MoreMenuSelection.customizeControls,

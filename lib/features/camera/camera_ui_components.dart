@@ -489,10 +489,10 @@ class CameraTopControlsBar extends StatelessWidget {
   });
 
   String _frameRateLabel(BuildContext context, int fps) =>
-      fps <= 0 ? context.l10n.cameraFrameRateAuto : '$fps fps';
+      fps <= 0 ? context.l10n.autoLabel : '$fps fps';
 
   String _segmentLabel(BuildContext context, int minutes) => minutes <= 0
-      ? context.l10n.cameraSegmentLengthOff
+      ? context.l10n.offLabel
       : context.l10n.cameraSegmentLengthMinutes(minutes);
 
   String _formatVideoResolution(String quality) {

@@ -1,33 +1,66 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/paper_backup_pdf.dart';
 import 'package:vaultexplorer/core/utils/qr_code.dart';
 import 'package:vaultexplorer/core/widgets/qr_code_painter.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
+import 'package:vaultexplorer/features/tools/widgets/paper_backup_text.dart';
 
-/// An armored age file as a QR code, the form PaperAge prints, with a button
-/// that saves it as a PNG. The code holds ciphertext only.
+/// An armored age file to keep on paper: shown as a QR code, the form PaperAge
+/// prints, and saved as a printable PDF, a PNG of the code, or copied as text.
+/// Everything here is ciphertext; only the title and notes typed for the PDF are
+/// printed in the clear.
 class QrBackupDialog extends ConsumerStatefulWidget {
-  const QrBackupDialog({super.key, required this.code, required this.sourceName});
+  const QrBackupDialog({
+    super.key,
+    required this.code,
+    required this.armored,
+    required this.sourceName,
+    required this.defaultTitle,
+    this.destination,
+  });
 
   final QrCode code;
 
-  /// The encrypted file's name, used to name the saved picture.
+  /// The text [code] holds.
+  final String armored;
+
+  /// The encrypted file's name, used to name the saved files.
   final String sourceName;
+
+  /// The PDF's heading when no title is typed.
+  final String defaultTitle;
+
+  /// The folder chosen on the encrypt screen, on the device or in a vault.
+  /// Saving goes there without asking; when null, each save asks.
+  final CryptoDestination? destination;
 
   @override
   ConsumerState<QrBackupDialog> createState() => _QrBackupDialogState();
 }
 
 class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
+  final _title = TextEditingController();
+  final _notes = TextEditingController();
+  PaperSize _paper = PaperSize.forCountry(WidgetsBinding.instance.platformDispatcher.locale.countryCode);
   bool _saving = false;
   String? _status;
   bool _failed = false;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
 
   Future<Uint8List> _renderPng() async {
     // 8 px a module prints sharply at any size.
@@ -42,11 +75,75 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
     return data!.buffer.asUint8List();
   }
 
-  Future<void> _save() async {
+  Future<Uint8List> _renderPdf() async {
     final l10n = context.l10n;
-    final folder = await ref
+    final direction = Directionality.of(context);
+    final locale = Localizations.localeOf(context);
+    final paper = _paper;
+    final width = paper.width - 2 * kPaperMargin;
+    final title = _title.text.trim();
+    final header = await drawPaperText(
+      [
+        (text: title.isEmpty ? widget.defaultTitle : title, size: 18, weight: FontWeight.w700, maxLines: 2),
+        (text: DateTime.now().toIso8601String().substring(0, 10), size: 10, weight: FontWeight.w400, maxLines: 1),
+        (text: _notes.text.trim(), size: 11, weight: FontWeight.w400, maxLines: 4),
+      ],
+      widthPt: width,
+      textDirection: direction,
+      locale: locale,
+    );
+    final instructions = await drawPaperText(
+      [(text: l10n.paperBackupInstructions, size: 9, weight: FontWeight.w400, maxLines: 6)],
+      widthPt: width,
+      textDirection: direction,
+      locale: locale,
+    );
+    return buildPaperBackupPdf(
+      paper: paper,
+      header: header,
+      instructions: instructions,
+      code: widget.code,
+      armored: widget.armored,
+    );
+  }
+
+  Future<CryptoDestination?> _pickFolder() async {
+    final picked = await ref
         .read(sessionLockControllerProvider)
         .withLockSuppression(() => ref.read(vaultLifecycleApiProvider).pickExtractFolder());
+    if (picked == null) return null;
+    return CryptoDestination.external(
+      displayName: picked.displayName,
+      externalPath: picked.path,
+      externalTreeUri: picked.treeUri,
+    );
+  }
+
+  /// False when a vault folder could not be written; a device folder throws.
+  Future<bool> _write(CryptoDestination folder, String fileName, Uint8List bytes) async {
+    if (!folder.isVault) {
+      await ref.read(vaultHashApiProvider).writeExternalFileBytes(
+        destinationPath: folder.externalPath,
+        destinationTreeUri: folder.externalTreeUri,
+        fileName: fileName,
+        bytes: bytes,
+      );
+      return true;
+    }
+    final container = folder.container!;
+    final directory = folder.relativePath!;
+    final operations = ref.read(fileOperationServiceProvider);
+    // Straight into the vault: no copy of the file is left on the device.
+    final written = await ref
+        .read(vaultFileIoApiProvider)
+        .writeWholeFile(container, directory.isEmpty ? fileName : '$directory/$fileName', bytes);
+    if (written) operations.notifyVolumeContentChanged(container.volId);
+    return written;
+  }
+
+  Future<void> _save(String extension, Future<Uint8List> Function() render, String savedMessage) async {
+    final l10n = context.l10n;
+    final folder = widget.destination ?? await _pickFolder();
     if (folder == null || !mounted) return;
     setState(() {
       _saving = true;
@@ -55,17 +152,14 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
     String status;
     var failed = false;
     try {
-      // A time stamp, so that saving again never replaces an earlier picture.
+      // A time stamp, so that saving again never replaces an earlier copy.
       final stamp = DateTime.now().toIso8601String().substring(0, 19).replaceAll(RegExp('[-:T]'), '');
-      await ref.read(vaultHashApiProvider).writeExternalFileBytes(
-        destinationPath: folder.path,
-        destinationTreeUri: folder.treeUri,
-        fileName: '${widget.sourceName}-qr-$stamp.png',
-        bytes: await _renderPng(),
-      );
-      status = l10n.imageSavedMessage;
+      final kind = extension == 'pdf' ? 'backup' : 'qr';
+      final bytes = await render();
+      failed = !await _write(folder, '${widget.sourceName}-$kind-$stamp.$extension', bytes);
+      status = failed ? l10n.saveFailedWithError(folder.displayName) : savedMessage;
     } catch (e) {
-      status = l10n.imageSaveFailedMessage('$e');
+      status = l10n.saveFailedWithError('$e');
       failed = true;
     }
     if (!mounted) return;
@@ -76,11 +170,23 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
     });
   }
 
+  Future<void> _copyText() async {
+    final message = context.l10n.copiedMessage;
+    // Ciphertext, so it may stay on the clipboard until something replaces it.
+    await Clipboard.setData(ClipboardData(text: widget.armored));
+    if (!mounted) return;
+    setState(() {
+      _status = message;
+      _failed = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = context.colors;
     final textTheme = context.typography;
     final l10n = context.l10n;
+    final hint = textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant);
     return Dialog(
       insetPadding: const EdgeInsets.all(12),
       child: ConstrainedBox(
@@ -92,12 +198,45 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
             children: [
               Text(l10n.qrBackupTitle, style: textTheme.titleMedium),
               const SizedBox(height: 12),
-              AspectRatio(aspectRatio: 1, child: CustomPaint(painter: QrCodePainter(widget.code))),
+              // Big enough to scan off the screen, without pushing the fields out of sight.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.45),
+                child: AspectRatio(aspectRatio: 1, child: CustomPaint(painter: QrCodePainter(widget.code))),
+              ),
               const SizedBox(height: 12),
-              Text(
-                l10n.qrBackupHint,
-                textAlign: TextAlign.center,
-                style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              Text(l10n.qrBackupHint, textAlign: TextAlign.center, style: hint),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _title,
+                enabled: !_saving,
+                maxLength: 80,
+                decoration: InputDecoration(
+                  labelText: l10n.titleLabel,
+                  hintText: widget.defaultTitle,
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  counterText: '',
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _notes,
+                enabled: !_saving,
+                minLines: 1,
+                maxLines: 4,
+                maxLength: 240,
+                decoration: InputDecoration(labelText: l10n.notesLabel, counterText: ''),
+              ),
+              const SizedBox(height: 4),
+              Text(l10n.paperBackupClearTextWarning, textAlign: TextAlign.center, style: hint),
+              const SizedBox(height: 8),
+              SegmentedButton<PaperSize>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: PaperSize.a4, label: Text('A4')),
+                  ButtonSegment(value: PaperSize.letter, label: Text('Letter')),
+                ],
+                selected: {_paper},
+                onSelectionChanged: _saving ? null : (selected) => setState(() => _paper = selected.first),
               ),
               if (_status != null) ...[
                 const SizedBox(height: 8),
@@ -107,12 +246,23 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
               Wrap(
                 alignment: WrapAlignment.center,
                 spacing: 8,
+                runSpacing: 4,
                 children: [
                   TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.close)),
+                  TextButton.icon(
+                    onPressed: _copyText,
+                    icon: const Icon(Icons.copy_rounded, size: 18),
+                    label: Text(l10n.paperBackupCopyText),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _saving ? null : () => _save('png', _renderPng, l10n.imageSavedMessage),
+                    icon: const Icon(Icons.image_outlined, size: 18),
+                    label: Text(l10n.paperBackupSaveImage),
+                  ),
                   FilledButton.icon(
-                    onPressed: _saving ? null : _save,
-                    icon: const Icon(Icons.save_alt_rounded, size: 18),
-                    label: Text(l10n.save),
+                    onPressed: _saving ? null : () => _save('pdf', _renderPdf, l10n.paperBackupPdfSaved),
+                    icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                    label: Text(l10n.paperBackupSavePdf),
                   ),
                 ],
               ),

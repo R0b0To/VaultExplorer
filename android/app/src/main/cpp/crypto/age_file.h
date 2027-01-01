@@ -10,6 +10,7 @@
 #include <functional>
 
 #include "crypto/plain_sink.h"
+#include "crypto/plain_source.h"
 
 namespace veage {
 
@@ -37,6 +38,10 @@ bool isAgeFile(int fd);
 // the destination holds a partial result that the caller must delete. [passphrase] is UTF-8 (Java's modified
 // UTF-8 is accepted too, see the .cpp).
 bool encrypt(int srcFd, int destFd, const uint8_t* passphrase, size_t passphraseLen, bool armor,
+             const CancelCheck& cancel, const Progress& progress, int logN = kEncryptLogN);
+
+// The same, with the plaintext taken from [src], which need not be a file.
+bool encrypt(veplain::PlainSource& src, int destFd, const uint8_t* passphrase, size_t passphraseLen, bool armor,
              const CancelCheck& cancel, const Progress& progress, int logN = kEncryptLogN);
 
 DecryptStatus decrypt(int srcFd, int destFd, const uint8_t* passphrase, size_t passphraseLen,

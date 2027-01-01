@@ -130,7 +130,7 @@ enum SkinToken {
   static const List<String> legacyIdsInApplyOrder = ['background', 'text', 'textSecondary', 'appBar', 'onAppBar', 'card', 'cardActive', 'raised', 'accent', 'onAccent', 'selection', 'onSelection', 'divider', 'outline', 'fab', 'onFab', 'overlay'];
 
   String label(AppLocalizations l10n) => switch (this) {
-    SkinToken.surfacePage => l10n.skinTokenSurfacePage,
+    SkinToken.surfacePage => l10n.skinPageBackground,
     SkinToken.surfaceCard => l10n.skinTokenSurfaceCard,
     SkinToken.surfaceCardActive => l10n.skinTokenSurfaceCardActive,
     SkinToken.surfaceTile => l10n.skinTokenSurfaceTile,
@@ -146,7 +146,7 @@ enum SkinToken {
     SkinToken.chromeOnTopBar => l10n.skinTokenChromeOnTopBar,
     SkinToken.chromeBar => l10n.skinTokenChromeBar,
     SkinToken.accentPrimary => l10n.skinTokenAccentPrimary,
-    SkinToken.accentSecondary => l10n.skinTokenAccentSecondary,
+    SkinToken.accentSecondary => l10n.skinSecondaryAccent,
     SkinToken.accentTertiary => l10n.skinTokenAccentTertiary,
     SkinToken.accentTertiaryContainer => l10n.skinTokenAccentTertiaryContainer,
     SkinToken.accentOnTertiaryContainer => l10n.skinTokenAccentOnTertiaryContainer,
@@ -166,7 +166,7 @@ enum SkinToken {
     SkinToken.selectionFill => l10n.skinTokenSelectionFill,
     SkinToken.selectionOn => l10n.skinTokenSelectionOn,
     SkinToken.statusDanger => l10n.skinTokenStatusDanger,
-    SkinToken.statusOnDanger => l10n.skinTokenStatusOnDanger,
+    SkinToken.statusOnDanger => l10n.skinTextOnErrorColor,
     SkinToken.statusDangerContainer => l10n.skinTokenStatusDangerContainer,
     SkinToken.statusOnDangerContainer => l10n.skinTokenStatusOnDangerContainer,
     SkinToken.statusInfo => l10n.skinTokenStatusInfo,

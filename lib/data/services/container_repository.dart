@@ -76,7 +76,7 @@ enum ContainerUnlockMethod {
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
     ContainerUnlockMethod.password => l10n.unlockMethodManualPassword,
     ContainerUnlockMethod.rememberPassword => l10n.unlockMethodRememberPassword,
-    ContainerUnlockMethod.biometrics => l10n.unlockMethodBiometrics,
+    ContainerUnlockMethod.biometrics => l10n.biometricUnlockTitle,
     ContainerUnlockMethod.pattern => l10n.unlockMethodPattern,
     ContainerUnlockMethod.pin => l10n.unlockMethodPin,
   };

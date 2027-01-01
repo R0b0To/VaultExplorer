@@ -270,7 +270,7 @@ bool createContainer(int fd, const char* password, int pim, int64_t sizeBytes,
             memset(&mp, 0, sizeof(mp));
             mp.fmt = (useExFat ? FM_EXFAT : (FM_FAT | FM_FAT32)) | FM_SFD;
             mp.n_fat  = useExFat ? 1 : 2;
-            mp.n_root = 512;
+            mp.n_root = vc_fat_root_entries(DATA_SIZE);
             mp.au_size = useExFat ? 0 : vc_fat_cluster_size(DATA_SIZE);
             mp.align   = 0;
 
@@ -495,7 +495,7 @@ bool createLuksContainer(int fd, const char* password, int pim, int64_t sizeByte
             memset(&mp, 0, sizeof(mp));
             mp.fmt = (useExFat ? FM_EXFAT : (FM_FAT | FM_FAT32)) | FM_SFD;
             mp.n_fat = useExFat ? 1 : 2;
-            mp.n_root = 512;
+            mp.n_root = vc_fat_root_entries(dataAreaLengthBytes);
             mp.au_size = useExFat ? 0 : vc_fat_cluster_size(dataAreaLengthBytes);
             mp.align = 0;
             std::unique_ptr<unsigned char[]> mkfsBuf(new unsigned char[MKFS_WORK_BUF_SIZE]);
@@ -705,7 +705,7 @@ static bool createHiddenVolumePhase(int fd, int64_t sizeBytes,
                 opt.fmt = (useExFat ? FM_EXFAT : (FM_FAT | FM_FAT32)) | FM_SFD;
                 opt.n_fat = useExFat ? 1 : 2;
                 opt.align = 0;
-                opt.n_root = 512;
+                opt.n_root = vc_fat_root_entries(hiddenDataSize);
                 opt.au_size = useExFat ? 0 : vc_fat_cluster_size(hiddenDataSize);
                 if (f_mkfs(drivePaths[volId], &opt, workBuf.get(), MKFS_WORK_BUF_SIZE) != FR_OK) {
                     v.dataCtxInitialized = false;

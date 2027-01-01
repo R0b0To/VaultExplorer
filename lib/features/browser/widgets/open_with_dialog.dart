@@ -412,7 +412,7 @@ class OpenWithDialog {
         final mimeTiles = [
           row(
             icon: Icons.text_fields_rounded,
-            title: context.l10n.mimeTypeText,
+            title: context.l10n.textLabel,
             mimeType: 'text/plain',
           ),
           row(
@@ -427,7 +427,7 @@ class OpenWithDialog {
           ),
           row(
             icon: Icons.audio_file_outlined,
-            title: context.l10n.mimeTypeAudio,
+            title: context.l10n.audioLabel,
             mimeType: 'audio/*',
           ),
           row(

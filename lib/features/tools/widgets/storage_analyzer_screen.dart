@@ -304,7 +304,7 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
               const SizedBox(height: 2),
               Text(
                 node.isDir
-                    ? '${formatBytes(node.sizeBytes)} · ${l10n.storageAnalyzerFileCount(node.fileCount)}'
+                    ? '${formatBytes(node.sizeBytes)} · ${l10n.fileCount(node.fileCount)}'
                     : '${formatBytes(node.sizeBytes)} · ${storageCategoryLabel(context, node.category)}',
                 style: textTheme.bodyMedium?.copyWith(
                   color: cs.onSurfaceVariant,
@@ -337,7 +337,7 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
               if (node.isDir)
                 SheetOptionTile(
                   icon: Icons.folder_open_rounded,
-                  title: l10n.storageAnalyzerOpenFolder,
+                  title: l10n.openFolderAction,
                   onTap: () => closeThen(() {
                     notifier.openFolder(node.path);
                     // Flat lists have no folder to open into, so go where
@@ -666,7 +666,7 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
     } else if (r.failed == 0) {
       showAppSnackBar(
         context,
-        message: l10n.storageAnalyzerDeleteDone(formatBytes(r.freedBytes)),
+        message: l10n.freedSizeMessage(formatBytes(r.freedBytes)),
         tone: AppBannerTone.success,
       );
     } else if (r.deleted == 0) {
@@ -1047,7 +1047,7 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
             ToolModeItem(
               value: _StorageTab.folders,
               icon: Icons.folder_outlined,
-              label: l10n.storageAnalyzerTabFolders,
+              label: l10n.foldersLabel,
             ),
             ToolModeItem(
               value: _StorageTab.types,
@@ -1087,7 +1087,7 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
             ButtonSegment<_StorageTab>(
               value: _StorageTab.folders,
               label: Text(
-                l10n.storageAnalyzerTabFolders,
+                l10n.foldersLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.labelMedium,
@@ -1212,9 +1212,9 @@ class _UsageSummary extends StatelessWidget {
                   ),
                 Text(
                   hasCapacity
-                      ? '${l10n.storageAnalyzerFileCount(files)} · '
+                      ? '${l10n.fileCount(files)} · '
                             '${formatBytes(scanned)}'
-                      : l10n.storageAnalyzerFileCount(files),
+                      : l10n.fileCount(files),
                   style: textTheme.bodySmall?.copyWith(
                     color: cs.onSurfaceVariant,
                   ),

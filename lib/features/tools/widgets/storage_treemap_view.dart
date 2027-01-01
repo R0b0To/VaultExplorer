@@ -129,7 +129,7 @@ class _StorageTreemapState extends State<StorageTreemap> {
                 (groupCategory.isNotEmpty && groupCategory == filter);
 
             tile = _TreemapTile(
-              label: l10n.storageAnalyzerItemCount(e.grouped.length),
+              label: l10n.itemsCount(e.grouped.length),
               sizeText: formatBytes(e.bytes),
               icon: isPureOrDominant
                   ? storageCategoryIcon(dominantCategory)

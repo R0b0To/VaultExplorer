@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/mask_reveal_window.dart';
 import 'package:vaultexplorer/core/utils/session_lock_wording.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
@@ -41,6 +42,7 @@ import 'package:vaultexplorer/features/lock/widgets/pin_setup_sheet.dart';
 import 'package:vaultexplorer/data/services/secure_screen_policy.dart';
 import 'package:vaultexplorer/data/services/settings_backup_service.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/quick_password_generator_sheet.dart';
+import 'package:vaultexplorer/features/decoy/widgets/mask_unlock_practice_dialog.dart';
 import 'package:vaultexplorer/features/authenticator/authenticator_settings_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_toolbar_settings_screen.dart';
 import 'package:vaultexplorer/features/settings/about_screen.dart';
@@ -1034,7 +1036,7 @@ class _SecuritySettingsScreenState
 
   String _credentialName(BuildContext ctx, MasterUnlockMethod method) =>
       switch (method) {
-        MasterUnlockMethod.password => ctx.l10n.masterCredentialPassword,
+        MasterUnlockMethod.password => ctx.l10n.passwordLabel,
         MasterUnlockMethod.pin => ctx.l10n.fieldPin,
         MasterUnlockMethod.pattern => ctx.l10n.masterCredentialPattern,
         MasterUnlockMethod.biometrics => method.getLocalizedLabel(ctx.l10n),
@@ -1519,16 +1521,15 @@ class _SecuritySettingsScreenState
   }
 
   Future<void> _setDiscreteMode(bool enable) async {
-    final confirmed = await showAppConfirmDialog(
-      context,
-      title: enable
-          ? context.l10n.enableDiscreteModeTitle
-          : context.l10n.disableDiscreteModeTitle,
-      message: enable
-          ? context.l10n.enableDiscreteModeMessage
-          : context.l10n.disableDiscreteModeMessage,
-      confirmLabel: enable ? context.l10n.enable : context.l10n.disable,
-    );
+    // Turning it on takes a practice run of the hold that gets back out.
+    final confirmed = enable
+        ? await showMaskUnlockPracticeDialog(context)
+        : await showAppConfirmDialog(
+            context,
+            title: context.l10n.disableDiscreteModeTitle,
+            message: context.l10n.disableDiscreteModeMessage,
+            confirmLabel: context.l10n.disable,
+          );
     if (!confirmed || !mounted) return;
 
     final targetMode = enable ? DisguiseMode.decoy : DisguiseMode.vault;
@@ -2342,7 +2343,7 @@ class StorageServicesSettingsScreen extends ConsumerWidget {
                 options: [
                   SelectOption(
                     value: kMemoryProfileAuto,
-                    label: context.l10n.memoryProfileAuto,
+                    label: context.l10n.autoLabel,
                   ),
                   SelectOption(
                     value: kMemoryProfileLow,
@@ -2466,6 +2467,39 @@ class StorageServicesSettingsScreen extends ConsumerWidget {
                       (s) => s.copyWith(defaultDocumentProvider: v),
                     ),
               ),
+              if (PlatformFeatures.storageIntegrationSettings)
+                CompactSwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  title: Text(
+                    context.l10n.externalReadCompatTitle,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    context.l10n.externalReadCompatSubtitle,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  value: state.externalReadCompatEnabled,
+                  onChanged: (v) async {
+                    final ok = await ref
+                        .read(appSettingsControllerProvider.notifier)
+                        .setExternalReadCompatEnabled(v);
+                    if (!ok && context.mounted) {
+                      showAppSnackBar(
+                        context,
+                        message:
+                            context.l10n.externalReadCompatUpdateErrorMessage,
+                        tone: AppBannerTone.warning,
+                      );
+                    }
+                  },
+                ),
+              if (PlatformFeatures.storageIntegrationSettings &&
+                  state.externalReadCompatEnabled)
+                const _ExternalReadCopyCacheRow(),
               CompactSwitchListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                 title: Text(
@@ -2531,6 +2565,98 @@ class StorageServicesSettingsScreen extends ConsumerWidget {
         ),
       ),
       body: body,
+    );
+  }
+}
+
+class _ExternalReadCopyCacheRow extends ConsumerStatefulWidget {
+  const _ExternalReadCopyCacheRow();
+
+  @override
+  ConsumerState<_ExternalReadCopyCacheRow> createState() =>
+      _ExternalReadCopyCacheRowState();
+}
+
+class _ExternalReadCopyCacheRowState
+    extends ConsumerState<_ExternalReadCopyCacheRow> {
+  ({int usedBytes, int budgetBytes, int count})? _info;
+  bool _loading = true;
+  bool _clearing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final info = await ref
+        .read(vaultLifecycleApiProvider)
+        .getExternalReadCopyCacheInfo();
+    if (!mounted) return;
+    setState(() {
+      _info = info;
+      _loading = false;
+    });
+  }
+
+  Future<void> _clear() async {
+    if (_clearing) return;
+    setState(() => _clearing = true);
+    final freed = await ref
+        .read(vaultLifecycleApiProvider)
+        .clearExternalReadCopyCache();
+    if (!mounted) return;
+    setState(() => _clearing = false);
+    showAppSnackBar(
+      context,
+      message: freed == null
+          ? context.l10n.mirrorCacheClearFailedMessage
+          : context.l10n.freedSizeMessage(formatBytes(freed)),
+      tone: freed == null ? AppBannerTone.error : AppBannerTone.success,
+    );
+    if (freed != null) await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final info = _info;
+    final hasCopies = info != null && (info.usedBytes > 0 || info.count > 0);
+    final usageLabel = _loading
+        ? null
+        : info == null
+        ? l10n.externalReadCacheLoadFailed
+        : l10n.mirrorCacheInUseValue(
+            formatBytes(info.usedBytes),
+            formatBytes(info.budgetBytes),
+          );
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      leading: Icon(Icons.delete_sweep_outlined, color: cs.primary),
+      title: Text(
+        usageLabel == null
+            ? l10n.externalReadCacheTitle
+            : '${l10n.externalReadCacheTitle} · $usageLabel',
+        style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(
+        l10n.externalReadCacheSubtitle,
+        style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+      ),
+      trailing: _clearing
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : TextButton(
+              onPressed: hasCopies ? _clear : null,
+              child: Text(l10n.clear),
+            ),
     );
   }
 }
@@ -3047,7 +3173,7 @@ class AppearanceSettingsScreen extends ConsumerWidget {
           const SizedBox(height: 16),
 
           // Dashboard Layout & Cards
-          SectionHeader(context.l10n.navBarVaultsLabel),
+          SectionHeader(context.l10n.vaultsLabel),
           SectionCard(
             children: [
               CompactSwitchListTile(

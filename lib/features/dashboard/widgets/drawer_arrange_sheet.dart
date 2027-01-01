@@ -41,7 +41,7 @@ class DrawerSectionsEditor extends ConsumerWidget {
   String _label(BuildContext context, DrawerSection section) {
     final l10n = context.l10n;
     return switch (section) {
-      DrawerSection.vaults => l10n.vaultsSectionTitle,
+      DrawerSection.vaults => l10n.vaultsLabel,
       DrawerSection.bookmarks => l10n.drawerBookmarksSectionTitle,
       DrawerSection.storage => l10n.storageLocationsTitle,
       DrawerSection.categories => l10n.categoriesSectionTitle,

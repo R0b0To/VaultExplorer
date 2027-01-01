@@ -92,6 +92,15 @@ class VaultItemsService {
     VaultItem item,
   ) async => (await trySaveItem(container, path, item)) == null;
 
+  /// A temporary name beside [path] that fits where `<path>.tmp` does not: it
+  /// takes one entry of a full FAT12/16 top folder (8.3, lower case), and stays
+  /// within the name limit when [path]'s own name is at it.
+  static String _shortTmpPath(String path) {
+    final folder = path.substring(0, path.lastIndexOf('/') + 1);
+    final hash = (path.hashCode & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
+    return '${folder}ve$hash.tmp';
+  }
+
   /// Saves [item] at [path] (write to `<path>.tmp`, commit, replace).
   /// Returns null on success, otherwise which step failed and the engine's
   /// error code if it raised one. The failure never carries the item's
@@ -112,11 +121,20 @@ class VaultItemsService {
       final jsonStr = jsonEncode(item.toJson());
       final bytes = Uint8List.fromList(utf8.encode(jsonStr));
 
-      final tmpPath = '$path.tmp';
+      var tmpPath = '$path.tmp';
       // Clears a leftover from an interrupted save; "nothing to delete" is the normal answer.
       await _fileIo.deleteFile(container, tmpPath);
 
-      if (!await _fileIo.writeFileChunk(container, tmpPath, 0, bytes)) return fail();
+      if (!await _fileIo.writeFileChunk(container, tmpPath, 0, bytes)) {
+        // Whatever the failed attempt left behind is only clutter.
+        await _fileIo.deleteFile(container, tmpPath);
+        tmpPath = _shortTmpPath(path);
+        await _fileIo.deleteFile(container, tmpPath);
+        if (!await _fileIo.writeFileChunk(container, tmpPath, 0, bytes)) {
+          await _fileIo.deleteFile(container, tmpPath);
+          return fail();
+        }
+      }
       step = VaultItemSaveStep.commit;
       if (!await _lifecycle.finishWrite(container, tmpPath)) return fail();
 

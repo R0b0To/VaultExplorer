@@ -77,6 +77,11 @@ internal object NativeVolumeManager {
     @JvmStatic external fun nativeWriteFileChunk(volId: Int, path: String, offset: Long, data: ByteArray): Boolean
     @JvmStatic external fun nativeFinishWrite(volId: Int, path: String): Boolean
 
+    /** In-place write, disk images only; false for a folder vault. Never truncates. */
+    @JvmStatic external fun nativeWriteFileAt(volId: Int, path: String, offset: Long, data: ByteArray): Boolean
+    /** Disk images only. Growing zero-fills. */
+    @JvmStatic external fun nativeTruncateFile(volId: Int, path: String, size: Long): Boolean
+
     /**
      * One file between two attached volumes, through memory only. Replaces the destination; a failed
      * or cancelled copy removes what it created. Progress and cancellation follow [opId] (0 = untracked),

@@ -80,6 +80,7 @@ import 'package:vaultexplorer/features/browser/viewer/widgets/audio_equalizer_sh
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_diagnostics_sheet.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/swipe_to_dismiss_layer.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/video_scrub_fullscreen_layer.dart';
+import 'package:vaultexplorer/features/browser/metadata/motion_photo_locator.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/image_special_modes_layer.dart';
 import 'package:vaultexplorer/features/image_editor/image_editor_screen.dart';
 import 'package:vaultexplorer/features/video_editor/video_editor_screen.dart';
@@ -523,6 +524,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
     MediaViewerAction.advancedSettings,
     MediaViewerAction.diagnostics,
     MediaViewerAction.lockControls,
+    MediaViewerAction.sphericalView,
   };
 
   MediaViewerToolbarConfig _effectiveToolbarConfig(
@@ -533,9 +535,11 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
     // Desktop has no system window for it, but the floating player stands in.
     final hidePictureInPicture =
         !PictureInPictureBridge.isSupported.value && !PlatformFeatures.isDesktop;
+    final hideSphericalView = !PlatformFeatures.isAndroid;
     if (!widget._isPreviewOnly &&
         !hideCarouselAction &&
-        !hidePictureInPicture) {
+        !hidePictureInPicture &&
+        !hideSphericalView) {
       return config;
     }
     List<MediaViewerAction> filter(List<MediaViewerAction> actions) =>
@@ -546,6 +550,10 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
           }
           if (hidePictureInPicture &&
               action == MediaViewerAction.pictureInPicture) {
+            return false;
+          }
+          if (hideSphericalView &&
+              action == MediaViewerAction.sphericalView) {
             return false;
           }
           return !hideCarouselAction ||
@@ -997,7 +1005,11 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
     _syncPictureInPicture();
   }
 
-  Future<void> _setMotionPhotoMode(String fileName, bool active) async {
+  Future<void> _setMotionPhotoMode(
+    String fileName,
+    bool active, {
+    MotionPhotoRange? byteRange,
+  }) async {
     if (!mounted || _playlistController.currentFile != fileName) return;
     if (!active) {
       if (_motionPhotoActiveFile != fileName) return;
@@ -1034,6 +1046,9 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
       videoDecoderMode: playbackSettings.videoDecoderMode,
       audioDecoderMode: playbackSettings.audioDecoderMode,
       mediaSession: false,
+      mediaStartOffset: byteRange?.start,
+      mediaEndOffset: byteRange?.end,
+      mediaExtensionOverride: byteRange != null ? '.mp4' : null,
     );
     if (!mounted ||
         activationToken != _motionPhotoActivationToken ||
@@ -2549,8 +2564,12 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                       showUI: _showUI,
                       motionPhotoActive: _motionPhotoActiveFile == fileName,
                       motionPhotoAutoplay: _motionPhotoAutoplay,
-                      onMotionPhotoChanged: (active) =>
-                          _setMotionPhotoMode(fileName, active),
+                      onMotionPhotoChanged: (active, {byteRange}) =>
+                          _setMotionPhotoMode(
+                            fileName,
+                            active,
+                            byteRange: byteRange,
+                          ),
                       onMotionPhotoAutoplayChanged: _setMotionPhotoAutoplay,
                       onPanoramaModeChanged: (active) =>
                           _setPanoramaMode(fileName, active),
@@ -2725,9 +2744,6 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
       isSphericalMode:
           _sphericalModeFile != null &&
           _sphericalModeFile == _playlistController.currentFile,
-      onToggleSphericalMode: PlatformFeatures.isAndroid
-          ? _toggleSphericalModeFromMenu
-          : null,
     );
   }
 
@@ -3535,6 +3551,11 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                                             slideshowDelaySeconds:
                                                 _slideshowDelaySeconds,
                                             isMuted: _isMuted,
+                                            isSphericalMode:
+                                                _sphericalModeFile != null &&
+                                                _sphericalModeFile ==
+                                                    _playlistController
+                                                        .currentFile,
                                             videoPlaybackMode:
                                                 _videoPlaybackMode,
                                             screenOrientationIcon:

@@ -40,6 +40,7 @@ class MediaViewerBottomControls extends StatelessWidget {
   final VoidCallback onStartHideTimer;
   final ValueChanged<bool> onShowUIChanged;
   final bool isCarouselVisible;
+  final bool isSphericalMode;
 
   /// Smaller buttons and tighter spacing for a pointer-driven desktop window,
   /// where the phone-sized touch targets look oversized.
@@ -71,6 +72,7 @@ class MediaViewerBottomControls extends StatelessWidget {
     required this.onStartHideTimer,
     required this.onShowUIChanged,
     this.isCarouselVisible = false,
+    this.isSphericalMode = false,
     this.compact = false,
     this.volumeListenable,
     this.onVolumeChanged,
@@ -181,6 +183,9 @@ class MediaViewerBottomControls extends StatelessWidget {
       }
     } else if (action == MediaViewerAction.thumbnailCarousel) {
       isHighlighted = isCarouselVisible;
+      highlightColor = cs.primary;
+    } else if (action == MediaViewerAction.sphericalView) {
+      isHighlighted = isSphericalMode;
       highlightColor = cs.primary;
     }
 

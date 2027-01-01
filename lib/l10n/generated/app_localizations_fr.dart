@@ -7406,6 +7406,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mediaViewerActionLockControls => 'Verrouiller les commandes';
 
   @override
+  String get mediaViewerActionSphericalView => '360° view';
+
+  @override
   String get mediaViewerHoldToUnlock => 'Maintenir pour déverrouiller';
 
   @override

@@ -33,7 +33,8 @@ enum MediaViewerAction {
   decoder,
   diagnostics,
   pictureInPicture,
-  lockControls;
+  lockControls,
+  sphericalView;
 
   IconData get icon => switch (this) {
         MediaViewerAction.playPause => Icons.play_arrow_rounded,
@@ -69,6 +70,7 @@ enum MediaViewerAction {
         MediaViewerAction.pictureInPicture =>
           Icons.picture_in_picture_alt_rounded,
         MediaViewerAction.lockControls => Icons.lock_outline_rounded,
+        MediaViewerAction.sphericalView => Icons.explore_outlined,
       };
 
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
@@ -103,6 +105,7 @@ enum MediaViewerAction {
         MediaViewerAction.diagnostics => l10n.mediaViewerActionDiagnostics,
         MediaViewerAction.pictureInPicture => l10n.pictureInPictureAction,
         MediaViewerAction.lockControls => l10n.mediaViewerActionLockControls,
+        MediaViewerAction.sphericalView => l10n.mediaViewerActionSphericalView,
       };
 
   bool isApplicable({required bool isImage, required bool isAudio, required bool isPlaylistMode}) {
@@ -123,7 +126,8 @@ enum MediaViewerAction {
           this == MediaViewerAction.abLoop ||
           this == MediaViewerAction.decoder ||
           this == MediaViewerAction.diagnostics ||
-          this == MediaViewerAction.pictureInPicture) {
+          this == MediaViewerAction.pictureInPicture ||
+          this == MediaViewerAction.sphericalView) {
         return false;
       }
       if (!isPlaylistMode &&
@@ -155,7 +159,9 @@ enum MediaViewerAction {
             this == MediaViewerAction.screenOrientation ||
             this == MediaViewerAction.aspectRatio ||
             // Picture-in-picture is for video: audio has nothing to show.
-            this == MediaViewerAction.pictureInPicture)) {
+            this == MediaViewerAction.pictureInPicture ||
+            // 360° spherical view is only for video.
+            this == MediaViewerAction.sphericalView)) {
       return false;
     }
     if (!isPlaylistMode &&

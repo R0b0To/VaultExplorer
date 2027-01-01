@@ -9159,6 +9159,7 @@
   "pictureInPictureTitle": "Automatic picture-in-picture",
   "pictureInPictureAction": "Picture-in-picture",
   "mediaViewerActionLockControls": "Lock controls",
+  "mediaViewerActionSphericalView": "360°",
   "mediaViewerHoldToUnlock": "Hold to unlock",
   "keepAudioPlayingTitle": "Keep audio playing after closing",
   "@mediaPlayerControlsTitle": {
@@ -10724,6 +10725,9 @@
   },
   "@mediaViewerActionLockControls": {
     "description": "Label and tooltip of the media viewer button that locks the touch controls against accidental taps and gestures"
+  },
+  "@mediaViewerActionSphericalView": {
+    "description": "Label and tooltip of the media viewer action that toggles 360° spherical video view"
   },
   "@mediaViewerHoldToUnlock": {
     "description": "Hint shown on the media viewer's control lock overlay, telling the person to press and hold the lock button to unlock"

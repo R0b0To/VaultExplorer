@@ -7401,6 +7401,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get mediaViewerActionLockControls => 'Заблокувати керування';
 
   @override
+  String get mediaViewerActionSphericalView => '360° view';
+
+  @override
   String get mediaViewerHoldToUnlock => 'Утримуйте, щоб розблокувати';
 
   @override

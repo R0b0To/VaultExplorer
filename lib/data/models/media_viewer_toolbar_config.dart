@@ -142,6 +142,7 @@ class MediaViewerToolbarConfig {
       MediaViewerAction.editAudio,
       MediaViewerAction.abLoop,
       MediaViewerAction.lockControls,
+      MediaViewerAction.sphericalView,
       MediaViewerAction.rename,
       MediaViewerAction.delete,
     ],
@@ -579,6 +580,19 @@ class MediaViewerToolbarConfig {
         ? moreWithPip
         : [...moreWithPip, MediaViewerAction.lockControls];
 
+    // Same for `sphericalView`: it joins the More menu rather than crowding a
+    // bar the person has already arranged.
+    final placed8 = {
+      ...top,
+      ...bottom,
+      ...moreWithLock,
+      ...advancedWithEqualizer,
+      ...hidden,
+    };
+    final moreWithSpherical = placed8.contains(MediaViewerAction.sphericalView)
+        ? moreWithLock
+        : [...moreWithLock, MediaViewerAction.sphericalView];
+
     final neverRearranged =
         _sameActions(top, _previousDefaultTopBar) &&
         _sameActions(bottom, def.bottomBarActions) &&
@@ -588,7 +602,7 @@ class MediaViewerToolbarConfig {
     return MediaViewerToolbarConfig(
       topBarActions: neverRearranged ? def.topBarActions : top,
       bottomBarActions: bottom,
-      moreMenuActions: neverRearranged ? def.moreMenuActions : moreWithLock,
+      moreMenuActions: neverRearranged ? def.moreMenuActions : moreWithSpherical,
       advancedSettingsActions: advancedWithEqualizer,
       hiddenActions: hidden,
       showProgressBar: j['showProgressBar'] as bool? ?? true,

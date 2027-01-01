@@ -9,6 +9,7 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/metadata/image_metadata_reader.dart';
 import 'package:vaultexplorer/features/browser/metadata/metadata_edit_service.dart';
+import 'package:vaultexplorer/features/browser/metadata/motion_photo_locator.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
 import 'package:vaultexplorer/features/browser/viewer/panorama/device_orientation_sensor.dart';
 import 'package:vaultexplorer/features/browser/viewer/panorama/panorama_camera.dart';
@@ -34,7 +35,8 @@ class ImageSpecialModesLayer extends ConsumerStatefulWidget {
   final bool showUI;
   final bool motionPhotoActive;
   final bool motionPhotoAutoplay;
-  final Future<void> Function(bool active) onMotionPhotoChanged;
+  final Future<void> Function(bool active, {MotionPhotoRange? byteRange})
+      onMotionPhotoChanged;
   final ValueChanged<bool> onMotionPhotoAutoplayChanged;
   final ValueChanged<bool> onPanoramaModeChanged;
   final VideoPlaybackManager playbackManager;
@@ -119,8 +121,19 @@ class _ImageSpecialModesLayerState
         ref.read(vaultFileIoApiProvider),
       ).openSource(widget.container, widget.fileName);
       if (source == null) return;
-      final directories = await ImageMetadataReader.read(source);
-      final parsed = _SpecialImageMetadata.fromDirectories(directories);
+      final xmpPackets = <String>[];
+      final directories = await ImageMetadataReader.read(
+        source,
+        xmpPackets: xmpPackets,
+      );
+      final motionPhotoRange = await MotionPhotoLocator.locate(
+        source,
+        xmpPackets: xmpPackets,
+      );
+      final parsed = _SpecialImageMetadata.fromDirectories(
+        directories,
+        motionPhotoRange: motionPhotoRange,
+      );
       if (!mounted || token != _requestToken) return;
       setState(() {
         _fileSize = source.length;
@@ -137,7 +150,10 @@ class _ImageSpecialModesLayerState
     _autoPlayRequested = shouldPlay;
     widget.onMotionPhotoAutoplayChanged(shouldPlay);
     if (_panoramaActive) _leavePanorama();
-    await widget.onMotionPhotoChanged(shouldPlay);
+    await widget.onMotionPhotoChanged(
+      shouldPlay,
+      byteRange: shouldPlay ? _metadata.motionPhotoRange : null,
+    );
   }
 
   void _maybeAutoPlayMotionPhoto() {
@@ -149,7 +165,12 @@ class _ImageSpecialModesLayerState
       return;
     }
     _autoPlayRequested = true;
-    unawaited(widget.onMotionPhotoChanged(true));
+    unawaited(
+      widget.onMotionPhotoChanged(
+        true,
+        byteRange: _metadata.motionPhotoRange,
+      ),
+    );
   }
 
   Future<void> _togglePanorama() async {
@@ -450,14 +471,20 @@ class _ImageSpecialModesLayerState
 }
 
 class _SpecialImageMetadata {
-  const _SpecialImageMetadata({this.motionPhoto = false, this.panorama});
+  const _SpecialImageMetadata({
+    this.motionPhoto = false,
+    this.motionPhotoRange,
+    this.panorama,
+  });
 
   final bool motionPhoto;
+  final MotionPhotoRange? motionPhotoRange;
   final _PanoramaSpec? panorama;
 
   factory _SpecialImageMetadata.fromDirectories(
-    List<MetadataDirectory> directories,
-  ) {
+    List<MetadataDirectory> directories, {
+    MotionPhotoRange? motionPhotoRange,
+  }) {
     final tags = <String, String>{};
     for (final directory in directories) {
       if (directory.name.toLowerCase() != 'xmp') continue;
@@ -473,7 +500,9 @@ class _SpecialImageMetadata {
         const {'1', 'true', 'yes'}.contains(value.toLowerCase());
     double? number(String name) => double.tryParse(tag(name) ?? '');
 
-    final isMotionPhoto = ImageMetadataReader.isMotionPhoto(directories);
+    final isMotionPhoto =
+        motionPhotoRange != null ||
+        ImageMetadataReader.isMotionPhoto(directories);
 
     final projection = tag('ProjectionType')?.toLowerCase();
     final useViewer = yes(tag('UsePanoramaViewer'));
@@ -484,6 +513,7 @@ class _SpecialImageMetadata {
       if (projection == null && _looksEquirectangular(directories)) {
         return _SpecialImageMetadata(
           motionPhoto: isMotionPhoto,
+          motionPhotoRange: motionPhotoRange,
           panorama: const _PanoramaSpec(
             fullWidth: 0,
             fullHeight: 0,
@@ -497,11 +527,15 @@ class _SpecialImageMetadata {
           ),
         );
       }
-      return _SpecialImageMetadata(motionPhoto: isMotionPhoto);
+      return _SpecialImageMetadata(
+        motionPhoto: isMotionPhoto,
+        motionPhotoRange: motionPhotoRange,
+      );
     }
 
     return _SpecialImageMetadata(
       motionPhoto: isMotionPhoto,
+      motionPhotoRange: motionPhotoRange,
       panorama: _PanoramaSpec(
         fullWidth: number('FullPanoWidthPixels') ?? 0,
         fullHeight: number('FullPanoHeightPixels') ?? 0,

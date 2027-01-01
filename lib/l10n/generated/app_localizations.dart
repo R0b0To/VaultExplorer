@@ -11995,6 +11995,12 @@ abstract class AppLocalizations {
   /// **'Lock controls'**
   String get mediaViewerActionLockControls;
 
+  /// Label and tooltip of the media viewer action that toggles 360° spherical video view
+  ///
+  /// In en, this message translates to:
+  /// **'360° view'**
+  String get mediaViewerActionSphericalView;
+
   /// Hint shown on the media viewer's control lock overlay, telling the person to press and hold the lock button to unlock
   ///
   /// In en, this message translates to:

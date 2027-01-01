@@ -40,6 +40,7 @@ class AdvancedSettingsSheet extends ConsumerStatefulWidget {
   final ValueChanged<double> onSubtitleVerticalPositionChanged;
   final NativeVideoController? videoController;
   final bool isMuted;
+  final bool isSphericalMode;
   final String? sessionKey;
 
   const AdvancedSettingsSheet({
@@ -51,6 +52,7 @@ class AdvancedSettingsSheet extends ConsumerStatefulWidget {
     required this.isPlaylistMode,
     required this.isImage,
     this.isMuted = false,
+    this.isSphericalMode = false,
     this.sessionKey,
     required this.currentFileName,
     required this.initialRotation,
@@ -597,6 +599,27 @@ class _AdvancedSettingsSheetState extends ConsumerState<AdvancedSettingsSheet> {
           onTap: () {
             Navigator.pop(context);
             widget.onExecuteAction(MediaViewerAction.decoder);
+          },
+        );
+      case MediaViewerAction.sphericalView:
+        return ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: MediaViewerActionGlyph(
+            action: action,
+            color: widget.isSphericalMode ? cs.primary : null,
+          ),
+          title: Text(
+            action.getLocalizedLabel(context.l10n),
+            style: widget.isSphericalMode
+                ? TextStyle(color: cs.primary, fontWeight: FontWeight.bold)
+                : null,
+          ),
+          trailing: widget.isSphericalMode
+              ? Icon(Icons.check_rounded, color: cs.primary, size: 20)
+              : null,
+          onTap: () {
+            Navigator.pop(context);
+            widget.onExecuteAction(action);
           },
         );
       default:

@@ -198,6 +198,56 @@ void main() {
       expect(f.server.isListening, isFalse);
     });
 
+    test('a sliced vault session serves only the sub-range with overridden extension and MIME type', () async {
+      final s = await f.server.open(
+        volId: 7,
+        filePath: 'dir/holiday movie.MKV',
+        startOffset: 100,
+        endOffset: 350,
+        extensionOverride: '.mp4',
+      );
+      expect(Uri.parse(s.url).pathSegments[1], 'video.mp4');
+      final full = await f.get(s.url);
+      expect(full.status, 200);
+      expect(full.headers.value('content-type'), 'video/mp4');
+      expect(full.body, _data.sublist(100, 350));
+
+      final partial = await f.get(s.url, range: 'bytes=10-29');
+      expect(partial.status, 206);
+      expect(partial.headers.value('content-range'), 'bytes 10-29/250');
+      expect(partial.body, _data.sublist(110, 130));
+
+      final pastEnd = await f.get(s.url, range: 'bytes=250-');
+      expect(pastEnd.status, 416);
+      expect(pastEnd.headers.value('content-range'), 'bytes */250');
+    });
+
+    test('openLocalFile serves a local sub-range and is unaffected by closeVolume', () async {
+      final dir = await Directory.systemTemp.createTemp('ve_media_srv_');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File('${dir.path}${Platform.pathSeparator}motion.jpg');
+      await file.writeAsBytes(_data);
+
+      final s = await f.server.openLocalFile(
+        filePath: file.path,
+        startOffset: 200,
+        endOffset: 456,
+        extensionOverride: '.mp4',
+      );
+      await f.server.closeVolume(7);
+      expect(s.isClosed, isFalse);
+
+      final full = await f.get(s.url);
+      expect(full.status, 200);
+      expect(full.headers.value('content-type'), 'video/mp4');
+      expect(full.body, _data.sublist(200, 456));
+
+      final partial = await f.get(s.url, range: 'bytes=5-14');
+      expect(partial.status, 206);
+      expect(partial.headers.value('content-range'), 'bytes 5-14/256');
+      expect(partial.body, _data.sublist(205, 215));
+    });
+
     test('a read failure mid-stream cuts the connection instead of ending cleanly', () async {
       final broken = _Fixture(failAfterReads: 2);
       addTearDown(broken.dispose);

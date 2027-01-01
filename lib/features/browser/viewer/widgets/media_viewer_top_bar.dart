@@ -11,7 +11,7 @@ import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_actio
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_action_glyph.dart';
 import 'package:vaultexplorer/core/widgets/menus/back_dismissible_menu_anchor.dart';
 
-enum _MoreMenuSelection { toggleSpherical, customizeControls }
+enum _MoreMenuSelection { customizeControls }
 
 class MediaViewerTopBar extends StatelessWidget {
   final PlaylistController playlistController;
@@ -32,7 +32,6 @@ class MediaViewerTopBar extends StatelessWidget {
   final bool isImage;
   final bool isAudio;
   final bool isSphericalMode;
-  final VoidCallback? onToggleSphericalMode;
 
   /// Desktop only: puts the window into fullscreen and back. Null hides the
   /// button.
@@ -65,7 +64,6 @@ class MediaViewerTopBar extends StatelessWidget {
     required this.isImage,
     required this.isAudio,
     this.isSphericalMode = false,
-    this.onToggleSphericalMode,
     this.onToggleFullscreen,
     this.isFullscreen = false,
     this.inTitleBar = false,
@@ -277,8 +275,13 @@ class MediaViewerTopBar extends StatelessWidget {
             flat: inTitleBar,
             isHighlighted:
                 (action == MediaViewerAction.bookmark && isBookmark) ||
-                (isMute && isMuted),
-            highlightColor: isMute ? cs.error : context.semanticColors.bookmark,
+                (isMute && isMuted) ||
+                (action == MediaViewerAction.sphericalView && isSphericalMode),
+            highlightColor: isMute
+                ? cs.error
+                : action == MediaViewerAction.sphericalView
+                ? cs.primary
+                : context.semanticColors.bookmark,
             customIcon: isMute
                 ? (isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded)
                 : null,
@@ -328,8 +331,6 @@ class MediaViewerTopBar extends StatelessWidget {
         HapticFeedback.lightImpact();
         if (selection is MediaViewerAction) {
           onExecuteAction(selection);
-        } else if (selection == _MoreMenuSelection.toggleSpherical) {
-          onToggleSphericalMode?.call();
         } else {
           onCustomizeControls();
         }
@@ -339,6 +340,7 @@ class MediaViewerTopBar extends StatelessWidget {
           final isDelete = action == MediaViewerAction.delete;
           final isBookmarkAction = action == MediaViewerAction.bookmark;
           final isMuteAction = action == MediaViewerAction.mute;
+          final isSphericalAction = action == MediaViewerAction.sphericalView;
 
           IconData icon = action.icon;
           Color? iconColor = isDelete ? cs.error : cs.onSurfaceVariant;
@@ -348,6 +350,8 @@ class MediaViewerTopBar extends StatelessWidget {
           } else if (isMuteAction) {
             icon = isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded;
             if (isMuted) iconColor = cs.error;
+          } else if (isSphericalAction && isSphericalMode) {
+            iconColor = cs.primary;
           }
 
           return PopupMenuItem<Object>(
@@ -361,51 +365,33 @@ class MediaViewerTopBar extends StatelessWidget {
                   color: iconColor,
                 ),
                 const SizedBox(width: AppSpacing.md),
-                Text(
-                  action.getLocalizedLabel(context.l10n),
-                  style: isDelete || (isMuteAction && isMuted)
-                      ? TextStyle(color: cs.error)
-                      : null,
-                ),
-              ],
-            ),
-          );
-        }),
-        if (!isImage && !isAudio && onToggleSphericalMode != null) ...[
-          const PopupMenuDivider(),
-          PopupMenuItem<Object>(
-            value: _MoreMenuSelection.toggleSpherical,
-            child: Row(
-              children: [
-                Icon(
-                  Icons.explore_outlined,
-                  size: AppIconSize.small,
-                  color: isSphericalMode ? cs.primary : cs.onSurfaceVariant,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    '360° view',
-                    style: isSphericalMode
-                        ? TextStyle(
-                            color: cs.primary,
-                            fontWeight: FontWeight.bold,
-                          )
-                        : null,
+                if (isSphericalAction && isSphericalMode) ...[
+                  Expanded(
+                    child: Text(
+                      action.getLocalizedLabel(context.l10n),
+                      style: TextStyle(
+                        color: cs.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                ),
-                if (isSphericalMode) ...[
                   const SizedBox(width: AppSpacing.sm),
                   Icon(
                     Icons.check_rounded,
                     size: AppIconSize.small,
                     color: cs.primary,
                   ),
-                ],
+                ] else
+                  Text(
+                    action.getLocalizedLabel(context.l10n),
+                    style: isDelete || (isMuteAction && isMuted)
+                        ? TextStyle(color: cs.error)
+                        : null,
+                  ),
               ],
             ),
-          ),
-        ],
+          );
+        }),
         const PopupMenuDivider(),
         PopupMenuItem<Object>(
           value: _MoreMenuSelection.customizeControls,

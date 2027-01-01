@@ -64,6 +64,9 @@ class VideoPlaybackManager {
     AudioEqualizerSettings? equalizer,
     Duration? initialPosition,
     bool mediaSession = false,
+    int? mediaStartOffset,
+    int? mediaEndOffset,
+    String? mediaExtensionOverride,
   }) async {
     final token = ++_activationToken;
     final previousFuture = _currentActivationFuture;
@@ -125,6 +128,9 @@ class VideoPlaybackManager {
             equalizer: equalizer,
             initialPositionMs: initialPositionMs,
             mediaSession: mediaSession,
+            mediaStartOffset: mediaStartOffset,
+            mediaEndOffset: mediaEndOffset,
+            mediaExtensionOverride: mediaExtensionOverride,
           );
         } else if (contentUriString != null) {
           return NativeVideoController.fromUri(

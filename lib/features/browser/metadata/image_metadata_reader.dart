@@ -81,20 +81,31 @@ class ImageMetadataReader {
   static bool hasExtendedXmp(Iterable<MetadataDirectory> directories) =>
       directories.any((directory) => directory.name == 'XMP Extension');
 
-  static Future<List<MetadataDirectory>> read(MetadataSource source) async {
+  /// Returns the raw XMP packets embedded in [source] (JPEG APP1, PNG iTXt,
+  /// WebP `XMP `, or ISO BMFF/HEIF metadata items).
+  static Future<List<String>> readXmpPackets(MetadataSource source) async {
+    final packets = <String>[];
+    await read(source, xmpPackets: packets);
+    return packets;
+  }
+
+  static Future<List<MetadataDirectory>> read(
+    MetadataSource source, {
+    List<String>? xmpPackets,
+  }) async {
     final s = BufferedMetadataSource(source);
     final dirs = <MetadataDirectory>[];
     try {
       final head = await s.read(0, 12);
       if (head.length >= 3 && head[0] == 0xFF && head[1] == 0xD8) {
-        await _readJpeg(s, dirs);
+        await _readJpeg(s, dirs, xmpPackets: xmpPackets);
       } else if (head.length >= 8 && head[0] == 0x89 && head[1] == 0x50) {
-        await _readPng(s, dirs);
+        await _readPng(s, dirs, xmpPackets: xmpPackets);
       } else if (head.length >= 12 && head[0] == 0x52 && head[8] == 0x57) {
-        await _readWebp(s, dirs);
+        await _readWebp(s, dirs, xmpPackets: xmpPackets);
       } else if (head.length >= 12 &&
           String.fromCharCodes(head, 4, 8) == 'ftyp') {
-        await _readIsoBmff(s, dirs);
+        await _readIsoBmff(s, dirs, xmpPackets: xmpPackets);
       }
     } catch (_) {
       // A damaged file shows what was read before the damage.
@@ -106,8 +117,9 @@ class ImageMetadataReader {
 
   static Future<void> _readJpeg(
     MetadataSource s,
-    List<MetadataDirectory> dirs,
-  ) async {
+    List<MetadataDirectory> dirs, {
+    List<String>? xmpPackets,
+  }) async {
     var o = 2;
     final frame = <MetadataTag>[];
     final comments = <MetadataTag>[];
@@ -159,7 +171,7 @@ class ImageMetadataReader {
           marker == 0xED ||
           marker == 0xEE) {
         final d = await s.read(start, end - start);
-        _jpegApp(marker, d, pending);
+        _jpegApp(marker, d, pending, xmpPackets: xmpPackets);
       }
       o = end;
     }
@@ -180,7 +192,12 @@ class ImageMetadataReader {
   static final List<int> _jfifId = ascii.encode('JFIF\u0000');
   static final List<int> _adobeId = ascii.encode('Adobe');
 
-  static void _jpegApp(int marker, Uint8List d, List<MetadataDirectory> out) {
+  static void _jpegApp(
+    int marker,
+    Uint8List d,
+    List<MetadataDirectory> out, {
+    List<String>? xmpPackets,
+  }) {
     if (marker == 0xE0 && _starts(d, _jfifId) && d.length >= 14) {
       const units = [
         'None (aspect ratio)',
@@ -201,13 +218,12 @@ class ImageMetadataReader {
     } else if (marker == 0xE1 && _starts(d, _exifId)) {
       _readTiff(Uint8List.sublistView(d, _exifId.length), out);
     } else if (marker == 0xE1 && _starts(d, _xmpId)) {
-      _readXmp(
-        utf8.decode(
-          Uint8List.sublistView(d, _xmpId.length),
-          allowMalformed: true,
-        ),
-        out,
+      final xmp = utf8.decode(
+        Uint8List.sublistView(d, _xmpId.length),
+        allowMalformed: true,
       );
+      xmpPackets?.add(xmp);
+      _readXmp(xmp, out);
     } else if (marker == 0xE1 && _starts(d, _xmpExtId)) {
       out.add(
         MetadataDirectory('XMP Extension', [
@@ -253,8 +269,9 @@ class ImageMetadataReader {
 
   static Future<void> _readPng(
     MetadataSource s,
-    List<MetadataDirectory> dirs,
-  ) async {
+    List<MetadataDirectory> dirs, {
+    List<String>? xmpPackets,
+  }) async {
     var o = 8;
     final text = <MetadataTag>[];
     final other = <MetadataDirectory>[];
@@ -404,6 +421,7 @@ class ImageMetadataReader {
               }
               final value = utf8.decode(body, allowMalformed: true);
               if (keyword == 'XML:com.adobe.xmp') {
+                xmpPackets?.add(value);
                 _readXmp(value, other);
               } else {
                 text.add(MetadataTag(keyword, value));
@@ -425,8 +443,9 @@ class ImageMetadataReader {
 
   static Future<void> _readWebp(
     MetadataSource s,
-    List<MetadataDirectory> dirs,
-  ) async {
+    List<MetadataDirectory> dirs, {
+    List<String>? xmpPackets,
+  }) async {
     var o = 12;
     final info = <MetadataTag>[];
     final other = <MetadataDirectory>[];
@@ -458,10 +477,9 @@ class ImageMetadataReader {
         if (_starts(d, _exifId)) d = Uint8List.sublistView(d, 6);
         _readTiff(d, other);
       } else if (fourcc == 'XMP ' && len <= 4 * 1024 * 1024) {
-        _readXmp(
-          utf8.decode(await s.read(o + 8, len), allowMalformed: true),
-          other,
-        );
+        final xmp = utf8.decode(await s.read(o + 8, len), allowMalformed: true);
+        xmpPackets?.add(xmp);
+        _readXmp(xmp, other);
       } else if (fourcc == 'ICCP' && len <= 4 * 1024 * 1024) {
         _readIcc(await s.read(o + 8, len), other);
       }
@@ -477,8 +495,9 @@ class ImageMetadataReader {
 
   static Future<void> _readIsoBmff(
     BufferedMetadataSource s,
-    List<MetadataDirectory> dirs,
-  ) async {
+    List<MetadataDirectory> dirs, {
+    List<String>? xmpPackets,
+  }) async {
     _BmffBox? meta;
     for (final box in await _readBoxes(s, 0, s.length)) {
       if (box.type == 'meta') {
@@ -509,7 +528,9 @@ class ImageMetadataReader {
         final tiff = _heifTiff(data);
         if (tiff != null) _readTiff(tiff, other);
       } else if (entry.value == 'XMP') {
-        _readXmp(utf8.decode(data, allowMalformed: true), other);
+        final xmp = utf8.decode(data, allowMalformed: true);
+        xmpPackets?.add(xmp);
+        _readXmp(xmp, other);
       }
     }
     dirs.addAll(other);

@@ -7349,6 +7349,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mediaViewerActionLockControls => 'Steuerung sperren';
 
   @override
+  String get mediaViewerActionSphericalView => '360° view';
+
+  @override
   String get mediaViewerHoldToUnlock => 'Zum Entsperren gedrückt halten';
 
   @override

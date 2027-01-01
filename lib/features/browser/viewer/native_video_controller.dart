@@ -97,6 +97,9 @@ class NativeVideoController extends ValueNotifier<NativeVideoValue> {
     AudioEqualizerSettings? equalizer,
     int initialPositionMs = 0,
     bool mediaSession = false,
+    int? mediaStartOffset,
+    int? mediaEndOffset,
+    String? mediaExtensionOverride,
   }) : _backend = isDesktopEngineTarget
            ? DesktopVideoBackend(
                volId: volId,
@@ -110,6 +113,9 @@ class NativeVideoController extends ValueNotifier<NativeVideoValue> {
                volumeBoostGainMb: volumeBoostGainMb,
                equalizer: equalizer,
                initialPositionMs: initialPositionMs,
+               mediaStartOffset: mediaStartOffset,
+               mediaEndOffset: mediaEndOffset,
+               mediaExtensionOverride: mediaExtensionOverride,
              )
            : NativeMedia3Controller(
                volId: volId,

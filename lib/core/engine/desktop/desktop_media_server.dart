@@ -67,16 +67,68 @@ class DesktopMediaServer {
   bool get isListening => _server != null;
 
   /// Registers [filePath] of volume [volId] and returns the session carrying its URL.
-  Future<DesktopMediaSession> open({required int volId, required String filePath}) async {
+  ///
+  /// When [startOffset] or [endOffset] is supplied, only the sub-range
+  /// `[startOffset, endOffset)` is exposed (for example, the embedded MP4 inside
+  /// a motion photo). [extensionOverride] overrides the URL suffix and
+  /// `Content-Type` header (e.g. `'.mp4'`).
+  Future<DesktopMediaSession> open({
+    required int volId,
+    required String filePath,
+    int startOffset = 0,
+    int? endOffset,
+    String? extensionOverride,
+  }) => _open(
+    volId: volId,
+    filePath: filePath,
+    isLocal: false,
+    startOffset: startOffset,
+    endOffset: endOffset,
+    extensionOverride: extensionOverride,
+  );
+
+  /// Registers a plain local-storage file (or a `[startOffset, endOffset)`
+  /// sub-range of one) so libmpv can stream an embedded MP4 without copying it
+  /// to a temporary file.
+  Future<DesktopMediaSession> openLocalFile({
+    required String filePath,
+    int startOffset = 0,
+    int? endOffset,
+    String? extensionOverride,
+  }) => _open(
+    volId: -1,
+    filePath: filePath,
+    isLocal: true,
+    startOffset: startOffset,
+    endOffset: endOffset,
+    extensionOverride: extensionOverride,
+  );
+
+  Future<DesktopMediaSession> _open({
+    required int volId,
+    required String filePath,
+    required bool isLocal,
+    required int startOffset,
+    required int? endOffset,
+    required String? extensionOverride,
+  }) async {
     final server = await _ensureServer();
     final token = _newToken();
+    final extSource = extensionOverride ?? filePath;
     final url = Uri(
       scheme: 'http',
       host: InternetAddress.loopbackIPv4.address,
       port: server.port,
-      pathSegments: [token, 'video${_safeExtension(filePath)}'],
+      pathSegments: [token, 'video${_safeExtension(extSource)}'],
     ).toString();
-    _entries[token] = _Entry(volId, filePath);
+    _entries[token] = _Entry(
+      volId,
+      filePath,
+      isLocal: isLocal,
+      sliceStart: startOffset < 0 ? 0 : startOffset,
+      sliceEnd: endOffset,
+      extensionOverride: extensionOverride,
+    );
     return DesktopMediaSession._(this, token, volId, filePath, url);
   }
 
@@ -84,7 +136,7 @@ class DesktopMediaServer {
   Future<void> closeVolume(int volId) async {
     final tokens = [
       for (final e in _entries.entries)
-        if (e.value.volId == volId) e.key,
+        if (!e.value.isLocal && e.value.volId == volId) e.key,
     ];
     for (final t in tokens) {
       await _release(t);
@@ -170,16 +222,22 @@ class DesktopMediaServer {
         return;
       }
 
-      final size = await sizeOf(entry.volId, entry.path);
-      if (size < 0 || entry.closed) {
+      final rawSize = entry.isLocal
+          ? await _localFileSize(entry.path)
+          : await sizeOf(entry.volId, entry.path);
+      if (rawSize < 0 || entry.closed) {
         await _fail(response, HttpStatus.notFound);
         return;
       }
 
+      final baseOffset = entry.sliceStart.clamp(0, rawSize);
+      final effectiveEnd = (entry.sliceEnd ?? rawSize).clamp(baseOffset, rawSize);
+      final size = effectiveEnd - baseOffset;
+
       final range = parseByteRange(request.headers.value(HttpHeaders.rangeHeader), size);
       response.headers
         ..set(HttpHeaders.acceptRangesHeader, 'bytes')
-        ..set(HttpHeaders.contentTypeHeader, contentTypeFor(entry.path));
+        ..set(HttpHeaders.contentTypeHeader, contentTypeFor(entry.extensionOverride ?? entry.path));
 
       if (range == ByteRange.unsatisfiable) {
         response.headers.set(HttpHeaders.contentRangeHeader, 'bytes */$size');
@@ -205,7 +263,7 @@ class DesktopMediaServer {
         await response.close();
         return;
       }
-      await _stream(entry, response, start, length);
+      await _stream(entry, response, baseOffset + start, length);
     } on Object {
       // The peer went away or the engine failed in a way nothing can be told about any more.
       await _abort(response);
@@ -235,8 +293,25 @@ class DesktopMediaServer {
     await response.close();
   }
 
+  Future<int> _localFileSize(String path) async {
+    try {
+      return await File(path).length();
+    } on Object {
+      return -1;
+    }
+  }
+
   Future<Uint8List?> _readChunk(_Entry entry, int offset, int length) async {
     try {
+      if (entry.isLocal) {
+        final raf = await File(entry.path).open();
+        try {
+          await raf.setPosition(offset);
+          return await raf.read(length);
+        } finally {
+          await raf.close();
+        }
+      }
       return await readRange(entry.volId, entry.path, offset, length);
     } on Object {
       return null;
@@ -270,9 +345,21 @@ class DesktopMediaServer {
 }
 
 class _Entry {
-  _Entry(this.volId, this.path);
+  _Entry(
+    this.volId,
+    this.path, {
+    this.isLocal = false,
+    this.sliceStart = 0,
+    this.sliceEnd,
+    this.extensionOverride,
+  });
+
   final int volId;
   final String path;
+  final bool isLocal;
+  final int sliceStart;
+  final int? sliceEnd;
+  final String? extensionOverride;
   bool closed = false;
 }
 

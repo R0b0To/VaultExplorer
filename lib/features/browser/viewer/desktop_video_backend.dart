@@ -45,6 +45,9 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
     this._volumeBoostGainMb = 2000,
     AudioEqualizerSettings? equalizer,
     this.initialPositionMs = 0,
+    this.mediaStartOffset,
+    this.mediaEndOffset,
+    this.mediaExtensionOverride,
     DesktopMediaServer? server,
     ScrubFrameSource? scrubFrameSource,
   }) : _speed = initialSpeed,
@@ -57,6 +60,11 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
   final String filePath;
   final bool autoPlay;
   final bool isLocalStorage;
+  final int? mediaStartOffset;
+  final int? mediaEndOffset;
+  final String? mediaExtensionOverride;
+
+  bool get _isSliced => mediaStartOffset != null || mediaEndOffset != null;
   @override
   final int initialPositionMs;
 
@@ -129,11 +137,12 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
     value = value.copyWith(isInitialized: false, hasRenderedFirstFrame: false, captionText: '');
     try {
       MediaKit.ensureInitialized();
+      final useServer = !isLocalStorage || _isSliced;
       final player = Player(
         configuration: PlayerConfiguration(
           title: 'Vault Explorer',
           // Only the protocol the source uses: see the class comment.
-          protocolWhitelist: isLocalStorage ? const ['file'] : const ['http', 'tcp'],
+          protocolWhitelist: useServer ? const ['http', 'tcp'] : const ['file'],
         ),
       );
       _player = player;
@@ -157,11 +166,24 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
 
       await _applyHwdec(player);
       final Media media;
-      if (isLocalStorage) {
+      if (!useServer) {
         media = Media(Uri.file(filePath).toString(), start: _startOrNull());
       } else {
         final server = _serverOverride ?? DesktopEngineRuntime.instance.host.mediaServer;
-        final session = await server.open(volId: volId, filePath: filePath);
+        final session = isLocalStorage
+            ? await server.openLocalFile(
+                filePath: filePath,
+                startOffset: mediaStartOffset ?? 0,
+                endOffset: mediaEndOffset,
+                extensionOverride: mediaExtensionOverride,
+              )
+            : await server.open(
+                volId: volId,
+                filePath: filePath,
+                startOffset: mediaStartOffset ?? 0,
+                endOffset: mediaEndOffset,
+                extensionOverride: mediaExtensionOverride,
+              );
         if (_disposed) {
           await session.close();
           return;

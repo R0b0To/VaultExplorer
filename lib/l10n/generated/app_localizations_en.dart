@@ -7231,6 +7231,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mediaViewerActionLockControls => 'Lock controls';
 
   @override
+  String get mediaViewerActionSphericalView => '360° view';
+
+  @override
   String get mediaViewerHoldToUnlock => 'Hold to unlock';
 
   @override

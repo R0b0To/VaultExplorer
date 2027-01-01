@@ -478,6 +478,12 @@ extension _MediaViewerSheets on _MediaViewerScreenState {
       case MediaViewerAction.lockControls:
         if (!_isEditingLayout) _setControlsLocked(true);
         break;
+      case MediaViewerAction.sphericalView:
+        if (!isImage &&
+            !MediaViewerConstants.isAudio(_playlistController.currentFile)) {
+          _toggleSphericalModeFromMenu();
+        }
+        break;
       case MediaViewerAction.playlistMenu:
         _showPlaylistOptionsMenu();
         break;
@@ -655,6 +661,9 @@ extension _MediaViewerSheets on _MediaViewerScreenState {
           actions: mediaConfig.advancedSettingsActions,
           sessionKey: _sessionKey,
           isMuted: _isMuted,
+          isSphericalMode:
+              _sphericalModeFile != null &&
+              _sphericalModeFile == _playlistController.currentFile,
           onExecuteAction: _executeMediaAction,
           onCustomizeControls: _openCustomizeControls,
           isPlaylistMode: _playlistController.isPlaylistMode,

@@ -1769,11 +1769,11 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         }
 
         VeLog.e(TAG, error) { "Player error: ${describePlaybackError(error)}" }
-        val message = if (isContainerParseError(error)) {
-            "This file is damaged or incomplete and can't be played."
-        } else {
-            error.message ?: "Unknown playback error"
-        }
+        val message = FfmpegFallbackProbe.playbackErrorMessage(
+            error.errorCode,
+            error,
+            isContainerParseError(error),
+        )
         emitEvent("error", mapOf(
             "code" to error.errorCode,
             "message" to message,

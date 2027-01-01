@@ -11,6 +11,7 @@ import androidx.media3.extractor.ExtractorOutput
 import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.PositionHolder
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegLibrary
+import java.io.IOException
 
 /**
  * Thrown by [FfmpegFallbackGuardExtractor] on ExoPlayer's loader thread when a
@@ -57,6 +58,10 @@ object FfmpegFallbackProbe {
     private const val STRH_MIN_SIZE = 36L
     private const val STRH_LENGTH_OFFSET = 32
     private const val AVI_CHUNK_READER_CLASS = "androidx.media3.extractor.avi.ChunkReader"
+    // NextLib's ffextractor.cpp calls fail(env, avcodec_get_name(codec_id)) with error=0,
+    // which formats as "<codec_name>: " and is wrapped by FfmpegProgressiveMediaExtractor.init()
+    // in ParserException.createForMalformedContainer("FFmpeg could not probe media", ...).
+    private val FFMPEG_CODEC_NAME_ERROR_REGEX = Regex("""^([a-z0-9_-]+):\s*$""")
 
     /**
      * Inspects the start of [input] without consuming bytes and returns a short
@@ -170,6 +175,69 @@ object FfmpegFallbackProbe {
         (playbackState == Player.STATE_READY || playbackState == Player.STATE_ENDED) &&
             mediaItemCount > 0 &&
             trackGroupCount == 0
+
+    /**
+     * Extracts the FFmpeg codec name when NextLib rejected an unsupported stream
+     * (e.g. `IOException("mjpeg: ")`, `IOException("msmpeg4v3: ")`, `IOException("wmv3: ")`),
+     * or `null` for any other error.
+     */
+    fun findUnsupportedCodecName(error: Throwable): String? {
+        var cause: Throwable? = error
+        var depth = 0
+        while (cause != null && depth < MAX_CAUSE_DEPTH) {
+            if (cause is IOException && cause !is ParserException) {
+                val msg = cause.message
+                if (msg != null) {
+                    val match = FFMPEG_CODEC_NAME_ERROR_REGEX.matchEntire(msg)
+                    if (match != null) return match.groupValues[1]
+                }
+            }
+            cause = cause.cause
+            depth++
+        }
+        return null
+    }
+
+    /**
+     * True when [error] represents an unsupported container or codec rather than
+     * genuinely corrupt/truncated bytes.
+     */
+    fun isUnsupportedFormatError(errorCode: Int, error: Throwable): Boolean {
+        if (errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ||
+            errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
+        ) {
+            return true
+        }
+        if (findUnsupportedCodecName(error) != null) return true
+        var cause: Throwable? = error
+        var depth = 0
+        while (cause != null && depth < MAX_CAUSE_DEPTH) {
+            if (cause is ParserException && !cause.contentIsMalformed) return true
+            if (cause is IOException && cause !is ParserException &&
+                cause.message?.contains("not supported by FFmpeg extraction", ignoreCase = true) == true
+            ) {
+                return true
+            }
+            cause = cause.cause
+            depth++
+        }
+        return false
+    }
+
+    /** User-facing message for terminal playback failures. */
+    fun playbackErrorMessage(errorCode: Int, error: Throwable, isContainerParseError: Boolean): String {
+        val codec = findUnsupportedCodecName(error)
+        if (codec != null) {
+            return "This video format isn't supported ($codec)."
+        }
+        if (isUnsupportedFormatError(errorCode, error)) {
+            return "This video format isn't supported."
+        }
+        if (isContainerParseError) {
+            return "This file is damaged or incomplete and can't be played."
+        }
+        return error.message ?: "Unknown playback error"
+    }
 
     private fun matchesAsfPrefix(bytes: ByteArray): Boolean =
         bytes[0] == ASF_HEADER_GUID[0] &&

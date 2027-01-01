@@ -1,6 +1,7 @@
 package com.aeidolon.vaultexplorer.engine
 
 import androidx.media3.common.C
+import androidx.media3.common.ParserException
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.extractor.ExtractorInput
@@ -12,6 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.EOFException
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -142,6 +144,73 @@ class FfmpegFallbackProbeTest {
         assertFalse(FfmpegFallbackProbe.isZeroTracksFallbackEligible(Player.STATE_READY, 0, 0))
         assertFalse(FfmpegFallbackProbe.isZeroTracksFallbackEligible(Player.STATE_BUFFERING, 1, 0))
         assertFalse(FfmpegFallbackProbe.isZeroTracksFallbackEligible(Player.STATE_IDLE, 1, 0))
+    }
+
+    @Test
+    fun distinguishesUnsupportedFormatsFromDamagedFiles() {
+        val mjpegWrapped = ParserException.createForMalformedContainer(
+            "FFmpeg could not probe media",
+            IOException("mjpeg: "),
+        )
+        assertEquals("mjpeg", FfmpegFallbackProbe.findUnsupportedCodecName(mjpegWrapped))
+        assertEquals(
+            "This video format isn't supported (mjpeg).",
+            FfmpegFallbackProbe.playbackErrorMessage(
+                PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+                mjpegWrapped,
+                isContainerParseError = true,
+            ),
+        )
+
+        val div3Wrapped = ParserException.createForMalformedContainer(
+            "FFmpeg could not probe media",
+            IOException("msmpeg4v3: "),
+        )
+        assertEquals(
+            "This video format isn't supported (msmpeg4v3).",
+            FfmpegFallbackProbe.playbackErrorMessage(
+                PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+                div3Wrapped,
+                isContainerParseError = true,
+            ),
+        )
+
+        val unsupportedContainer = ParserException.createForUnsupportedContainerFeature("No supported FFmpeg tracks")
+        assertEquals(
+            "This video format isn't supported.",
+            FfmpegFallbackProbe.playbackErrorMessage(
+                PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+                unsupportedContainer,
+                isContainerParseError = true,
+            ),
+        )
+
+        val hdrRejected = ParserException.createForMalformedContainer(
+            "FFmpeg could not probe media",
+            IOException("HDR metadata is not supported by FFmpeg extraction; use HW: "),
+        )
+        assertEquals(
+            "This video format isn't supported.",
+            FfmpegFallbackProbe.playbackErrorMessage(
+                PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+                hdrRejected,
+                isContainerParseError = true,
+            ),
+        )
+
+        val trulyDamaged = ParserException.createForMalformedContainer(
+            "FFmpeg could not probe media",
+            IOException("Cannot probe FFmpeg container: Invalid data found when processing input"),
+        )
+        assertNull(FfmpegFallbackProbe.findUnsupportedCodecName(trulyDamaged))
+        assertEquals(
+            "This file is damaged or incomplete and can't be played.",
+            FfmpegFallbackProbe.playbackErrorMessage(
+                PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+                trulyDamaged,
+                isContainerParseError = true,
+            ),
+        )
     }
 
     private fun buildAvi(vararg chunks: ByteArray): ByteArray {

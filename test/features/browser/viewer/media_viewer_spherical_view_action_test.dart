@@ -10,7 +10,7 @@ void main() {
       expect(MediaViewerAction.sphericalView.icon, Icons.explore_outlined);
       expect(
         MediaViewerAction.sphericalView.getLocalizedLabel(AppLocalizationsEn()),
-        '360° view',
+        '360°',
       );
     });
 

@@ -5,7 +5,9 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/models/archive_models.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
+import 'package:vaultexplorer/core/providers/vault_folder_picker.dart';
 import 'package:vaultexplorer/features/browser/widgets/create_archive_bottom_sheet.dart';
+import 'package:vaultexplorer/features/tools/widgets/vault_folder_picker_sheet.dart';
 
 Widget _buildTestApp({
   required MountedContainer container,
@@ -18,6 +20,21 @@ Widget _buildTestApp({
   required Future<void> Function(CreateArchiveRequest request) onCreate,
 }) {
   return ProviderScope(
+    overrides: [
+      vaultFolderPickerProvider.overrideWithValue(
+        ({
+          required mountedContainers,
+          initialContainer,
+          initialPath = '',
+          selectorLabel,
+        }) => VaultFolderPickerSheet(
+          mountedContainers: mountedContainers,
+          initialContainer: initialContainer,
+          initialPath: initialPath,
+          selectorLabel: selectorLabel,
+        ),
+      ),
+    ],
     child: MaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: const [

@@ -114,6 +114,8 @@ class MotionPhotoLocator {
         if (range != null) return range;
       }
     } catch (_) {
+      // Best-effort probe: unreadable or malformed files are treated as
+      // non-motion photos.
       return null;
     }
     return null;

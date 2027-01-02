@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/app/app_provider_overrides.dart';
+import 'package:vaultexplorer/core/providers/vault_folder_picker.dart';
 import 'package:vaultexplorer/core/services/session_lock_hooks.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 
@@ -15,5 +16,6 @@ void main() {
       container.read(sessionLockHooksProvider),
       same(container.read(sessionLockControllerProvider)),
     );
+    expect(container.read(vaultFolderPickerProvider), isNotNull);
   });
 }

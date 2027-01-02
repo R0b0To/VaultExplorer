@@ -13,6 +13,7 @@ import 'package:vaultexplorer/core/filesystem/name_validation.dart';
 import 'package:vaultexplorer/core/filesystem/path_components.dart';
 import 'package:vaultexplorer/core/models/tool_models.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/core/providers/vault_folder_picker.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
@@ -20,7 +21,6 @@ import 'package:vaultexplorer/core/widgets/inputs/password_visibility_toggle.dar
 import 'package:vaultexplorer/core/models/archive_models.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/vault_folder_picker_sheet.dart';
 
 extension ArchiveCompressionLevelL10n on ArchiveCompressionLevel {
   String localizedTitle(AppLocalizations l10n) => switch (this) {
@@ -300,7 +300,10 @@ class _CreateArchiveBottomSheetState
     final pickable = _pickableContainers;
     if (pickable.isEmpty) return;
 
-    final picker = VaultFolderPickerSheet(
+    final buildPicker = ref.read(vaultFolderPickerProvider);
+    if (buildPicker == null) return;
+
+    final picker = buildPicker(
       mountedContainers: pickable,
       initialContainer: _destContainer,
       initialPath: _destDirPath,

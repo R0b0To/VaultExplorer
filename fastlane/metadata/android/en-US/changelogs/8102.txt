@@ -1,3 +1,3 @@
-New: Dolby Vision playback & thumbnails, FFmpeg playback fallback, 360° video view toggle, encrypt typed text, printable PDF/QR paper backups, text editor default encoding, external app compatibility mode (Android), Mask Mode unlock practice.
-Improved: Safer Check & Repair for FAT/exFAT, ext2/3/4, gocryptfs & Cryptomator; VeraCrypt backup header restore option; safer batch rename & in-place edits.
-Fixes: FAT full top folder detection, Huawei/Honor Android 10 video stripes.
+New: Dolby Vision playback & thumbnails, FFmpeg fallback, 360° video action, encrypt text, PDF/QR paper backups, editor encoding picker, external app compat mode (Android), Mask Mode practice.
+Improved: Archive destination, split volumes & delete originals; safer Check & Repair; desktop motion photos; Ukrainian translation.
+Fixes: Windows video rotation, FAT full top folder, Huawei/Honor Android 10 stripes, high-fps Dolby Vision fallback.

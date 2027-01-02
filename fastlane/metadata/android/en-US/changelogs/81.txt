@@ -1,7 +1,7 @@
 ## New
 - **Dolby Vision (Android):** play Dolby Vision videos with RPU metadata parsing and PQ/HLG color conversion, with software decoding fallback when hardware decoding fails.
 - **FFmpeg fallback (Android):** videos and containers that Android's built-in player cannot parse now fall back to FFmpeg for playback and still-frame thumbnails, with clearer playback error messages.
-- **360° video view (Android):** toggle 360° spherical view from the video player's More menu, synced with the on-screen control.
+- **360° video view (Android):** toggle 360° spherical view as a customizable toolbar and menu action (**360°**), synced with the on-screen control.
 - **Paper backup (QR / PDF):** create a printable one-page PDF (A4 or Letter) for an armored `.age` backup with a QR code, recovery instructions, and the full armored text for manual recovery. You can also save it as a PNG or copy the text, and pick the destination folder.
 - **Encrypt text:** Encrypt / Decrypt Files can now encrypt typed or pasted text directly and open armored `.age` text blocks.
 - **External app compatibility mode (Android):** optional setting under Storage Services to fix black screens or playback failures in external apps when streaming fails. Decrypts the file to a temporary copy in private app storage (needs file size + 256 MB free; cleared when the vault locks) with a progress/cancel dialog and cache clear control.
@@ -9,6 +9,8 @@
 - **Mask Mode unlock practice:** enabling Mask Mode now walks you through practicing the 2-second hold gesture that opens your vault, helping prevent accidental lockouts.
 
 ## Improved
+- **Archive creation:** choose a destination folder (including other vaults and external storage), split archives into volumes (100 MB, 500 MB, or a custom size), and optionally delete the originals after archiving. Archives now run directly in the operations queue instead of staging through the clipboard.
+- **Motion photos (desktop):** Google and Samsung motion photos now stream their embedded MP4 video directly without copying to a temporary file.
 - **Check & Repair:**
   - **FAT12/16/32 and exFAT:** recovers orphaned cluster chains into `/FOUND.nnn` (keeping folders as folders), recounts free space, clears the unclean-shutdown bit, and refuses to write when unsafe (mismatched FAT copies, broken or cross-linked chains, or unreadable folders).
   - **ext2/3/4:** reconnects orphaned entries into `/lost+found`, rebuilds free-space counts, clears the unclean-unmount flag only when consistent, and skips writes when the journal needs replay or block lists cannot be read.
@@ -16,8 +18,13 @@
   - **VeraCrypt:** **Restore backup header** is now offered on unmounted containers even when a scan reports healthy, since minor header damage can still look random.
 - **Dolby Vision & video thumbnails (Android):** software-decoded thumbnails for Dolby Vision videos, and thumbnail generation pauses while a video is playing.
 - **Safer file operations:** batch rename avoids conflicts when renaming files into each other's old names, copying a file onto itself is blocked, Android's document provider uses unique temporary names to avoid overwrites, and editing files in disk-image vaults supports in-place writes.
+- **Ukrainian translation:** updated strings (thanks to `@WATCHER-00`).
 
 ## Fixed
+- **Windows video rotation:** rotated videos now display upright at full resolution instead of sideways or letterboxed under software rendering.
+- **Dolby Vision playback fallback (Android):** high-frame-rate Dolby Vision tracks rated above a decoder's spec (such as 4K@60fps on a 4K@30fps-rated decoder) no longer mistakenly fall back to FFmpeg.
+- **Clipboard paste (desktop):** tapping Paste on the in-app clipboard button now prefers the internal clipboard over the system clipboard.
+- **Folder picker breadcrumbs:** opening a nested folder in the vault folder picker now shows the full parent path instead of jumping straight to the subfolder.
 - **FAT top folder full:** detects when a FAT12/16 root folder has hit its entry limit despite free space elsewhere, and shows a clear message advising you to move or delete files there.
 - **Huawei / Honor (Android 10):** disables Impeller Vulkan automatically to fix noisy stripes in camera preview and video playback.
 - Saving vault items with temporary names and handling unwritable paths.

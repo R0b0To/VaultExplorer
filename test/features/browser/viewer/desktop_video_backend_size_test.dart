@@ -48,4 +48,37 @@ void main() {
     expect(sizeOf(), isNull);
     expect(sizeOf(dw: 0, dh: 0, rotate: 90), isNull);
   });
+
+  test('uses explicit rotationDegrees override when p.rotate is zeroed by video-rotate=no', () {
+    expect(
+      DesktopVideoBackend.displaySize(
+        VideoParams(dw: 1440, dh: 1080, rotate: 0),
+        rotationDegrees: 90,
+      ),
+      const Size(1080, 1440),
+    );
+    expect(
+      DesktopVideoBackend.displaySize(
+        VideoParams(dw: 1920, dh: 1080, rotate: 0),
+        rotationDegrees: 270,
+      ),
+      const Size(1080, 1920),
+    );
+    expect(
+      DesktopVideoBackend.displaySize(
+        VideoParams(dw: 1920, dh: 1080, rotate: 0),
+        rotationDegrees: 180,
+      ),
+      const Size(1920, 1080),
+    );
+  });
+
+  test('quarterTurnsForDegrees normalizes container rotations to 0..3', () {
+    expect(DesktopVideoBackend.quarterTurnsForDegrees(0), 0);
+    expect(DesktopVideoBackend.quarterTurnsForDegrees(90), 1);
+    expect(DesktopVideoBackend.quarterTurnsForDegrees(180), 2);
+    expect(DesktopVideoBackend.quarterTurnsForDegrees(270), 3);
+    expect(DesktopVideoBackend.quarterTurnsForDegrees(-90), 3);
+    expect(DesktopVideoBackend.quarterTurnsForDegrees(360), 0);
+  });
 }

@@ -260,6 +260,59 @@ class FfmpegFallbackProbeTest {
         assertFalse(FfmpegFallbackProbe.hasNoSupportedVideoTrack(Tracks.EMPTY))
     }
 
+    @Test
+    fun keepsExceedsCapabilitiesOrSelectedVideoTrackOnMedia3() {
+        val dv5ExceedsCapabilities = Tracks.Group(
+            TrackGroup(
+                Format.Builder()
+                    .setSampleMimeType(MimeTypes.VIDEO_DOLBY_VISION)
+                    .setCodecs("dvhe.05.09")
+                    .setWidth(3840)
+                    .setHeight(2160)
+                    .setFrameRate(59.94f)
+                    .build(),
+            ),
+            /* adaptiveSupported= */ false,
+            intArrayOf(C.FORMAT_EXCEEDS_CAPABILITIES),
+            booleanArrayOf(true),
+        )
+        val dv5ExceedsUnselected = Tracks.Group(
+            TrackGroup(
+                Format.Builder()
+                    .setSampleMimeType(MimeTypes.VIDEO_DOLBY_VISION)
+                    .setCodecs("dvhe.05.09")
+                    .build(),
+            ),
+            /* adaptiveSupported= */ false,
+            intArrayOf(C.FORMAT_EXCEEDS_CAPABILITIES),
+            booleanArrayOf(false),
+        )
+        val selectedFallbackTrack = Tracks.Group(
+            TrackGroup(
+                Format.Builder()
+                    .setSampleMimeType(MimeTypes.VIDEO_H265)
+                    .build(),
+            ),
+            /* adaptiveSupported= */ false,
+            intArrayOf(C.FORMAT_UNSUPPORTED_SUBTYPE),
+            booleanArrayOf(true),
+        )
+        val supportedAudio = Tracks.Group(
+            TrackGroup(
+                Format.Builder()
+                    .setSampleMimeType(MimeTypes.AUDIO_E_AC3)
+                    .build(),
+            ),
+            /* adaptiveSupported= */ false,
+            intArrayOf(C.FORMAT_HANDLED),
+            booleanArrayOf(true),
+        )
+
+        assertFalse(FfmpegFallbackProbe.hasNoSupportedVideoTrack(Tracks(listOf(dv5ExceedsCapabilities, supportedAudio))))
+        assertFalse(FfmpegFallbackProbe.hasNoSupportedVideoTrack(Tracks(listOf(dv5ExceedsUnselected, supportedAudio))))
+        assertFalse(FfmpegFallbackProbe.hasNoSupportedVideoTrack(Tracks(listOf(selectedFallbackTrack, supportedAudio))))
+    }
+
     private fun buildAvi(vararg chunks: ByteArray): ByteArray {
         val body = concat(*chunks)
         val out = ByteArrayOutputStream()

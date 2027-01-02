@@ -42,39 +42,47 @@ class DesktopVideoView extends StatelessWidget {
   Widget build(BuildContext context) {
     // The media_kit controller is created inside initialize(), after the widget may first be built.
     return ListenableBuilder(
-      listenable: backend,
+      listenable: Listenable.merge(<Listenable>[
+        backend,
+        backend.rotationQuarterTurnsNotifier,
+      ]),
       builder: (context, _) {
         final controller = backend.videoController;
         if (controller == null || backend.isDisposed) return const SizedBox.shrink();
+        final quarterTurns = backend.rotationQuarterTurns;
+        final videoSize = quarterTurns != 0 ? backend.unrotatedSize : backend.value.size;
         // The texture's real size changes when media_kit makes a new texture for a new video.
         return ValueListenableBuilder<Rect?>(
           valueListenable: controller.rect,
           builder: (context, rect, _) {
-            final content = textureContentFraction(texture: rect?.size, video: backend.value.size);
-            // One tree for every case (a fraction of 1 changes nothing), so the Video is never remounted when the
-            // fraction changes. The Video is laid out at the size that makes its picture region exactly the box,
-            // and the clip cuts away the bars around it.
+            final content = textureContentFraction(texture: rect?.size, video: videoSize);
+            // One tree for every case (quarterTurns == 0 and a fraction of 1 change nothing), so the Video is
+            // never remounted when rotation or crop changes. RotatedBox swaps constraints before LayoutBuilder, so
+            // the Video is laid out at the unrotated shape matching the texture and rotated on the GPU.
             return SizedBox.expand(
-              child: ClipRect(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final width = constraints.maxWidth / content.width;
-                    final height = constraints.maxHeight / content.height;
-                    return OverflowBox(
-                      minWidth: width,
-                      maxWidth: width,
-                      minHeight: height,
-                      maxHeight: height,
-                      child: Video(
-                        controller: controller,
-                        controls: NoVideoControls,
-                        fit: BoxFit.fill,
-                        fill: const Color(0x00000000),
-                        pauseUponEnteringBackgroundMode: false,
-                        subtitleViewConfiguration: const SubtitleViewConfiguration(visible: false),
-                      ),
-                    );
-                  },
+              child: RotatedBox(
+                quarterTurns: quarterTurns,
+                child: ClipRect(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final width = constraints.maxWidth / content.width;
+                      final height = constraints.maxHeight / content.height;
+                      return OverflowBox(
+                        minWidth: width,
+                        maxWidth: width,
+                        minHeight: height,
+                        maxHeight: height,
+                        child: Video(
+                          controller: controller,
+                          controls: NoVideoControls,
+                          fit: BoxFit.fill,
+                          fill: const Color(0x00000000),
+                          pauseUponEnteringBackgroundMode: false,
+                          subtitleViewConfiguration: const SubtitleViewConfiguration(visible: false),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             );

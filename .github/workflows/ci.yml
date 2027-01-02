@@ -225,6 +225,13 @@ jobs:
           cmake --build build/desktop-engine --target video_thumb_test
           build/desktop-engine/video_thumb_test android/app/src/main/cpp/imaging/test/fixtures
 
+      # Desktop-only tests (the host job does not configure them): category tree scan, QR reading from pictures, and
+      # media editing (probe, cut, join, re-encode, waveform).
+      - name: Build and run tree_scan_test, qr_test and media_edit_test
+        run: |
+          cmake --build build/desktop-engine --target tree_scan_test qr_test media_edit_test
+          ctest --test-dir build/desktop-engine --output-on-failure --no-tests=error -R '^(tree_scan_test|qr_test|media_edit_test)$'
+
       - name: Build ve_mount_test
         run: cmake --build build/desktop-engine --target ve_mount_test
 

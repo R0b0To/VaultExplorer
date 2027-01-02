@@ -102,6 +102,9 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
   Timer? _positionTimer;
   Duration _latestPosition = Duration.zero;
 
+  Size? _rawVideoSize;
+  int _rotationQueryToken = 0;
+
   @override
   final ValueNotifier<List<AudioTrackInfo>> audioTracksNotifier = ValueNotifier<List<AudioTrackInfo>>([]);
   @override
@@ -110,6 +113,23 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
   final ValueNotifier<MediaDiagnosticsInfo> diagnosticsNotifier = ValueNotifier<MediaDiagnosticsInfo>(
     const MediaDiagnosticsInfo(),
   );
+
+  /// Clockwise quarter-turns Flutter applies to the rendered texture when mpv's own rotation is disabled
+  /// (Windows software rendering ignores `video-params/rotate`). Always 0 on platforms where mpv rotates itself.
+  final ValueNotifier<int> rotationQuarterTurnsNotifier = ValueNotifier<int>(0);
+  int get rotationQuarterTurns => rotationQuarterTurnsNotifier.value;
+
+  /// The video's display-aspect size *before* [rotationQuarterTurns] is applied (the shape the mpv texture has
+  /// when `video-rotate=no`).
+  Size get unrotatedSize => _rawVideoSize ?? value.size;
+
+  /// Whether rotation is applied in Flutter via [RotatedBox] instead of by libmpv.
+  ///
+  /// The vendored Windows `libmpv-2.dll` is built without OpenGL render support, so `media_kit_video` always falls
+  /// back to `MPV_RENDER_API_TYPE_SW`, which does not apply `video-params/rotate` to the decoded frame. Setting
+  /// `video-rotate=no` keeps the software texture at the video's native unrotated aspect ratio (no letterboxing
+  /// and full resolution for rotated 1080p clips) while Flutter rotates it on the GPU.
+  static bool get _rotateInFlutter => Platform.isWindows;
 
   @override
   List<AudioTrackInfo> get audioTracks => audioTracksNotifier.value;
@@ -165,6 +185,12 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
       notifyListeners();
 
       await _applyHwdec(player);
+      if (_rotateInFlutter) {
+        final native = player.platform;
+        if (native is NativePlayer) {
+          await _tryAsync(() => native.setProperty('video-rotate', 'no'));
+        }
+      }
       final Media media;
       if (!useServer) {
         media = Media(Uri.file(filePath).toString(), start: _startOrNull());
@@ -193,6 +219,8 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
       }
       await player.open(media, play: false);
       if (_disposed) return;
+
+      if (_rotateInFlutter) await _refreshDemuxRotation();
 
       await _applyAudioFilters();
       if (_speed != 1.0) await _tryAsync(() => player.setRate(_speed));
@@ -278,8 +306,14 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
     });
     sub<Duration>(s.position, _onPosition);
     sub<VideoParams>(s.videoParams, (p) {
-      final size = displaySize(p);
-      if (size != null) value = value.copyWith(size: size, isInitialized: true);
+      final raw = _rawSize(p);
+      if (raw != null) {
+        _rawVideoSize = raw;
+        final degrees = _rotateInFlutter ? rotationQuarterTurnsNotifier.value * 90 : (p.rotate ?? 0);
+        final size = displaySize(p, rotationDegrees: degrees);
+        if (size != null) value = value.copyWith(size: size, isInitialized: true);
+      }
+      if (_rotateInFlutter) unawaited(_refreshDemuxRotation());
     });
     sub<bool>(s.completed, (done) {
       if (done) {
@@ -295,10 +329,12 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
       _audioTrackRefs = [for (final a in t.audio) if (_isRealTrack(a.id)) a];
       _subtitleTrackRefs = [for (final x in t.subtitle) if (_isRealTrack(x.id)) x];
       _publishTracks();
+      if (_rotateInFlutter) unawaited(_refreshDemuxRotation());
     });
     sub<Track>(s.track, (t) {
       _selected = t;
       _publishTracks();
+      if (_rotateInFlutter) unawaited(_refreshDemuxRotation());
     });
     sub<String>(s.error, (message) {
       if (message.trim().isEmpty) return;
@@ -308,22 +344,55 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
 
   static bool _isRealTrack(String id) => id != 'auto' && id != 'no';
 
+  /// Converts clockwise rotation degrees from container metadata into `RotatedBox` quarter-turns (0..3).
+  @visibleForTesting
+  static int quarterTurnsForDegrees(int degrees) {
+    final normalized = ((degrees % 360) + 360) % 360;
+    return ((normalized + 45) ~/ 90) % 4;
+  }
+
+  static Size? _rawSize(VideoParams p) {
+    final w = (p.dw ?? p.w ?? 0).toDouble();
+    final h = (p.dh ?? p.h ?? 0).toDouble();
+    if (w <= 0 || h <= 0) return null;
+    return Size(w, h);
+  }
+
+  Future<void> _refreshDemuxRotation() async {
+    final native = _player?.platform;
+    if (_disposed || native is! NativePlayer) return;
+    final token = ++_rotationQueryToken;
+    String raw = '';
+    try {
+      raw = await native.getProperty('current-tracks/video/demux-rotation');
+    } on Object {
+      return;
+    }
+    if (_disposed || token != _rotationQueryToken) return;
+    final degrees = double.tryParse(raw.trim())?.round() ?? 0;
+    final turns = quarterTurnsForDegrees(degrees);
+    if (turns == rotationQuarterTurnsNotifier.value) return;
+    rotationQuarterTurnsNotifier.value = turns;
+    final base = _rawVideoSize;
+    if (base != null) {
+      final size = turns.isOdd ? Size(base.height, base.width) : base;
+      value = value.copyWith(size: size, isInitialized: true);
+    }
+  }
+
   /// The size the picture has on screen, which is what [NativeVideoValue.size] promises (the Android backend
   /// reports ExoPlayer's size, which already has the rotation applied); null while nothing is known yet.
   ///
   /// mpv's `dw` / `dh` (and `w` / `h`) are the size *before* the container's rotation: a phone clip recorded
-  /// upright is stored as 1920x1080 with `rotate` = 90, and mpv turns it upright when it renders. The viewer boxes
-  /// the video using this size and `Video(fit: BoxFit.fill)` stretches the (already upright) texture to fill that
-  /// box, so a size that is still landscape makes every such clip come out squashed. The swap below must match the
-  /// one media_kit applies to the texture it hands out, or the box and the picture disagree again.
+  /// upright is stored as 1920x1080 with `rotate` = 90, and either mpv or Flutter turns it upright when it renders.
+  /// [rotationDegrees] lets callers supply the container's `demux-rotation` when `video-rotate=no` zeros `p.rotate`.
   @visibleForTesting
-  static Size? displaySize(VideoParams p) {
-    final w = (p.dw ?? p.w ?? 0).toDouble();
-    final h = (p.dh ?? p.h ?? 0).toDouble();
-    if (w <= 0 || h <= 0) return null;
-    final rotate = p.rotate ?? 0;
-    final quarterTurn = rotate != 0 && rotate != 180;
-    return quarterTurn ? Size(h, w) : Size(w, h);
+  static Size? displaySize(VideoParams p, {int? rotationDegrees}) {
+    final raw = _rawSize(p);
+    if (raw == null) return null;
+    final rotate = rotationDegrees ?? p.rotate ?? 0;
+    final quarterTurn = quarterTurnsForDegrees(rotate).isOdd;
+    return quarterTurn ? Size(raw.height, raw.width) : raw;
   }
 
   void _onPosition(Duration position) {
@@ -687,6 +756,7 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
     if (player != null) await _tryAsync(player.dispose);
     audioTracksNotifier.dispose();
     subtitleTracksNotifier.dispose();
+    rotationQuarterTurnsNotifier.dispose();
     super.dispose();
   }
 }

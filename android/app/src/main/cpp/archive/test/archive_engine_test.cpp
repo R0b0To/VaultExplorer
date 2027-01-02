@@ -999,9 +999,11 @@ int main() {
         printf("extract-all: repeated index extracts once: ok\n");
 
         // A destination that climbs out of the target (or names a drive/stream) is dropped, the others still go.
+        // A dropped ':' name is also reported, so the run does not look clean.
         r = extract({indexOf("a.txt"), indexOf("b.txt"), indexOf("c.txt"), indexOf("d.txt")},
                     {"../evil.txt", "ok/b.txt", "C:/x.txt", "a/../../d.txt"});
-        assert(r.status == ArchiveOpenStatus::Ok);
+        assert(r.status == ArchiveOpenStatus::IoError);
+        assert(r.errorMessage.find("1 item(s) with ':'") != std::string::npos);
         assert(r.extractedCount == 1);
         assert(written.size() == 1 && written[0].first == "ok/b.txt");
         printf("extract-all: traversal in a caller destination is rejected: ok\n");

@@ -179,15 +179,28 @@ object FfmpegFallbackProbe {
 
     /**
      * True when [tracks] contains at least one video group and none of them are
-     * supported by any registered renderer (for example AV1 DV Profile 10 or an
-     * unsupported codec paired with a playable audio track).
+     * selected or decodable by any registered renderer (for example AV1 DV
+     * Profile 10 without a matching decoder, or an unsupported codec paired
+     * with a playable audio track).
+     *
+     * Tracks reported as [C.FORMAT_EXCEEDS_CAPABILITIES] (such as 4K@60fps on a
+     * decoder rated for 4K@30fps, e.g. Dolby Vision Profile 5) are still
+     * selected and decoded by ExoPlayer's `MediaCodecVideoRenderer`, so they
+     * must not trigger a fallback to NextLib's FFmpeg demuxer (which rejects
+     * HDR/Dolby Vision metadata).
      */
     fun hasNoSupportedVideoTrack(tracks: Tracks): Boolean {
         var sawVideo = false
         for (group in tracks.groups) {
             if (group.type != C.TRACK_TYPE_VIDEO) continue
             sawVideo = true
-            if (group.isSupported) return false
+            if (group.isSelected || group.isSupported) return false
+            for (i in 0 until group.length) {
+                val support = group.getTrackSupport(i)
+                if (support == C.FORMAT_HANDLED || support == C.FORMAT_EXCEEDS_CAPABILITIES) {
+                    return false
+                }
+            }
         }
         return sawVideo
     }
